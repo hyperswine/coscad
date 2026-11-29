@@ -25,3 +25,9 @@ plane and the bending stress runs along the extruded lines.
 Each extra newton on the pads adds 0.33 N at the jaw. Sideways (z) flex is 3.1 mm per N at the jaw
 (5.0 mm/N for the earlier 10 mm tall arms, `fea/h10/`). Linear small-strain model: fatigue, creep and
 large deflection are not modelled.
+
+## Outcome (owner, 2026-11-28)
+
+Printed well on the X2D in black SUNLU PLA+ (2.08 h, 61 g, mouse ears, 10 min fan cool-down). It
+has a decent balance of rigidity and flex and does not deform permanently. Next version: slightly
+more rigid arms, with a zig-zag compression spring whose parameters set the pushing and restoring force.
