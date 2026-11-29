@@ -9,7 +9,7 @@
 -- all-even keys are vertices, one odd coordinate an edge.
 module Coscad.Stress.Hex20
   ( Key, Hex20Problem (..), Hex20Result (..), CellStress (..)
-  , Preconditioner (..), solveHex20, solveHex20Cases, solveHex20With, elementStiffness, cellNodes, faceNodes, nodePosition, allNodes
+  , Preconditioner (..), solveHex20, solveHex20Cases, solveHex20With, stalledTolerance, elementStiffness, cellNodes, faceNodes, nodePosition, allNodes
   , assembleElements, elementForces, recoverCellStress
   , naturalOf, shapeGradients, vonMises
   ) where
@@ -35,6 +35,15 @@ import Coscad.Validate (finite)
 
 type Key = (Int,Int,Int)
 
+-- | The relative residual up to which a solve that has stalled at the limit
+-- of double precision is still accepted. A very slender part cannot reach
+-- the requested tolerance (the condition number times machine epsilon is
+-- above it); its answer at the stall is good to several digits. A result
+-- accepted this way has `hrResidual` above `hpTolerance`, and the report
+-- says so.
+stalledTolerance :: Double
+stalledTolerance = 1e-5
+
 data Hex20Problem = Hex20Problem
   { hpGrid :: VoxelGrid
   , hpYoung :: Double
@@ -59,7 +68,7 @@ data Hex20Result = Hex20Result
   , hrMoment :: V3                        -- ^ about the world origin
   , hrEnergy :: Double
   , hrIterations :: Int
-  , hrResidual :: Double
+  , hrResidual :: Double        -- ^ true relative residual reached; above the tolerance only for a stalled solve
   , hrDofs :: Int
   }
 
@@ -196,7 +205,7 @@ solveHex20With preconditioner problem caseLoads = do
       freeMatrix = csrLeading nf matrix
       rhsOf loads = vecFromList (concat [ maybe [0,0,0] (\(x,y,z) -> [x,y,z]) (Map.lookup key loads) | key <- numbered ])
       hierarchy = buildHierarchy defaultMultigrid freeMatrix (rigidBodyModes (vecTake nf positions))
-      solverFor precondition = pcgRun (hpIterations problem) (hpTolerance problem) nf (matApply freeMatrix) precondition
+      solverFor precondition = pcgRun (hpIterations problem) (hpTolerance problem) (max (hpTolerance problem) stalledTolerance) nf (matApply freeMatrix) precondition
       describeLevel info = show (liUnknowns info) ++ " unknowns " ++ show (liNonzeros info) ++ " nonzeros " ++ show (liAggregates info) ++ " aggregates"
       clampedIdx = [ index Map.! key | key <- Set.toList clamped ]
   -- Timing stamps (FEA_TIMINGS) force each phase in order; see Coscad.Stress.Timing.

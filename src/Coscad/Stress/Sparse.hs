@@ -148,7 +148,7 @@ pcgSolve limit tol matrix free = diag `seq` diagIndex `seq` solve
     precondition :: Vec -> Vec
     precondition v = ssor matrix diagIndex free diag v
     diagIndex = csrDiagonalIndex matrix
-    solve rhs = pcgRun limit tol n apply precondition (vecMask free rhs)
+    solve rhs = pcgRun limit tol tol n apply precondition (vecMask free rhs)
 
 -- | Preconditioned conjugate gradients on n unknowns from a zero start, given
 -- the operator and the preconditioner as functions. The result is accepted
@@ -157,28 +157,32 @@ pcgSolve limit tol matrix free = diag `seq` diagIndex `seq` solve
 -- restarts from the true residual; three restarts in a row that do not bring
 -- the true residual below nine tenths of the best one seen mean the
 -- tolerance is under what double precision can reach for this system, and
--- the solve stops there with the residual it reached, instead of spending
--- the whole iteration limit.
-pcgRun :: Int -> Double -> Int -> (Vec -> Vec) -> (Vec -> Vec) -> Vec -> Either String (Vec, Int, Double)
-pcgRun limit tol n apply precondition b
+-- the solve stops there instead of spending the whole iteration limit. The
+-- best iterate is then accepted if its true residual is within the second,
+-- looser tolerance, and refused otherwise; the residual returned is the one
+-- reached, so a caller that passes a looser tolerance must report it. Pass
+-- the tolerance itself to accept nothing above it.
+pcgRun :: Int -> Double -> Double -> Int -> (Vec -> Vec) -> (Vec -> Vec) -> Vec -> Either String (Vec, Int, Double)
+pcgRun limit tol stalledTol n apply precondition b
   | not (finite normB) || normB <= 0 = Left "FEA: invalid load vector"
-  | otherwise = loop 0 (1/0) (0 :: Int) x0 r0 z0 z0 (vecDot r0 z0)
+  | otherwise = loop 0 (1/0) x0 (0 :: Int) x0 r0 z0 z0 (vecDot r0 z0)
   where
     normB = vecNorm b
     x0 = vecZero n
     r0 = b
     z0 = precondition r0
     trueResidual x = vecNorm (vecLin 1 b (-1) (apply x)) / normB
-    loop :: Int -> Double -> Int -> Vec -> Vec -> Vec -> Vec -> Double -> Either String (Vec, Int, Double)
-    loop !it !best !stalls !x !r !_z !p !rz
+    loop :: Int -> Double -> Vec -> Int -> Vec -> Vec -> Vec -> Vec -> Double -> Either String (Vec, Int, Double)
+    loop !it !best !bestX !stalls !x !r !_z !p !rz
       | vecNorm r / normB <= tol =
           let rel = trueResidual x
               improved = rel < 0.9 * best
               stalls' = if improved then 0 else stalls + 1
+              (best', bestX') = if rel < best then (rel, x) else (best, bestX)
           in if finite rel && rel <= tol then Right (x, it, rel)
              else if it >= limit then exhausted
-             else if stalls' >= 3 then Left (floorMessage it (min best rel))
-             else let r' = vecLin 1 b (-1) (apply x); z' = precondition r' in loop (it+1) (min best rel) stalls' x r' z' z' (vecDot r' z')
+             else if stalls' >= 3 then (if finite best' && best' <= stalledTol then Right (bestX', it, best') else Left (floorMessage it best'))
+             else let r' = vecLin 1 b (-1) (apply x); z' = precondition r' in loop (it+1) best' bestX' stalls' x r' z' z' (vecDot r' z')
       | it >= limit = exhausted
       | not (finite curvature) || curvature <= 0 || not (finite rz) || rz <= 0 =
           Left "FEA: solver lost positive curvature or numeric range (singular or badly scaled system)"
@@ -189,11 +193,11 @@ pcgRun limit tol n apply precondition b
               z' = precondition r'
               rz' = vecDot r' z'
               p' = vecLin 1 z' (rz'/rz) p
-          in loop (it+1) best stalls x' r' z' p' rz'
+          in loop (it+1) best bestX stalls x' r' z' p' rz'
       where
         q = apply p
         curvature = vecDot p q
-    floorMessage it rel = "FEA: solver reached the limit of double precision after " ++ show it ++ " iterations at relative residual " ++ show rel ++ ", above the tolerance " ++ show tol ++ "; no result accepted (the part is too slender for this cell: try a coarser cell)"
+    floorMessage it rel = "FEA: solver reached the limit of double precision after " ++ show it ++ " iterations at relative residual " ++ show rel ++ ", above the tolerance " ++ show tol ++ (if stalledTol > tol then " and the limit " ++ show stalledTol ++ " for a stalled solve" else "") ++ "; no result accepted (the part is too slender for this cell: try a coarser cell)"
     exhausted = Left ("FEA: solver did not converge within " ++ show limit ++ " iterations; no result accepted (try a coarser cell or check the supports)")
 
 

@@ -591,7 +591,8 @@ Two faults the refinement sweep found, both fixed:
 
 Open after this:
 
-- **The acceptance test for slender parts** (decision). A relative residual
+- **The acceptance test for slender parts**: decided 2026-11-30, see
+  [below](#slender-parts-accepted-at-the-floor-2026-11-30). As it stood: A relative residual
   of 1e-7 is not reachable once the part is slender enough for its cell
   (somewhere past 100:1 at four cells through the thickness). The answer at
   that point is good to about six digits, which is far more than the model
@@ -607,3 +608,34 @@ Open after this:
   displacements to 1e-6, under a quarter of the iterations), and the
   `solver=` setting.
 
+
+## Slender parts: accepted at the floor (2026-11-30)
+
+Owner decision: a solve that stalls at the limit of double precision is
+accepted if its true relative residual is at most 1e-5
+(`stalledTolerance` in `Coscad.Stress.Hex20`), and refused above that as
+before. The tolerance the solve aims for is still 1e-7. `pcgRun` takes the
+second limit as an argument and returns the best iterate with the residual
+it reached. Nothing is silent: `free_residual_relative` in the report is the
+residual reached, and the report carries a note (`The solve stalled at
+relative residual 2.7e-7, above the usual 1e-7 ...`). The bonded assembly
+path passes the tolerance itself as the limit, so it accepts nothing above
+it.
+
+The 200x2x2 strip (a cantilever, 1 N at the tip; beam theory gives 571.4 mm)
+with `solver=amg`:
+
+| cell | unknowns | iterations | residual reached | max displacement |
+|---|---:|---:|---:|---:|
+| 1 | 18,063 | 42 | below 1e-7 | 570.575 mm |
+| 0.5 | 108,195 | 93 | 2.7e-7 | 570.801 mm |
+| 0.25 | 735,075 | 95 | 7.1e-7 | 570.875 mm |
+
+The iteration counts at 0.5 and 0.25 include the three restarts that detect
+the stall (the recurrence first reaches 1e-7 after 36 iterations at cell
+0.5). Tests: a stalled Hex20 solve is accepted and reports its residual, and
+`pcgRun` refuses or accepts a stall according to the limit. All tiers except
+geometry pass (1,630 passed, 0 failed).
+
+Not done: raising the floor itself (a compensated residual and refinement
+from it), which would make the note rare.

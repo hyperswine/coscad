@@ -12,6 +12,7 @@ import Coscad.Stress.Command (processStress)
 import Coscad.Stress.Hex20
 import Coscad.Stress.Material (materialNamed, materialTable, matName)
 import Coscad.Stress.Part
+import Coscad.Stress.Sparse (csrFromRows, csrLeading, matApply, ssorPreconditioner, pcgRun, vecFromList)
 import Coscad.Directive
 import Coscad.Stress.Voxel
 import Data.Array.Unboxed ((!))
@@ -107,6 +108,33 @@ stressTier t = do
               theory = 20^(3::Int) / (3*2000*(4*4^(3::Int)/12))
           assertT t "cantilever tip within 3% of PL^3/3EI" (abs (tip/theory - 1) < 0.03) (show (tip, theory))
           assertT t "residual accepted below tolerance" (hrResidual r <= 1e-9) (show (hrResidual r))
+  -- a tolerance double precision cannot reach: the solve stalls, and is
+  -- accepted under the looser limit with the residual it reached, or refused
+  -- when the caller allows nothing above the tolerance
+  case voxelize 2 beam of
+    Left err -> failT t "voxelize beam again" err
+    Right grid -> do
+      let faces = exteriorFaces grid
+          atX0 = [f | f@(Face (i,_,_) 0 (-1)) <- faces, i == 0]
+          atX1 = [f | f@(Face (i,_,_) 0 1) <- faces, i == 9]
+          clamped = Set.fromList [k | f <- atX0, (k,_) <- faceNodes f]
+          loads = Map.fromListWith (\(a,b,c) (d,e,g) -> (a+d,b+e,c+g)) [ (k, (0, 0, -w/4)) | f <- atX1, (k,w) <- faceNodes f ]
+      case solveHex20 (Hex20Problem grid 2000 0.3 clamped loads 1e-19 5000) of
+        Left err -> failT t "stalled solve is accepted" err
+        Right r -> do
+          let tip = maximum [ negate z | (_, (x,_,_), (_,_,z)) <- hrNodes r, x > 19.9 ]
+              theory = 20^(3::Int) / (3*2000*(4*4^(3::Int)/12))
+          assertT t "stalled solve reports the residual it reached" (hrResidual r > 1e-19 && hrResidual r <= stalledTolerance) (show (hrResidual r))
+          assertT t "stalled solve still gives the beam answer" (abs (tip/theory - 1) < 0.03) (show (tip, theory))
+  let size = 40 :: Int
+      small = csrLeading size (csrFromRows size
+        [ [ (i-1, -1) | i > 0 ] ++ [ (i, 2.1 + fromIntegral i / 7) ] ++ [ (i+1, -1) | i < size-1 ] | i <- [0 .. size-1] ])
+      rhs = vecFromList [ 1 / fromIntegral (i+3) | i <- [0 .. size-1] ]
+      run stalled = pcgRun 1000 1e-19 stalled size (matApply small) (ssorPreconditioner small) rhs
+  expectErr t "a stalled solve is refused without a looser limit" (run 1e-19) ["limit of double precision"] []
+  case run 1e-9 of
+    Left err -> failT t "a stalled solve is accepted under the looser limit" err
+    Right (_, _, rel) -> assertT t "accepted stall is above the tolerance and under the limit" (rel > 1e-19 && rel <= 1e-9) (show rel)
   -- the multigrid preconditioner against symmetric Gauss-Seidel, on a mesh
   -- large enough (5,595 unknowns) to need a coarse level
   case voxelize 1 beam of

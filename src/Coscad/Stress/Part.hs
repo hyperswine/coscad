@@ -6,6 +6,7 @@ module Coscad.Stress.Part
   , reportJson, casesJson, reportSummary, passes
   ) where
 
+import Numeric (showEFloat)
 import Control.Monad (unless)
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
@@ -77,6 +78,10 @@ setupFrom a = do
     Just "amg" -> Right Multigrid
     Just raw -> Left ("stress: solver= must be ssor or amg, got '" ++ raw ++ "'")
   return (StressSetup material safety cell solver)
+
+-- | Relative residual every part solve aims for.
+solveTolerance :: Double
+solveTolerance = 1e-7
 
 -- | Default cell. Printed parts are mostly boxy, so first look for a cell that
 -- fits every axis-aligned face of the mesh exactly: the greatest common
@@ -198,7 +203,7 @@ analyseCases analysis setup shape tris = do
   let clamped = Set.fromList [ k | (_, ns) <- supportSel, (k, _) <- ns ]
       loadsOf loadSel = Map.fromListWith vadd [ (k, scale wgt force) | (_, force, _, ns) <- loadSel, (k, wgt) <- ns ]
       material = suMaterial setup
-      problem = Hex20Problem grid (matYoungMPa material) (matPoisson material) clamped Map.empty 1e-7 50000
+      problem = Hex20Problem grid (matYoungMPa material) (matPoisson material) clamped Map.empty solveTolerance 50000
   results <- solveHex20With (suSolver setup) problem (map loadsOf loadSels)
   return [ (name, caseReport setup grid h meshVol ratio (zip (aSupports analysis) supportSel) clamped loadSel result)
          | ((name, _), loadSel, result) <- zip3 caseList loadSels results ]
@@ -224,6 +229,9 @@ caseReport setup grid h meshVol ratio supports clamped loadSel result =
            ++ [ "Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled" ]
            ++ [ "Across-layer strength assumes layers stacked along the part's z axis" | matPrinted material ]
            ++ [ "Solved with the experimental multigrid preconditioner (solver=amg)" | suSolver setup == Multigrid ]
+           ++ [ "The solve stalled at relative residual " ++ showEFloat (Just 1) (hrResidual result) "" ++ ", above the usual " ++ showEFloat (Just 0) solveTolerance ""
+                ++ ": the part is too slender for double precision to do better at this cell. The result is accepted (limit " ++ showEFloat (Just 0) stalledTolerance "" ++ ") and good to several digits"
+              | hrResidual result > solveTolerance ]
       regionReport w fs ns force = RegionReport w (length fs) (length (Set.fromList (map fst ns))) force
   in StressReport
     { srSetup = setup, srCell = h, srGrid = grid, srMeshVolume = meshVol
