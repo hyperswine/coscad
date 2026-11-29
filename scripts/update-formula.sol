@@ -1,4 +1,5 @@
 # Refresh the source archive URL and SHA-256 in the Homebrew formula.
+Git = use "sol/lib/git".
 D = use "sol/lib/digest".
 P = use "sol/lib/proc".
 oneField key lines =
@@ -10,7 +11,7 @@ update version =
   _ = if List.all (fn c -> or (and (c >= 48) (c <= 57))
          (or (and (c >= 65) (c <= 90)) (or (and (c >= 97) (c <= 122)) (List.has c [45,46,95,43])))) (Str.codes version)
       then Unit else error "invalid release version";
-  root = Str.trim (unwrap (P.output (Proc.query (P.spec ["git","rev-parse","--show-toplevel"]))));
+  root = unwrap (Git.worktreeRoot (Git.repo "."));
   formula = "{root}/Formula/coscad.rb";
   contents = readPath formula;
   lines = Str.lines contents;
@@ -25,4 +26,4 @@ update version =
   ending = if Str.endsWith "\n" contents then "\n" else "";
   _ = writePath formula (Str.join "\n" (List.map replaceLine lines) + ending);
   print "Formula/coscad.rb -> v{version} ({sha})".
-> case args Unit of [version] -> update version | _ -> error "usage: update-formula.sol VERSION".
+>! case args Unit of [version] -> update version | _ -> error "usage: update-formula.sol VERSION".

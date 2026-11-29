@@ -1,6 +1,7 @@
 # Pin, check and run exactly the tool dependencies selected by the caller.
+Git = use "sol/lib/git".
 C = use "sol/lib/cli".
-J = use "sol/lib/json".
+J = use "std/jsondoc".
 L = use "std/list".
 O = use "std/order".
 P = use "sol/lib/proc".
@@ -120,7 +121,7 @@ pinCandidate root python =
   second = inventory root python paths scopes;
   _ = if canonical first == canonical second then Unit else refuse "dependency changed during inventory; previous lock preserved";
   _ = checkCI root python first;
-  revision = Str.trim (must (P.output (Proc.query (P.withTimeout 30000 (P.spec ["git","-C",root,"rev-parse","HEAD"])))));
+  revision = Str.trim (must (Git.head (Git.repo root)));
   print (J.render (J.JObj [("repository",J.JStr "coscad-pipeline"),("layout",J.JNum 1),
     ("baseline_source_revision",J.JStr revision),("pins",first)])).
 
@@ -156,6 +157,6 @@ mainWith root python argv =
         _ = checkCI root python expected;
         _ = unwrap (IO.stdoutText ("Pipeline lock holds ({List.len (keys current)} pins)\n"));
         if run then runTool selected paths after else Unit.
-> root = env "COSCAD_PIN_ROOT" ".";
+>! root = env "COSCAD_PIN_ROOT" ".";
   python = env "COSCAD_PIN_PYTHON" "python3";
   case args Unit of ["--capture-candidate"] -> pinCandidate root python | argv -> mainWith root python argv.

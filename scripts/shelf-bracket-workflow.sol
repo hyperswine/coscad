@@ -1,7 +1,8 @@
 # Reproduce the shelf bracket stress, manufacturing and instruction workflow.
+Git = use "sol/lib/git".
 C = use "sol/lib/cli".
 D = use "sol/lib/digest".
-J = use "sol/lib/json".
+J = use "std/jsondoc".
 P = use "sol/lib/proc".
 B = use "sol/lib/base".
 L = use "std/list".
@@ -30,7 +31,7 @@ save out record = publish "{out}/workflow.json" (J.pretty record + "\n").
 fail out record why =
   _ = save out (record |> J.set "status" (J.JStr "failed") |> J.set "error" (J.JStr why));
   error why.
-require out record result = case result of Ok value -> value | Err why -> fail out record why.
+requireResult out record result = case result of Ok value -> value | Err why -> fail out record why.
 
 # Keep stdout and stderr on disk throughout the run. The stage log follows
 # the Python order (stdout, then stderr); capabilities parses only stdout.
@@ -115,9 +116,9 @@ shelfWorkflow root out bin opts =
   python = C.valueOr "python3" "python" opts;
   initial = if slicing then step seed "slice-pins" [python,"{root}/scripts/pipeline-lock.py","--scope","slice","--check"] 300 else seed;
   cap = step initial "capabilities" [bin,"capabilities","--json"] 300;
-  features = require out cap (jsonFile "{scratch}/capabilities.stdout");
+  features = requireResult out cap (jsonFile "{scratch}/capabilities.stdout");
   capable = J.set "capabilities" features cap;
-  backends = require out capable (J.get "backends" features |>? J.items);
+  backends = requireResult out capable (J.get "backends" features |>? J.items);
   _ = if List.any native backends then Unit else fail out capable "this compiler has no native geometry kernel";
   part = "{out}/shelf-bracket.coscad";
   asm = "{out}/shelf-bracket.assemble";
@@ -126,27 +127,27 @@ shelfWorkflow root out bin opts =
       |> (fn r -> step r "check" [bin,"check",asm] 300)
       |> (fn r -> step r "stress" [bin,"stress",part,"--full"] 900)
       |> (fn r -> step r "next" [bin,"next",asm] 300);
-  _ = require out analyzed (inspectManufacturing out);
+  _ = requireResult out analyzed (inspectManufacturing out);
   plan = step analyzed "plan" ([bin,"plan",asm] + (if C.flag "images" opts then ["--png"] else [])) 300;
   process = "{out}/shelf-bracket-process.json";
   result = if slicing then
       sliced = step plan "slice" [python,"{root}/scripts/bambu-slice.py","{out}/shelf-bracket_manifest.json",
                     "--printer","Bambu Lab A1 0.4 nozzle","--process-overrides",process] 600;
-      J.set "verified_slice_settings" (require out sliced (verifyPackage "{out}/shelf-bracket_bed1.gcode.3mf" process scratch)) sliced
+      J.set "verified_slice_settings" (requireResult out sliced (verifyPackage "{out}/shelf-bracket_bed1.gcode.3mf" process scratch)) sliced
     else plan;
-  files = require out result (query ["find",out,"-maxdepth","1","-type","f","!","-name","workflow.json","-print0"]);
+  files = requireResult out result (query ["find",out,"-maxdepth","1","-type","f","!","-name","workflow.json","-print0"]);
   names = Str.split 0 files |> List.filter (fn path -> path != "") |> List.map B.baseName |> L.sortWith O.string;
-  hashes = require out result (snapshot out names);
+  hashes = requireResult out result (snapshot out names);
   status = if slicing then "sliced" else "planned";
   _ = publish "{out}/README.md" (summary status);
   _ = save out (result |> J.set "status" (J.JStr status) |> J.set "artifacts" hashes);
   print "Completed: {out}/README.md".
 
-> opts = unwrap (C.parse [C.Option "coscad" "" C.One,C.Option "output" "" C.One,C.Option "slice" "" C.Switch,
+>! opts = unwrap (C.parse [C.Option "coscad" "" C.One,C.Option "output" "" C.One,C.Option "slice" "" C.Switch,
                           C.Option "images" "" C.Switch,C.Option "python" "" C.One] (args Unit));
   requested = C.valueOr "" "output" opts;
   _ = if or (requested == "") (C.operands opts != []) then error "usage: shelf-bracket-workflow.sol --output NEW-DIR [--coscad PATH] [--images] [--slice] [--python PATH]" else Unit;
-  root = Str.trim (unwrap (query ["git","rev-parse","--show-toplevel"]));
+  root = unwrap (Git.worktreeRoot (Git.repo "."));
   which = Str.trim (unwrap (query ["which",C.valueOr "coscad" "coscad" opts]));
   bin = Str.trim (unwrap (query ["realpath",which]));
   parent = Str.trim (unwrap (query ["dirname",requested]));

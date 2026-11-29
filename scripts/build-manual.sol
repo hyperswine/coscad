@@ -2,6 +2,7 @@
 # Build pages are cached per build by a hash of its inputs and the coscad binary,
 # so an update replans only the builds that changed.
 
+Git = use "sol/lib/git".
 P = use "sol/lib/proc".
 B = use "sol/lib/base".
 L = use "std/list".
@@ -26,9 +27,8 @@ put path contents =
   case Proc.pipeline pipe of Ok (PipelineResult 0 _ _ _) -> Unit | other -> error "cannot write {path}: {other}".
 
 gitStamp u =
-  rev = case P.output (Proc.query (P.spec ["git","rev-parse","--short","HEAD"])) of Ok s -> Str.trim s | Err why -> "dev";
-  clean = and (P.succeeded (Proc.query (P.spec ["git","diff","--quiet"])))
-              (P.succeeded (Proc.query (P.spec ["git","diff","--cached","--quiet"])));
+  rev = case Git.shortHead (Git.repo ".") of Ok s -> Str.trim s | Err why -> "dev";
+  clean = Git.hasTrackedChanges (Git.repo ".") == Ok False;
   rev + (if clean then "" else "-dirty").
 pageName key = if key == "README" then "index" else Str.lower (B.baseName key).
 
@@ -158,4 +158,4 @@ build outputDir =
   _ = command ["rm","-rf",site,scratch];
   print "manual built at {outputDir} ({revision})".
 
-> case args Unit of [out] -> build out | _ -> error "usage: build-manual.sol OUTDIR".
+>! case args Unit of [out] -> build out | _ -> error "usage: build-manual.sol OUTDIR".

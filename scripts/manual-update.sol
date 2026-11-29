@@ -5,6 +5,7 @@
 # WWW and BIN override ~/srv/manual-www and ~/srv/bin. One update runs at a time: the
 # job holds .update-lock in the checkout and does the work in a child process, so the
 # lock is released even when the update fails.
+Git = use "sol/lib/git".
 P = use "sol/lib/proc".
 output argv = Str.trim (unwrap (P.output (Proc.query (P.spec argv)))).
 command argv = case Proc.streamNow (P.spec argv) of
@@ -22,7 +23,7 @@ sol u = envOr "SOL" "sol".
 
 update www bin flag =
   _ = command ["git","fetch","-q","origin","main"];
-  previous = output ["git","rev-parse","HEAD"];
+  previous = Str.trim (unwrap (Git.head (Git.repo ".")));
   incoming = output ["git","rev-parse","origin/main"];
   current = previous == incoming and flag != "--force" and P.succeeded (Proc.query (P.spec ["test","-f","{www}/index.html"]));
   if current then Unit else
@@ -45,7 +46,7 @@ poll flag =
     case result of Ok 0 -> Unit | Ok code -> error "update exited {code}" | Err why -> error why
   else print "{stamp Unit} another update is running".
 
-> case args Unit of
+>! case args Unit of
     ["--worker",www,bin,flag] -> update www bin flag
   | [] -> poll ""
   | ["--force"] -> poll "--force"
