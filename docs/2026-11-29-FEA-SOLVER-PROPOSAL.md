@@ -1,0 +1,355 @@
+# A faster solver for `coscad stress`
+
+Status: proposal, 2026-11-29. Step 0 (timings) is implemented and partly
+measured; see [Step 0 results](#step-0-results-2026-11-29). Nothing else is implemented. It expands item C
+("Size and speed") of the [FEA enhancement proposal](2026-11-12-FEA-ENHANCEMENT-PROPOSAL.md),
+using measurements from the long-tweezers runs. Those are the first real parts
+that made the solver, not voxelization or geometry, the bottleneck.
+
+## Why now
+
+The long tweezers (`models/long-tweezers`) are slender: 310 mm long, 12 mm
+tall, with springs and truss members 2–5 mm wide. Every analysis was
+superposed from unit-load cases solved on one mesh. Measured on this Mac
+(M-series, 10 cores, 16 GB), with three or four solves running at once:
+
+| Run | Cell | Cells | Unknowns | CG iterations | Wall time | Per iteration |
+|---|---|---|---|---|---|---|
+| v1 close (whole arm) | 1.2 mm | 16,970 | 259,662 | 4,620 | 1,224 s | 0.26 s |
+| v1 tip | 1.2 mm | 16,970 | 259,662 | 4,807 | 1,268 s | 0.26 s |
+| v1 side | 1.2 mm | 16,970 | 259,662 | 4,601 | 1,222 s | 0.27 s |
+| v2 spring only, 3 mm slice | 0.5 mm | 18,096 | 280,635 | 15,761 | 7,532 s | 0.48 s |
+| v2 close/tip/side (whole arm) | 1.2 mm | — | — | — | > 2 h, still running | — |
+
+Two numbers matter:
+
+1. **The iteration count.** It is 4,600 to 15,800 for about a quarter-million
+   unknowns, and it grows with slenderness and refinement. The spring slice has
+   about the same unknowns as the v1 arm but needed 3.4 times the iterations,
+   because its legs are 4 cells wide and 76 cells long. CG with a single-level
+   preconditioner needs iterations roughly proportional to the square root of
+   the condition number. For bending-dominated slender parts that number grows
+   like (length/cell)², so halving the cell roughly doubles the iterations, and
+   each iteration then costs about 8 times more.
+2. **The cost per iteration.** It is 0.26–0.48 s. One iteration reads the CSR
+   matrix three times: one matrix-vector product, then a forward and a backward
+   Gauss–Seidel sweep. At about 120–240 nonzeros per row, that is roughly
+   0.5–1.5 GB of memory traffic, which an M-series core can stream in about
+   10–30 ms. So the measured cost is probably 10 times or more above the
+   memory-bandwidth bound. Contention from running several solves at once
+   explains part of that. Step 0 measures the rest instead of guessing.
+
+The iteration count is the bigger lever: a scalable preconditioner turns
+thousands of iterations into tens. The per-iteration overhead is the cheaper
+lever and multiplies with the first.
+
+## What the solver does today
+
+In `src/Coscad/Stress/Hex20.hs` and `Sparse.hs`:
+
+- Voxel grid, 20-node serendipity hexahedra, 3×3×3 Gauss. Every cell is the
+  same cube, so there is **one** 60×60 element matrix per problem, scaled per
+  cell by its solid fraction.
+- Assembly builds a full CSR matrix. Its sparsity pattern comes from an
+  `IntMap IntSet` of node neighbours, and values are scattered with a binary
+  search per entry. Clamped degrees of freedom stay in the matrix and are
+  masked (`vecMask`) on every apply.
+- `pcgSolve`: CG with symmetric Gauss–Seidel (SSOR, ω = 1) preconditioning,
+  relative tolerance 1e-7, a 50,000-iteration cap, and the true residual
+  recomputed before a result is accepted. Nonconvergence is an error.
+- Every vector operation allocates a fresh `UArray`. The Gauss–Seidel sweeps
+  are inherently sequential, so the solve uses one core even though the
+  executable runs with `-N`.
+- The bonded assembly path (`Bonded.hs`) reuses `assembleElements` and
+  `pcgSolve` on a matrix with tied nodes.
+- Each load case is a separate process: it re-voxelizes, re-assembles and
+  re-solves the same matrix.
+
+These stay unchanged: the accuracy contract (true residual ≤ 1e-7, refusal on
+nonconvergence or loss of positive curvature), the Hex20 element, the report
+schema, and the independent checks (`scripts/fea-reference.sol` against
+scikit-fem, the Tet10 cross-check, and the cantilever formulas).
+
+## Proposal
+
+Four steps, each with its own gate. Steps 1 and 2 are the core of the
+proposal. Step 3 is optional and needs an owner decision.
+
+### Step 0. Measure (small)
+
+Add a `--timings` flag to `coscad stress`, or an `FEA_TIMINGS` environment
+variable. It prints the wall time of voxelization, node indexing, CSR pattern,
+value scatter, solve setup, iterations and stress recovery, plus allocation
+from `+RTS -s`. Run it single and alone (no concurrent solves) on:
+
+- the v1 tweezers close case (260k unknowns, 1.2 mm),
+- the v2 spring slice (280k unknowns, 0.5 mm),
+- the 20×4×4 cantilever at 1 mm (small, refinement baseline).
+
+The output is a table in this document. It records the per-iteration cost
+against a streamed-bandwidth estimate (nonzeros × 12 bytes × 3 passes), and
+the setup share. If assembly turns out to be a large share (the `IntSet`
+pattern build and the binary-search scatter are suspects), it goes into step 1.
+
+### Step 1. Cheaper iterations and shared load cases (small to medium)
+
+Engineering that keeps the current method and its results bit-for-bit
+comparable within the tolerance:
+
+1. **Eliminate clamped degrees of freedom** when the matrix is built, by
+   numbering free degrees of freedom only. This removes both `vecMask` passes
+   per apply and the `free` test in every Gauss–Seidel inner loop. Reactions
+   are still recovered from the full element forces at clamped nodes.
+2. **In-place vectors.** Run CG with mutable unboxed arrays (`STUArray` or
+   `Data.Vector.Unboxed.Mutable`) and fused axpy/dot loops. That is five or six
+   allocations fewer per iteration.
+3. **Narrower indices.** Use `Int32` column indices and row pointers when
+   nonzeros < 2³¹. That is about a third less matrix traffic.
+4. **Node ordering.** Number nodes along the part's longest axis first. This
+   keeps the neighbours of a row close in memory, and for slender parts it is
+   close to a bandwidth-reducing order.
+5. **Several load cases in one run.** Let one `.coscad` file declare named
+   cases (for example `case close` then its `load` lines). Voxelize and
+   assemble once, set up the preconditioner once, and solve each right-hand
+   side. The report gains a `cases` array, and each case keeps today's fields.
+   The tweezers needed three processes per design; this makes it one, and
+   avoids three copies of the matrix in memory.
+6. **Pattern build.** Replace the `IntMap IntSet` neighbour union with the
+   grid structure. The 20 nodes of a cell and their neighbours are known from
+   integer keys, so row lengths can be counted and columns filled in two
+   linear passes. Only do this if step 0 shows the build matters.
+
+Gate: every existing fixture (`test/Tier/Stress.hs`, `test/Tier/Bonded.hs`,
+the shelf comparison, `fea-reference.sol`) gives the same results within
+1e-7 relative. The v1 close case, run alone, is at least 2 times faster per
+iteration, with the same iteration count ±1%. A three-case run takes at most the time of one setup plus three solves, with no
+repeated voxelization or assembly.
+
+### Step 2. A scalable preconditioner: smoothed-aggregation AMG (medium to large)
+
+Replace SSOR with an algebraic multigrid V-cycle used as the CG
+preconditioner. The aim is iteration counts that stay roughly flat as the cell
+shrinks or the part gets more slender: tens to low hundreds instead of
+thousands.
+
+**Why algebraic and not geometric multigrid.** The 2026-11-12 proposal and the
+stress-command doc suggested geometric multigrid because the grid is regular.
+The tweezers show why that is risky:
+
+- Coarsening a voxel grid by 2 per level erases thin features. The v2 spring
+  legs are 4 cells wide at 0.5 mm. After two coarsenings they are one cell
+  wide, and after three the legs disconnect or merge across the 3.2 mm gaps.
+  A coarse operator that has lost or fused the spring is a poor
+  preconditioner, and slender parts are exactly where it is needed.
+- Partly filled boundary cells (scaled by solid fraction) and the bonded
+  path's tied nodes have no clean geometric coarse version.
+- The Hex20-to-Hex8 transfer is exact on one grid, but it is only one level.
+
+Smoothed-aggregation AMG (Vaněk, Mandel and Brezina 1996, the method behind
+ML/MueLu and PETSc GAMG for elasticity) works on the assembled matrix alone,
+so the single-part and bonded paths get it at once. It follows the actual
+connectivity, so thin legs aggregate along their length rather than across
+gaps. For elasticity it needs one extra input, the **near-null space**: the
+six rigid-body modes (three translations, three rotations), which come
+directly from node positions.
+
+Design:
+
+- **Strength of connection** on 3×3 nodal blocks: |a_ij| ≥ θ·sqrt(|a_ii||a_jj|)
+  using block Frobenius norms, with θ = 0.02–0.08, to be tuned on the
+  fixtures.
+- **Aggregation**, the standard greedy three passes on the strength graph,
+  grouping nodes.
+- **Tentative prolongator.** Restrict the six rigid-body modes to each
+  aggregate and orthonormalize them with a 6-column QR. The coarse level then
+  has 6 unknowns per aggregate and exactly represents rigid motion.
+- **Smoothed prolongator** P = (I − ω D⁻¹ A) P_tent, with ω = 4/(3 ρ(D⁻¹A))
+  and ρ estimated by a few power or Lanczos steps.
+- **Coarse operators** A_c = Pᵀ A P (sparse triple product). Recurse until the
+  coarse system has about 3,000 unknowns or fewer, then solve it exactly with a
+  dense Cholesky (≤ 3,000² doubles = 72 MB at worst; target smaller).
+- **Smoother.** Chebyshev polynomial smoothing on D⁻¹A, degree 2–3, both pre-
+  and post-smoothing. It is symmetric (so CG stays valid), needs only
+  matrix-vector products, and unlike Gauss–Seidel it **parallelizes**. It also
+  makes step 2b possible.
+- **Fill fractions.** Partly filled cells scale stiffness by their solid
+  fraction, so a cell sampled at 2% makes rows that are nearly singular.
+  Measure the smallest fraction in practice and floor it if it hurts. Any floor
+  is reported in the notes, never applied silently.
+- **Checks are unchanged.** The outer CG keeps the true-residual acceptance,
+  the curvature check and the iteration cap. The cap drops to a few thousand,
+  since needing more than that means the preconditioner failed and should be
+  reported.
+
+Step 2b, **parallel kernels**: with a Chebyshev smoother the whole V-cycle is
+matrix-vector products and vector operations. Split rows into blocks over the
+`-N` capabilities with `forkIO`/`MVar`, or with the `parallel` package's
+strategies over unboxed slices. The memory-bandwidth ceiling means about 3–4
+times on this Mac, not 10.
+
+Expected effect: SA-AMG for 3D linear elasticity with rigid-body modes
+typically converges to 1e-7 in 20–80 iterations. A V-cycle costs about 3–5
+fine-level matrix-vector products. Against today's 4,600–15,800 SSOR
+iterations at about 3 products each, that is roughly 30–100 times fewer
+products. Setup (aggregation and triple products) usually costs about as much
+as 10–30 fine-level products. These are literature expectations, not
+measurements; the gate below is what counts.
+
+Gate:
+
+- The same fixtures and results as step 1, within 1e-7 relative.
+- **Iterations flat under refinement**: on the 20×4×4 cantilever at 4, 2 and
+  1 mm, and on a 100:1 slender strip, iterations grow by at most 1.5 times
+  per halving of the cell (SSOR grows by about 2 times per halving).
+- **Targets, single run, this Mac**:
+  - v1 tweezers close case under 60 s (today 1,224 s with three running at
+    once).
+  - v2 spring slice under 120 s (today 7,532 s).
+  - Three tweezers cases sharing the mesh under 120 s together.
+- Peak memory at most 2 times step 1's on those runs.
+- Nonconvergence, singular supports (too few or collinear clamps) and
+  disconnected bodies are still refused with today's messages.
+
+### Step 3 (optional). A sparse direct solver
+
+A sparse Cholesky factorization solves the tweezers-sized systems in seconds,
+and once a mesh is factorized every extra load case is just two triangular
+solves, which suits the superposition workflow exactly. It also gives the test
+suite an in-process exact reference. The voxel meshes here are slender (close
+to 1D or 2D in shape), and nested-dissection orderings keep the fill modest
+for that shape.
+
+The catch is dependency. The [stress-command doc](2026-10-27-STRESS-COMMAND.md)
+promises "no external solver", and coscad has stayed Haskell-only. The options:
+
+| Option | Dependency | Platforms | Effort |
+|---|---|---|---|
+| Apple Accelerate `SparseFactor` (Cholesky) via FFI | none new on macOS (system framework) | macOS only; Linux would fall back to AMG | small |
+| SuiteSparse CHOLMOD via FFI | SuiteSparse (CHOLMOD core is LGPL) | macOS and Linux | small to medium; packaging cost |
+| Supernodal Cholesky in Haskell, with nested dissection | none | everywhere | large; hard to make fast |
+
+Recommendation: do steps 0–2 first. AMG keeps the Haskell-only promise and
+covers every platform. Add Accelerate only if the owner accepts a macOS-only
+opt-in (`stress solver=direct`), with AMG as the default and the fallback.
+Revisit CHOLMOD only if Linux runs need direct solves.
+
+### What becomes possible afterwards
+
+These are listed so the gates can be judged against real uses; they are not
+part of this proposal:
+
+- Raise the single-part caps: today 60,000 solid cells and 200,000 candidate
+  cells. Replace them with a bound derived from available memory.
+- Raise the assembly path's 1,000-cell experimental budget (item C of that
+  proposal) to whatever the single-part path handles.
+- Mesh-convergence checks become routine: run the tweezers at 1.2 and 0.6 mm
+  and compare.
+- Design loops (sweep a spring parameter, re-solve) become interactive. One
+  case at a time today takes about 20 minutes.
+
+## Order and size
+
+| Step | Work | Size | Depends on |
+|---|---|---|---|
+| 0 | Timings flag, measurements table | about half a day | nothing |
+| 1 | Free-only numbering, in-place CG, Int32, ordering, multi-case runs | 2–3 days | 0 |
+| 2 | SA-AMG + Chebyshev, rigid-body modes, gates | 1–2 weeks | 1 (free numbering, in-place vectors) |
+| 2b | Parallel matrix-vector products and vector operations | 2–3 days | 2 (Chebyshev removes sequential Gauss–Seidel) |
+| 3 | Accelerate direct solver, opt-in | 2–3 days | owner decision |
+
+Multi-case runs (step 1.5) are independent of the solver method and help the
+tweezers workflow immediately, so they can go first.
+
+## Risks
+
+- **Haskell sparse triple products.** The AMG setup (Pᵀ A P) is the part most
+  likely to be slow if written with lists or maps. Use the same two-pass CSR
+  discipline as the matrix-vector product: count, then fill.
+- **Aggregation on stair-stepped one-cell features.** A one-cell-thick
+  appendage aggregates poorly. The existing refusal of bodies disconnected at
+  the cell size already rejects the worst cases; the rest shows up as more
+  iterations, which the gate catches.
+- **Tolerance semantics.** A stronger preconditioner changes which error CG
+  minimizes on the way to 1e-7. The acceptance test is the true residual,
+  which does not change, and step 2's gate compares displacements and strain
+  energy, not just residuals.
+- **Partly filled cells.** Very small fractions can stall any preconditioner.
+  Any floor is made visible in the report.
+
+## Open decisions
+
+1. Is a macOS-only opt-in direct solver (Accelerate) acceptable, or must every
+   solver path stay Haskell-only?
+2. The multi-case syntax in `.coscad` stress blocks (`case NAME` lines, or one
+   file per case with a shared mesh cache).
+3. Whether step 2's targets should be set on the glider wing at 3 mm and 2 mm,
+   as item C of the 2026-11-12 proposal asked, in addition to the tweezers.
+
+## Step 0 results (2026-11-29)
+
+`FEA_TIMINGS=1 coscad stress part.coscad` now prints the wall time of each
+phase to stderr, the matrix size, and the cost of each kernel of one CG
+iteration measured in isolation (best of five). The stamps are in
+`src/Coscad/Stress/Timing.hs`; with the variable unset the report is
+byte-identical to the previous build (checked on the cantilever with `--full`).
+
+**The machine was not quiet.** The three v2 whole-arm solves from the table
+above were still running, and swap was 9.65 GB used of 10.24 GB. So the large
+case could not be measured alone, and the numbers below are upper bounds on
+cost. All runs used `+RTS -N1`.
+
+| Case | Unknowns | Nonzeros (matrix size) | Iterations | Voxelize | Node index | Assemble | Solve | Per iteration |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Cantilever 20×4×4, 1 mm | 5,595 | 750,393 (12 MB) | 198 | 0.003 s | 0.005 s | 0.12 s | 2.7 s | 13.8 ms |
+| Beam 60×8×8, 1 mm | 55,755 | 8,525,673 (137 MB) | 524 | 0.11 s | 0.11 s | 1.6 s | 101 s | 193 ms wall, 98 ms CPU |
+| v2 spring slice, 0.5 mm | 280,635 | 40,965,435 (658 MB) | stopped after the probe | 0.36 s | 0.57 s | 6.5 s | not run | 0.75 s (kernel sum) |
+
+Kernels of one iteration, and a C reference loop (`cc -O2`, same row count,
+row length and index width, banded columns) run at the same time on the same
+machine:
+
+| Case | Matrix-vector product | Gauss-Seidel sweeps | Masks, updates, dots | Product per nonzero | C reference per nonzero |
+|---|---:|---:|---:|---:|---:|
+| Cantilever | 3.5 ms | 5.6 ms | 0.1 ms | 4.7 ns | 0.6 ns |
+| Beam | 54 ms | 68 ms | 3 ms | 6.4 ns | 1.1 ns |
+| Spring slice | 460 ms | 279 ms | 10 ms | 11.2 ns | 7.8 to 17 ns |
+
+What this shows:
+
+1. **Setup is negligible.** Voxelization, node indexing and assembly together
+   are under 2% of the beam run and about 7 s on the spring slice, against a
+   solve of thousands of seconds. Step 1.6 (the pattern build) is not worth
+   doing for speed.
+2. **Allocation and garbage collection are negligible.** The beam run
+   allocated 4.9 GB and spent 0.18 s of 51 s CPU in the collector. In-place
+   vectors (step 1.2) will not move the total much; masks, updates and dot
+   products together are about 2% of an iteration.
+3. **The two matrix kernels are the whole iteration, and they are about six
+   times slower than a plain C loop** when the matrix fits in memory
+   comfortably (4.7 to 6.4 ns per nonzero against 0.6 to 1.1 ns). This is code
+   generation in `csrApply` and `ssor`, not memory bandwidth. The "Why now"
+   estimate of 10 times or more above the bound is about right; the step 1
+   gate of 2 times per iteration is conservative.
+4. **At tweezers size on this machine, memory pressure dominates.** With the
+   658 MB matrix the C loop itself slowed to 7.8 to 17 ns per nonzero, the same
+   as the Haskell kernel. Three or four concurrent solves, each holding a
+   matrix of this size, do not fit in 16 GB alongside everything else, and the
+   recorded 0.26 to 0.48 s per iteration includes that. The v2 spring log shows
+   the same thing: 600 s of system time in a 7,532 s run.
+5. Wall time was about twice CPU time on the beam run (105 s against 51 s),
+   which is the load from the other solves.
+
+Consequences for the steps:
+
+- Step 1 should start with the two kernels (tight loops, no bounds checks, no
+  per-row closure), then narrower indices. Matrix size is a first-order cost
+  here, not a detail: 32-bit indices cut it by a quarter, and anything that
+  avoids three processes each holding the matrix (step 1.5, multi-case runs)
+  removes the memory pressure outright.
+- A matrix-free fine-level operator (one 60×60 element matrix, no stored
+  matrix) would remove the 658 MB altogether. That fits the Chebyshev smoother
+  of step 2 and is worth deciding before step 2 is designed.
+- The measurements owed are the v1 close case and the spring slice run to
+  completion on a quiet machine, to give per-iteration cost without memory
+  pressure and the iteration counts as a baseline for the step 2 gate.
+
