@@ -7,8 +7,8 @@ implemented; see
 [Step 1 results: the two kernels](#step-1-results-the-two-kernels-2026-11-29)
 and
 [Step 1 results: 32-bit indices and load cases](#step-1-results-32-bit-indices-and-load-cases-2026-11-29).
-Free-only numbering (1.1) is implemented and step 2 has a working prototype
-behind `stress solver=amg`; see
+Free-only numbering (1.1) is implemented and step 2 is implemented and the
+default since 2026-11-30 (`stress solver=ssor` selects the old one); see
 [the 2026-11-30 results](#step-1-results-free-only-numbering-11-and-a-step-2-prototype-2026-11-30).
 In-place vectors (1.2), node ordering (1.4) and the pattern build (1.6) are
 not done. Step 3 is not started.
@@ -639,3 +639,95 @@ geometry pass (1,630 passed, 0 failed).
 
 Not done: raising the floor itself (a compensated residual and refinement
 from it), which would make the note rare.
+
+## Multigrid on the real models, a proven bound and a fallback (2026-11-30)
+
+Goal: reach the point where multigrid can replace symmetric Gauss-Seidel as
+the default. It is still selected with `solver=amg`; the default has not
+been changed.
+
+### The two models that motivated the proposal
+
+Copies of `models/long-tweezers/fea.coscad` (three cases) and
+`models/long-tweezers/v2/fea-spring.coscad` with `solver=amg` added, against
+the recorded Gauss-Seidel reports (`fea/cases.json`, `v2/fea/spring.json`).
+One thread, whole command (wall clock).
+
+| model | unknowns | SGS iterations | AMG iterations | SGS run | AMG run |
+|---|---:|---:|---:|---:|---:|
+| tweezers v1, three cases | 259,662 | 4,620 / 4,760 / 4,592 | 46 / 48 / 48 | 1,507 s | 55 s |
+| v2 spring slice | 280,635 | 15,761 | 49 | 7,532 s (solve) | 23 s |
+
+Of the 55 s, setup is 5.9 s (once) and the three solves 12.6 to 14.1 s
+each. Every reported number agrees with the Gauss-Seidel report to a
+relative 2e-7 or better (displacement 3e-9, peak stress 5e-9, safety factors
+1e-8, strain energy 6e-9, reactions 2e-7), which is the solver tolerance.
+One reported location differs: the position of the largest across-layer
+tension in one tweezers case moves by one cell (1.2 mm), between two cells
+whose values agree to 6e-9. A tied maximum can land on either cell.
+
+Peak residency: 1.97 GB for the three cases and 1.73 GB for the spring. The
+single case `close` was 950 MB against 602 MB with Gauss-Seidel; the
+three-case and spring figures were not measured with Gauss-Seidel.
+
+### A proven eigenvalue bound on the fine level
+
+`elementSpectralBound` (`Coscad.Stress.Hex20`) gives an upper bound on the
+spectrum of D^-1 A for any matrix assembled from the one voxel element: for
+every x, x'Ax is the sum of the element energies, each at most mu times
+xe'De xe, and those sum to mu x'Dx, where mu is the largest eigenvalue of
+De^-1 Ke of the single element. Partial fill scales Ke and De alike, and
+clamping only removes entries, so the bound survives both. mu is estimated
+by power iteration on the 60x60 matrix and then proved: a candidate c is
+accepted only if c I minus the scaled element matrix has a Cholesky factor.
+It depends on Poisson's ratio alone (6.44 at 0.3, 7.79 for PLA at 0.36; the true
+spectrum of the assembled matrices measured so far tops out near 5.4).
+
+The fine level's Chebyshev smoother and prolongator damping use this bound
+instead of the power-iteration estimate. It is looser than the estimate, so
+the counts rise by about a tenth (cantilever 25 to 28 and 29 to 32, beam 33
+to 37, strip 42 to 47, tweezers close 43 to 46; the spring went 52 to 49),
+and setup is about a fifth cheaper because the fine-level power iteration is
+gone. The coarse levels have no element structure and keep the estimate
+(40 iterations plus a fifth).
+
+### Fallback
+
+If the hierarchy cannot be built, or the conjugate gradient loop finds the
+cycle is not positive definite, that solve is done with symmetric
+Gauss-Seidel instead, and the report says so (`Multigrid was given up (...);
+solved with symmetric Gauss-Seidel instead`). Other failures (the iteration
+limit, a stall above the accepted residual) belong to the system and are
+reported as they are, not retried. The report's `result` object now has
+`preconditioner` (`multigrid` or `gauss-seidel`), naming the one that
+produced the answer.
+
+The fallback was exercised once by hand (the fine bound cut to a fifth: the
+cycle goes indefinite, the cantilever is solved in 198 Gauss-Seidel
+iterations and carries the note). There is no automated test of it, because
+nothing in the tests can make the hierarchy fail.
+
+### What replacing the default would change
+
+- Reports change within the solver tolerance (about 1e-8 relative), and a
+  tied maximum can be reported at a different cell. Recorded reports and
+  anything that compares them exactly would need regenerating.
+- Memory roughly 1.6 times for one case.
+- Small parts (under 1,500 unknowns) are solved directly by the coarse
+  factor in one iteration.
+- Not covered by this evidence: parts with disconnected or barely connected
+  regions, partial-fill cells, and anything larger than 735,075 unknowns.
+  The bonded assembly path is separate and stays on Gauss-Seidel.
+
+Tests: all tiers except geometry pass (1,632 passed, 0 failed), including a
+test of the element bound.
+
+### Multigrid is the default (2026-11-30)
+
+Owner decision: `coscad stress` on a part now uses the multigrid
+preconditioner unless the model says `solver=ssor`. The note about an
+experimental solver is gone; the report's `preconditioner` field names what
+solved it, and the fallback note still appears when multigrid was given up.
+The recorded reports under `models/` were made with Gauss-Seidel and have
+not been regenerated.
+

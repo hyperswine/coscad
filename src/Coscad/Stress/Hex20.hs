@@ -9,7 +9,7 @@
 -- all-even keys are vertices, one odd coordinate an edge.
 module Coscad.Stress.Hex20
   ( Key, Hex20Problem (..), Hex20Result (..), CellStress (..)
-  , Preconditioner (..), solveHex20, solveHex20Cases, solveHex20With, stalledTolerance, elementStiffness, cellNodes, faceNodes, nodePosition, allNodes
+  , Preconditioner (..), solveHex20, solveHex20Cases, solveHex20With, stalledTolerance, elementStiffness, elementSpectralBound, cellNodes, faceNodes, nodePosition, allNodes
   , assembleElements, elementForces, recoverCellStress
   , naturalOf, shapeGradients, vonMises
   ) where
@@ -69,6 +69,7 @@ data Hex20Result = Hex20Result
   , hrEnergy :: Double
   , hrIterations :: Int
   , hrResidual :: Double        -- ^ true relative residual reached; above the tolerance only for a stalled solve
+  , hrFallback :: Maybe String  -- ^ why multigrid was given up for this solve, when symmetric Gauss-Seidel solved it instead
   , hrDofs :: Int
   }
 
@@ -127,6 +128,44 @@ gaussPoints = [ ((x,y,z), wx*wy*wz) | (x,wx) <- g, (y,wy) <- g, (z,wz) <- g ]
   where q = sqrt 0.6
         g = [(-q, 5/9), (0, 8/9), (q, 5/9)]
 
+-- | A proven upper bound on the largest eigenvalue of D^-1 K for any matrix K
+-- assembled from copies of this element (scaled by any positive factors,
+-- with any rows and columns removed for clamped nodes), D being the diagonal
+-- of K. For every vector, x'Kx is the sum over elements of xe'Ke xe, which is
+-- at most mu times the sum of xe'De xe = mu x'Dx, where mu is the largest
+-- eigenvalue of De^-1 Ke for the one element. mu is estimated by power
+-- iteration and then proved: a candidate c is accepted only when c I minus
+-- the scaled element matrix has a Cholesky factor, so the bound does not
+-- rest on the estimate.
+elementSpectralBound :: UArray Int Double -> Either String Double
+elementSpectralBound ke
+  | not (all (\i -> finite (d i) && d i > 0) [0 .. n-1]) = Left "FEA: element stiffness has a nonpositive diagonal"
+  | otherwise = case filter proved candidates of
+      c : _ -> Right c
+      [] -> Left "FEA: no spectral bound could be proved for the element stiffness"
+  where
+    n = 60 :: Int
+    d i = ke ! (i*n + i)
+    scaled = [ [ ke ! (i*n + j) / sqrt (d i * d j) | j <- [0 .. n-1] ] | i <- [0 .. n-1] ]
+    apply v = [ sum (zipWith (*) row v) | row <- scaled ]
+    norm v = sqrt (sum (map (\x -> x*x) v))
+    power :: Int -> [Double] -> Double -> Double
+    power 0 _ l = l
+    power k v _ = let w = apply v; l = norm w in if l > 0 then power (k-1) (map (/ l) w) l else 0
+    estimate = power 200 [ 1 + 0.3 * sin (fromIntegral i) | i <- [0 .. n-1] ] 0
+    candidates = takeWhile (\c -> finite c && c < 1e6) (iterate (* 1.1) (1.02 * max estimate 1))
+    proved c = positiveDefinite [ [ (if i == j then c else 0) - x | (j, x) <- zip [0 :: Int ..] row ] | (i, row) <- zip [0 :: Int ..] scaled ]
+    -- row-by-row Cholesky; every pivot must be clearly positive
+    positiveDefinite rows = go [] rows
+      where
+        go _ [] = True
+        go done (row : rest) =
+          let i = length done
+              entries = foldl' (\acc (j, lj) -> acc ++ [ (row !! j - sum (zipWith (*) acc lj)) / (lj !! j) ]) [] (zip [0 ..] done)
+              pivot = row !! i - sum (map (\x -> x*x) entries)
+          in finite pivot && pivot > 1e-9 * c0 && go (done ++ [entries ++ [sqrt pivot]]) rest
+        c0 = maximum (map (maximum . map abs) rows)
+
 -- | The 60x60 element stiffness for edge h, row-major, indexed [(3a+i)*60 + 3b+j].
 elementStiffness :: Double -> Double -> Double -> UArray Int Double
 elementStiffness e nu h = accumArray (+) 0 (0, 3599)
@@ -159,7 +198,8 @@ solveHex20Cases :: Hex20Problem -> [Map.Map Key V3] -> Either String [Hex20Resul
 solveHex20Cases = solveHex20With SymmetricGaussSeidel
 
 -- | What preconditions the conjugate-gradient solve. Symmetric Gauss-Seidel
--- is the default; multigrid is experimental (`stress solver=amg`).
+-- is this function's choice in `solveHex20Cases`; part analysis asks for
+-- multigrid unless the model says `stress solver=ssor`.
 data Preconditioner = SymmetricGaussSeidel | Multigrid deriving (Eq, Show)
 
 solveHex20With :: Preconditioner -> Hex20Problem -> [Map.Map Key V3] -> Either String [Hex20Result]
@@ -204,7 +244,9 @@ solveHex20With preconditioner problem caseLoads = do
       matrix = assembleElements nodeCount [(gs, fillOf c, ke) | (c, gs) <- cellGlobals]
       freeMatrix = csrLeading nf matrix
       rhsOf loads = vecFromList (concat [ maybe [0,0,0] (\(x,y,z) -> [x,y,z]) (Map.lookup key loads) | key <- numbered ])
-      hierarchy = buildHierarchy defaultMultigrid freeMatrix (rigidBodyModes (vecTake nf positions))
+      hierarchy = do
+        bound <- elementSpectralBound ke
+        buildHierarchy defaultMultigrid { moFineBound = Just bound } freeMatrix (rigidBodyModes (vecTake nf positions))
       solverFor precondition = pcgRun (hpIterations problem) (hpTolerance problem) (max (hpTolerance problem) stalledTolerance) nf (matApply freeMatrix) precondition
       describeLevel info = show (liUnknowns info) ++ " unknowns " ++ show (liNonzeros info) ++ " nonzeros " ++ show (liAggregates info) ++ " aggregates"
       clampedIdx = [ index Map.! key | key <- Set.toList clamped ]
@@ -217,7 +259,7 @@ solveHex20With preconditioner problem caseLoads = do
           unsafePerformIO (pcgKernelProbe freeMatrix (vecTake nf (rhsOf loads)) >>= \rows -> return
             (foldr (\(name, t) rest -> stampNote ("kernel " ++ name ++ " " ++ showFFloat (Just 4) t "" ++ " s") rest) () rows))
         _ -> ()
-      solveCase solver loads = do
+      solveCase solver fallback loads = do
         let rhs = rhsOf loads
         (u, iterations, residual) <-
           stage "load-vector" (vecSize rhs) $
@@ -233,17 +275,26 @@ solveHex20With preconditioner problem caseLoads = do
             cellResults = map cellResult cellGlobals
             nodes = [ (key, pos n, disp n) | key <- nodeList, let n = index Map.! key ]
         unless (stamp "recover" (all finite (elems u) && all finite (concat [ csCentre s | (_,_,s) <- cellResults ]))) (Left "FEA: nonfinite result")
-        return (Hex20Result nodes cellResults reaction moment energy iterations residual nd)
+        return (Hex20Result nodes cellResults reaction moment energy iterations residual fallback nd)
   stage "node-index" nodeCount $ stage "assemble" (csrN matrix + matRows freeMatrix) $ stampNote facts $
     kernels `seq` stage "probe" () $ do
-      solver <- case preconditioner of
-        SymmetricGaussSeidel -> Right (solverFor (ssorPreconditioner freeMatrix))
-        Multigrid -> do
-          h' <- hierarchy
-          let levels = hierarchyInfo h'
-              noted = foldr (\(n, info) rest -> stampNote ("multigrid level " ++ show n ++ ": " ++ describeLevel info) rest) () (zip [0 :: Int ..] levels)
-          stage "multigrid-setup" (length levels) $ noted `seq` Right (solverFor (vcycle h'))
-      mapM (solveCase solver) caseLoads
+      -- Multigrid that cannot be set up, or whose cycle turns out not to be
+      -- positive definite, is given up for symmetric Gauss-Seidel, and the
+      -- result says why. Other failures (the iteration limit, a stall above
+      -- the accepted residual) are the system's and are reported as they are.
+      let plain = solverFor (ssorPreconditioner freeMatrix)
+      case preconditioner of
+        SymmetricGaussSeidel -> mapM (solveCase plain Nothing) caseLoads
+        Multigrid -> case hierarchy of
+          Left why -> stampNote ("multigrid given up: " ++ why) (mapM (solveCase plain (Just why)) caseLoads)
+          Right h' ->
+            let levels = hierarchyInfo h'
+                noted = foldr (\(n, info) rest -> stampNote ("multigrid level " ++ show n ++ ": " ++ describeLevel info) rest) () (zip [0 :: Int ..] levels)
+                cycled = solverFor (vcycle h')
+                attempt loads = case solveCase cycled Nothing loads of
+                  Left why | why == curvatureLost -> stampNote ("multigrid given up: " ++ why) (solveCase plain (Just why) loads)
+                  other -> other
+            in stage "multigrid-setup" (length levels) $ noted `seq` mapM attempt caseLoads
 
 -- | Assemble checked 20-node elements into one matrix. Each tuple carries
 -- global node indices, occupancy and a cached 60x60 stiffness matrix. Callers

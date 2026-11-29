@@ -29,7 +29,7 @@ data StressSetup = StressSetup
   { suMaterial :: Material
   , suSafety :: Double
   , suCell :: Maybe Double
-  , suSolver :: Preconditioner   -- ^ `solver=amg` selects the experimental multigrid preconditioner
+  , suSolver :: Preconditioner   -- ^ multigrid unless the model says `solver=ssor`
   } deriving (Eq, Show)
 
 data RegionReport = RegionReport
@@ -73,7 +73,7 @@ setupFrom a = do
       Just v | finite v && v > 0 -> Right (Just v)
       _ -> Left ("stress: cell= must be a positive size in mm, got '" ++ raw ++ "'")
   solver <- case latest "solver" of
-    Nothing -> Right SymmetricGaussSeidel
+    Nothing -> Right Multigrid
     Just "ssor" -> Right SymmetricGaussSeidel
     Just "amg" -> Right Multigrid
     Just raw -> Left ("stress: solver= must be ssor or amg, got '" ++ raw ++ "'")
@@ -228,7 +228,7 @@ caseReport setup grid h meshVol ratio supports clamped loadSel result =
            ++ [ show (round (100 * absorbed) :: Int) ++ "% of the load weight sits on clamped nodes and goes straight into the support" | absorbed > 0.02 ]
            ++ [ "Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled" ]
            ++ [ "Across-layer strength assumes layers stacked along the part's z axis" | matPrinted material ]
-           ++ [ "Solved with the experimental multigrid preconditioner (solver=amg)" | suSolver setup == Multigrid ]
+           ++ [ "Multigrid was given up (" ++ why ++ "); solved with symmetric Gauss-Seidel instead" | Just why <- [hrFallback result] ]
            ++ [ "The solve stalled at relative residual " ++ showEFloat (Just 1) (hrResidual result) "" ++ ", above the usual " ++ showEFloat (Just 0) solveTolerance ""
                 ++ ": the part is too slender for double precision to do better at this cell. The result is accepted (limit " ++ showEFloat (Just 0) stalledTolerance "" ++ ") and good to several digits"
               | hrResidual result > solveTolerance ]
@@ -260,7 +260,8 @@ reportJson full source backend r = JObject $
       , ("max_cell_centre_von_mises_mpa", JNumber (srCentreVonMises r))
       , ("max_across_layer_tension_mpa", JNumber (fst (srAcrossLayers r))), ("max_across_layer_tension_at_mm", v3 (snd (srAcrossLayers r)))
       , ("support_reaction_n", v3 (hrReaction res)), ("support_moment_n_mm", v3 (hrMoment res)), ("strain_energy_n_mm", JNumber (hrEnergy res))
-      , ("iterations", JNumber (fromIntegral (hrIterations res))), ("free_residual_relative", JNumber (hrResidual res)) ])
+      , ("iterations", JNumber (fromIntegral (hrIterations res))), ("free_residual_relative", JNumber (hrResidual res))
+      , ("preconditioner", JString (if suSolver (srSetup r) == Multigrid && hrFallback res == Nothing then "multigrid" else "gauss-seidel")) ])
   , ("safety", JObject [ ("requested", JNumber (suSafety (srSetup r))), ("in_plane", JNumber (srSafetyInPlane r)), ("across_layers", JNumber (srSafetyAcross r))
                        , ("pass", JBool (passes r)) ])
   , ("notes", JArray (map JString (srNotes r)))

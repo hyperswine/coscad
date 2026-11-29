@@ -8,7 +8,7 @@ module Coscad.Stress.Sparse
   , csrFromRows, csrApply, csrDiagonal, csrNonzeros
   , pcgSolve, pcgKernelProbe
   , Mat (..), csrLeading, matApply, matDiagonal, matNonzeros, vecTake, vecPad
-  , ssorPreconditioner, pcgRun
+  , ssorPreconditioner, pcgRun, curvatureLost
   ) where
 
 import Control.Monad (forM_, when)
@@ -150,6 +150,11 @@ pcgSolve limit tol matrix free = diag `seq` diagIndex `seq` solve
     diagIndex = csrDiagonalIndex matrix
     solve rhs = pcgRun limit tol tol n apply precondition (vecMask free rhs)
 
+-- | The failure of a conjugate gradient step: the operator or, more often,
+-- the preconditioner is not positive definite on the vectors met.
+curvatureLost :: String
+curvatureLost = "FEA: solver lost positive curvature or numeric range (singular or badly scaled system)"
+
 -- | Preconditioned conjugate gradients on n unknowns from a zero start, given
 -- the operator and the preconditioner as functions. The result is accepted
 -- only after the true residual has been recomputed. When the recurrence
@@ -185,7 +190,7 @@ pcgRun limit tol stalledTol n apply precondition b
              else let r' = vecLin 1 b (-1) (apply x); z' = precondition r' in loop (it+1) best' bestX' stalls' x r' z' z' (vecDot r' z')
       | it >= limit = exhausted
       | not (finite curvature) || curvature <= 0 || not (finite rz) || rz <= 0 =
-          Left "FEA: solver lost positive curvature or numeric range (singular or badly scaled system)"
+          Left curvatureLost
       | otherwise =
           let alpha = rz / curvature
               x' = vecLin 1 x alpha p

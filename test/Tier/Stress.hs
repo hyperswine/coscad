@@ -57,8 +57,9 @@ stressTier t = do
     Left err -> failT t "a definition named case still parses" err
     Right (_, _, a, _) -> assertT t "no case from a definition" (a == emptyAnalysis) (show a)
   expectErr t "unknown material" (setupFrom emptyAnalysis { aSettings = [("material","unobtainium")] }) ["unknown material"] []
+  assertT t "solver=ssor selects symmetric Gauss-Seidel" (fmap suSolver (setupFrom emptyAnalysis { aSettings = [("solver","ssor")] }) == Right SymmetricGaussSeidel) ""
   assertT t "solver=amg selects multigrid" (fmap suSolver (setupFrom emptyAnalysis { aSettings = [("solver","amg")] }) == Right Multigrid) ""
-  assertT t "the default solver is symmetric Gauss-Seidel" (fmap suSolver (setupFrom emptyAnalysis) == Right SymmetricGaussSeidel) ""
+  assertT t "the default solver is multigrid" (fmap suSolver (setupFrom emptyAnalysis) == Right Multigrid) ""
   expectErr t "unknown solver" (setupFrom emptyAnalysis { aSettings = [("solver","magic")] }) ["solver= must be ssor or amg"] []
   expectErr t "safety range" (setupFrom emptyAnalysis { aSettings = [("safety","0.5")] }) ["safety="] []
   assertT t "material table names are unique" (length (Set.toList (Set.fromList (map matName materialTable))) == length materialTable) ""
@@ -135,6 +136,14 @@ stressTier t = do
   case run 1e-9 of
     Left err -> failT t "a stalled solve is accepted under the looser limit" err
     Right (_, _, rel) -> assertT t "accepted stall is above the tolerance and under the limit" (rel > 1e-19 && rel <= 1e-9) (show rel)
+  -- the proven bound on the spectrum of D^-1 K: above the largest eigenvalue
+  -- of the element's own D^-1 K (6.3099 at nu 0.3, by power iteration) and
+  -- not far above it, whatever the stiffness and edge
+  case (elementSpectralBound ke, elementSpectralBound (elementStiffness 3500 0.3 0.4)) of
+    (Right bound, Right other) -> do
+      assertT t "element spectral bound is above the eigenvalue" (bound > 6.3099 && bound < 6.3099 * 1.15) (show bound)
+      assertT t "element spectral bound does not depend on stiffness or edge" (abs (bound - other) < 1e-9 * bound) (show (bound, other))
+    (a, b) -> failT t "element spectral bound" (show (a, b))
   -- the multigrid preconditioner against symmetric Gauss-Seidel, on a mesh
   -- large enough (5,595 unknowns) to need a coarse level
   case voxelize 1 beam of

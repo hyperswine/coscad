@@ -6,7 +6,7 @@
 
 ## Unreleased
 
-- Accept the experimental `solver=ssor|amg` setting on a `stress` line.
+- Accept the `solver=ssor|amg` setting on a `stress` line.
 - Recognise `case NAME` load-case lines for `coscad stress` (parsing,
   completion, hover).
 - Fix oversized inline SVGs by sizing the image itself to the editor font instead

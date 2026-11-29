@@ -18,7 +18,8 @@
 -- coarse correction, so the cycle is symmetric positive definite and needs
 -- only matrix-vector products.
 --
--- Experimental: selected with `stress solver=amg`.
+-- The default for part analysis; `stress solver=ssor` selects symmetric
+-- Gauss-Seidel instead.
 module Coscad.Stress.Multigrid
   ( MultigridOptions (..), defaultMultigrid, Hierarchy, LevelInfo (..)
   , buildHierarchy, hierarchyInfo, vcycle, rigidBodyModes
@@ -40,10 +41,11 @@ data MultigridOptions = MultigridOptions
   , moEigRatio :: Double    -- ^ the smoother damps eigenvalues from max/ratio to max
   , moCoarseMax :: Int      -- ^ solve directly once a level has at most this many unknowns
   , moMaxLevels :: Int
+  , moFineBound :: Maybe Double  -- ^ a proven upper bound on the spectrum of D^-1 A on the finest level, when the caller has one
   }
 
 defaultMultigrid :: MultigridOptions
-defaultMultigrid = MultigridOptions 0.02 3 20 1500 8
+defaultMultigrid = MultigridOptions 0.02 3 20 1500 8 Nothing
 
 -- | One level: its operator, the inverse diagonal (zero where the diagonal is
 -- zero, which marks an unused coarse unknown), the Chebyshev interval, and the
@@ -466,7 +468,11 @@ buildHierarchy options fine fineModes = go (1 :: Int) 3 fine fineModes [] []
       where
         n = matRows a
         diagInv = inverseDiagonal a
-        lambda = 1.2 * spectralRadius a diagInv
+        -- the finest level uses the caller's proven bound when there is one;
+        -- coarser levels have only the estimate and its margin
+        lambda = case moFineBound options of
+          Just bound | level == 1 -> bound
+          _ -> 1.2 * spectralRadius a diagInv
         (ptr, adj) = strongGraph (moTheta options) bs a
         (agg, aggregates) = aggregate (n `div` bs) ptr adj
         finish stalled = do
