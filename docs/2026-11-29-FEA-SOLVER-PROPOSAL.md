@@ -1,10 +1,10 @@
 # A faster solver for `coscad stress`
 
-Status: proposal, 2026-11-29. Step 0 (timings) is implemented and partly
-measured; see [Step 0 results](#step-0-results-2026-11-29). Nothing else is implemented. It expands item C
-("Size and speed") of the [FEA enhancement proposal](2026-11-12-FEA-ENHANCEMENT-PROPOSAL.md),
-using measurements from the long-tweezers runs. Those are the first real parts
-that made the solver, not voxelization or geometry, the bottleneck.
+Status: proposal, 2026-11-29. Step 0 (timings) is implemented and measured;
+see [Step 0 results](#step-0-results-2026-11-29). Of step 1, only the two
+matrix kernels are rewritten; see
+[Step 1 results: the two kernels](#step-1-results-the-two-kernels-2026-11-29).
+Nothing else is implemented.
 
 ## Why now
 
@@ -353,3 +353,62 @@ Consequences for the steps:
   completion on a quiet machine, to give per-iteration cost without memory
   pressure and the iteration counts as a baseline for the step 2 gate.
 
+## Step 1 results: the two kernels (2026-11-29)
+
+`csrApply` and the symmetric Gauss-Seidel sweeps in
+`src/Coscad/Stress/Sparse.hs` are rewritten. Nothing else of step 1 is done.
+
+- The arrays are forced before the loops and the loops are plain recursion
+  with unchecked reads and writes. Before, every inner-loop step reloaded the
+  array headers.
+- The sweeps use a diagonal index (the position of the diagonal in each row,
+  built once per solve), so each sweep reads one contiguous part of the row
+  and has no `j < i` or `j > i` test. This relies on ascending columns within
+  a row; building the index checks that and stops with an internal error
+  otherwise.
+- The order of the arithmetic is unchanged, so results are bit-for-bit the
+  same, not only within tolerance.
+
+Measured with nothing else running, `+RTS -N1`, old binary against new:
+
+| Case | Unknowns | Iterations | Solve before | Solve after | Per iteration before | Per iteration after | Faster |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Cantilever 20×4×4, 1 mm | 5,595 | 198 | 0.84 s | 0.34 s | 4.2 ms | 1.7 ms | 2.5× |
+| Beam 60×8×8, 1 mm | 55,755 | 524 | 27.6 s | 12.9 s | 53 ms | 25 ms | 2.1× |
+| v1 tweezers close, 1.2 mm | 259,662 | 4,620 | 1,183 s | 501 s | 0.256 s | 0.109 s | 2.4× |
+
+Kernels on the v1 close case (38,309,940 nonzeros, 615 MB matrix):
+
+| Kernel | Before | After | After, per nonzero |
+|---|---:|---:|---:|
+| Matrix-vector product | 127 ms | 31 ms | 0.81 ns |
+| Gauss-Seidel sweeps | 96 ms | 70 ms | 1.84 ns |
+| Masks, updates, dot products | 5 ms | 5 ms | |
+
+Checks: the full report (`--full`, without `artifacts`) is identical between
+the old and new binaries on all three cases, iteration counts included. The
+experiments, mass, analysis, instances, stress and bonded test tiers pass
+(508 passed, 0 failed, `COSCAD_RENDER=0`); the core and geometry tiers were
+not run. The step 1 gate for the v1 close case (2 times faster per iteration,
+same iteration count) is met.
+
+What this changes in the step 0 conclusions:
+
+1. **Conclusion 4 of step 0 was too strong for the v1 runs.** Run alone, the
+   old binary takes 0.256 s per iteration on v1 close, the same as the 0.26 s
+   recorded while three solves ran together. Memory pressure did not inflate
+   the v1 numbers. It may still explain the v2 runs (0.48 s per iteration,
+   600 s of system time); that is not re-measured.
+2. **The product is now at the C reference** (0.8 ns per nonzero). Further
+   gains there need less matrix traffic (32-bit indices) or no stored matrix.
+3. **The sweeps are now two thirds of an iteration** and gained only 1.4
+   times. Each sweep reads half of every row and skips the other half, and the
+   backward sweep walks the rows in reverse, so the reads are not one
+   sequential stream. A standalone test without the `free` test in the inner
+   loop was only 10 to 25% faster, so step 1.1 alone will not fix it. Step 2's
+   Chebyshev smoother replaces the sweeps with products, which run at the
+   faster rate and can be threaded.
+4. The quiet baseline for the step 2 gate is the table above: 4,620
+   iterations and 501 s for v1 close.
+
+Still owed: the v2 spring slice run to completion alone.

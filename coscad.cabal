@@ -106,6 +106,7 @@ library
       Coscad.Stress.Experiment
       Coscad.Stress.Tetra
       Coscad.Stress.Sparse
+      Coscad.Stress.Timing
       Coscad.Stress.Voxel
       Coscad.Stress.Hex20
       Coscad.Stress.Material

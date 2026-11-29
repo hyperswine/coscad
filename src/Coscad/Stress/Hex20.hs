@@ -25,6 +25,9 @@ import qualified Data.Set as Set
 import Data.List (foldl')
 import Coscad.Linalg (V3, vadd, cross, vlen, vsub)
 import Coscad.Stress.Sparse
+import Coscad.Stress.Timing (stamp, stampNote, timingsEnabled)
+import Numeric (showFFloat)
+import System.IO.Unsafe (unsafePerformIO)
 import Coscad.Stress.Voxel
 import Coscad.Validate (finite)
 
@@ -168,8 +171,20 @@ solveHex20 problem = do
       matrix = assembleElements nodeCount [(gs, fillOf c, ke) | (c, gs) <- cellGlobals]
       freeMask = listArray (0, nd-1) [ not (Set.member key clamped) | key <- nodeList, _ <- [0::Int,1,2] ] :: UArray Int Bool
       rhs = vecFromList (concat [ maybe [0,0,0] (\(x,y,z) -> [x,y,z]) (Map.lookup key loads) | key <- nodeList ])
-  (u, iterations, residual) <- pcgSolve (hpIterations problem) (hpTolerance problem) matrix freeMask rhs
-  let ku = csrApply matrix u
+  -- Timing stamps (FEA_TIMINGS) force each phase in order; see Coscad.Stress.Timing.
+  let stage label x rest = stamp label x `seq` rest
+      facts = "unknowns " ++ show nd ++ ", nonzeros " ++ show (csrNonzeros matrix)
+        ++ ", matrix bytes " ++ show (16 * csrNonzeros matrix + 8 * nd)
+      kernels = if timingsEnabled
+        then unsafePerformIO (pcgKernelProbe matrix freeMask rhs >>= \rows -> return
+               (foldr (\(name, t) rest -> stampNote ("kernel " ++ name ++ " " ++ showFFloat (Just 4) t "" ++ " s") rest) () rows))
+        else ()
+  (u, iterations, residual) <-
+    stage "node-index" nodeCount $ stage "assemble" (csrN matrix) $ stampNote facts $
+    stage "load-vector" (vecSize rhs + (if freeMask ! 0 then 1 else 0)) $ kernels `seq` stage "probe" () $
+    stamp "solve" (either Left (\r@(x, _, _) -> vecAt x 0 `seq` Right r)
+                    (pcgSolve (hpIterations problem) (hpTolerance problem) matrix freeMask rhs))
+  let ku = stampNote ("iterations " ++ show iterations) (csrApply matrix u)
       reactionOf n = (ku!(3*n) - rhs!(3*n), ku!(3*n+1) - rhs!(3*n+1), ku!(3*n+2) - rhs!(3*n+2))
       clampedIdx = [ index Map.! key | key <- Set.toList clamped ]
       reaction = foldl' vadd (0,0,0) (map reactionOf clampedIdx)
@@ -179,7 +194,7 @@ solveHex20 problem = do
       cellResult (c, gs) = (c, cellCentre g c, recoverCellStress e nu h (map disp gs))
       cellResults = map cellResult cellGlobals
       nodes = [ (key, pos n, disp n) | (key, n) <- zip nodeList [0..] ]
-  unless (all finite (elems u) && all finite (concat [ csCentre s | (_,_,s) <- cellResults ])) (Left "FEA: nonfinite result")
+  unless (stamp "recover" (all finite (elems u) && all finite (concat [ csCentre s | (_,_,s) <- cellResults ]))) (Left "FEA: nonfinite result")
   return (Hex20Result nodes cellResults reaction moment energy iterations residual nd)
 
 -- | Assemble checked 20-node elements into one matrix. Each tuple carries

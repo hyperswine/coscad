@@ -6,17 +6,21 @@ module Coscad.Stress.Sparse
   ( Vec, CSR (..)
   , vecFromList, vecToList, vecSize, vecAt, vecDot, vecNorm, vecLin, vecZero, vecMask
   , csrFromRows, csrApply, csrDiagonal, csrNonzeros
-  , pcgSolve
+  , pcgSolve, pcgKernelProbe
   ) where
 
 import Control.Monad (forM_, when)
-import Data.Array.ST (newArray, readArray, writeArray, runSTUArray)
+import Data.Array.ST (newArray, writeArray, runSTUArray)
 import Data.Array.Unboxed (UArray, (!), bounds, elems, listArray)
-import Data.Array.Base (unsafeAt)
+import Data.Array.Base (unsafeAt, unsafeRead, unsafeWrite)
 import Coscad.Validate (finite)
+import Coscad.Stress.Timing (timeAction)
 
 type Vec = UArray Int Double
 
+-- | Compressed sparse rows. Within each row the columns are strictly
+-- ascending; both builders (`csrFromRows` and the element assembly) keep
+-- that, and the preconditioner checks it once per solve.
 data CSR = CSR { csrN :: !Int, csrPtr :: !(UArray Int Int), csrCol :: !(UArray Int Int), csrVal :: !(UArray Int Double) }
 
 vecFromList :: [Double] -> Vec
@@ -81,14 +85,37 @@ csrFromRows n rows = CSR n ptr col val
 csrNonzeros :: CSR -> Int
 csrNonzeros m = csrPtr m ! csrN m
 
+-- | Matrix-vector product. The arrays are forced before the loops and the
+-- loops are plain recursion, so the inner loop is three loads, a multiply and
+-- an add; each row is summed left to right.
 csrApply :: CSR -> Vec -> Vec
-csrApply (CSR n ptr col val) x = runSTUArray $ do
+csrApply (CSR n !ptr !col !val) !x = runSTUArray $ do
   out <- newArray (0, n-1) 0
-  forM_ [0 .. n-1] $ \i -> do
-    let end = unsafeAt ptr (i+1)
-        go !k !acc | k >= end = acc
-                   | otherwise = go (k+1) (acc + unsafeAt val k * unsafeAt x (unsafeAt col k))
-    writeArray out i (go (unsafeAt ptr i) 0)
+  let dotRow !k !end !acc
+        | k >= end = acc
+        | otherwise = dotRow (k+1) end (acc + unsafeAt val k * unsafeAt x (unsafeAt col k))
+      rows !i !start
+        | i >= n = return ()
+        | otherwise = do
+            let end = unsafeAt ptr (i+1)
+            unsafeWrite out i (dotRow start end (0 :: Double))
+            rows (i+1) end
+  when (n > 0) (rows (0 :: Int) (unsafeAt ptr 0))
+  return out
+
+-- | For each row, the position of its first entry at or right of the
+-- diagonal (the row's end when there is none). Entries before it are the
+-- strict lower triangle. Unsorted columns are an internal error.
+csrDiagonalIndex :: CSR -> UArray Int Int
+csrDiagonalIndex (CSR n !ptr !col _) = runSTUArray $ do
+  out <- newArray (0, max 0 n - 1) 0
+  let scan !i !k !end !previous !found
+        | k >= end = return (if found < 0 then end else found)
+        | otherwise =
+            let j = unsafeAt col k
+            in if j <= previous then error "FEA: internal CSR columns not ascending"
+               else scan i (k+1) end j (if found < 0 && j >= i then k else found)
+  forM_ [0 .. n-1] $ \i -> scan i (unsafeAt ptr i) (unsafeAt ptr (i+1)) (-1) (-1) >>= unsafeWrite out i
   return out
 
 csrDiagonal :: CSR -> Vec
@@ -114,7 +141,8 @@ pcgSolve limit tol matrix free rhs
     apply v = vecMask free (csrApply matrix (vecMask free v))
     diag = csrDiagonal matrix
     precondition :: Vec -> Vec
-    precondition v = ssor matrix free diag v
+    precondition v = ssor matrix diagIndex free diag v
+    diagIndex = csrDiagonalIndex matrix
     b = vecMask free rhs
     normB = vecNorm b
     x0 = vecZero n
@@ -149,33 +177,74 @@ pcgSolve limit tol matrix free rhs
 -- forward substitution with the lower triangle, a diagonal scaling and a
 -- backward substitution with the upper triangle. Constrained rows act as the
 -- identity, so the preconditioner stays symmetric positive definite on the
--- free subspace.
-ssor :: CSR -> UArray Int Bool -> Vec -> Vec -> Vec
-ssor (CSR n ptr col val) free diag r = runSTUArray $ do
+-- free subspace. The columns of a row are ascending, so each sweep reads one
+-- contiguous part of the row, found from the diagonal index; the terms are
+-- taken in column order.
+ssor :: CSR -> UArray Int Int -> UArray Int Bool -> Vec -> Vec -> Vec
+ssor (CSR n !ptr !col !val) !diagIndex !free !diag !r = runSTUArray $ do
   z <- newArray (0, n-1) 0
-  -- forward: y_i = (r_i - sum_{j<i} a_ij y_j) / a_ii
-  forM_ [0 .. n-1] $ \i -> when (unsafeAt free i) $ do
-    let end = unsafeAt ptr (i+1)
-        go !k !acc | k >= end = return acc
-                   | otherwise = do
-                       let j = unsafeAt col k
-                       if j < i && unsafeAt free j then do yj <- readArray z j; go (k+1) (acc - unsafeAt val k * yj)
-                       else go (k+1) acc
-    acc <- go (unsafeAt ptr i) (unsafeAt r i)
-    writeArray z i (acc / unsafeAt diag i)
-  -- scale: w = D y
-  forM_ [0 .. n-1] $ \i -> when (unsafeAt free i) $ do
-    yi <- readArray z i
-    writeArray z i (yi * unsafeAt diag i)
-  -- backward: z_i = (w_i - sum_{j>i} a_ij z_j) / a_ii
-  forM_ [n-1, n-2 .. 0] $ \i -> when (unsafeAt free i) $ do
-    let end = unsafeAt ptr (i+1)
-        go !k !acc | k >= end = return acc
-                   | otherwise = do
-                       let j = unsafeAt col k
-                       if j > i && unsafeAt free j then do zj <- readArray z j; go (k+1) (acc - unsafeAt val k * zj)
-                       else go (k+1) acc
-    wi <- readArray z i
-    acc <- go (unsafeAt ptr i) wi
-    writeArray z i (acc / unsafeAt diag i)
+  -- acc minus the sum of a_ij z_j over the free columns in [k, end)
+  let sub !zz !k !end !acc
+        | k >= end = return acc
+        | otherwise = do
+            let j = unsafeAt col k
+            if unsafeAt free j then do zj <- unsafeRead zz j; sub zz (k+1) end (acc - unsafeAt val k * zj)
+            else sub zz (k+1) end acc
+      -- forward: y_i = (r_i - sum_{j<i} a_ij y_j) / a_ii
+      forward !i
+        | i >= n = return ()
+        | otherwise = do
+            when (unsafeAt free i) $ do
+              acc <- sub z (unsafeAt ptr i) (unsafeAt diagIndex i) (unsafeAt r i)
+              unsafeWrite z i (acc / unsafeAt diag i)
+            forward (i+1)
+      -- scale: w = D y
+      scale !i
+        | i >= n = return ()
+        | otherwise = do
+            when (unsafeAt free i) $ do yi <- unsafeRead z i; unsafeWrite z i (yi * unsafeAt diag i)
+            scale (i+1)
+      -- backward: z_i = (w_i - sum_{j>i} a_ij z_j) / a_ii
+      backward !i
+        | i < 0 = return ()
+        | otherwise = do
+            when (unsafeAt free i) $ do
+              wi <- unsafeRead z i
+              let d = unsafeAt diagIndex i
+                  end = unsafeAt ptr (i+1)
+                  start = if d < end && unsafeAt col d == i then d+1 else d
+              acc <- sub z start end (wi :: Double)
+              unsafeWrite z i (acc / unsafeAt diag i)
+            backward (i-1)
+  forward (0 :: Int)
+  scale (0 :: Int)
+  backward (n-1)
   return z
+
+
+-- | Wall time of each kernel of one preconditioned CG iteration, measured in
+-- isolation on the assembled matrix (best of five). One iteration is one
+-- operator apply (two masks and a product), one preconditioner apply (the
+-- symmetric Gauss-Seidel sweeps), three vector updates and two dot products.
+pcgKernelProbe :: CSR -> UArray Int Bool -> Vec -> IO [(String, Double)]
+pcgKernelProbe matrix free v = do
+  let diag = csrDiagonal matrix
+      diagIndex = csrDiagonalIndex matrix
+      size x = vecAt x 0 `seq` vecSize x
+      -- A distinct, already evaluated input per run, so no result is shared.
+      input :: Int -> IO Vec
+      input i = let w = vecLin 1 v (fromIntegral i * 1e-3) v in size w `seq` return w
+      timed :: (Vec -> Double) -> IO Double
+      timed kernel = do
+        inputs <- mapM input [1 .. 5]
+        timeAction 5 (\i -> return $! kernel (inputs !! (i - 1)))
+      whole f = fromIntegral . size . f
+  diag `seq` diagIndex `seq` return ()
+  product' <- timed (whole (csrApply matrix))
+  masks <- timed (whole (vecMask free . vecMask free))
+  sweeps <- timed (whole (ssor matrix diagIndex free diag))
+  update <- timed (whole (\w -> vecLin 1 w 0.5 w))
+  dot <- timed (\w -> vecDot w w)
+  return [ ("matrix-vector product", product'), ("two masks", masks), ("gauss-seidel sweeps", sweeps)
+         , ("three vector updates", 3*update), ("two dot products", 2*dot)
+         , ("one iteration (sum)", product' + masks + sweeps + 3*update + 2*dot) ]

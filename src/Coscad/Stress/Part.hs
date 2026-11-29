@@ -19,6 +19,7 @@ import Coscad.Stress.Hex20
 import Coscad.Stress.Material
 import Coscad.Directive
 import Coscad.Stress.Voxel
+import Coscad.Stress.Timing (stamp)
 import Coscad.Validate (finite)
 import Text.Read (readMaybe)
 
@@ -116,7 +117,7 @@ analysePart analysis setup shape tris = do
   unless (vlen extents > 0) (Left "stress: the part has no extent")
   let candidate = product [ceiling (e / cell) | e <- vec extents] :: Integer
   unless (candidate <= 200000) (Left ("stress: cell=" ++ show cell ++ " mm gives more than 200000 candidate cells; use a larger cell"))
-  grid <- voxelize cell tris
+  grid <- stamp "voxelize" (fmap (\g -> voxelCount g `seq` g) (stamp "render-and-parse" (length tris) `seq` voxelize cell tris))
   unless (voxelCount grid <= 60000) (Left ("stress: " ++ show (voxelCount grid) ++ " solid cells exceeds the 60000-cell budget; use a larger cell"))
   let bodies = connectedCells grid
   unless (length bodies == 1) (Left ("stress: the part voxelizes into " ++ show (length bodies) ++ " separate bodies at cell " ++ show cell ++ " mm (a wall or bridge thinner than a cell, or parts touching only along an edge); use a smaller cell"))
