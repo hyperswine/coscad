@@ -506,5 +506,12 @@ broke the rule that only `Coscad.Report` and `app/Main.hs` write to stderr
 (a core-tier test, not run before the step 0 commit). The CLI now installs
 the printer when `FEA_TIMINGS` is set (`enableTimings`).
 
-Not done: `models/long-tweezers/design.sol` still writes three files; it can
-write one file with three cases.
+The long tweezers now use this: `models/long-tweezers/design.sol` writes one
+`fea.coscad` with the three cases (the three `fea-*.coscad` files are gone),
+and `analysis.sol` reads the cases from one report, `fea/cases.json`. Run for
+real, the three cases took 4,620, 4,760 and 4,592 iterations and
+`analysis.sol` printed the same operating points as before. The tip case
+differs from the earlier separate tip run (4,807 iterations) by at most
+2.4e-5 mm in a 14.2 mm displacement, which is within the solver tolerance;
+why the iteration path differs is not explained. The scripts need Sol 0.15
+(`~/.fpr/0.15.0/bin/sol`); Sol 0.17 rejects them, as it did before this change.

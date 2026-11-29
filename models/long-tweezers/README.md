@@ -16,6 +16,9 @@ plane and the bending stress runs along the extruded lines.
 
 ## FEA (one arm, unit loads, superposed: `analysis.sol`, results in `fea/operating-points.txt`)
 
+`fea.coscad` holds the three unit-load cases (close, tip, side); one
+`coscad stress fea.coscad -o fea/cases.json --full` solves them on one mesh, then `sol analysis.sol`.
+
 | pinch at jaws | finger force | peak von Mises | safety (50 MPa) |
 |---|---|---|---|
 | 0 N (touching) | 2.9 N | 7.2 MPa | 6.9 |

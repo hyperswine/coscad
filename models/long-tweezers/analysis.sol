@@ -1,18 +1,20 @@
 # Operating points of the long tweezers from the three unit-load FEA cases (2026-11-28).
 #
-#   fea/close.json  1 N total pressing the finger pads inward
-#   fea/tip.json    1 N pushing the jaw face outward (the reaction when the jaws pinch something)
-#   fea/side.json   1 N on the jaw along z (scissoring, out of the bed plane)
+# The cases are in one report, fea/cases.json (one mesh, one run):
+#   close  1 N total pressing the finger pads inward
+#   tip    1 N pushing the jaw face outward (the reaction when the jaws pinch something)
+#   side   1 N on the jaw along z (scissoring, out of the bed plane)
 #
 # Linear elasticity, so any state is F * close + P * tip. With the jaws touching (inner faces moved by
 # the rest half-gap g): F * cF - P * cP = g, so F = (g + P * cP) / cF. Stresses superpose cell by
 # cell; cells within 4 mm (along the arm) of a point load or on the clamped stub are left out (point-load
 # singularities and the artificial clamp), as the stress command's notes ask.
 #
-#   coscad stress fea-close.coscad -o fea/close.json --full     (and tip, side)
+#   coscad stress fea.coscad -o fea/cases.json --full
 #   sol analysis.sol
-# jq extracts the nodes and cells (the reports are just over Sol's 16 MB JSON limit).
+# jq extracts the nodes and cells (the report is far over Sol's 16 MB JSON limit).
 N = use "../lib/num".
+report = "fea/cases.json".
 
 jq filter file = ProcessResult code stdout err = unwrap (Proc.query (ProcessSpec ["jq", "-r", filter, file] "" [] "" 0));
   if code == 0 then stdout else error "jq on {file}: {err}".
@@ -25,8 +27,9 @@ mean xs = if xs == [] then error "no nodes" else List.fold (fn a x -> a + x) 0.0
 
 # Jaw inner face: nodes 290..305 mm along, within 0.7 mm of the inner edge line, mid-height.
 inner x = 1.25 + (12.5 - 1.25) * (x - 18.0) / (285.0 - 18.0).
+ofCase name = ".cases[] | select(.name == \"{name}\") | ".
 jawFilter = ".nodes[] | select(.position_mm[0] >= 290 and .position_mm[0] <= 305 and .position_mm[2] >= 3 and .position_mm[2] <= 7) | \"\\(.position_mm[0]) \\(.position_mm[1]) \\(.displacement_mm[1]) \\(.displacement_mm[2])\"".
-jaw file axis = rs = List.filter (fn r -> Numeric.abs ((r ! 1) - inner (r ! 0)) <= 0.7) (rows (jq jawFilter file));
+jaw name axis = rs = List.filter (fn r -> Numeric.abs ((r ! 1) - inner (r ! 0)) <= 0.7) (rows (jq (ofCase name + jawFilter) report));
   mean (List.map (fn r -> r ! axis) rs).
 cellFilter = ".cells[] | \"\\(.centre_mm[0]) \\(.centre_mm[1]) \\(.centre_mm[2]) \\(.xx_yy_zz_xy_yz_zx_mpa | map(tostring) | join(\" \"))\"".
 loadFilter = ".loads[] | .where".
@@ -43,13 +46,13 @@ peak cs ts f p = List.fold (fn acc pair -> (c, t) = pair; if counted c then bett
 fx x = N.fixed 1 x.
 fx2 x = N.fixed 2 x.
 
-> cF = 0.0 - jaw "fea/close.json" 2;
-  cP = jaw "fea/tip.json" 2;
-  cZ = jaw "fea/side.json" 3;
+> cF = 0.0 - jaw "close" 2;
+  cP = jaw "tip" 2;
+  cZ = jaw "side" 3;
   g = inner 297.5;
   f0 = g / cF;
-  cs = rows (jqFile cellFilter "fea/close.json" "fea/cells-close.txt");
-  ts = rows (jqFile cellFilter "fea/tip.json" "fea/cells-tip.txt");
+  cs = rows (jqFile (ofCase "close" + cellFilter) report "fea/cells-close.txt");
+  ts = rows (jqFile (ofCase "tip" + cellFilter) report "fea/cells-tip.txt");
   u = if List.len cs != List.len ts then error "the two meshes differ" else Unit;
   u1 = print "jaw closes {fx2 cF} mm per N on the pads; opens {fx2 cP} mm per N pinch; moves {fx2 cZ} mm per N sideways (z)";
   u2 = print "rest half-gap at the jaw {fx2 g} mm: the jaws touch with {fx f0} N on the pads";
