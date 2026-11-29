@@ -759,14 +759,14 @@ class COSCADParser {
       node.options = []
       while (!p.atEnd()) {
         const key = p.current(); p.index++
-        if (!['material','safety','cell'].includes(key.value)) fail('Unknown stress option; use material, safety or cell')
+        if (!['material','safety','cell','solver'].includes(key.value)) fail('Unknown stress option; use material, safety, cell or solver')
         p.expect('=')
         const value = []
         while (!p.atEnd() && p.peek()?.value !== '=') { value.push(p.current()); p.index++ }
         if (!value.length) fail('Stress option needs a value')
         node.options.push({ key: key.value, value: value.map(t => t.raw ?? t.value).join('') })
       }
-      if (!node.options.length) fail('stress needs material=, safety= or cell=')
+      if (!node.options.length) fail('stress needs material=, safety=, cell= or solver=')
     } else {
       if (p.match('@')) {
         const ref = p.current()

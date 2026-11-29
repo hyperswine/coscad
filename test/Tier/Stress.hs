@@ -56,6 +56,9 @@ stressTier t = do
     Left err -> failT t "a definition named case still parses" err
     Right (_, _, a, _) -> assertT t "no case from a definition" (a == emptyAnalysis) (show a)
   expectErr t "unknown material" (setupFrom emptyAnalysis { aSettings = [("material","unobtainium")] }) ["unknown material"] []
+  assertT t "solver=amg selects multigrid" (fmap suSolver (setupFrom emptyAnalysis { aSettings = [("solver","amg")] }) == Right Multigrid) ""
+  assertT t "the default solver is symmetric Gauss-Seidel" (fmap suSolver (setupFrom emptyAnalysis) == Right SymmetricGaussSeidel) ""
+  expectErr t "unknown solver" (setupFrom emptyAnalysis { aSettings = [("solver","magic")] }) ["solver= must be ssor or amg"] []
   expectErr t "safety range" (setupFrom emptyAnalysis { aSettings = [("safety","0.5")] }) ["safety="] []
   assertT t "material table names are unique" (length (Set.toList (Set.fromList (map matName materialTable))) == length materialTable) ""
   assertT t "pla lookup is case-insensitive" (either (const False) ((== "pla") . matName) (materialNamed "PLA")) ""
@@ -104,6 +107,25 @@ stressTier t = do
               theory = 20^(3::Int) / (3*2000*(4*4^(3::Int)/12))
           assertT t "cantilever tip within 3% of PL^3/3EI" (abs (tip/theory - 1) < 0.03) (show (tip, theory))
           assertT t "residual accepted below tolerance" (hrResidual r <= 1e-9) (show (hrResidual r))
+  -- the multigrid preconditioner against symmetric Gauss-Seidel, on a mesh
+  -- large enough (5,595 unknowns) to need a coarse level
+  case voxelize 1 beam of
+    Left err -> failT t "voxelize fine beam" err
+    Right grid -> do
+      let faces = exteriorFaces grid
+          atX0 = [f | f@(Face (i,_,_) 0 (-1)) <- faces, i == 0]
+          atX1 = [f | f@(Face (i,_,_) 0 1) <- faces, i == 19]
+          clamped = Set.fromList [k | f <- atX0, (k,_) <- faceNodes f]
+          loads = Map.fromListWith (\(a,b,c) (d,e,g) -> (a+d,b+e,c+g)) [ (k, (0, 0, -w/16)) | f <- atX1, (k,w) <- faceNodes f ]
+          problem = Hex20Problem grid 2000 0.3 clamped Map.empty 1e-9 5000
+      case (solveHex20With SymmetricGaussSeidel problem [loads], solveHex20With Multigrid problem [loads]) of
+        (Right [plain], Right [multi]) -> do
+          let scale = maximum [ abs z | (_, _, (_,_,z)) <- hrNodes plain ]
+              apart = maximum [ maximum [abs (a-d), abs (b-e), abs (c-g)] | ((_, _, (a,b,c)), (_, _, (d,e,g))) <- zip (hrNodes plain) (hrNodes multi) ]
+          assertT t "multigrid gives the same displacements" (apart < 1e-6 * scale) (show (apart, scale))
+          assertT t "multigrid residual accepted below tolerance" (hrResidual multi <= 1e-9) (show (hrResidual multi))
+          assertT t "multigrid takes a fraction of the iterations" (hrIterations multi * 4 < hrIterations plain) (show (hrIterations multi, hrIterations plain))
+        (plain, multi) -> failT t "multigrid solve" (either id (const "") plain ++ either id (const "") multi)
 
   section "stress: voxelizer"
   case voxelize 0.7 (either error id (nativeMesh (resolve (Cylinder 3 5)))) of

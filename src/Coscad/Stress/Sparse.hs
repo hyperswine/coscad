@@ -7,6 +7,8 @@ module Coscad.Stress.Sparse
   , vecFromList, vecToList, vecSize, vecAt, vecDot, vecNorm, vecLin, vecZero, vecMask
   , csrFromRows, csrApply, csrDiagonal, csrNonzeros
   , pcgSolve, pcgKernelProbe
+  , Mat (..), csrLeading, matApply, matDiagonal, matNonzeros, vecTake, vecPad
+  , ssorPreconditioner, pcgRun
   ) where
 
 import Control.Monad (forM_, when)
@@ -148,23 +150,35 @@ pcgSolve limit tol matrix free = diag `seq` diagIndex `seq` solve
     diagIndex = csrDiagonalIndex matrix
     solve rhs = pcgRun limit tol n apply precondition (vecMask free rhs)
 
+-- | Preconditioned conjugate gradients on n unknowns from a zero start, given
+-- the operator and the preconditioner as functions. The result is accepted
+-- only after the true residual has been recomputed. When the recurrence
+-- reaches the tolerance but the true residual does not, the iteration
+-- restarts from the true residual; three restarts in a row that do not bring
+-- the true residual below nine tenths of the best one seen mean the
+-- tolerance is under what double precision can reach for this system, and
+-- the solve stops there with the residual it reached, instead of spending
+-- the whole iteration limit.
 pcgRun :: Int -> Double -> Int -> (Vec -> Vec) -> (Vec -> Vec) -> Vec -> Either String (Vec, Int, Double)
 pcgRun limit tol n apply precondition b
   | not (finite normB) || normB <= 0 = Left "FEA: invalid load vector"
-  | otherwise = loop 0 x0 r0 z0 z0 (vecDot r0 z0)
+  | otherwise = loop 0 (1/0) (0 :: Int) x0 r0 z0 z0 (vecDot r0 z0)
   where
     normB = vecNorm b
     x0 = vecZero n
     r0 = b
     z0 = precondition r0
     trueResidual x = vecNorm (vecLin 1 b (-1) (apply x)) / normB
-    loop :: Int -> Vec -> Vec -> Vec -> Vec -> Double -> Either String (Vec, Int, Double)
-    loop !it !x !r !_z !p !rz
+    loop :: Int -> Double -> Int -> Vec -> Vec -> Vec -> Vec -> Double -> Either String (Vec, Int, Double)
+    loop !it !best !stalls !x !r !_z !p !rz
       | vecNorm r / normB <= tol =
           let rel = trueResidual x
+              improved = rel < 0.9 * best
+              stalls' = if improved then 0 else stalls + 1
           in if finite rel && rel <= tol then Right (x, it, rel)
              else if it >= limit then exhausted
-             else let r' = vecLin 1 b (-1) (apply x); z' = precondition r' in loop (it+1) x r' z' z' (vecDot r' z')
+             else if stalls' >= 3 then Left (floorMessage it (min best rel))
+             else let r' = vecLin 1 b (-1) (apply x); z' = precondition r' in loop (it+1) (min best rel) stalls' x r' z' z' (vecDot r' z')
       | it >= limit = exhausted
       | not (finite curvature) || curvature <= 0 || not (finite rz) || rz <= 0 =
           Left "FEA: solver lost positive curvature or numeric range (singular or badly scaled system)"
@@ -175,10 +189,11 @@ pcgRun limit tol n apply precondition b
               z' = precondition r'
               rz' = vecDot r' z'
               p' = vecLin 1 z' (rz'/rz) p
-          in loop (it+1) x' r' z' p' rz'
+          in loop (it+1) best stalls x' r' z' p' rz'
       where
         q = apply p
         curvature = vecDot p q
+    floorMessage it rel = "FEA: solver reached the limit of double precision after " ++ show it ++ " iterations at relative residual " ++ show rel ++ ", above the tolerance " ++ show tol ++ "; no result accepted (the part is too slender for this cell: try a coarser cell)"
     exhausted = Left ("FEA: solver did not converge within " ++ show limit ++ " iterations; no result accepted (try a coarser cell or check the supports)")
 
 
@@ -231,14 +246,133 @@ ssor (CSR n !ptr !col !val) !diagIndex !free !diag !r = runSTUArray $ do
   return z
 
 
+-- | A sparse matrix whose row i holds the entries [start i, end i) of the
+-- column and value arrays. It is either a matrix of its own or a view of part
+-- of a 'CSR': with the free unknowns numbered first, the free-free block of
+-- the stiffness matrix is the leading rows and, columns being ascending, the
+-- leading part of each row, so it needs no copy and no mask.
+data Mat = Mat { matRows :: !Int, matCols :: !Int, matStart :: !(UArray Int Int), matEnd :: !(UArray Int Int)
+               , matCol :: !(UArray Int Int32), matVal :: !(UArray Int Double) }
+
+-- | The leading n by n block of a matrix with ascending columns, as a view.
+csrLeading :: Int -> CSR -> Mat
+csrLeading n (CSR total !ptr !col !val)
+  | n < 0 || n > total = error "FEA: internal leading block out of range"
+  | otherwise = Mat n n starts ends col val
+  where
+    starts = listArray (0, max 0 n - 1) [ unsafeAt ptr i | i <- [0 .. n-1] ]
+    ends = runSTUArray $ do
+      out <- newArray (0, max 0 n - 1) 0
+      -- first position in the row whose column is not below n
+      let search !lo !hi | lo >= hi = lo
+                         | fromIntegral (unsafeAt col mid) < n = search (mid+1) hi
+                         | otherwise = search lo mid
+            where mid = (lo + hi) `div` 2
+      forM_ [0 .. n-1] $ \i -> unsafeWrite out i (search (unsafeAt ptr i) (unsafeAt ptr (i+1)))
+      return out
+
+matNonzeros :: Mat -> Int
+matNonzeros (Mat n _ starts ends _ _) = sum [ unsafeAt ends i - unsafeAt starts i | i <- [0 .. n-1] ]
+
+-- | Matrix-vector product; each row is summed in storage order.
+matApply :: Mat -> Vec -> Vec
+matApply (Mat n _ !starts !ends !col !val) !x = runSTUArray $ do
+  out <- newArray (0, max 0 n - 1) 0
+  let dotRow !k !end !acc
+        | k >= end = acc
+        | otherwise = dotRow (k+1) end (acc + unsafeAt val k * unsafeAt x (fromIntegral (unsafeAt col k)))
+      rows !i
+        | i >= n = return ()
+        | otherwise = do
+            unsafeWrite out i (dotRow (unsafeAt starts i) (unsafeAt ends i) (0 :: Double))
+            rows (i+1)
+  rows (0 :: Int)
+  return out
+
+matDiagonal :: Mat -> Vec
+matDiagonal (Mat n _ !starts !ends !col !val) = runSTUArray $ do
+  out <- newArray (0, max 0 n - 1) 0
+  forM_ [0 .. n-1] $ \i -> do
+    let go !k !acc | k >= unsafeAt ends i = acc
+                   | fromIntegral (unsafeAt col k) == i = go (k+1) (acc + unsafeAt val k)
+                   | otherwise = go (k+1) acc
+    unsafeWrite out i (go (unsafeAt starts i) 0)
+  return out
+
+-- | For each row, the position of its first entry at or right of the
+-- diagonal; unsorted columns are an internal error.
+matDiagonalIndex :: Mat -> UArray Int Int
+matDiagonalIndex (Mat n _ !starts !ends !col _) = runSTUArray $ do
+  out <- newArray (0, max 0 n - 1) 0
+  let scan !i !k !end !previous !found
+        | k >= end = return (if found < 0 then end else found)
+        | otherwise =
+            let j = fromIntegral (unsafeAt col k) :: Int
+            in if j <= previous then error "FEA: internal matrix columns not ascending"
+               else scan i (k+1) end j (if found < 0 && j >= i then k else found)
+  forM_ [0 .. n-1] $ \i -> scan i (unsafeAt starts i) (unsafeAt ends i) (-1) (-1) >>= unsafeWrite out i
+  return out
+
+-- | The first n entries of a vector.
+vecTake :: Int -> Vec -> Vec
+vecTake n v = listArray (0, max 0 n - 1) [ unsafeAt v i | i <- [0 .. n-1] ]
+
+-- | A vector extended with zeros to length n.
+vecPad :: Int -> Vec -> Vec
+vecPad n v = runSTUArray $ do
+  out <- newArray (0, max 0 n - 1) 0
+  forM_ [0 .. min n (vecSize v) - 1] $ \i -> unsafeWrite out i (unsafeAt v i)
+  return out
+
+-- | Symmetric Gauss-Seidel on a matrix with ascending columns, as a
+-- preconditioner: forward substitution, diagonal scaling, backward
+-- substitution. The diagonal and its index are built once.
+ssorPreconditioner :: Mat -> Vec -> Vec
+ssorPreconditioner matrix@(Mat n _ !starts !ends !col !val) = diag `seq` diagIndex `seq` sweep
+  where
+    diag = matDiagonal matrix
+    diagIndex = matDiagonalIndex matrix
+    sweep !r = runSTUArray $ do
+      z <- newArray (0, max 0 n - 1) 0
+      let sub !zz !k !end !acc
+            | k >= end = return acc
+            | otherwise = do
+                zj <- unsafeRead zz (fromIntegral (unsafeAt col k))
+                sub zz (k+1) end (acc - unsafeAt val k * zj)
+          forward !i
+            | i >= n = return ()
+            | otherwise = do
+                acc <- sub z (unsafeAt starts i) (unsafeAt diagIndex i) (unsafeAt r i)
+                unsafeWrite z i (acc / unsafeAt diag i)
+                forward (i+1)
+          scale !i
+            | i >= n = return ()
+            | otherwise = do
+                yi <- unsafeRead z i
+                unsafeWrite z i (yi * unsafeAt diag i)
+                scale (i+1)
+          backward !i
+            | i < 0 = return ()
+            | otherwise = do
+                wi <- unsafeRead z i
+                let d = unsafeAt diagIndex i
+                    end = unsafeAt ends i
+                    start = if d < end && fromIntegral (unsafeAt col d) == i then d+1 else d
+                acc <- sub z start end (wi :: Double)
+                unsafeWrite z i (acc / unsafeAt diag i)
+                backward (i-1)
+      forward (0 :: Int)
+      scale (0 :: Int)
+      backward (n-1)
+      return z
+
 -- | Wall time of each kernel of one preconditioned CG iteration, measured in
--- isolation on the assembled matrix (best of five). One iteration is one
--- operator apply (two masks and a product), one preconditioner apply (the
--- symmetric Gauss-Seidel sweeps), three vector updates and two dot products.
-pcgKernelProbe :: CSR -> UArray Int Bool -> Vec -> IO [(String, Double)]
-pcgKernelProbe matrix free v = do
-  let diag = csrDiagonal matrix
-      diagIndex = csrDiagonalIndex matrix
+-- isolation on the free-free matrix (best of five). One iteration is one
+-- product, one preconditioner apply (the symmetric Gauss-Seidel sweeps),
+-- three vector updates and two dot products.
+pcgKernelProbe :: Mat -> Vec -> IO [(String, Double)]
+pcgKernelProbe matrix v = do
+  let sweeps' = ssorPreconditioner matrix
       size x = vecAt x 0 `seq` vecSize x
       -- A distinct, already evaluated input per run, so no result is shared.
       input :: Int -> IO Vec
@@ -248,12 +382,11 @@ pcgKernelProbe matrix free v = do
         inputs <- mapM input [1 .. 5]
         timeAction 5 (\i -> return $! kernel (inputs !! (i - 1)))
       whole f = fromIntegral . size . f
-  diag `seq` diagIndex `seq` return ()
-  product' <- timed (whole (csrApply matrix))
-  masks <- timed (whole (vecMask free . vecMask free))
-  sweeps <- timed (whole (ssor matrix diagIndex free diag))
+  size (sweeps' v) `seq` return ()
+  product' <- timed (whole (matApply matrix))
+  sweeps <- timed (whole sweeps')
   update <- timed (whole (\w -> vecLin 1 w 0.5 w))
   dot <- timed (\w -> vecDot w w)
-  return [ ("matrix-vector product", product'), ("two masks", masks), ("gauss-seidel sweeps", sweeps)
+  return [ ("matrix-vector product", product'), ("gauss-seidel sweeps", sweeps)
          , ("three vector updates", 3*update), ("two dot products", 2*dot)
-         , ("one iteration (sum)", product' + masks + sweeps + 3*update + 2*dot) ]
+         , ("one iteration (sum)", product' + sweeps + 3*update + 2*dot) ]

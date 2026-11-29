@@ -28,6 +28,7 @@ data StressSetup = StressSetup
   { suMaterial :: Material
   , suSafety :: Double
   , suCell :: Maybe Double
+  , suSolver :: Preconditioner   -- ^ `solver=amg` selects the experimental multigrid preconditioner
   } deriving (Eq, Show)
 
 data RegionReport = RegionReport
@@ -70,7 +71,12 @@ setupFrom a = do
     Just raw -> case readMaybe raw :: Maybe Double of
       Just v | finite v && v > 0 -> Right (Just v)
       _ -> Left ("stress: cell= must be a positive size in mm, got '" ++ raw ++ "'")
-  return (StressSetup material safety cell)
+  solver <- case latest "solver" of
+    Nothing -> Right SymmetricGaussSeidel
+    Just "ssor" -> Right SymmetricGaussSeidel
+    Just "amg" -> Right Multigrid
+    Just raw -> Left ("stress: solver= must be ssor or amg, got '" ++ raw ++ "'")
+  return (StressSetup material safety cell solver)
 
 -- | Default cell. Printed parts are mostly boxy, so first look for a cell that
 -- fits every axis-aligned face of the mesh exactly: the greatest common
@@ -193,7 +199,7 @@ analyseCases analysis setup shape tris = do
       loadsOf loadSel = Map.fromListWith vadd [ (k, scale wgt force) | (_, force, _, ns) <- loadSel, (k, wgt) <- ns ]
       material = suMaterial setup
       problem = Hex20Problem grid (matYoungMPa material) (matPoisson material) clamped Map.empty 1e-7 50000
-  results <- solveHex20Cases problem (map loadsOf loadSels)
+  results <- solveHex20With (suSolver setup) problem (map loadsOf loadSels)
   return [ (name, caseReport setup grid h meshVol ratio (zip (aSupports analysis) supportSel) clamped loadSel result)
          | ((name, _), loadSel, result) <- zip3 caseList loadSels results ]
   where
@@ -217,6 +223,7 @@ caseReport setup grid h meshVol ratio supports clamped loadSel result =
            ++ [ show (round (100 * absorbed) :: Int) ++ "% of the load weight sits on clamped nodes and goes straight into the support" | absorbed > 0.02 ]
            ++ [ "Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled" ]
            ++ [ "Across-layer strength assumes layers stacked along the part's z axis" | matPrinted material ]
+           ++ [ "Solved with the experimental multigrid preconditioner (solver=amg)" | suSolver setup == Multigrid ]
       regionReport w fs ns force = RegionReport w (length fs) (length (Set.fromList (map fst ns))) force
   in StressReport
     { srSetup = setup, srCell = h, srGrid = grid, srMeshVolume = meshVol

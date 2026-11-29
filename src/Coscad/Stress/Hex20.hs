@@ -9,7 +9,7 @@
 -- all-even keys are vertices, one odd coordinate an edge.
 module Coscad.Stress.Hex20
   ( Key, Hex20Problem (..), Hex20Result (..), CellStress (..)
-  , solveHex20, solveHex20Cases, elementStiffness, cellNodes, faceNodes, nodePosition, allNodes
+  , Preconditioner (..), solveHex20, solveHex20Cases, solveHex20With, elementStiffness, cellNodes, faceNodes, nodePosition, allNodes
   , assembleElements, elementForces, recoverCellStress
   , naturalOf, shapeGradients, vonMises
   ) where
@@ -25,6 +25,7 @@ import qualified Data.Set as Set
 import Data.Int (Int32)
 import Data.List (foldl')
 import Coscad.Linalg (V3, vadd, cross, vlen, vsub)
+import Coscad.Stress.Multigrid
 import Coscad.Stress.Sparse
 import Coscad.Stress.Timing (stamp, stampNote, timingsEnabled)
 import Numeric (showFFloat)
@@ -146,7 +147,14 @@ solveHex20 problem = solveHex20Cases problem [hpLoads problem] >>= \results -> c
 -- `hpLoads` of the problem is ignored; each case brings its own loads. Every
 -- case is checked before any is solved.
 solveHex20Cases :: Hex20Problem -> [Map.Map Key V3] -> Either String [Hex20Result]
-solveHex20Cases problem caseLoads = do
+solveHex20Cases = solveHex20With SymmetricGaussSeidel
+
+-- | What preconditions the conjugate-gradient solve. Symmetric Gauss-Seidel
+-- is the default; multigrid is experimental (`stress solver=amg`).
+data Preconditioner = SymmetricGaussSeidel | Multigrid deriving (Eq, Show)
+
+solveHex20With :: Preconditioner -> Hex20Problem -> [Map.Map Key V3] -> Either String [Hex20Result]
+solveHex20With preconditioner problem caseLoads = do
   let g = hpGrid problem; e = hpYoung problem; nu = hpPoisson problem; h = vgCell g
       cells = Set.toList (vgCells g)
   unless (finite e && e > 0 && e <= 1e9) (Left "FEA: Young's modulus must be positive and at most 1e9 MPa")
@@ -155,12 +163,18 @@ solveHex20Cases problem caseLoads = do
   unless (length (connectedCells g) == 1) (Left ("FEA: the voxel mesh has " ++ show (length (connectedCells g)) ++ " separate bodies (features joined only diagonally or through thin walls below the cell size); use a smaller cell or analyse the bodies separately"))
   let nodeSet = allNodes g
       nodeList = Set.toAscList nodeSet
-      index = Map.fromList (zip nodeList [0..])
+      clamped = hpClamped problem
+      -- Free nodes are numbered first, clamped nodes after them, each group in
+      -- key order. The free-free block of the stiffness matrix is then its
+      -- leading block, and the solve runs on that block with no masks.
+      freeNodes = filter (`Set.notMember` clamped) nodeList
+      numbered = freeNodes ++ filter (`Set.member` clamped) nodeList
+      index = Map.fromList (zip numbered [0..])
       nodeCount = Map.size index
       nd = 3*nodeCount
-      positions = listArray (0, 3*nodeCount-1) (concat [ let (x,y,z) = nodePosition g key in [x,y,z] | key <- nodeList ]) :: UArray Int Double
+      nf = 3 * length freeNodes
+      positions = listArray (0, 3*nodeCount-1) (concat [ let (x,y,z) = nodePosition g key in [x,y,z] | key <- numbered ]) :: UArray Int Double
       pos n = (positions!(3*n), positions!(3*n+1), positions!(3*n+2))
-      clamped = hpClamped problem
   unless (clamped `Set.isSubsetOf` nodeSet) (Left "FEA: a support refers to a node outside the mesh")
   unless (Set.size clamped >= 3) (Left "FEA: supports must hold at least three nodes")
   let fixedPts = map (nodePosition g) (Set.toList clamped)
@@ -179,24 +193,27 @@ solveHex20Cases problem caseLoads = do
       fillOf c = Map.findWithDefault 1 c (vgFill g)
       cellGlobals = [ (c, map (index Map.!) (cellNodes c)) | c <- cells ]
       matrix = assembleElements nodeCount [(gs, fillOf c, ke) | (c, gs) <- cellGlobals]
-      freeMask = listArray (0, nd-1) [ not (Set.member key clamped) | key <- nodeList, _ <- [0::Int,1,2] ] :: UArray Int Bool
-      rhsOf loads = vecFromList (concat [ maybe [0,0,0] (\(x,y,z) -> [x,y,z]) (Map.lookup key loads) | key <- nodeList ])
-      solver = pcgSolve (hpIterations problem) (hpTolerance problem) matrix freeMask
+      freeMatrix = csrLeading nf matrix
+      rhsOf loads = vecFromList (concat [ maybe [0,0,0] (\(x,y,z) -> [x,y,z]) (Map.lookup key loads) | key <- numbered ])
+      hierarchy = buildHierarchy defaultMultigrid freeMatrix (rigidBodyModes (vecTake nf positions))
+      solverFor precondition = pcgRun (hpIterations problem) (hpTolerance problem) nf (matApply freeMatrix) precondition
+      describeLevel info = show (liUnknowns info) ++ " unknowns " ++ show (liNonzeros info) ++ " nonzeros " ++ show (liAggregates info) ++ " aggregates"
       clampedIdx = [ index Map.! key | key <- Set.toList clamped ]
   -- Timing stamps (FEA_TIMINGS) force each phase in order; see Coscad.Stress.Timing.
   let stage label x rest = stamp label x `seq` rest
-      facts = "unknowns " ++ show nd ++ ", nonzeros " ++ show (csrNonzeros matrix)
-        ++ ", matrix bytes " ++ show (12 * csrNonzeros matrix + 8 * nd)
+      facts = "unknowns " ++ show nd ++ " (" ++ show nf ++ " free), nonzeros " ++ show (csrNonzeros matrix)
+        ++ " (" ++ show (matNonzeros freeMatrix) ++ " free-free), matrix bytes " ++ show (12 * csrNonzeros matrix + 8 * nd)
       kernels = case caseLoads of
         loads : _ | timingsEnabled ->
-          unsafePerformIO (pcgKernelProbe matrix freeMask (rhsOf loads) >>= \rows -> return
+          unsafePerformIO (pcgKernelProbe freeMatrix (vecTake nf (rhsOf loads)) >>= \rows -> return
             (foldr (\(name, t) rest -> stampNote ("kernel " ++ name ++ " " ++ showFFloat (Just 4) t "" ++ " s") rest) () rows))
         _ -> ()
-      solveCase loads = do
+      solveCase solver loads = do
         let rhs = rhsOf loads
         (u, iterations, residual) <-
           stage "load-vector" (vecSize rhs) $
-          stamp "solve" (either Left (\r@(x, _, _) -> vecAt x 0 `seq` Right r) (solver rhs))
+          stamp "solve" (either Left (\(x, it, res) -> let full = vecPad nd x in vecAt full 0 `seq` Right (full, it, res))
+                           (solver (vecTake nf rhs)))
         let ku = stampNote ("iterations " ++ show iterations) (csrApply matrix u)
             reactionOf n = (ku!(3*n) - rhs!(3*n), ku!(3*n+1) - rhs!(3*n+1), ku!(3*n+2) - rhs!(3*n+2))
             reaction = foldl' vadd (0,0,0) (map reactionOf clampedIdx)
@@ -205,11 +222,19 @@ solveHex20Cases problem caseLoads = do
             disp n = (u!(3*n), u!(3*n+1), u!(3*n+2))
             cellResult (c, gs) = (c, cellCentre g c, recoverCellStress e nu h (map disp gs))
             cellResults = map cellResult cellGlobals
-            nodes = [ (key, pos n, disp n) | (key, n) <- zip nodeList [0..] ]
+            nodes = [ (key, pos n, disp n) | key <- nodeList, let n = index Map.! key ]
         unless (stamp "recover" (all finite (elems u) && all finite (concat [ csCentre s | (_,_,s) <- cellResults ]))) (Left "FEA: nonfinite result")
         return (Hex20Result nodes cellResults reaction moment energy iterations residual nd)
-  stage "node-index" nodeCount $ stage "assemble" (csrN matrix + (if freeMask ! 0 then 1 else 0)) $ stampNote facts $
-    kernels `seq` stage "probe" () $ mapM solveCase caseLoads
+  stage "node-index" nodeCount $ stage "assemble" (csrN matrix + matRows freeMatrix) $ stampNote facts $
+    kernels `seq` stage "probe" () $ do
+      solver <- case preconditioner of
+        SymmetricGaussSeidel -> Right (solverFor (ssorPreconditioner freeMatrix))
+        Multigrid -> do
+          h' <- hierarchy
+          let levels = hierarchyInfo h'
+              noted = foldr (\(n, info) rest -> stampNote ("multigrid level " ++ show n ++ ": " ++ describeLevel info) rest) () (zip [0 :: Int ..] levels)
+          stage "multigrid-setup" (length levels) $ noted `seq` Right (solverFor (vcycle h'))
+      mapM (solveCase solver) caseLoads
 
 -- | Assemble checked 20-node elements into one matrix. Each tuple carries
 -- global node indices, occupancy and a cached 60x60 stiffness matrix. Callers

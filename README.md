@@ -199,7 +199,8 @@ A line starting with `|>` continues the previous definition.
 - **Stress**: `coscad stress` solves a part's `support`/`load` lines with
   20-node hexahedra in Haskell and reports deflection, peak stress and
   safety factors (docs/2026-10-27-STRESS-COMMAND.md). `case NAME` lines split
-  the loads into named cases solved in one run on one mesh
+  the loads into named cases solved in one run on one mesh, and
+  `stress solver=amg` tries the experimental multigrid preconditioner
   (docs/2026-11-29-FEA-SOLVER-PROPOSAL.md).
   See docs/2026-07-24-MANUFACTURING.md.
 
@@ -277,6 +278,7 @@ src/Coscad/Stress/Material.hs material properties and strength assumptions
 src/Coscad/Stress/Bonded.hs  experimental matching-interface multi-body Hex20 solve
 src/Coscad/Stress/Hex20.hs   quadratic hexahedra and stress recovery
 src/Coscad/Stress/Sparse.hs  CSR matrix and preconditioned solver
+src/Coscad/Stress/Multigrid.hs experimental smoothed-aggregation multigrid preconditioner
 src/Coscad/Stress/Voxel.hs   mesh voxelization and connectivity
 src/Coscad/Stress/Part.hs    part regions, solve and safety report
 src/Coscad/Stress/Command.hs stress CLI and report output

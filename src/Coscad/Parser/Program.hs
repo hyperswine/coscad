@@ -254,7 +254,7 @@ directive = choice
       -- directive or a definition), not another setting.
       key <- try (identifier <* char '=' <* lookAhead (satisfy (not . isSpace)))
       value <- lexeme (some (satisfy (\c -> not (isSpace c))))
-      when (key `notElem` ["material", "safety", "cell"]) (setOffset o *> fail ("unknown stress setting '" ++ key ++ "'; use material=, safety= or cell="))
+      when (key `notElem` ["material", "safety", "cell", "solver"]) (setOffset o *> fail ("unknown stress setting '" ++ key ++ "'; use material=, safety=, cell= or solver="))
       return (key, value)
 
 -- | The text of the current line up to (not including) the current

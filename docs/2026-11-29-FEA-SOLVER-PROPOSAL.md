@@ -7,8 +7,11 @@ implemented; see
 [Step 1 results: the two kernels](#step-1-results-the-two-kernels-2026-11-29)
 and
 [Step 1 results: 32-bit indices and load cases](#step-1-results-32-bit-indices-and-load-cases-2026-11-29).
-Free-only numbering (1.1), in-place vectors (1.2), node ordering (1.4) and
-the pattern build (1.6) are not done. Steps 2 and 3 are not started.
+Free-only numbering (1.1) is implemented and step 2 has a working prototype
+behind `stress solver=amg`; see
+[the 2026-11-30 results](#step-1-results-free-only-numbering-11-and-a-step-2-prototype-2026-11-30).
+In-place vectors (1.2), node ordering (1.4) and the pattern build (1.6) are
+not done. Step 3 is not started.
 
 ## Why now
 
@@ -515,3 +518,92 @@ differs from the earlier separate tip run (4,807 iterations) by at most
 2.4e-5 mm in a 14.2 mm displacement, which is within the solver tolerance;
 why the iteration path differs is not explained. The scripts need Sol 0.15
 (`~/.fpr/0.15.0/bin/sol`); Sol 0.17 rejects them, as it did before this change.
+
+## Step 1 results: free-only numbering (1.1), and a step 2 prototype (2026-11-30)
+
+### Free-only numbering (1.1)
+
+The free nodes are numbered first and the clamped nodes after them, each in
+key order, so the free-free block is the leading block of the assembled
+matrix. The solver works on that block as a view (`Mat`, `csrLeading` in
+`Coscad.Stress.Sparse`): no mask test in the product or the sweeps, and the
+vectors hold the free unknowns only. The arithmetic order is unchanged, so
+the reports are identical (cantilever, beam and a three-case bar compared
+with the previous commit, every node and cell), and solves are 13 to 17%
+faster (beam: 11.2 s to 9.7 s). The bonded assembly path still uses the
+masked solver.
+
+### Multigrid prototype (step 2)
+
+`Coscad.Stress.Multigrid` is a first smoothed-aggregation hierarchy, used as
+the preconditioner of the same conjugate gradient loop when a model says
+`stress solver=amg`. The default is unchanged (symmetric Gauss-Seidel), and
+a report solved with it carries a note. What it does: a strength graph on
+the nodal blocks (Frobenius norms, threshold 0.02), greedy three-pass
+aggregation, a tentative prolongator from the six rigid-body modes
+orthonormalised per aggregate (dependent columns are dropped), one damped
+Jacobi smoothing of the prolongator, Galerkin coarse operators, a degree-3
+Chebyshev smoother, and a dense Cholesky factor once a level has at most
+1,500 unknowns. It is plain Haskell, single-threaded, and nothing in it has
+been tuned for speed yet.
+
+Iterations and time against symmetric Gauss-Seidel (same tolerance 1e-7,
+same true-residual acceptance, one thread):
+
+| model | unknowns | SGS iterations | AMG iterations | SGS solve | AMG setup + solve |
+|---|---:|---:|---:|---:|---:|
+| cantilever 20x4x4, cell 1 | 5,595 | 198 | 25 | 0.25 s | 0.11 + 0.12 s |
+| cantilever 20x4x4, cell 0.5 | 37,395 | 361 | 29 | 4.6 s | 1.0 + 1.1 s |
+| beam 60x8x8, cell 1 | 55,755 | 524 | 33 | 9.7 s | 1.4 + 1.9 s |
+| strip 200x2x2, cell 1 | 18,063 | 8,651 | 42 | 31.8 s | 0.2 + 0.6 s |
+| long tweezers v1, case close | 259,662 | 4,620 | 43 | 501 s | 7.0 + 11.2 s |
+
+The tweezers hierarchy is 259,215 / 9,702 / 768 unknowns. Its largest
+displacement differs from the Gauss-Seidel answer by 6.5e-9 mm in 4.67 mm
+(measured before the eigenvalue margin below was changed). Peak residency
+was 950 MB against 602 MB.
+
+The gate of step 2 (iterations grow by at most 1.5 times per halving of the
+cell) holds where it could be measured: 25 to 29 on the cantilever, where
+Gauss-Seidel goes 198 to 361. At cells 4 and 2 the cantilever is below the
+coarse limit and is solved directly.
+
+Two faults the refinement sweep found, both fixed:
+
+1. **Eigenvalue estimate too low.** The Chebyshev smoother needs an upper
+   bound on the spectrum of D^-1 A. Fifteen power iterations plus 10% gave
+   5.0 on the 734,400-unknown strip, where the value is 5.37; the smoother
+   then amplifies and the cycle is indefinite. The loop caught it (`solver
+   lost positive curvature`), so nothing wrong was reported. It is now 40
+   iterations plus 20% (40 iterations were at most 3% short in the cases
+   measured). This is still an estimate, not a bound; a bound from the
+   element matrices is the proper fix for the fine level.
+2. **A tolerance double precision cannot reach.** On the 200x2x2 strip at
+   cell 0.5 and 0.25 the recurrence residual reaches 1e-7 (after 36
+   iterations at cell 0.5) but the true residual stops at 2.7e-7 and 7.1e-7:
+   the condition number times machine epsilon is above the tolerance. This
+   is independent of the preconditioner; Gauss-Seidel ran 1,739 s to the
+   50,000-iteration limit on the same model and failed the same way, as did
+   multigrid (4,911 s). `pcgRun` now stops after three restarts in a row
+   that do not improve the true residual by a tenth, and says so (`solver
+   reached the limit of double precision ... at relative residual ...`):
+   9 s and 73 s instead. No result is accepted in that case, as before.
+
+Open after this:
+
+- **The acceptance test for slender parts** (decision). A relative residual
+  of 1e-7 is not reachable once the part is slender enough for its cell
+  (somewhere past 100:1 at four cells through the thickness). The answer at
+  that point is good to about six digits, which is far more than the model
+  deserves, but it is refused. Options: keep refusing (now quickly); accept
+  at the floor with a note stating the residual reached; or test convergence
+  in the energy norm. Not changed here.
+- Multigrid is not the default and has only been run on voxel boxes and the
+  v1 tweezers. Before it can be: the v2 spring slice (7,532 s with
+  Gauss-Seidel) and the three tweezers cases, a guaranteed eigenvalue bound,
+  setup cost (it is as large as the solve), memory (1.6 times), and the
+  bonded path.
+- Tests added: multigrid against Gauss-Seidel on the cell-1 cantilever (same
+  displacements to 1e-6, under a quarter of the iterations), and the
+  `solver=` setting.
+
