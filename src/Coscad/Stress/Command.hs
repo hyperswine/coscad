@@ -41,7 +41,7 @@ processStress backend emit full input out = runCommand $ do
   createDirectoryIfMissing True (takeDirectory jsonF)
   -- Deferred async exceptions cannot remove a generation after the report
   -- starts referencing it. Before publication, failures clean up only this run.
-  (report, stlF) <- mask $ \restore -> do
+  (reports, stlF) <- mask $ \restore -> do
     dir <- generationDir jsonF
     let cleanup = removeDirectoryRecursive dir
         stlF = dir </> "mesh.stl"
@@ -50,26 +50,34 @@ processStress backend emit full input out = runCommand $ do
         tempReport = dir </> "report.tmp"
         relative path = takeFileName dir </> takeFileName path
         artifact path bytes = JObject [("path",JString (relative path)),("sha256",JString (digest bytes))]
-    report <- restore (do
+    reports <- restore (do
       tris <- renderShape backend scadF stlF shape >>= either die return
-      report <- either die return (analysePart analysis setup shape tris)
+      reports <- either die return (analyseCases analysis setup shape tris)
       BS.writeFile sourceF sourceBytes
       meshBytes <- BS.readFile stlF
       scadBytes <- BS.readFile scadF
       let provenance = JObject [("source",artifact sourceF sourceBytes),
                                 ("mesh",artifact stlF meshBytes),("scad",artifact scadF scadBytes)]
-          result = case reportJson full input (backendName backend) report of
+          -- A part without `case` lines keeps the single-report schema.
+          body = case reports of
+            [(Nothing, report)] -> reportJson full input (backendName backend) report
+            _ -> casesJson full input (backendName backend) [ (maybe "" id name, report) | (name, report) <- reports ]
+          result = case body of
             JObject fields -> JObject (fields ++ [("artifacts",provenance)])
             other -> other
       writeFileUtf8 tempReport (encodePretty result)
-      return report) `onException` cleanup
+      return reports) `onException` cleanup
     renameFile tempReport jsonF `onException` cleanup
-    return (report, stlF)
-  mapM_ putStrLn (reportSummary report)
+    return (reports, stlF)
+  let caseLabel name = maybe "" (\n -> "case " ++ n ++ ": ") name
+  mapM_ (\(name, report) -> do
+           maybe (return ()) (\n -> putStrLn ("case " ++ n)) name
+           mapM_ putStrLn (reportSummary report)) reports
   putStrLn ("Wrote " ++ jsonF ++ " (mesh analysed: " ++ stlF ++ ")")
-  if srSafetyInPlane report >= suSafety (srSetup report) && srSafetyAcross report >= suSafety (srSetup report)
-    then return ()
-    else abort (designFailures [input ++ ": safety factor " ++ show (minimum [srSafetyInPlane report, srSafetyAcross report]) ++ " is below the requested " ++ show (suSafety (srSetup report))])
+  case [ input ++ ": " ++ caseLabel name ++ "safety factor " ++ show (minimum [srSafetyInPlane report, srSafetyAcross report]) ++ " is below the requested " ++ show (suSafety (srSetup report))
+       | (name, report) <- reports, not (passes report) ] of
+    [] -> return ()
+    failures -> abort (designFailures failures)
   where
     die :: String -> IO a
     die = abort . inputFailure

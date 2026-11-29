@@ -726,7 +726,7 @@ class COSCADParser {
   parseStatement(tokens, mode, numericNames = new Set()) {
     const first = tokens[0]
     const identifierLike = ['identifier', 'anchor', 'pipeline_stage'].includes(first.type)
-    if (identifierLike && ['support', 'load', 'stress'].includes(first.value) && tokens[1]?.type !== 'assignment') return this.parseAnalysis(tokens)
+    if (identifierLike && ['support', 'load', 'stress', 'case'].includes(first.value) && tokens[1]?.type !== 'assignment') return this.parseAnalysis(tokens)
     if (identifierLike && first.value === 'plate' && tokens[1]?.type !== 'assignment') return this.parsePlate(tokens)
     if (identifierLike && first.value === 'clearance' && tokens[1]?.type !== 'assignment') return this.parseClearance(tokens)
     if (identifierLike && first.value === 'tolerance' && tokens[1]?.type !== 'assignment') return this.parseTolerance(tokens)
@@ -750,7 +750,12 @@ class COSCADParser {
     const node = { type: 'analysis_declaration', name: first.value, position: first.position, line: first.line, column: first.column }
     const fail = message => { throw new ParseError(message, p.current() || first) }
     const faces = new Set(['top','bot','lft','rt','fwd','bak'])
-    if (first.value === 'stress') {
+    if (first.value === 'case') {
+      const name = p.current()
+      if (!name || !/^[\p{L}][\p{L}\p{N}_]*$/u.test(name.value)) fail('Expected a load case name after case')
+      node.caseName = name.value; p.index++
+      if (!p.atEnd()) fail('A case line holds only the case name; its loads go on the lines after it')
+    } else if (first.value === 'stress') {
       node.options = []
       while (!p.atEnd()) {
         const key = p.current(); p.index++

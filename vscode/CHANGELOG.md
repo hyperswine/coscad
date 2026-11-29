@@ -6,6 +6,8 @@
 
 ## Unreleased
 
+- Recognise `case NAME` load-case lines for `coscad stress` (parsing,
+  completion, hover).
 - Fix oversized inline SVGs by sizing the image itself to the editor font instead
   of only its decoration box. Refresh on font/line-height changes and add
   **COSCAD: Toggle Shape Icons** for quick disabling.

@@ -260,14 +260,14 @@ function diagnosticsFromJson(stdout, filePath, skipLines = new Set()) {
 }
 
 // 0-based lines that carry an analysis directive for `coscad stress`
-// (`support bot`, `load @tip 0 0 -20`, `stress material=pla`). A definition
-// that happens to be named support/load/stress is an assignment, not a
+// (`support bot`, `load @tip 0 0 -20`, `stress material=pla`, `case close`).
+// A definition that happens to be named support/load/stress/case is an assignment, not a
 // directive, so it is not listed.
 function analysisLines(text) {
   const lines = new Set()
   text.replace(/\r/g, '').split('\n').forEach((line, index) => {
     const code = line.split('//')[0].trim()
-    if (/^(?:support|load|stress)(?:\s|$)/u.test(code) && !/^(?:support|load|stress)\s*=/u.test(code)) lines.add(index)
+    if (/^(?:support|load|stress|case)(?:\s|$)/u.test(code) && !/^(?:support|load|stress|case)\s*=/u.test(code)) lines.add(index)
   })
   return lines
 }

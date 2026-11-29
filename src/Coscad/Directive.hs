@@ -6,6 +6,12 @@
 -- > load @tip 0 0 -20           20 N at the surface node nearest datum tip
 -- > load @tip top 0 0 -20       spread over the +z faces coplanar with datum tip
 -- > stress material=pla safety=2 cell=1
+-- > case close                  start a named load case; the load lines after it
+-- >                             belong to it, up to the next `case` line
+--
+-- A file with `case` lines is solved once per case on one mesh and one
+-- stiffness matrix. Supports are shared by every case and come before the
+-- first `case`; so do loads meant for every case.
 --
 -- Data only: the front end parses them into an 'Analysis' and hands it to
 -- the stress command; the geometry paths ignore them. They live in this
@@ -24,12 +30,13 @@ data Where
 
 data Analysis = Analysis
   { aSupports :: [Where]
-  , aLoads :: [(Where, V3)]          -- ^ total force in N
+  , aLoads :: [(Where, V3)]          -- ^ total force in N; with cases, the loads every case shares
   , aSettings :: [(String, String)]  -- ^ key=value pairs from `stress` lines, in order
+  , aCases :: [(String, [(Where, V3)])]  -- ^ named load cases, in order, each with its own loads
   } deriving (Eq, Show)
 
 emptyAnalysis :: Analysis
-emptyAnalysis = Analysis [] [] []
+emptyAnalysis = Analysis [] [] [] []
 
 -- | A single bounding-box face anchor; edges and corners are not faces.
 faceAnchor :: String -> Maybe V3

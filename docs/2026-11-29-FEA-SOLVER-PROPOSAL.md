@@ -1,10 +1,14 @@
 # A faster solver for `coscad stress`
 
 Status: proposal, 2026-11-29. Step 0 (timings) is implemented and measured;
-see [Step 0 results](#step-0-results-2026-11-29). Of step 1, only the two
-matrix kernels are rewritten; see
-[Step 1 results: the two kernels](#step-1-results-the-two-kernels-2026-11-29).
-Nothing else is implemented.
+see [Step 0 results](#step-0-results-2026-11-29). Of step 1, the two matrix
+kernels, 32-bit column indices (1.3) and load cases in one run (1.5) are
+implemented; see
+[Step 1 results: the two kernels](#step-1-results-the-two-kernels-2026-11-29)
+and
+[Step 1 results: 32-bit indices and load cases](#step-1-results-32-bit-indices-and-load-cases-2026-11-29).
+Free-only numbering (1.1), in-place vectors (1.2), node ordering (1.4) and
+the pattern build (1.6) are not done. Steps 2 and 3 are not started.
 
 ## Why now
 
@@ -412,3 +416,95 @@ What this changes in the step 0 conclusions:
    iterations and 501 s for v1 close.
 
 Still owed: the v2 spring slice run to completion alone.
+
+## Step 1 results: 32-bit indices and load cases (2026-11-29)
+
+### 32-bit column indices (1.3)
+
+`csrCol` is now `UArray Int Int32`; row pointers stay `Int` (there are only
+as many as unknowns). A nonzero costs 12 bytes instead of 16.
+
+| v1 tweezers close | Before | After |
+|---|---:|---:|
+| Matrix | 615 MB | 462 MB |
+| Matrix-vector product | 31 ms | 30 ms |
+| Gauss-Seidel sweeps | 70 ms | 61 ms |
+| Solve (4,620 iterations) | 501 s | 462 s |
+
+The memory saving is certain. The speed gain is not established: the 462 s
+run overlapped with compiler runs, and the same solve later took 509 s inside
+the three-case run below while other work loaded the machine (load average
+above 20). Kernel times in isolation were the same in both runs (product 30
+to 31 ms, sweeps 61 to 63 ms). Treat the gain as somewhere between nothing
+and 8%.
+
+Reports are identical to the previous commit (`--full`, without `artifacts`)
+on the cantilever, the beam and v1 close.
+
+### Load cases in one run (1.5)
+
+A part file may now hold named load cases:
+
+```
+support lft
+stress material=pla safety=2 cell=1.2
+case close
+load @pad0 0 -0.2 0
+case tip
+load @jaw0 0 0.333 0
+```
+
+- `case NAME` starts a case. The `load` lines after it, up to the next
+  `case`, belong to it.
+- Supports hold in every case and must come before the first `case`; a
+  support after one is refused. Loads before the first `case` apply to every
+  case. Names are unique, and a case without a load is an input error.
+- The part is voxelized once, the matrix is assembled once, the diagonal and
+  diagonal index are built once, and each case is one more right-hand side.
+- A file without `case` lines produces exactly the report it did before
+  (`coscad.stress/1`). With cases the schema is `coscad.stress-cases/1`: the
+  source, backend, material, mesh and supports once, then a `cases` array
+  whose entries have `name`, `loads`, `result`, `safety`, `notes` (and
+  `nodes`, `cells` with `--full`) with the same fields as a single report.
+  The top-level `safety.pass` holds only when every case passes, and exit
+  status 2 names each failing case.
+- `coscad words`, `coscad validate` and the VS Code extension (parser,
+  completion, hover) know the new line.
+- A `stress key=value` line no longer has to be the last line of the file;
+  before, the settings parser read the next line's first word as a key.
+
+Measured on the v1 tweezers with the three cases in one file (the arm plus
+the pad and jaw datum markers of all three), `+RTS -N1`:
+
+| | Three separate runs (recorded in "Why now") | One run, three cases |
+|---|---:|---:|
+| Voxelize, index, assemble | three times | once, 3.0 s |
+| Matrices in memory | three, 615 MB each | one, 462 MB (602 MB peak residency) |
+| Solves | 1,224 + 1,268 + 1,222 s | 509 + 493 + 491 s |
+| Iterations (close, tip, side) | 4,620, 4,807, 4,601 | 4,620, 4,760, 4,592 |
+| Wall time | 3,714 s of process time | 1,507 s |
+
+The machine was loaded by other work during this run, so the solve times are
+upper bounds. The gate (one setup plus three solves, no repeated
+voxelization or assembly) is met.
+
+Checks:
+
+- Case `close` in the three-case report is identical (loads, result, safety,
+  notes, every node and cell) to `fea-close.coscad` run alone with the
+  previous commit.
+- The tip and side cases took 4,760 and 4,592 iterations against the 4,807
+  and 4,601 recorded for the separate files. They were not re-run alone, so
+  that difference is unexplained; the recorded runs may predate a change to
+  the model. A test asserts that a case equals the same loads run alone on a
+  small bar.
+- All test tiers except geometry pass (1,620 passed, 0 failed,
+  `COSCAD_RENDER=0`), and the VS Code extension tests pass.
+
+Also fixed: the timing lines of step 0 were printed from library code, which
+broke the rule that only `Coscad.Report` and `app/Main.hs` write to stderr
+(a core-tier test, not run before the step 0 commit). The CLI now installs
+the printer when `FEA_TIMINGS` is set (`enableTimings`).
+
+Not done: `models/long-tweezers/design.sol` still writes three files; it can
+write one file with three cases.

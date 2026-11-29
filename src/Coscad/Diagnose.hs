@@ -131,7 +131,7 @@ validateProject emit file sources = do
               checkWhere (AtDatumFace name _) = check name
               checkWhere (AtBox _) = return ()
           either failAt (const (return ())) (setupFrom analysis)
-          mapM_ checkWhere (aSupports analysis ++ map fst (aLoads analysis))
+          mapM_ checkWhere (aSupports analysis ++ map fst (aLoads analysis ++ concatMap snd (aCases analysis)))
     checkAnalysis _ = return ()
 
 validateProjectJson :: FilePath -> Either Failure String -> [Diag] -> [FilePath] -> String

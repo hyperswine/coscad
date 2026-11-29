@@ -177,6 +177,7 @@ program file mode = do
   let varDefs = rights items
       analysis = foldl' addDirective emptyAnalysis (lefts items)
   return $ do
+    checkCases file (lefts items)
     (varTable, nums) <- resolveVariables mode varDefs Map.empty
     let defOf n = maybe (Right (varTable Map.! n)) Left (Map.lookup n nums)
     case Map.lookup "main" varTable of
@@ -190,22 +191,40 @@ program file mode = do
         _ -> Right (varTable, mainShape, analysis, [(defName d, defOf (defName d)) | d <- varDefs])
 
 -- ANALYSIS DIRECTIVES -------------------------------------------
--- `support WHERE`, `load WHERE fx fy fz`, `stress key=value ...` lines; see
+-- `support WHERE`, `load WHERE fx fy fz`, `stress key=value ...`, `case NAME` lines; see
 -- Coscad.Directive. A definition named support/load/stress still parses
 -- because a directive is never followed by '='.
-data Directive = DSupport Where | DLoad Where (Double, Double, Double) | DSettings [(String, String)]
+data Directive = DSupport Where | DLoad Where (Double, Double, Double) | DSettings [(String, String)] | DCase String
 
 addDirective :: Analysis -> Directive -> Analysis
 addDirective a d = case d of
   DSupport w -> a { aSupports = aSupports a ++ [w] }
-  DLoad w f -> a { aLoads = aLoads a ++ [(w, f)] }
+  DLoad w f -> case reverse (aCases a) of
+    [] -> a { aLoads = aLoads a ++ [(w, f)] }
+    (name, loads) : earlier -> a { aCases = reverse ((name, loads ++ [(w, f)]) : earlier) }
+  DCase name -> a { aCases = aCases a ++ [(name, [])] }
   DSettings kvs -> a { aSettings = aSettings a ++ kvs }
+
+-- | Supports are shared by every load case, so one written after a `case`
+-- line would read as belonging to that case; refuse it. Case names are unique.
+checkCases :: FilePath -> [Directive] -> Either String ()
+checkCases file = go []
+  where
+    go _ [] = Right ()
+    go seen (DCase name : rest)
+      | name `elem` seen = Left (file ++ ": load case '" ++ name ++ "' is declared twice")
+      | otherwise = go (name : seen) rest
+    go seen@(_ : _) (DSupport _ : _) =
+      Left (file ++ ": a support line follows `case " ++ head' seen ++ "`; supports hold in every load case, so put them before the first `case` line")
+    go seen (_ : rest) = go seen rest
+    head' = foldr const ""
 
 directive :: Parser Directive
 directive = choice
   [ dir "support" (DSupport <$> whereP)
   , dir "load" loadP
   , dir "stress" (DSettings <$> some setting)
+  , dir "case" (DCase <$> (identifier <?> "load case name"))
   ]
   where
     dir word p = try (keyword word <* notFollowedBy (char '=')) *> p
@@ -231,8 +250,9 @@ directive = choice
       return (DLoad w (fx, fy, fz))
     setting = do
       o <- getOffset
-      key <- identifier
-      _ <- char '='
+      -- Backtrack when the next word is not `key=`: it is the next line (a
+      -- directive or a definition), not another setting.
+      key <- try (identifier <* char '=' <* lookAhead (satisfy (not . isSpace)))
       value <- lexeme (some (satisfy (\c -> not (isSpace c))))
       when (key `notElem` ["material", "safety", "cell"]) (setOffset o *> fail ("unknown stress setting '" ++ key ++ "'; use material=, safety= or cell="))
       return (key, value)

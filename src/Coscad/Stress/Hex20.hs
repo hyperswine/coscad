@@ -9,7 +9,7 @@
 -- all-even keys are vertices, one odd coordinate an edge.
 module Coscad.Stress.Hex20
   ( Key, Hex20Problem (..), Hex20Result (..), CellStress (..)
-  , solveHex20, elementStiffness, cellNodes, faceNodes, nodePosition, allNodes
+  , solveHex20, solveHex20Cases, elementStiffness, cellNodes, faceNodes, nodePosition, allNodes
   , assembleElements, elementForces, recoverCellStress
   , naturalOf, shapeGradients, vonMises
   ) where
@@ -22,6 +22,7 @@ import qualified Data.IntMap.Strict as IM
 import qualified Data.IntSet as IS
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
+import Data.Int (Int32)
 import Data.List (foldl')
 import Coscad.Linalg (V3, vadd, cross, vlen, vsub)
 import Coscad.Stress.Sparse
@@ -136,7 +137,16 @@ vonMises [x,y,z,xy,yz,zx] = sqrt (((x-y)^two + (y-z)^two + (z-x)^two)/2 + 3*(xy^
 vonMises _ = 0
 
 solveHex20 :: Hex20Problem -> Either String Hex20Result
-solveHex20 problem = do
+solveHex20 problem = solveHex20Cases problem [hpLoads problem] >>= \results -> case results of
+  [result] -> Right result
+  _ -> Left "FEA: internal: one load case gave other than one result"
+
+-- | Solve several load cases on one mesh: the nodes, the stiffness matrix and
+-- the solver setup are built once and each case is one more right-hand side.
+-- `hpLoads` of the problem is ignored; each case brings its own loads. Every
+-- case is checked before any is solved.
+solveHex20Cases :: Hex20Problem -> [Map.Map Key V3] -> Either String [Hex20Result]
+solveHex20Cases problem caseLoads = do
   let g = hpGrid problem; e = hpYoung problem; nu = hpPoisson problem; h = vgCell g
       cells = Set.toList (vgCells g)
   unless (finite e && e > 0 && e <= 1e9) (Left "FEA: Young's modulus must be positive and at most 1e9 MPa")
@@ -158,44 +168,48 @@ solveHex20 problem = do
         (a:rest) -> any (\(b,c) -> vlen (cross (vsub b a) (vsub c a)) > 1e-9 * h*h) [(b,c) | b <- rest, c <- rest]
         _ -> False
   unless noncollinear (Left "FEA: supports clamp only collinear nodes, which leaves a free rotation; support a face or a second feature")
-  let loads = hpLoads problem
-  unless (all (`Set.member` nodeSet) (Map.keys loads)) (Left "FEA: a load refers to a node outside the mesh")
   -- Load on a clamped node goes straight into the support; it still counts in
   -- the reaction. Only a load that is entirely on clamped nodes is refused.
-  unless (all (\(x,y,z) -> all finite [x,y,z]) (Map.elems loads)) (Left "FEA: nonfinite load")
-  unless (any (\(k, v) -> Set.notMember k clamped && vlen v > 0) (Map.toList loads))
-    (Left "FEA: every loaded node is clamped, so the load goes straight into the support; move the load or the support")
+  forM_ caseLoads $ \loads -> do
+    unless (all (`Set.member` nodeSet) (Map.keys loads)) (Left "FEA: a load refers to a node outside the mesh")
+    unless (all (\(x,y,z) -> all finite [x,y,z]) (Map.elems loads)) (Left "FEA: nonfinite load")
+    unless (any (\(k, v) -> Set.notMember k clamped && vlen v > 0) (Map.toList loads))
+      (Left "FEA: every loaded node is clamped, so the load goes straight into the support; move the load or the support")
   let ke = elementStiffness e nu h
       fillOf c = Map.findWithDefault 1 c (vgFill g)
       cellGlobals = [ (c, map (index Map.!) (cellNodes c)) | c <- cells ]
       matrix = assembleElements nodeCount [(gs, fillOf c, ke) | (c, gs) <- cellGlobals]
       freeMask = listArray (0, nd-1) [ not (Set.member key clamped) | key <- nodeList, _ <- [0::Int,1,2] ] :: UArray Int Bool
-      rhs = vecFromList (concat [ maybe [0,0,0] (\(x,y,z) -> [x,y,z]) (Map.lookup key loads) | key <- nodeList ])
+      rhsOf loads = vecFromList (concat [ maybe [0,0,0] (\(x,y,z) -> [x,y,z]) (Map.lookup key loads) | key <- nodeList ])
+      solver = pcgSolve (hpIterations problem) (hpTolerance problem) matrix freeMask
+      clampedIdx = [ index Map.! key | key <- Set.toList clamped ]
   -- Timing stamps (FEA_TIMINGS) force each phase in order; see Coscad.Stress.Timing.
   let stage label x rest = stamp label x `seq` rest
       facts = "unknowns " ++ show nd ++ ", nonzeros " ++ show (csrNonzeros matrix)
-        ++ ", matrix bytes " ++ show (16 * csrNonzeros matrix + 8 * nd)
-      kernels = if timingsEnabled
-        then unsafePerformIO (pcgKernelProbe matrix freeMask rhs >>= \rows -> return
-               (foldr (\(name, t) rest -> stampNote ("kernel " ++ name ++ " " ++ showFFloat (Just 4) t "" ++ " s") rest) () rows))
-        else ()
-  (u, iterations, residual) <-
-    stage "node-index" nodeCount $ stage "assemble" (csrN matrix) $ stampNote facts $
-    stage "load-vector" (vecSize rhs + (if freeMask ! 0 then 1 else 0)) $ kernels `seq` stage "probe" () $
-    stamp "solve" (either Left (\r@(x, _, _) -> vecAt x 0 `seq` Right r)
-                    (pcgSolve (hpIterations problem) (hpTolerance problem) matrix freeMask rhs))
-  let ku = stampNote ("iterations " ++ show iterations) (csrApply matrix u)
-      reactionOf n = (ku!(3*n) - rhs!(3*n), ku!(3*n+1) - rhs!(3*n+1), ku!(3*n+2) - rhs!(3*n+2))
-      clampedIdx = [ index Map.! key | key <- Set.toList clamped ]
-      reaction = foldl' vadd (0,0,0) (map reactionOf clampedIdx)
-      moment = foldl' vadd (0,0,0) [ cross (pos n) (reactionOf n) | n <- clampedIdx ]
-      energy = vecDot u ku / 2
-      disp n = (u!(3*n), u!(3*n+1), u!(3*n+2))
-      cellResult (c, gs) = (c, cellCentre g c, recoverCellStress e nu h (map disp gs))
-      cellResults = map cellResult cellGlobals
-      nodes = [ (key, pos n, disp n) | (key, n) <- zip nodeList [0..] ]
-  unless (stamp "recover" (all finite (elems u) && all finite (concat [ csCentre s | (_,_,s) <- cellResults ]))) (Left "FEA: nonfinite result")
-  return (Hex20Result nodes cellResults reaction moment energy iterations residual nd)
+        ++ ", matrix bytes " ++ show (12 * csrNonzeros matrix + 8 * nd)
+      kernels = case caseLoads of
+        loads : _ | timingsEnabled ->
+          unsafePerformIO (pcgKernelProbe matrix freeMask (rhsOf loads) >>= \rows -> return
+            (foldr (\(name, t) rest -> stampNote ("kernel " ++ name ++ " " ++ showFFloat (Just 4) t "" ++ " s") rest) () rows))
+        _ -> ()
+      solveCase loads = do
+        let rhs = rhsOf loads
+        (u, iterations, residual) <-
+          stage "load-vector" (vecSize rhs) $
+          stamp "solve" (either Left (\r@(x, _, _) -> vecAt x 0 `seq` Right r) (solver rhs))
+        let ku = stampNote ("iterations " ++ show iterations) (csrApply matrix u)
+            reactionOf n = (ku!(3*n) - rhs!(3*n), ku!(3*n+1) - rhs!(3*n+1), ku!(3*n+2) - rhs!(3*n+2))
+            reaction = foldl' vadd (0,0,0) (map reactionOf clampedIdx)
+            moment = foldl' vadd (0,0,0) [ cross (pos n) (reactionOf n) | n <- clampedIdx ]
+            energy = vecDot u ku / 2
+            disp n = (u!(3*n), u!(3*n+1), u!(3*n+2))
+            cellResult (c, gs) = (c, cellCentre g c, recoverCellStress e nu h (map disp gs))
+            cellResults = map cellResult cellGlobals
+            nodes = [ (key, pos n, disp n) | (key, n) <- zip nodeList [0..] ]
+        unless (stamp "recover" (all finite (elems u) && all finite (concat [ csCentre s | (_,_,s) <- cellResults ]))) (Left "FEA: nonfinite result")
+        return (Hex20Result nodes cellResults reaction moment energy iterations residual nd)
+  stage "node-index" nodeCount $ stage "assemble" (csrN matrix + (if freeMask ! 0 then 1 else 0)) $ stampNote facts $
+    kernels `seq` stage "probe" () $ mapM solveCase caseLoads
 
 -- | Assemble checked 20-node elements into one matrix. Each tuple carries
 -- global node indices, occupancy and a cached 60x60 stiffness matrix. Callers
@@ -209,7 +223,7 @@ assembleElements nodeCount elements =
       ptrList = scanl (+) 0 (concatMap (replicate 3) rowLengths)
       ptr = listArray (0, nd) ptrList :: UArray Int Int
       nnz = last ptrList
-      col = listArray (0, nnz-1) (concat [ rowCols n | n <- [0..nodeCount-1], _ <- [0::Int,1,2] ]) :: UArray Int Int
+      col = listArray (0, nnz-1) (map fromIntegral (concat [ rowCols n | n <- [0..nodeCount-1], _ <- [0::Int,1,2] ])) :: UArray Int Int32
       val = runSTUArray $ do
         arr <- newArray (0, nnz-1) 0
         forM_ elements $ \(gs, fraction, ke) -> do
@@ -258,10 +272,10 @@ components :: V3 -> [Double]
 components (x,y,z) = [x,y,z]
 
 -- | Position of column c within row r of a CSR structure (binary search).
-find :: UArray Int Int -> UArray Int Int -> Int -> Int -> ST s Int
+find :: UArray Int Int -> UArray Int Int32 -> Int -> Int -> ST s Int
 find ptr col r c = go (ptr!r) (ptr!(r+1) - 1)
   where
     go lo hi
       | lo > hi = error "FEA: internal CSR structure mismatch"
-      | otherwise = let mid = (lo+hi) `div` 2; v = col!mid
+      | otherwise = let mid = (lo+hi) `div` 2; v = fromIntegral (col!mid)
                     in if v == c then return mid else if v < c then go (mid+1) hi else go lo (mid-1)

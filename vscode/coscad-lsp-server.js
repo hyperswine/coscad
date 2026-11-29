@@ -357,7 +357,7 @@ connection.onCompletion((params) => {
   const sourceLine = document.getText().split(/\r?\n/)[params.position.line]?.slice(0, params.position.character) || ''
   if (/^\s*stress\s+.*material=\w*$/.test(sourceLine)) return materialNames.map(label => ({label,kind:CompletionItemKind.EnumMember}))
   if (/^\s*stress\s+/.test(sourceLine)) completionItems.push(...['material=','safety=','cell='].map(label => ({label,kind:CompletionItemKind.Property})))
-  if (/^\s*\w*$/.test(sourceLine) && getFileType(params.textDocument.uri) !== 'assemble') completionItems.push(...['support','load','stress'].map(label => ({label,kind:CompletionItemKind.Keyword,documentation: {kind:'markdown',value:require('./hover-info').syntax[label][1]}})))
+  if (/^\s*\w*$/.test(sourceLine) && getFileType(params.textDocument.uri) !== 'assemble') completionItems.push(...['support','load','stress','case'].map(label => ({label,kind:CompletionItemKind.Keyword,documentation: {kind:'markdown',value:require('./hover-info').syntax[label][1]}})))
 
 
   // Add variables from the current document

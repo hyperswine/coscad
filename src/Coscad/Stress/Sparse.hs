@@ -13,6 +13,7 @@ import Control.Monad (forM_, when)
 import Data.Array.ST (newArray, writeArray, runSTUArray)
 import Data.Array.Unboxed (UArray, (!), bounds, elems, listArray)
 import Data.Array.Base (unsafeAt, unsafeRead, unsafeWrite)
+import Data.Int (Int32)
 import Coscad.Validate (finite)
 import Coscad.Stress.Timing (timeAction)
 
@@ -20,8 +21,10 @@ type Vec = UArray Int Double
 
 -- | Compressed sparse rows. Within each row the columns are strictly
 -- ascending; both builders (`csrFromRows` and the element assembly) keep
--- that, and the preconditioner checks it once per solve.
-data CSR = CSR { csrN :: !Int, csrPtr :: !(UArray Int Int), csrCol :: !(UArray Int Int), csrVal :: !(UArray Int Double) }
+-- that, and the preconditioner checks it once per solve. Column indices are
+-- 32-bit: they are most of the index traffic, and 12 bytes per nonzero
+-- instead of 16 is a quarter less memory to read on every product and sweep.
+data CSR = CSR { csrN :: !Int, csrPtr :: !(UArray Int Int), csrCol :: !(UArray Int Int32), csrVal :: !(UArray Int Double) }
 
 vecFromList :: [Double] -> Vec
 vecFromList xs = listArray (0, length xs-1) xs
@@ -72,7 +75,7 @@ csrFromRows n rows = CSR n ptr col val
     counts = map length merged
     ptr = listArray (0,n) (scanl (+) 0 counts)
     nnz = sum counts
-    col = listArray (0, nnz-1) (concatMap (map fst) merged)
+    col = listArray (0, nnz-1) (concatMap (map (fromIntegral . fst)) merged)
     val = listArray (0, nnz-1) (concatMap (map snd) merged)
     sortPairs = foldr insertPair []
     insertPair p [] = [p]
@@ -93,7 +96,7 @@ csrApply (CSR n !ptr !col !val) !x = runSTUArray $ do
   out <- newArray (0, n-1) 0
   let dotRow !k !end !acc
         | k >= end = acc
-        | otherwise = dotRow (k+1) end (acc + unsafeAt val k * unsafeAt x (unsafeAt col k))
+        | otherwise = dotRow (k+1) end (acc + unsafeAt val k * unsafeAt x (fromIntegral (unsafeAt col k)))
       rows !i !start
         | i >= n = return ()
         | otherwise = do
@@ -112,7 +115,7 @@ csrDiagonalIndex (CSR n !ptr !col _) = runSTUArray $ do
   let scan !i !k !end !previous !found
         | k >= end = return (if found < 0 then end else found)
         | otherwise =
-            let j = unsafeAt col k
+            let j = fromIntegral (unsafeAt col k) :: Int
             in if j <= previous then error "FEA: internal CSR columns not ascending"
                else scan i (k+1) end j (if found < 0 && j >= i then k else found)
   forM_ [0 .. n-1] $ \i -> scan i (unsafeAt ptr i) (unsafeAt ptr (i+1)) (-1) (-1) >>= unsafeWrite out i
@@ -124,7 +127,7 @@ csrDiagonal (CSR n ptr col val) = runSTUArray $ do
   forM_ [0 .. n-1] $ \i -> do
     let end = ptr!(i+1)
         go !k !acc | k >= end = acc
-                   | col!k == i = go (k+1) (acc + val!k)
+                   | fromIntegral (col!k) == i = go (k+1) (acc + val!k)
                    | otherwise = go (k+1) acc
     writeArray out i (go (ptr!i) 0)
   return out
@@ -132,10 +135,10 @@ csrDiagonal (CSR n ptr col val) = runSTUArray $ do
 -- | Solve K u = f on the free degrees of freedom (constrained ones stay zero).
 -- Returns the solution, iterations used and the recomputed relative residual.
 -- Nonconvergence within the limit or loss of positive curvature is an error.
+-- Applied to everything but the right-hand side it gives a solver that can be
+-- reused: the diagonal and the diagonal index are then built once.
 pcgSolve :: Int -> Double -> CSR -> UArray Int Bool -> Vec -> Either String (Vec, Int, Double)
-pcgSolve limit tol matrix free rhs
-  | not (finite normB) || normB <= 0 = Left "FEA: invalid load vector"
-  | otherwise = loop 0 x0 r0 z0 z0 (vecDot r0 z0)
+pcgSolve limit tol matrix free = diag `seq` diagIndex `seq` solve
   where
     n = csrN matrix
     apply v = vecMask free (csrApply matrix (vecMask free v))
@@ -143,7 +146,13 @@ pcgSolve limit tol matrix free rhs
     precondition :: Vec -> Vec
     precondition v = ssor matrix diagIndex free diag v
     diagIndex = csrDiagonalIndex matrix
-    b = vecMask free rhs
+    solve rhs = pcgRun limit tol n apply precondition (vecMask free rhs)
+
+pcgRun :: Int -> Double -> Int -> (Vec -> Vec) -> (Vec -> Vec) -> Vec -> Either String (Vec, Int, Double)
+pcgRun limit tol n apply precondition b
+  | not (finite normB) || normB <= 0 = Left "FEA: invalid load vector"
+  | otherwise = loop 0 x0 r0 z0 z0 (vecDot r0 z0)
+  where
     normB = vecNorm b
     x0 = vecZero n
     r0 = b
@@ -187,7 +196,7 @@ ssor (CSR n !ptr !col !val) !diagIndex !free !diag !r = runSTUArray $ do
   let sub !zz !k !end !acc
         | k >= end = return acc
         | otherwise = do
-            let j = unsafeAt col k
+            let j = fromIntegral (unsafeAt col k) :: Int
             if unsafeAt free j then do zj <- unsafeRead zz j; sub zz (k+1) end (acc - unsafeAt val k * zj)
             else sub zz (k+1) end acc
       -- forward: y_i = (r_i - sum_{j<i} a_ij y_j) / a_ii
@@ -212,7 +221,7 @@ ssor (CSR n !ptr !col !val) !diagIndex !free !diag !r = runSTUArray $ do
               wi <- unsafeRead z i
               let d = unsafeAt diagIndex i
                   end = unsafeAt ptr (i+1)
-                  start = if d < end && unsafeAt col d == i then d+1 else d
+                  start = if d < end && fromIntegral (unsafeAt col d) == i then d+1 else d
               acc <- sub z start end (wi :: Double)
               unsafeWrite z i (acc / unsafeAt diag i)
             backward (i-1)

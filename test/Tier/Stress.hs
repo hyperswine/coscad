@@ -43,6 +43,18 @@ stressTier t = do
   case prog "support = box 1 1 1\nload = box 2 2 2\n" of
     Left err -> failT t "definitions named support/load still parse" err
     Right (_, _, a, _) -> assertT t "no directives from definitions" (a == emptyAnalysis) (show a)
+  case prog "support bot\nstress cell=1\nload top 0 0 -1\ncase push\nload @tip 0 0 -5\ncase pull\nload @tip 0 0 5\nload top 1 0 0\n" of
+    Left err -> failT t "load cases parse" err
+    Right (_, _, a, _) -> do
+      assertT t "loads before the first case are shared" (aLoads a == [(AtBox (0,0,1), (0,0,-1))]) (show (aLoads a))
+      assertT t "each case keeps its own loads, in order"
+        (aCases a == [("push", [(AtDatum "tip", (0,0,-5))]), ("pull", [(AtDatum "tip", (0,0,5)), (AtBox (0,0,1), (1,0,0))])]) (show (aCases a))
+      assertT t "a settings line may be followed by other lines" (aSettings a == [("cell","1")]) (show (aSettings a))
+  expectErr t "support after a case" (prog "case push\nload top 0 0 -1\nsupport bot\n") ["support line follows `case push`"] []
+  expectErr t "duplicate case name" (prog "support bot\ncase a\nload top 0 0 -1\ncase a\nload top 0 0 1\n") ["'a' is declared twice"] []
+  case prog "case = box 1 1 1\n" of
+    Left err -> failT t "a definition named case still parses" err
+    Right (_, _, a, _) -> assertT t "no case from a definition" (a == emptyAnalysis) (show a)
   expectErr t "unknown material" (setupFrom emptyAnalysis { aSettings = [("material","unobtainium")] }) ["unknown material"] []
   expectErr t "safety range" (setupFrom emptyAnalysis { aSettings = [("safety","0.5")] }) ["safety="] []
   assertT t "material table names are unique" (length (Set.toList (Set.fromList (map matName materialTable))) == length materialTable) ""
@@ -134,6 +146,44 @@ stressTier t = do
   case r2 of
     Left (Failure 2 ls) -> assertT t "exit 2 names the safety factor" (any ("safety factor" `isInfixOf`) ls) (unlines ls)
     other -> failT t "overloaded bar exits 2" (show (either failExit (const 0) other))
+  -- load cases: one mesh and matrix, one result per case, each equal to the
+  -- same loads run alone
+  let single = dir </> "single.coscad"
+      multi = dir </> "multi.coscad"
+      bar = "main = ▬ 20 4 4 |> datum tip ctr 10 0 2"
+  writeFile single (unlines [ bar, "support lft", "load rt 0 0 -2", "stress material=pla safety=2 cell=1" ])
+  writeFile multi (unlines [ bar, "support lft", "stress material=pla safety=2 cell=1"
+                           , "case down", "load rt 0 0 -2", "case side", "load rt 0 2 0", "case overload", "load rt 0 0 -500" ])
+  rs <- processStress Native silent False single Nothing
+  rm <- processStress Native silent False multi Nothing
+  case (rs, rm) of
+    (Right (), Left (Failure 2 ls)) -> do
+      assertT t "the failing case is named" (any ("case overload: safety factor" `isInfixOf`) ls && not (any ("case down" `isInfixOf`) ls)) (unlines ls)
+      js <- readJson (dir </> "single_stress.json")
+      jm <- readJson (dir </> "multi_stress.json")
+      case (js, jm) of
+        (Right one, Right many) -> do
+          let cases = case lookupKey "cases" many of
+                Just (JArray cs) -> cs
+                _ -> []
+              named n = [ c | c <- cases, lookupKey "name" c == Just (JString n) ]
+              at path j = foldl (\acc k -> acc >>= lookupKey k) (Just j) path
+          assertT t "cases schema" (lookupKey "schema" many == Just (JString "coscad.stress-cases/1")) ""
+          assertT t "three cases in order" (map (lookupKey "name") cases == map (Just . JString) ["down", "side", "overload"]) ""
+          assertT t "shared mesh and supports are written once" (lookupKey "mesh" many == lookupKey "mesh" one && lookupKey "supports" many == lookupKey "supports" one) ""
+          case named "down" of
+            [c] -> do
+              assertT t "a case equals the same loads run alone" (lookupKey "result" c == lookupKey "result" one && lookupKey "loads" c == lookupKey "loads" one) (show (at ["result","max_displacement_mm"] c, at ["result","max_displacement_mm"] one))
+              assertT t "a passing case says so" (at ["safety","pass"] c == Just (JBool True)) ""
+            _ -> failT t "case down present" ""
+          assertT t "the report fails when any case fails" (at ["safety","pass"] many == Just (JBool False)) ""
+        other -> failT t "case reports parse" (show (either id (const "") (fst other), either id (const "") (snd other)))
+    (a, b) -> failT t "single run passes and the overloaded case exits 2" (show (either failExit (const 0) a, either failExit (const 0) b))
+  writeFile multi (unlines [ bar, "support lft", "case down", "load rt 0 0 -2", "case empty" ])
+  re <- processStress Native silent False multi Nothing
+  case re of
+    Left (Failure 1 ls) -> assertT t "a case without a load is an input error" (any ("load case 'empty' declares no load" `isInfixOf`) ls) (unlines ls)
+    other -> failT t "empty case exits 1" (show (either failExit (const 0) other))
   writeFile part (unlines [ "main = ▬ 20 4 4", "load rt 0 0 -1" ])
   r3 <- processStress Native silent False part Nothing
   case r3 of

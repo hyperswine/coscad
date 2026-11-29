@@ -198,7 +198,9 @@ A line starting with `|>` continues the previous definition.
   and which part of the span stalls first.
 - **Stress**: `coscad stress` solves a part's `support`/`load` lines with
   20-node hexahedra in Haskell and reports deflection, peak stress and
-  safety factors (docs/2026-10-27-STRESS-COMMAND.md).
+  safety factors (docs/2026-10-27-STRESS-COMMAND.md). `case NAME` lines split
+  the loads into named cases solved in one run on one mesh
+  (docs/2026-11-29-FEA-SOLVER-PROPOSAL.md).
   See docs/2026-07-24-MANUFACTURING.md.
 
 See [the shelf bracket integration workflow](docs/2026-10-27-EDITOR-WORKFLOW.md)

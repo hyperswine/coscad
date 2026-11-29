@@ -20,6 +20,7 @@ const syntax = {
   '|>': ['Pipeline', 'Applies a stage to the shape built so far. A line starting with |> continues the previous definition.'],
   support: ['Clamped support', 'support face or support @datum [face]. Clamps selected exterior nodes; a datum with a face selects its plane. No joint or contact model.'],
   load: ['Applied load · N', 'load face fx fy fz or load @datum [face] fx fy fz. World-axis total force in newtons. Bare @datum is a point load and introduces a stress singularity.'],
+  case: ['Load case', 'case name. Starts a named load case: the load lines after it, up to the next case line, belong to it. Supports and any loads written before the first case line apply to every case. All cases are solved on one mesh in one run and reported together.'],
   stress: ['Part stress analysis', 'stress material=pla safety=2 cell=1.5. Small-strain isotropic analysis; cell is in mm. Run Stress Analysis explicitly; compare refinements and inspect assumptions.'],
   safety: ['Requested safety factor', 'Dimensionless target from 1 to 100; default 2. A modeled threshold result is not a physical safety certification.'],
   cell: ['Analysis cell size · mm', 'Positive voxel spacing. Use at least two cells through thin walls and compare refined results.'],

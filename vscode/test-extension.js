@@ -148,6 +148,7 @@ assert.equal(diagnosticsFromJson(JSON.stringify({ schema: 'other/1', diagnostics
 // analysis directives the language server owns when the compiler predates them
 assert.deepEqual([...analysisLines('main = box 1 2 3\nsupport bot\nload @tip 0 0 -20\nstress material=pla\n')], [1, 2, 3])
 assert.deepEqual([...analysisLines('support = box 1 2 3\nload = box 1 1 1\nstress = 2\n')], [])
+assert.deepEqual([...analysisLines('main = box 1 2 3\nsupport bot\ncase close\nload top 0 0 -1\ncase = 2\n')], [1, 2, 3])
 assert.deepEqual([...analysisLines('// support bot\nsupport\t@foot bot   // clamp\n  stress  safety=2\n')], [1, 2])
 // a compiler older than support/load/stress reports a false error on those
 // lines; the language server keeps the verdict there

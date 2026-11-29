@@ -47,6 +47,7 @@ renderWords file input = do
     directiveLines a =
       [ "support " ++ describeWhere w | w <- aSupports a ]
         ++ [ "load " ++ describeWhere w ++ " " ++ unwords (map showD [fx, fy, fz]) | (w, (fx, fy, fz)) <- aLoads a ]
+        ++ concat [ ("case " ++ name) : [ "load " ++ describeWhere w ++ " " ++ unwords (map showD [fx, fy, fz]) | (w, (fx, fy, fz)) <- loads ] | (name, loads) <- aCases a ]
         ++ [ "stress " ++ unwords [k ++ "=" ++ v | (k, v) <- aSettings a] | not (null (aSettings a)) ]
 
 -- | How tightly a rendered expression binds, deciding where it needs

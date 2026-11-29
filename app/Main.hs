@@ -17,6 +17,7 @@ import Coscad.Stress.Material (Material (..), materialTable)
 import Coscad.Report (Failure (..), runCommand, collecting, stderrEmit)
 import Coscad.Site (processSiteIndex, processSiteWithBackend)
 import Coscad.Stress.Command (processStress)
+import Coscad.Stress.Timing (enableTimings)
 import Coscad.Assembly.Instances
 import Coscad.Stress.Assembly (processAssemblyStress, processAssemblyRegions)
 import Coscad.Mass.Command (massArgs, processMass)
@@ -31,7 +32,7 @@ import Data.Maybe (fromMaybe)
 import Data.Version (showVersion)
 import GHC.IO.Encoding (setLocaleEncoding, utf8)
 import Paths_coscad (version)
-import System.Environment (getArgs)
+import System.Environment (getArgs, lookupEnv)
 import Control.Monad (unless)
 import System.Exit (ExitCode (..), exitFailure, exitSuccess, exitWith)
 import System.FilePath (takeExtension)
@@ -51,6 +52,9 @@ runCLI = do
   setLocaleEncoding utf8
   hSetEncoding stdout utf8
   hSetEncoding stderr utf8
+  -- FEA_TIMINGS=1: solver phase timings on stderr (see Coscad.Stress.Timing)
+  timings <- lookupEnv "FEA_TIMINGS"
+  if maybe False (not . null) timings then enableTimings (hPutStrLn stderr) else return ()
   hSetEncoding stdin utf8
   args <- getArgs
   case args of
@@ -296,6 +300,7 @@ usage h =
     , "  modes        first line !glyph or !simple (ASCII words: Box, Translate.x, Hull, * union, - difference)"
     , "  stress       support bot | support @foot bot      load top 0 0 -20 | load @tip 0 0 -20"
     , "               stress material=pla safety=2 cell=1   (materials: pla petg abs asa pa tpu aluminium steel)"
+    , "               case NAME starts a load case: the load lines after it are solved as one case, all cases in one run"
     , ""
     , "Manual: man coscad   Docs: docs/2025-07-14-LANGEXTENSION.md, docs/2026-07-24-TOPOLOGICAL.md, docs/2026-07-24-MANUFACTURING.md"
     ]
