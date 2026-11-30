@@ -1,5 +1,4 @@
 # Package a tested native CoScad executable together with its documentation and notices.
-Git = use "sol/lib/git".
 C = use "sol/lib/cli".
 D = use "sol/lib/digest".
 J = use "std/jsondoc".
@@ -24,7 +23,7 @@ metadata root binary system arch =
       then Unit else error "Release must be the native-only build (pinned kernel linked)";
   kernel = unwrap (J.parse (readPath "{root}/native-kernel.lock.json"));
   meta = J.JObj [("name",J.JStr "coscad"),("version",J.JStr version),("system",J.JStr system),("arch",J.JStr arch),
-                 ("revision",J.JStr (Str.trim (unwrap (Git.head (Git.repo root))))),
+                 ("revision",J.JStr (query ["git","-C",root,"rev-parse","HEAD"])),
                  ("minimum_macos",if system == "macos" then J.JStr "15.0" else J.JNull),("native_kernel",kernel)];
   if system != "macos" then meta else
     lines = Str.lines (query ["otool","-L",binary]);
@@ -65,5 +64,5 @@ packageRelease root binary out =
 >! opts = unwrap (C.parse [C.Option "binary" "" C.One,C.Option "output" "" C.One] (args Unit));
   binary = C.valueOr "" "binary" opts;
   _ = if or (binary == "") (C.operands opts != []) then error "usage: package-release.sol --binary PATH [--output DIR]" else Unit;
-  root = unwrap (Git.worktreeRoot (Git.repo "."));
+  root = query ["git","rev-parse","--show-toplevel"];
   packageRelease root (query ["realpath",binary]) (C.valueOr "{root}/dist-release" "output" opts).
