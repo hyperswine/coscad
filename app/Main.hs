@@ -3,11 +3,12 @@
 -- failures, and is the only place that exits the process.
 module Main (main) where
 
-import Coscad.Assemble (processAssemble)
+import Coscad.Assemble (processAssembleLayout)
 import Coscad.Backend (Backend, backendName, defaultBackend, parseBackend)
 import Coscad.Check (processCheckWithBackend)
 import Coscad.Doctor (runDoctor)
-import Coscad.Next (processNextWithBackend)
+import Coscad.Next (processNextLayout)
+import Coscad.Variants (Layout, layoutNames, parseLayout)
 import Coscad.Part (compilePart, renderPartWith)
 import Coscad.Plan (processPlanWithBackend)
 import Coscad.Plan.Calibrate (runCalibrate)
@@ -27,7 +28,7 @@ import Coscad.Flight (flightArgs, processFlight)
 import System.Directory (canonicalizePath)
 import Coscad.Words (renderWords)
 import Coscad.IO (readFileUtf8, writeFileUtf8, writeFileUtf8Atomic)
-import Data.List (isInfixOf, isPrefixOf)
+import Data.List (intercalate, isInfixOf, isPrefixOf, partition)
 import Data.Maybe (fromMaybe)
 import Data.Version (showVersion)
 import GHC.IO.Encoding (setLocaleEncoding, utf8)
@@ -102,11 +103,12 @@ runCLI = do
           Just out -> writeFileUtf8 out txt
           Nothing -> putStr txt
     ("next" : rest) -> do
-      (backend,remaining) <- backendArgs "next" rest
+      (backend,remaining0) <- backendArgs "next" rest
+      (layout,remaining) <- layoutArgs "next" remaining0
       let strict = "--strict" `elem` remaining
       case filter (/= "--strict") remaining of
-        [f] -> needExt ".assemble" f >> processNextWithBackend backend stderrEmit strict f >>= finish
-        _ -> bad "next needs one .assemble file. Usage: coscad next [--strict] model.assemble"
+        [f] -> needExt ".assemble" f >> processNextLayout backend stderrEmit layout strict f >>= finish
+        _ -> bad "next needs one .assemble file. Usage: coscad next [--strict] [--layout=NAME] model.assemble"
     ("site" : rest) -> do
       (backend,remaining) <- backendArgs "site" rest
       case remaining of
@@ -185,8 +187,22 @@ runCLI = do
       case filter (/= "--keep-temp") remaining of
         [f] -> needExt ".assemble" f >> processCheckWithBackend backend stderrEmit keep f >>= finish
         _ -> bad "check takes one .assemble file (and optionally --keep-temp)"
-    [f] | takeExtension f == ".assemble" -> processAssemble stderrEmit f >>= finish
+    args | [f] <- filter (not . isPrefixOf "--layout=") args, takeExtension f == ".assemble" -> do
+      (layout,_) <- layoutArgs "design stage" args
+      processAssembleLayout stderrEmit layout f >>= finish
     rest -> withInOut "compile" rest (\f o -> compilePart stderrEmit f o >>= finish)
+
+-- | `--layout=NAME` overrides the file's `plate … layout=`.
+layoutArgs :: String -> [String] -> IO (Maybe Layout,[String])
+layoutArgs command args = do
+  let prefix="--layout="
+      (flags,remaining)=partition (isPrefixOf prefix) args
+  case flags of
+    [] -> return (Nothing,remaining)
+    [flag] -> case parseLayout (drop (length prefix) flag) of
+      Right l -> return (Just l,remaining)
+      Left e -> bad (command ++ ": " ++ e) >> return (Nothing,remaining)
+    _ -> bad (command ++ ": specify --layout only once (" ++ intercalate ", " layoutNames ++ ")") >> return (Nothing,remaining)
 
 -- | `--backend=` is still parsed so scripts that pass `--backend=native` (or
 -- the earlier `native-experimental`) keep working; `--backend=openscad`
@@ -249,9 +265,11 @@ usage h =
     , "                                          --json prints diagnostics as JSON, --stdin reads the file's text from stdin"
     , "  coscad stl <part.coscad> [-o part.stl]  compile and render to STL (prints volume + bounds)"
     , "  coscad words <part.coscad> [-o out.coscad]  render the file back as the word (!simple) vocabulary"
-    , "  coscad <spec.assemble>                  design stage: assembled view, packed plate(s), spec_design.json"
-    , "  coscad next [--strict] <spec.assemble>  manufacturing: orient, pack beds, bedN.stl + spec_manifest.json;"
-    , "                                          --strict exits 2 when any part has a printability warning"
+    , "  coscad [--layout=NAME] <spec.assemble>  design stage: assembled view, packed plate(s), spec_design.json"
+    , "  coscad next [--strict] [--layout=NAME] <spec.assemble>  manufacturing: orient, pack beds, bedN.stl + spec_manifest.json;"
+    , "                                          --strict exits 2 when any part has a printability warning;"
+    , "                                          --layout=shelf|compact|removable|elegant arranges the beds (default shelf,"
+    , "                                          or the file's `plate ... layout=NAME`)"
     , "  coscad plan <spec.assemble> [--png]     build instructions: ordered steps, preload sheet, BOM"
     , "  coscad calibrate <times.json>           fit the plan cost weights to timed builds (seconds)"
     , "  coscad site <dir> <spec.assemble>...    static phone-friendly site: step images, search across builds"

@@ -305,7 +305,9 @@ See `docs/2025-07-14-LANGEXTENSION.md` and `examples/assemble/constraints/`.
 `coscad foo.assemble` = design outputs; `coscad next foo.assemble` =
 per-bed STLs + slice-once/stamp-many manifest, with automatic FFF
 orientation search for undeclared parts. Details and limitations in
-docs/2026-07-24-MANUFACTURING.md. Everything runs headless; no display is
+docs/2026-07-24-MANUFACTURING.md. Bed layout: `plate … layout=NAME` or
+`--layout=NAME` on either stage, one of `shelf` (default), `compact`,
+`removable`, `elegant`; see docs/2026-11-30-BED-LAYOUTS.md. Everything runs headless; no display is
 needed for meshes or images.
 
 - **Anchoring class of traps.** BOSL2 defaults differ per shape:

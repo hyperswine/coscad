@@ -8,6 +8,13 @@ and this project adheres to the
 
 ## Unreleased
 
+- **Bed layout presets:** `plate … layout=NAME` in an `.assemble` file, or
+  `--layout=NAME` on the design stage and `coscad next`, arranges the plates:
+  `shelf` (the default, unchanged), `compact` (fewest plates, then least plate
+  used), `removable` (a clearance per part from its bed contact and shape) and
+  `elegant` (copies of a part side by side in centred rows). The tesseract
+  example goes from two plates to one under each new layout.
+
 - **Flight model:** `coscad flight flight.json` solves a vortex lattice over
   every lifting surface and reports lift slope, neutral point, static margin,
   trim speed, induced drag, glide ratio, sink rate and the most loaded section.

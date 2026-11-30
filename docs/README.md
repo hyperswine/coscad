@@ -81,3 +81,4 @@ at the first three.
 | 2026-11-25 | [X2D-AMS2-INTEGRATION](2026-11-25-X2D-AMS2-INTEGRATION.md) | X2D material routing, AMS 2 Pro telemetry, dispatch and dashboard arrival checks |
 | 2026-11-30 | [PRINT-DRIVER](2026-11-30-PRINT-DRIVER.md) | one `models/print.sol` for slicing and sending any model from its `print.json`; shared presets in `models/presets/` |
 | 2026-11-30 | [ASSEMBLY-FEA-STEPS](2026-11-30-ASSEMBLY-FEA-STEPS.md) | assembly FEA after multigrid: caps raised to 100,000 cells on a measured basis, `water` and `gravity` loads for parts and assemblies, what items 3 to 7 need |
+| 2026-11-30 | [BED-LAYOUTS](2026-11-30-BED-LAYOUTS.md) | bed layout presets for the design stage and `coscad next`: `shelf`, `compact`, `removable`, `elegant`; `plate … layout=` and `--layout=` |

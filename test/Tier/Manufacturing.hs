@@ -18,7 +18,7 @@ where
 
 import Control.Monad (forM, forM_)
 import Coscad.Assemble (AsmResult (..), defaultMaxZ, loadAssembleFile)
-import Coscad.Variants (FlatPart (..), Placement (..), brimHint, lookupVariant, packBeds, packBedsBrim, placedVariants, printInstances, printVariants, turnZ, variantMap, variantNames)
+import Coscad.Variants (FlatPart (..), Layout (..), PartFacts (..), Placement (..), footprintFacts, packLayout, packLayoutFacts, parseLayout, removalClearance, brimHint, lookupVariant, packBeds, packBedsBrim, placedVariants, printInstances, printVariants, turnZ, variantMap, variantNames)
 import Coscad.Geometry (mApply, rodMat)
 import Coscad.Linalg (downMat)
 import Coscad.Json (asArray, asNumber, asString, decode, lookupKey)
@@ -146,7 +146,14 @@ brimTier t = do
   r2 <- load "b.assemble" "plate 200 200 brim=auto\np ← p.coscad ×1\n"
   assertT t "plate W D brim=auto keeps the default margin and reserves Bambu's 5 mm"
     (either (const False) (\ar -> arPlateBrim ar == Just 5 && arPlate ar == (200, 200, 6)) r2) (either id (show . arPlateBrim) r2)
+  r4 <- load "d.assemble" "plate 200 200 6 brim=4 layout=elegant\np ← p.coscad ×1\n"
+  assertT t "plate … layout=elegant parses, after brim= too"
+    (either (const False) (\ar -> arPlateLayout ar == LayoutElegant && arPlateBrim ar == Just 4) r4) (either id (show . arPlateLayout) r4)
+  r5 <- load "e.assemble" "plate 200 200 layout=tidy\np ← p.coscad ×1\n"
+  assertT t "an unknown layout is refused, naming the choices"
+    (either (\e -> "unknown layout 'tidy'" `isInfixOf` e && "shelf, compact, removable, elegant" `isInfixOf` e) (const False) r5) (either id (const "parsed") r5)
   r3 <- load "c.assemble" "plate 200 200 6\np ← p.coscad ×1\n"
+  assertT t "a plate without layout= keeps the shelf packer" (either (const False) ((== LayoutShelf) . arPlateLayout) r3) ""
   assertT t "a plate without brim= reserves none" (either (const False) ((== Nothing) . arPlateBrim) r3) (either id (show . arPlateBrim) r3)
   forM_ [ ("plate 200 200 6 brim=-1\np ← p.coscad ×1\n", "plate brim must be a finite distance in mm, non-negative")
         , ("plate 200 200 6 brim=wide\np ← p.coscad ×1\n", "plate brim in mm")
@@ -205,6 +212,106 @@ packTier t = do
       && either (const False) (\r -> sort (concat (ids r)) == sort [i | (i, _, _) <- many]
         && all (all inside) r && and [apart a b | bed <- r, (j, a) <- zip [0 :: Int ..] bed, (l, b) <- zip [0 ..] bed, j < l]) packed)
     (either id (show . map length) packed)
+  -- layout presets
+  assertT t "layout shelf is the packer as it was" (packLayout LayoutShelf (150, 150, 4) [(i, kk, wd, 0) | (i, kk, wd) <- many] == packed) ""
+  assertT t "parseLayout names the choices" (parseLayout "elegant" == Right LayoutElegant && either ("choose one of shelf, compact, removable, elegant" `isInfixOf`) (const False) (parseLayout "x")) ""
+  let ka = ("a", "top"); kb = ("b", "top"); kc = ("c", "top")
+      mixed = [("c1", kc, (30, 20), 0), ("a1", ka, (10, 60), 0), ("b1", kb, (40, 40), 0), ("a2", ka, (10, 60), 0), ("b2", kb, (40, 40), 0), ("a3", ka, (10, 60), 0)]
+      near a b = abs (a - b) < 1e-9
+  case packLayout LayoutElegant (200, 200, 5) mixed of
+    Right [bed] -> do
+      let at i = head [p | p <- bed, plInstance p == i]
+          lo = minimum [fst (plAt p) | p <- bed]; hi = maximum [fst (plAt p) + fst (plSize p) | p <- bed]
+          front = minimum [snd (plAt p) | p <- bed]; back = maximum [snd (plAt p) + snd (plSize p) | p <- bed]
+      assertT t "elegant: a variant's instances stay side by side in input order, deepest group first"
+        (map plInstance bed == ["a1", "a2", "a3", "b1", "b2", "c1"]) (show (map plInstance bed))
+      assertT t "elegant: one row, centred across and along the plate, each part centred in the row's depth"
+        (near (lo + hi) 200 && near (front + back) 200 && near (snd (plAt (at "b1"))) 80 && near (snd (plAt (at "c1"))) 90 && all ((== 0) . plRotZ) bed)
+        (show bed)
+      assertT t "elegant: the margin separates neighbours" (near (fst (plAt (at "a2")) - fst (plAt (at "a1"))) 15) (show (at "a1", at "a2"))
+    r -> failT t "elegant: a mixed plate" (show (ids <$> r))
+  -- twelve 120×10 bars: as declared one per row (twelve rows); turned, all in one
+  case packLayout LayoutElegant (200, 200, 5) [("bar" ++ show i, ka, (120, 10), 0) | i <- [1 .. 12 :: Int]] of
+    Right [bed] -> assertT t "elegant: a group turns together when that takes fewer rows"
+      (all ((== 90) . plRotZ) bed && all ((== (10, 120)) . plSize) bed && length (filter (near 40 . snd . plAt) bed) == 12) (show bed)
+    r -> failT t "elegant: a group turns together" (show (ids <$> r))
+  -- seven 50×50 on 200×200: three per row; the short last row keeps the grid's columns
+  case packLayout LayoutElegant (200, 200, 5) [("s" ++ show i, ka, (50, 50), 0) | i <- [1 .. 7 :: Int]] of
+    Right [bed] -> assertT t "elegant: a group longer than a row is a grid with aligned columns"
+      (map (fst . plAt) bed == [20, 75, 130, 20, 75, 130, 20] && map (snd . plAt) bed == [20, 20, 20, 75, 75, 75, 130]) (show (map plAt bed))
+    r -> failT t "elegant: a grid" (show (ids <$> r))
+  -- a group that does not fit beside what is placed moves whole to the next plate
+  case packLayout LayoutElegant (100, 100, 5) ([("big", kb, (90, 60), 0)] ++ [("s" ++ show i, ka, (40, 40), 0) | i <- [1 .. 2 :: Int]]) of
+    Right r -> assertT t "elegant: a group is not split over two plates" (ids r == [["big"], ["s1", "s2"]]) (show (ids r))
+    Left e -> failT t "elegant: a group is not split" e
+  case packLayout LayoutElegant (100, 100, 5) [("s" ++ show i, ka, (40, 40), 0) | i <- [1 .. 9 :: Int]] of
+    Right r -> assertT t "elegant: a group larger than a plate fills plates row by row" (map length r == [4, 4, 1]) (show (map length r))
+    Left e -> failT t "elegant: a group larger than a plate" e
+  let elegant = packLayout LayoutElegant (150, 150, 4) [(i, kk, wd, fromIntegral (length i `mod` 2)) | (i, kk, wd) <- many]
+      cellOf p = let (x, y) = plAt p; (w, d) = plSize p; b = plBrim p in (x - b, y - b, w + 2 * b, d + 2 * b)
+      insideC p = let (x, y, w, d) = cellOf p in x >= 4 - 1e-9 && y >= 4 - 1e-9 && x + w <= 146 + 1e-9 && y + d <= 146 + 1e-9
+      apartC a b = let (ax, ay, aw, ad) = cellOf a; (bx, by, bw, bd) = cellOf b
+                    in ax + aw + 4 <= bx + 1e-9 || bx + bw + 4 <= ax + 1e-9 || ay + ad + 4 <= by + 1e-9 || by + bd + 4 <= ay + 1e-9
+  assertT t "elegant: every instance placed once, brims and margins kept, deterministic"
+    (elegant == packLayout LayoutElegant (150, 150, 4) [(i, kk, wd, fromIntegral (length i `mod` 2)) | (i, kk, wd) <- many]
+      && either (const False) (\r -> sort (concat (ids r)) == sort [i | (i, _, _) <- many]
+        && all (all insideC) r && and [apartC a b | bed <- r, (j, a) <- zip [0 :: Int ..] bed, (l, b) <- zip [0 ..] bed, j < l]) elegant)
+    (either id (show . map length) elegant)
+  assertT t "elegant refuses what the shelf packer refuses"
+    (either ("even turned 90 degrees" `isInfixOf`) (const False) (packLayout LayoutElegant (100, 100, 5) [("sq", ka, (95, 95), 0)])) ""
+  -- compact: the best of the shelf and skyline packers
+  let seven = [(show i, ka, wd, 0) | (i, wd) <- zip [1 :: Int ..] [(21, 17), (22, 20), (23, 25), (24, 32), (25, 41), (26, 52), (27, 24)]]
+      plates l c = either (const 99) length (packLayout l (100, 100, 5) c)
+      valid mrg lim r = all (all (\p -> let (x, y, w, d) = cellOf p in x >= mrg - 1e-9 && y >= mrg - 1e-9 && x + w <= lim + 1e-9 && y + d <= lim + 1e-9)) r
+        && and [let (ax, ay, aw, ad) = cellOf a; (bx, by, bw, bd) = cellOf b
+                 in ax + aw + mrg <= bx + 1e-9 || bx + bw + mrg <= ax + 1e-9 || ay + ad + mrg <= by + 1e-9 || by + bd + mrg <= ay + 1e-9
+               | bed <- r, (j, a) <- zip [0 :: Int ..] bed, (l, b) <- zip [0 ..] bed, j < l]
+  assertT t "compact: seven parts the shelf packer spreads over two plates fit one" (plates LayoutShelf seven == 2 && plates LayoutCompact seven == 1) (show (plates LayoutShelf seven, plates LayoutCompact seven))
+  assertT t "compact: the one-plate layout keeps the margin around and between parts" (either (const False) (valid 5 95) (packLayout LayoutCompact (100, 100, 5) seven)) ""
+  let sweep = [[(show i, ka, (fromIntegral (20 + (i * sd) `mod` 47), fromIntegral (15 + (i * i + sd) `mod` 41)), fromIntegral (i `mod` 2)) | i <- [1 .. n :: Int]] | sd <- [1 .. 12 :: Int], n <- [5 .. 9]]
+  assertT t "compact: never more plates than the shelf packer, every part placed once, brims and margins kept"
+    (and [plates LayoutCompact c <= plates LayoutShelf c
+            && either (const False) (\r -> valid 5 95 r && sort (concat (ids r)) == sort [i | (i, _, _, _) <- c]) (packLayout LayoutCompact (100, 100, 5) c) | c <- sweep]) ""
+  assertT t "compact: a layout the shelf packer already fits in the least room is kept"
+    (packLayout LayoutCompact (100, 100, 5) [("a", ka, (40, 40), 0)] == packLayout LayoutShelf (100, 100, 5) [("a", ka, (40, 40), 0)]) ""
+  assertT t "compact is deterministic and refuses what the shelf packer refuses"
+    (packLayout LayoutCompact (100, 100, 5) seven == packLayout LayoutCompact (100, 100, 5) seven
+      && either ("even turned 90 degrees" `isInfixOf`) (const False) (packLayout LayoutCompact (100, 100, 5) [("sq", ka, (95, 95), 0)])) ""
+  -- removable: clearance by kind of part
+  let slab = PartFacts 3000 4 False; pin = PartFacts 20 60 True; plain = PartFacts 400 10 False
+  assertT t "removable: clearance and reason by kind (fragile wins over a large contact)"
+    (map removalClearance [slab, pin, plain, PartFacts 3000 200 True] == [(15, "large_contact"), (12, "fragile"), (8, "ordinary"), (12, "fragile")]) ""
+  assertT t "footprint facts: the whole footprint as contact; fragile past the tall-and-narrow limit"
+    (footprintFacts (60, 50) 4 == PartFacts 3000 4 False && pfFragile (footprintFacts (6, 6) 20) && not (pfFragile (footprintFacts (20, 20) 20))) ""
+  let rem1 = [(("pin1", kc, (6, 6), 0), pin), (("p1", kb, (20, 20), 0), plain), (("slab1", ka, (30, 70), 0), slab), (("p2", kb, (20, 20), 0), plain), (("slab2", ka, (30, 70), 0), slab), (("pin2", kc, (6, 6), 0), pin)]
+  case packLayoutFacts LayoutRemovable (200, 200, 5) rem1 of
+    Right [bed] -> do
+      let at i = head [p | p <- bed, plInstance p == i]
+      assertT t "removable: large-contact parts first at the front edge, long side across; then ordinary; fragile last at the back"
+        (map plInstance bed == ["slab1", "slab2", "p1", "p2", "pin1", "pin2"]
+          && all (\i -> plRotZ (at i) == 90 && plSize (at i) == (70, 30) && near (snd (plAt (at i))) 5) ["slab1", "slab2"])
+        (show bed)
+      assertT t "removable: neighbours stand apart by the larger clearance, along a row and between rows"
+        (near (fst (plAt (at "slab2"))) 90 && near (fst (plAt (at "p2"))) 33 && near (fst (plAt (at "pin2"))) 23
+          && near (snd (plAt (at "p1"))) 50 && near (snd (plAt (at "pin1"))) 82)
+        (show (map plAt bed))
+    r -> failT t "removable: a mixed plate" (show (ids <$> r))
+  -- a clearance never under the plate margin; a brim stays inside it
+  case packLayoutFacts LayoutRemovable (200, 200, 10) [(("a", ka, (20, 20), 2), plain), (("b", ka, (20, 20), 2), plain)] of
+    Right [[pa, pb]] -> assertT t "removable: the plate margin is the least clearance, measured outside the brim" (plAt pa == (12, 12) && plAt pb == (46, 12)) (show [pa, pb])
+    r -> failT t "removable: margin and brim" (show (ids <$> r))
+  let remMany = [(it, if even (length i) then plain else if w > 30 then slab else pin) | it@(i, _, (w, _), _) <- [(i, kk, wd, 0) | (i, kk, wd) <- many]]
+      removable = packLayoutFacts LayoutRemovable (150, 150, 4) remMany
+  assertT t "removable: every instance placed once, at least 8 mm apart, inside the margin, deterministic; no fewer plates than the shelf packer"
+    (removable == packLayoutFacts LayoutRemovable (150, 150, 4) remMany
+      && either (const False) (\r -> sort (concat (ids r)) == sort [i | (i, _, _) <- many] && all (all inside) r
+        && and [let ((ax, ay), (aw, ad)) = (plAt a, plSize a); ((bx, by), (bw, bd)) = (plAt b, plSize b)
+                 in ax + aw + 8 <= bx + 1e-9 || bx + bw + 8 <= ax + 1e-9 || ay + ad + 8 <= by + 1e-9 || by + bd + 8 <= ay + 1e-9
+               | bed <- r, (j, a) <- zip [0 :: Int ..] bed, (l, b) <- zip [0 ..] bed, j < l]
+        && length r >= either (const 0) length packed) removable)
+    (either id (show . map length) removable)
+  assertT t "removable refuses what the shelf packer refuses"
+    (either ("even turned 90 degrees" `isInfixOf`) (const False) (packLayoutFacts LayoutRemovable (100, 100, 5) [(("sq", ka, (95, 95), 0), plain)])) ""
   assertT t "turnZ maps a w×d footprint at the origin onto d×w at the origin"
     (map (turnZ 20) [(0, 0, 1), (30, 0, 1), (0, 20, 1), (30, 20, 1)] == [(20, 0, 1), (20, 30, 1), (0, 0, 1), (0, 30, 1)]) ""
   -- the 4th plate argument

@@ -8,6 +8,7 @@ module Coscad.Next
   , processNext
   , processNextWith
   , processNextWithBackend
+  , processNextLayout
   )
 where
 
@@ -174,7 +175,11 @@ processNextWith :: Emit -> Bool -> FilePath -> IO (Either Failure ())
 processNextWith = processNextWithBackend Native
 
 processNextWithBackend :: Backend -> Emit -> Bool -> FilePath -> IO (Either Failure ())
-processNextWithBackend backend emit strict inputFile = runCommand $ do
+processNextWithBackend backend emit = processNextLayout backend emit Nothing
+
+-- | @coscad next --layout=NAME@ overrides the file's @plate … layout=@.
+processNextLayout :: Backend -> Emit -> Maybe Layout -> Bool -> FilePath -> IO (Either Failure ())
+processNextLayout backend emit layoutArg strict inputFile = runCommand $ do
   r <- loadAssembly emit [] inputFile
   case r of
     Left err -> abort (asmFailure err)
@@ -182,6 +187,7 @@ processNextWithBackend backend emit strict inputFile = runCommand $ do
       let base = dropExtension inputFile
           (pw, pd, marg) = arPlate ar
           bedZ = arPlateMaxZ ar
+          layout = maybe (arPlateLayout ar) id layoutArg
           printable = [fp | fp <- arFlat ar, fpCount fp > 0]
           asmOnly = [fp | fp <- arFlat ar, fpCount fp <= 0]
       when (null printable) $
@@ -228,7 +234,8 @@ processNextWithBackend backend emit strict inputFile = runCommand $ do
           let byKey = variantMap vKey variants
               footprint v = let (w, d, _) = vDims v in (w, d)
           items <- orInternal (mapM (\(iid, k, fp) -> (\v -> (iid, k, footprint v, instanceBrim (arPlateBrim ar) fp (vPrint v))) <$> lookupVariant byKey k) (printInstances printable))
-          case packBedsBrim (pw, pd, marg) items of
+          facts <- orInternal (mapM (\(_, k, _) -> variantFacts <$> lookupVariant byKey k) (printInstances printable))
+          case packLayoutFacts layout (pw, pd, marg) (zip items facts) of
             -- a footprint bigger than the plate: a design problem (exit 2)
             Left err -> abort (designFailure (inputFile ++ ": " ++ err))
             Right packed -> do
@@ -242,7 +249,7 @@ processNextWithBackend backend emit strict inputFile = runCommand $ do
                     putStrLn ("Wrote " ++ f ++ " (" ++ show (length placed) ++ " parts)")
                 )
                 (zip [(1 :: Int) ..] beds)
-              writeFileUtf8 (nextManifestPath base) (nextManifest backend inputFile base (pw, pd, marg) (arPlateBrim ar) bedZ variants beds asmOnly)
+              writeFileUtf8 (nextManifestPath base) (nextManifest backend inputFile base (pw, pd, marg) layout (arPlateBrim ar) bedZ variants beds asmOnly)
               putStrLn ("Wrote " ++ nextManifestPath base)
               let warned = [v | v <- variants, not (null (printabilityWarnings (vPrint v)))]
                   count = sum (map (length . printabilityWarnings . vPrint) warned)
@@ -250,6 +257,14 @@ processNextWithBackend backend emit strict inputFile = runCommand $ do
                 abort $ designFailure (inputFile ++ ": --strict: " ++ show count ++ " printability warning"
                   ++ (if count == 1 then "" else "s") ++ " on " ++ intercalate ", " (map vName warned)
                   ++ "; fix or reorient the parts before slicing; legacy slicer automation is archived")
+
+-- | What the layouts know about a variant, from its mesh: measured bed
+-- contact, height as printed, and fragile when the printability check
+-- recommends a brim (small first layer, or tall and narrow).
+variantFacts :: Variant -> PartFacts
+variantFacts v =
+  let (_, _, h) = vDims v
+   in PartFacts {pfContactMm2 = bedContactMm2 (vPrint v), pfHeightMm = h, pfFragile = recommendsBrim (vPrint v)}
 
 -- | Brim reserved around one instance: its own @brim=N@ hint wins
 -- (@brim=0@ opts out); otherwise @plate … brim=N@ applies to parts whose
@@ -266,20 +281,22 @@ nextManifest ::
   FilePath ->
   String ->
   (Double, Double, Double) ->
+  Layout ->
   Maybe Double ->
   Double ->
   [Variant] ->
   [[(Placement, Variant)]] ->
   [FlatPart] ->
   String
-nextManifest backend src base (pw, pd, m) plateBrim bedZ variants beds asmOnly =
+nextManifest backend src base (pw, pd, m) layout plateBrim bedZ variants beds asmOnly =
   encodePretty $
     jobj
       [ ("schema", JString nextSchema)
       , ("geometry_backend", JString (backendName backend))
       , ("source", JString src)
       , ("bed", jobj ([("w", jnum3 pw), ("d", jnum3 pd), ("margin", jnum3 m), ("max_z", jnum3 bedZ)]
-                       ++ [("brim_mm", jnum3 b) | Just b <- [plateBrim]]))
+                       ++ [("brim_mm", jnum3 b) | Just b <- [plateBrim]]
+                       ++ [("layout", JString (layoutName layout)) | layout /= LayoutShelf]))
       , ("variants", jlist (map vj variants))
       , ("beds", jlist (map bj (zip [(1 :: Int) ..] beds)))
       , ("assembly_only", jlist (map aj asmOnly))
@@ -316,5 +333,6 @@ nextManifest backend src base (pw, pd, m) plateBrim bedZ variants beds asmOnly =
         , ("placements", jlist (map pj placed))
         ]
     pj (Placement iid _ (w, d) (x, y) b r, v) =
-      jobj [("instance", JString iid), ("variant", JString (vName v)), ("x", jnum3 x), ("y", jnum3 y), ("w", jnum3 w), ("d", jnum3 d), ("brim_mm", jnum3 b), ("rot_z", JNumber (fromIntegral r))]
+      jobj ([("instance", JString iid), ("variant", JString (vName v)), ("x", jnum3 x), ("y", jnum3 y), ("w", jnum3 w), ("d", jnum3 d), ("brim_mm", jnum3 b), ("rot_z", JNumber (fromIntegral r))]
+        ++ [e | layout == LayoutRemovable, let (c, why) = removalClearance (variantFacts v), e <- [("clearance_mm", jnum3 (max m c)), ("removal", JString why)]])
     aj fp = jobj [("part", JString (fpName fp)), ("source", JString (fpSource fp))]

@@ -15,6 +15,7 @@ module Coscad.Assemble
   , nextManifestPath
   , nextSchema
   , processAssemble
+  , processAssembleLayout
   , resolveAssembly
   )
 where
@@ -75,7 +76,7 @@ data POpt = OCount Int | ODown (Double, Double, Double) String | OHint (String, 
 
 data AsmStmt
   = APart String FilePath Int (Maybe ((Double, Double, Double), String)) [(String, String)]
-  | APlate Double Double Double Double (Maybe Double) -- ^ width, depth, margin, max print height, brim=N for parts that recommend one
+  | APlate Double Double Double Double (Maybe Double) (Maybe Layout) -- ^ width, depth, margin, max print height, brim=N for parts that recommend one, layout=NAME
   | AClearance Double
   | AFastener FastDecl
   | APlan [(String, String)]
@@ -153,6 +154,7 @@ data AsmResult = AsmResult
   { arSource :: FilePath          -- the .assemble file this came from (for diagnostics)
   , arPlate :: (Double, Double, Double)
   , arPlateBrim :: Maybe Double  -- `plate … brim=N`: brim reserved by `next` for parts whose printability recommends one
+  , arPlateLayout :: Layout      -- `plate … layout=NAME`: how instances are arranged (default the shelf packer)
   , arPlateMaxZ :: Double        -- `plate W D margin maxZ`: tallest part the printer can build (default 'defaultMaxZ')
   , arAsm :: Maybe Shape
   , arFlat :: [FlatPart]
@@ -394,7 +396,13 @@ plateStmt = statementKeyword "plate" *> onStatementLine (do
     _ <- symbol "brim"
     _ <- char '=' <* hspace
     (symbol "auto" *> pure defaultBrimMm) <|> distance "plate brim" (>= 0) "non-negative (or brim=auto)")
-  return (APlate w d m z brim))
+  layout <- optional (do
+    _ <- symbol "layout"
+    _ <- char '=' <* hspace
+    lo <- getOffset
+    name <- many (alphaNumChar <|> char '-') <* hspace
+    either (\e -> setOffset lo *> fail e) pure (parseLayout name))
+  return (APlate w d m z brim layout))
 
 -- | Print height `plate W D margin` assumes without a 4th argument: the
 -- 250 mm `coscad next` always used (A1, X1, P1). Set it for smaller
@@ -513,9 +521,10 @@ loadAssemblyFrom reader emit visited path contents =
                     dir = takeDirectory path
                     partsS = [p | p@APart {} <- stmts]
                     defs = [d | ADef d <- stmts]
-                    plate = last ((220, 220, 6) : [(w, d, m) | APlate w d m _ _ <- stmts])
-                    plateMaxZ = last (defaultMaxZ : [z | APlate _ _ _ z _ <- stmts])
-                    plateBrim = last (Nothing : [b | APlate _ _ _ _ b <- stmts])
+                    plate = last ((220, 220, 6) : [(w, d, m) | APlate w d m _ _ _ <- stmts])
+                    plateMaxZ = last (defaultMaxZ : [z | APlate _ _ _ z _ _ <- stmts])
+                    plateBrim = last (Nothing : [b | APlate _ _ _ _ b _ <- stmts])
+                    plateLayout = last (LayoutShelf : [l | APlate _ _ _ _ _ (Just l) <- stmts])
                     clr = last (0 : [c | AClearance c <- stmts])
                 loaded <- mapM (loadRef reader emit visited dir) partsS
                 case sequence loaded of
@@ -546,6 +555,7 @@ loadAssemblyFrom reader emit visited path contents =
                               { arSource = path
                               , arPlate = plate
                               , arPlateBrim = plateBrim
+                              , arPlateLayout = plateLayout
                               , arPlateMaxZ = plateMaxZ
                               , arAsm = Map.lookup "asm" table
                               , arMode = fmode
@@ -664,17 +674,19 @@ manifestJson ::
   FilePath ->
   String ->
   (Double, Double, Double) ->
+  Layout ->
   Double ->
   [DesignVariant] ->
   [[(Placement, DesignVariant)]] ->
   [FlatPart] ->
   String
-manifestJson src base (pw, pd, m) maxZ variants plates asmOnly =
+manifestJson src base (pw, pd, m) layout maxZ variants plates asmOnly =
   encodePretty $
     jobj
       [ ("schema", JString designSchema)
       , ("source", JString src)
-      , ("plate", jobj [("w", jnum3 pw), ("d", jnum3 pd), ("margin", jnum3 m), ("max_z", jnum3 maxZ), ("count", JNumber (fromIntegral (length plates)))])
+      , ("plate", jobj ([("w", jnum3 pw), ("d", jnum3 pd), ("margin", jnum3 m), ("max_z", jnum3 maxZ), ("count", JNumber (fromIntegral (length plates)))]
+                         ++ [("layout", JString (layoutName layout)) | layout /= LayoutShelf]))
       , ("variants", jlist (map vj variants))
       , ("placements", jlist [pj i p | (i, ps) <- zip [(1 :: Int) ..] plates, p <- ps])
       , ("assembly_only", jlist (map aj asmOnly))
@@ -701,12 +713,18 @@ manifestJson src base (pw, pd, m) maxZ variants plates asmOnly =
           ]
             ++ [("brim_mm", jnum3 b) | b > 0]
             ++ [("rot_z", JNumber (fromIntegral r)) | r /= 0]
+            ++ [e | layout == LayoutRemovable, let (c, why) = removalClearance (designFacts v), e <- [("clearance_mm", jnum3 (max m c)), ("removal", JString why)]]
         )
     aj fp = jobj [("part", JString (fpName fp)), ("source", JString (fpSource fp))]
 -- | The design stage (@coscad spec.assemble@): assembled view, packed
 -- plates, per-variant scads and the design manifest.
 processAssemble :: Emit -> FilePath -> IO (Either Failure ())
-processAssemble emit inputFile = runCommand $ do
+processAssemble emit = processAssembleLayout emit Nothing
+
+-- | 'processAssemble' with @--layout=NAME@, which overrides the file's
+-- @plate … layout=@.
+processAssembleLayout :: Emit -> Maybe Layout -> FilePath -> IO (Either Failure ())
+processAssembleLayout emit layoutArg inputFile = runCommand $ do
   r <- loadAssembly emit [] inputFile
   case r of
     Left err -> abort (asmFailure err)
@@ -714,6 +732,7 @@ processAssemble emit inputFile = runCommand $ do
       let base = dropExtension inputFile
           baseName = takeFileName base
           plate@(pw, pd, _) = arPlate ar
+          layout = maybe (arPlateLayout ar) id layoutArg
           printable = [fp | fp <- arFlat ar, fpCount fp > 0]
           asmOnly = [fp | fp <- arFlat ar, fpCount fp <= 0]
       case arAsm ar of
@@ -750,7 +769,9 @@ processAssemble emit inputFile = runCommand $ do
       -- only explicit brim=N hints here: plate brim=N follows the mesh
       -- printability that `coscad next` measures
       items <- orInternal (mapM (\(iid, k, fp) -> (\v -> (iid, k, footprint v, maybe 0 id (brimHint fp))) <$> lookupVariant byKey k) instances)
-      case packBedsBrim plate items of
+      -- no mesh at this stage: facts come from the bounding box
+      facts <- orInternal (mapM (\(_, k, _) -> designFacts <$> lookupVariant byKey k) instances)
+      case packLayoutFacts layout plate (zip items facts) of
         -- a part bigger than the plate: the input is fine, the design is not
         Left err -> abort (designFailure (inputFile ++ ": " ++ err))
         Right packed -> do
@@ -771,7 +792,7 @@ processAssemble emit inputFile = runCommand $ do
             (zip [(1 :: Int) ..] plates)
           when (nPlates > 1) $
             putStrLn ("(" ++ show (length instances) ++ " parts need " ++ show nPlates ++ " plates of " ++ showD pw ++ "x" ++ showD pd ++ ")")
-          writeFileUtf8 (designManifestPath base) (manifestJson inputFile baseName plate (arPlateMaxZ ar) variants plates asmOnly)
+          writeFileUtf8 (designManifestPath base) (manifestJson inputFile baseName plate layout (arPlateMaxZ ar) variants plates asmOnly)
           putStrLn ("Wrote " ++ designManifestPath base)
           noteLegacyManifest emit base
   where
@@ -779,6 +800,11 @@ processAssemble emit inputFile = runCommand $ do
       r <- renderScenes [(path, Scene [SceneObject name shape (matIdentity, (0, 0, 0)) colour | (name, shape, colour) <- objects] view)]
       either (\e -> emit (Warning ("preview image not written: " ++ e))) return r
 
+
+-- | What the layouts know about a variant at the design stage: an
+-- estimate from its bounding box (`coscad next` measures the mesh).
+designFacts :: DesignVariant -> PartFacts
+designFacts v = let (w, d, h) = dvDims v in footprintFacts (w, d) h
 
 -- | How a variant stands on the bed, for messages: its declared face, or
 -- as modelled.
