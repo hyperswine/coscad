@@ -50,6 +50,15 @@ placements and accept up to 32 bodies. Add `--preview` to inspect selected faces
 `gravity_g` with a `density_g_cm3` on every body adds self-weight. In a part, `water FACE LEVEL`
 and `gravity` are load lines beside `load`. The solve
 uses multigrid; `"solver": "ssor"` in the analysis file selects symmetric Gauss-Seidel.
+In the sampled schema a body may give its own `cell_mm` (a whole multiple of the smallest
+in the file; a joint between two sizes ties the finer nodes to the coarser faces), and
+`"printed": {"shell_mm", "infill_density"}` for solid walls around infill (infill
+stiffness is density squared unless `infill_stiffness_fraction` says otherwise; an
+assumption until measured). A bond with `stiffness_n_mm` (total, per world axis) or
+`stiffness_n_mm3: {"normal", "shear"}` (per area) is a linear spring joint. `"probes"`
+name regions whose mean displacement is reported, and `"calibrate": {"bond", "probe",
+"axis", "target_mm"}` fits a spring joint to a measured deflection. See
+`docs/2026-11-30-ASSEMBLY-FEA-STEPS.md`.
 Read `docs/2026-11-10-ASSEMBLY-ANALYSIS-INTEGRATION.md` and its runnable shelf fixtures
 before creating a configuration. Never infer slicer bed placement from print orientation.
 

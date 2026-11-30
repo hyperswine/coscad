@@ -5,6 +5,7 @@ import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import Coscad.Json (JValue (..), encode, decode)
 import Coscad.Linalg (V3, vadd, vsub, vlen, cross)
+import Coscad.Stress.Assembly (calibrate)
 import Coscad.Stress.Bonded
 import Coscad.Stress.Hex20
 import Coscad.Stress.Voxel
@@ -114,6 +115,9 @@ bondedTier t = do
           balanced t "connector reactions" 1e-7 (baSupport r) (baApplied r)
           assertT t "connector contributes stored energy" (baEnergy r > sum (map brEnergy (baBodies r))) ""
   multigridTier t
+  mixedTier t
+  printedTier t
+  calibrationTier t
   shelfTier t
 
 failureCases :: T -> BondedProblem -> IO ()
@@ -128,7 +132,7 @@ failureCases t p = do
   err "empty interface" (modified joint {bondA=a {patchFaces=[]}}) ["empty"]
   err "partial mismatch" (modified joint {bondB=b {patchFaces=take 1 (patchFaces b)}}) ["mismatched"]
   err "gap is not silently tied" (changeTip (\x -> x {bodyGrid=(bodyGrid x) {vgOrigin=(12,0,0)}})) ["mismatched"]
-  err "nonmatching grid" (changeTip (\x -> x {bodyGrid=(bodyGrid x) {vgCell=1}})) ["same cell size"]
+  err "a finer grid that covers less of the interface" (changeTip (\x -> x {bodyGrid=(bodyGrid x) {vgCell=1}})) ["same area"]
   err "misaligned origin" (changeTip (\x -> x {bodyGrid=(bodyGrid x) {vgOrigin=(10.1,0,0)}})) ["aligned"]
   err "overlap" (changeTip (\x -> x {bodyGrid=(bodyGrid x) {vgOrigin=(8,0,0)}})) ["overlap"]
   err "invalid face" (modified joint {bondA=a {patchFaces=[Face (0,0,0) 3 1]}}) ["invalid face"]
@@ -229,7 +233,7 @@ multigridTier t = do
       root = Body "root" (grid 0) 2000 0.3
       tip = Body "tip" (grid 10) 700 0.35
       end body sign = Patch (bodyName body) [f | f <- exteriorFaces (bodyGrid body), faceAxis f == 0, faceSign f == sign]
-      problem bond = BondedProblem [root,tip] [bond] [end root (-1)] [(end tip 1,(0.2,0,-1))] 1e-9 20000 Multigrid []
+      problem bond = BondedProblem [root,tip] [bond] [end root (-1)] [(end tip 1,(0.2,0,-1))] 1e-9 20000 Multigrid [] [] []
       named q r = case bondedJson q r of
         JObject fields -> case lookup "solver" fields of
           Just (JObject solver) -> lookup "preconditioner" solver
@@ -252,3 +256,139 @@ multigridTier t = do
         (_, Left err) -> failT t (name ++ ": Gauss-Seidel solve") err
   compare' "tied beams" (problem (Bond "joint" (end root 1) (end tip (-1))))
   compare' "sprung beams" (problem (Spring "joint" (end root 1) (end tip (-1)) (4000,4000,4000)))
+
+-- A box of cells: origin, cell size, counts.
+box :: V3 -> Double -> (Int,Int,Int) -> VoxelGrid
+box origin h counts@(nx,ny,nz) = VoxelGrid origin h counts (Set.fromList [(i,j,k) | i <- [0..nx-1], j <- [0..ny-1], k <- [0..nz-1]]) Map.empty
+
+endOf :: Body -> Int -> Patch
+endOf body sign = Patch (bodyName body) [f | f <- exteriorFaces (bodyGrid body), faceAxis f == 0, faceSign f == sign]
+
+probeOf :: String -> BondedResult -> V3
+probeOf name r = maybe (0,0,0) id (lookup name (baProbes r))
+
+-- Bodies with different cell sizes: an 8 x 4 x 4 mm root in 2 mm cells joined
+-- end to end to an 8 x 4 x 4 mm tip in 1 mm cells.
+mixedTier :: T -> IO ()
+mixedTier t = do
+  section "bonded assembly: bodies with different cell sizes"
+  let young = 2000
+      root nu = Body "root" (box (0,0,0) 2 (4,2,2)) young nu
+      tip nu = Body "tip" (box (8,0,0) 1 (8,4,4)) young nu
+      fineRoot nu = Body "root" (box (0,0,0) 1 (8,4,4)) young nu
+      problem a b bond load = BondedProblem [a,b] [bond] [endOf a (-1)] [(endOf b 1,load)] 1e-10 20000 Multigrid [] [] [("end",endOf b 1)]
+      tie a b = Bond "joint" (endOf a 1) (endOf b (-1))
+  -- A uniform pull with no Poisson effect is a linear field, which both
+  -- element sizes and the tie between them represent exactly: F L / (E A).
+  case solveBonded (problem (root 0) (tip 0) (tie (root 0) (tip 0)) (16,0,0)) of
+    Left err -> failT t "mixed sizes: uniform pull" err
+    Right r -> do
+      let (ux,uy,uz) = probeOf "end" r; expected = 16*16/(young*16)
+      assertT t "mixed sizes: a uniform pull is exact across the tie" (abs (ux/expected-1) < 1e-7 && abs uy < 1e-9 && abs uz < 1e-9) (show (ux,uy,uz,expected))
+      assertT t "mixed sizes: the coarse side is the first body" (map irBodyA (baInterfaces r) == ["root"]) ""
+      balanced t "mixed sizes pull" 1e-7 (baSupport r) (baApplied r)
+      forM_ (baInterfaces r) $ \i -> balanced t "mixed sizes interface" 1e-7 (irOnA i) (irOnB i)
+  -- Bending: the mixed model lies between nothing and the all-fine model, close to it.
+  case (solveBonded (problem (root 0.3) (tip 0.3) (tie (root 0.3) (tip 0.3)) (0,0,-1)), solveBonded (problem (fineRoot 0.3) (tip 0.3) (tie (fineRoot 0.3) (tip 0.3)) (0,0,-1))) of
+    (Right mixed, Right fine) -> do
+      let (_,_,a) = probeOf "end" mixed; (_,_,b) = probeOf "end" fine
+      assertT t "mixed sizes: bending within 2% of the all-fine model, and no softer" (a/b > 0.98 && a/b <= 1.0000001) (show (a,b))
+      assertT t "mixed sizes: fewer unknowns than all-fine" (baDofs mixed < baDofs fine) (show (baDofs mixed,baDofs fine))
+      assertT t "mixed sizes: multigrid solved it" (baFallback mixed == Nothing) (show (baFallback mixed))
+      balanced t "mixed sizes bending" 1e-6 (baSupport mixed) (baApplied mixed)
+    (Left err,_) -> failT t "mixed sizes: bending" err
+    (_,Left err) -> failT t "all-fine reference" err
+  -- A spring across the two sizes: the joint's mean stretch is F / k.
+  case solveBonded (problem (root 0) (tip 0) (Spring "joint" (endOf (root 0) 1) (endOf (tip 0) (-1)) (500,500,500)) (16,0,0)) of
+    Left err -> failT t "mixed sizes: spring" err
+    Right r -> do
+      let (ux,_,_) = probeOf "end" r; bars = 16*16/(young*16)
+      forM_ (baInterfaces r) $ \i -> do
+        let (dx,_,_) = irRelative i
+        assertT t "mixed sizes: spring stretch is force over stiffness, B relative to A" (abs (dx/(16/500)-1) < 1e-7) (show dx)
+        assertT t "mixed sizes: largest stretch is at least the mean" (irLargest i >= dx*(1-1e-9)) (show (irLargest i,dx))
+      assertT t "mixed sizes: the end moves by the bars' stretch plus the spring's, within 2%" (abs (ux/(bars+16/500)-1) < 0.02) (show (ux,bars+16/500))
+  -- Refusals.
+  let odd = Body "tip" (box (8,0,0) 1.5 (4,2,2)) young 0.3
+      shifted = Body "tip" (box (8,1,0) 1 (8,4,4)) young 0.3
+      small = Body "tip" (box (8,0,0) 1 (8,2,4)) young 0.3
+  expectErr t "a cell size that is not a multiple is refused" (solveBonded (problem (root 0.3) odd (tie (root 0.3) odd) (0,0,-1))) ["whole multiple"] []
+  expectErr t "sides that do not cover the same area are refused" (solveBonded (problem (root 0.3) small (tie (root 0.3) small) (0,0,-1))) ["same area"] []
+  expectErr t "a finer side that straddles the coarser faces' area is refused" (solveBonded (problem (root 0.3) shifted (tie (root 0.3) shifted) (0,0,-1))) ["same area"] []
+  let inside = Body "tip" (box (6,0,0) 1 (8,4,4)) young 0.3
+  expectErr t "overlap is found across different cell sizes" (solveBonded (problem (root 0.3) inside (tie (root 0.3) inside) (0,0,-1))) ["overlap"] []
+
+-- Walls and infill.
+printedTier :: T -> IO ()
+printedTier t = do
+  section "bonded assembly: printed walls and infill"
+  let grid = box (0,0,0) 1 (8,4,4)
+      walls shell = printedFractions (Printed shell 0.2 0.04) grid
+      at shell c = Map.findWithDefault (-1) c (walls shell)
+  assertT t "a one-cell shell: outer cells solid, the 6 x 2 x 2 core infill"
+    (sum (Map.elems (walls 1)) == 104 && at 1 (1,1,1) == 0 && at 1 (0,1,1) == 1 && at 1 (3,0,2) == 1) (show (sum (Map.elems (walls 1))))
+  assertT t "half a cell of shell: a face cell is half wall, an edge cell three quarters, a corner seven eighths, the core none"
+    (at 0.5 (3,0,1) == 0.5 && at 0.5 (3,0,0) == 0.75 && at 0.5 (0,0,0) == 0.875 && at 0.5 (3,1,1) == 0) (show (at 0.5 (3,0,1),at 0.5 (3,0,0),at 0.5 (0,0,0)))
+  -- (3,1,2) is one cell in from the y = 0 face and one in from the top: half
+  -- covered along each of those axes, so 1 - (1/2)(1/2).
+  assertT t "a shell and a half: a cell one in from two faces is three quarters wall" (at 1.5 (3,1,2) == 0.75 && at 1.5 (3,0,2) == 1) (show (at 1.5 (3,1,2)))
+  assertT t "a shell thicker than the part is all wall" (all (== 1) (Map.elems (walls 10))) ""
+  let body = Body "bar" grid 2000 0.3
+      base = BondedProblem [body] [] [endOf body (-1)] [(endOf body 1,(0,0,-1))] 1e-10 20000 Multigrid [] [] [("end",endOf body 1)]
+      sag q = fmap (\r -> let (_,_,z) = probeOf "end" r in z) (solveBonded q)
+      printedAs shell rho phi = base {bpPrinted=[("bar",Printed shell rho phi)]}
+  case (sag base, sag (printedAs 10 0.2 0.04), sag (printedAs 1 0.2 1), sag (printedAs 1 0.2 0.04), sag (printedAs 1 0.2 0.5)) of
+    (Right solid, Right allWall, Right stiffCore, Right weakCore, Right halfCore) -> do
+      assertT t "all wall equals solid" (abs (allWall/solid-1) < 1e-9) (show (allWall,solid))
+      assertT t "infill as stiff as the solid equals solid" (abs (stiffCore/solid-1) < 1e-9) (show (stiffCore,solid))
+      -- Bending stiffness of a 4 x 4 section with a 2 x 2 core of 4% stiffness:
+      -- I = 4^4/12 - 0.96 * 2^4/12, a ratio of 1.0638 to solid. Shear through
+      -- the weak core adds to it, so the sag is more than that and well under double.
+      assertT t "a weak core sags more than the bending ratio alone and less than twice solid"
+        (weakCore/solid > 1.0638 && weakCore/solid < 2) (show (weakCore/solid))
+      assertT t "a stiffer core sags less" (abs halfCore < abs weakCore && abs halfCore > abs solid) (show (halfCore,weakCore,solid))
+    other -> failT t "printed bar solves" (show (either id (const "") (case other of (a,_,_,_,_) -> a)))
+  -- Weight: walls at full density, the core at the infill's.
+  let heavy = (printedAs 1 0.2 0.04) {bpLoads=[], bpBodyForces=[("bar",(0,0,-1e-3))]}
+  case solveBonded heavy of
+    Left err -> failT t "printed weight" err
+    Right r -> do
+      let (_,_,fz) = wrenchForce (baSupport r)
+      assertT t "a printed body weighs its walls plus its infill" (abs (fz/((104+24*0.2)*1e-3)-1) < 1e-8) (show fz)
+      assertT t "the result carries each cell's stiffness fraction"
+        ([Map.lookup (1,1,1) (brStiffness b) | b <- baBodies r] == [Just 0.04] && [Map.lookup (0,0,0) (brStiffness b) | b <- baBodies r] == [Just 1]
+         && encode (bondedJson heavy r) `contains` "\"stiffness_fraction\"") ""
+  expectErr t "a zero shell is refused" (solveBonded (printedAs 0 0.2 0.04)) ["shell"] []
+  expectErr t "an infill density above one is refused" (solveBonded (printedAs 1 1.2 0.04)) ["fractions"] []
+  expectErr t "printed settings for an unknown body are refused" (solveBonded base {bpPrinted=[("ghost",Printed 1 0.2 0.04)]}) ["unknown body"] []
+  where contains text part = any (\k -> take (length part) (drop k text) == part) [0..length text - length part]
+
+-- Fitting a joint to a measured deflection recovers the stiffness that made it.
+calibrationTier :: T -> IO ()
+calibrationTier t = do
+  section "bonded assembly: joint calibration and probes"
+  let root = Body "root" (box (0,0,0) 1 (6,3,3)) 2000 0.3
+      tip = Body "tip" (box (6,0,0) 1 (6,3,3)) 2000 0.3
+      problem k = BondedProblem [root,tip] [Spring "joint" (endOf root 1) (endOf tip (-1)) (k,k,k)] [endOf root (-1)] [(endOf tip 1,(0,0,-1))] 1e-11 20000 Multigrid [] [] [("end",endOf tip 1)]
+      request target = JObject [("bond",JString "joint"),("probe",JString "end"),("axis",JString "z"),("target_mm",JNumber target)]
+  case solveBonded (problem 900) of
+    Left err -> failT t "calibration reference" err
+    Right truth -> do
+      let (_,_,measured) = probeOf "end" truth
+      case calibrate StandardBudget (problem 300) (request measured) of
+        Left err -> failT t "calibration" err
+        Right (fitted,r,report) -> do
+          let ks = [k | Spring _ _ _ (k,_,_) <- bpBonds fitted]
+              (_,_,reached) = probeOf "end" r
+          assertT t "the fit recovers the stiffness behind the measurement" (all (\k -> abs (k/900-1) < 1e-4) ks && not (null ks)) (show ks)
+          assertT t "the fitted model reproduces the measurement" (abs (reached/measured-1) < 1e-6) (show (reached,measured))
+          assertT t "the calibration report states the fitted stiffness" (case report of
+            JObject fields -> all (`elem` map fst fields) ["stiffness_n_mm","stiffness_n_mm3","scale_from_start","solves"]
+            _ -> False) ""
+      case solveBonded (problem 900) {bpBonds=[Bond "joint" (endOf root 1) (endOf tip (-1))]} of
+        Left err -> failT t "rigid reference" err
+        Right rigid -> do
+          let (_,_,stiffest) = probeOf "end" rigid
+          expectErr t "a measurement stiffer than a rigid joint is refused" (calibrate StandardBudget (problem 300) (request (stiffest*0.9))) ["stiffer than a rigid joint"] []
+  expectErr t "calibrating a joint that is not a spring is refused" (calibrate StandardBudget (problem 300) {bpBonds=[Bond "joint" (endOf root 1) (endOf tip (-1))]} (request (-0.1))) ["no spring joint"] []
+  expectErr t "calibrating against an unknown probe is refused" (calibrate StandardBudget (problem 300) (JObject [("bond",JString "joint"),("probe",JString "nowhere"),("axis",JString "z"),("target_mm",JNumber (-0.1))])) ["no probe"] []
