@@ -86,4 +86,56 @@ No print was started.
   not resolve `use "sol/lib/json"`.
 - Bounds are still read from the text `coscad stl` prints. Printer addresses, serials and the Bambu
   Studio path are still in `bambu.sol`.
-- `slice` does not look at the stress report, and `coscad check` is not run first.
+- `coscad check` is not run before a slice.
+
+## The stress analysis is tied to the slice (2026-11-30)
+
+Before this, the link between `coscad stress` and the print was a comment: the tweezers' process was
+written to be solid because the solver models a solid part, and nothing checked either side.
+
+`print.json` can now list the reports the design rests on:
+
+```json
+"analysis": {"reports": [{"source": "fea.coscad", "report": "fea/cases.json"}]}
+```
+
+`slice` then refuses unless, for every report:
+
+| check | how |
+|---|---|
+| the report exists | else it names the `coscad stress` command to run |
+| it was made from the source as it is now | the report's `artifacts.source.sha256` against the file |
+| it meets its requested safety factor, in every load case | `safety.pass`; the refusal gives the lowest factor and the failing cases |
+| it analysed the material being printed | `material.name` against the job's filaments, or the entry's `"filament"` |
+| the print is solid | the layered process has `sparse_infill_density` `100%`, including after `--set` |
+
+The last check is there because the solver models a homogeneous solid. `"solid": false` in `analysis`
+drops it, for a model whose conclusions do not rest on a solid interior. `--skip-analysis` slices
+without any of the checks.
+
+`job.json` gains `analysis`: each report's source hash, material, requested and lowest safety factor, or
+why nothing was checked. The analysed sources join `sources`, so `send` refuses when one of them changes
+after the slice.
+
+Both long tweezers declare their reports. v2's `close`, `tip` and `side` reports were not on disk and
+were regenerated (97 to 123 s each with `--full`).
+
+### Checked
+
+| case, on a scratch 60 x 10 x 4 beam unless named | result |
+|---|---|
+| no report; source edited after the report; load raised until it fails; report in PETG | each refused with the reason |
+| `--set sparse_infill_density=15%` | refused; with `--skip-analysis` it slices and `job.json` records the skip |
+| passing report, 100% infill | slices; `job.json` holds the report record |
+| analysed source edited after the slice, then `send --dry-run` | refused |
+| long tweezers v1 (x1c) and v2 (x2d, against the printed package) | pass the check; v2 G-code identical |
+
+### What it does not show
+
+- **Loads are the model's own.** Both tweezers analyse unit loads and combine them into operating points
+  in `analysis.sol`. The check sees that the unit-load reports pass, not the operating points.
+- **The analysed shape is not compared with the printed one.** For the tweezers both come from
+  `design.sol`; nothing checks that `design.sol` was rerun for both.
+- Only the infill density is checked. Wall count, line direction and layer bonding are not.
+- Reports are large and not committed (v2's `spring.json` is, from before), so a fresh clone must run
+  the analysis before it can slice.

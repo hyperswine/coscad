@@ -20,6 +20,14 @@
     "brim_type": "no_brim",
     "layer_height": "0.2"
   },
+  "analysis": {
+    "reports": [
+      {"source": "fea-close.coscad", "report": "fea/close.json"},
+      {"source": "fea-tip.coscad", "report": "fea/tip.json"},
+      {"source": "fea-side.coscad", "report": "fea/side.json"},
+      {"source": "fea-spring.coscad", "report": "fea/spring.json"}
+    ]
+  },
   "printers": {
     "x2d": {"bed": "textured_plate"}
   }

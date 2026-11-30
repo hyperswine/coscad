@@ -14,7 +14,7 @@ plane and the bending stress runs along the extruded lines.
 `sol design.sol` writes the models. From the repository root,
 `sol models/print.sol slice long-tweezers --printer x1c|a1|p1s|x2d` slices and
 `sol models/print.sol send long-tweezers --printer P --dry-run` checks the printer; the process
-settings are in `print.json` ([docs/2026-11-30-PRINT-DRIVER.md](../../docs/2026-11-30-PRINT-DRIVER.md)).
+settings and the stress report the slice requires are in `print.json` ([docs/2026-11-30-PRINT-DRIVER.md](../../docs/2026-11-30-PRINT-DRIVER.md)).
 
 ## FEA (one arm, unit loads, superposed: `analysis.sol`, results in `fea/operating-points.txt`)
 

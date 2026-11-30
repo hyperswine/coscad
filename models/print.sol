@@ -14,6 +14,7 @@
 #   --colour #RRGGBB   spool colour for every filament whose "colour" is ""
 #   --cooldown[=MIN]   fans at full speed for MIN minutes after the print (default 10)
 #   --set KEY=VALUE    one more process setting, after the job's own; may be repeated
+#   --skip-analysis    do not check the stress reports print.json lists (recorded in job.json)
 #   --filament-map "1 2"   nozzle for each filament on a two-nozzle printer (default: read from
 #                          the printer's live spool report, read-only)
 # send options
@@ -29,7 +30,8 @@
 #    "bed": "auto",
 #    "position": [x, y],                 plate position of the model origin (default: footprint centred)
 #    "options": {},                      extra fields for the printer's start command
-#    "printers": {"x2d": {"bed": "textured_plate", "process": {}}}}
+#    "printers": {"x2d": {"bed": "textured_plate", "process": {}}},
+#    "analysis": {"reports": [{"source": "fea.coscad", "report": "fea/cases.json"}], "solid": true}}
 #
 # Presets come from models/presets/<printer>/: machine.json, process.json and filament/<preset>.json.
 # A filament "preset" with a "/" or ending in .json is a file relative to the model folder instead.
@@ -38,8 +40,16 @@
 # with its `main = ...` line replaced by the part's "main" (or its name), and the parts share one
 # plate position, so colours stay registered.
 #
+# Analysis. When print.json has "analysis", slice refuses unless every listed `coscad stress` report
+#   - exists, and was made from the source file as it is now (the report holds its source's SHA-256);
+#   - passes its requested safety factor in every load case;
+#   - used the material of the job's filaments (or of the entry's "filament");
+#   - and, because the solver models a solid part, the process prints 100% infill. "solid": false
+#     drops this last check for a model whose conclusions do not rest on a solid interior.
+# --skip-analysis slices anyway and job.json says so.
+#
 # slice writes <job>/job.json: what was sliced, for which spools, and the SHA-256 of the model and
-# print.json. send reads it and refuses when either file has changed since. The printer checks,
+# print.json (and of each analysed source). send reads it and refuses when any of them has changed since. The printer checks,
 # upload, start and the once-only print-run.json are models/lib/bambu.sol.
 J = use "sol/lib/json".
 Bambu = use "lib/bambu".
@@ -132,6 +142,43 @@ liveMap p tags = code = Bambu.accessCode p;
   u2 = print "spools now: {J.render (Bambu.planJson p pl)}";
   pl.filamentMap.
 
+# ---------------------------------------------------------------- analysis
+# The few fields needed from a stress report (one case or several), by jq: a --full report is tens
+# of megabytes.
+reportQuery = "\{material: .material.name, source: .artifacts.source.sha256, pass: .safety.pass, requested: .safety.requested, lowest: ([.safety, (.cases[]? | .safety)] | map(.in_plane, .across_layers) | map(select(. != null)) | min), failing: [.cases[]? | select(.safety.pass | not) | .name]\}".
+# One {"source", "report", "filament"} entry: an error, or the record for job.json.
+checkReport dir materials entry =
+  source = Bambu.text "source" entry;
+  report = Bambu.text "report" entry;
+  u0 = if source == "" or report == "" then error "an analysis entry in print.json needs \"source\" and \"report\"" else Unit;
+  rerun = "coscad stress {source} -o {report}";
+  u1 = if Bambu.exists "{dir}/{report}" then Unit else error "no stress report {report}: run `{rerun}` in {dir}";
+  ProcessResult code stdout err = Bambu.run ["jq", "-c", reportQuery, "{dir}/{report}"];
+  facts = if code != 0 then error "cannot read {report}: {err}" else unwrap (J.parse stdout);
+  now = sha "{dir}/{source}";
+  failing = List.map textOf (Bambu.items "failing" facts);
+  material = Bambu.text "material" facts;
+  wrong = List.filter (fn m -> Str.upper m != Str.upper material) materials;
+  if Bambu.text "source" facts != now then error "{report} was made from an earlier {source}: run `{rerun}` in {dir}"
+  else if Bambu.get "pass" facts != J.JBool True then
+    error "{report} does not meet its safety factor {J.render (Bambu.get "requested" facts)} (lowest {J.render (Bambu.get "lowest" facts)}{if failing == [] then "" else "; cases " + Str.join ", " failing})"
+  else if wrong != [] then error "{report} analysed {material}, but the job prints {Str.join ", " wrong}"
+  else J.JObj [("source", J.JStr source), ("source_sha256", J.JStr now), ("report", J.JStr report), ("material", J.JStr material),
+    ("safety_requested", Bambu.get "requested" facts), ("safety_lowest", Bambu.get "lowest" facts)].
+# Every report, then the solid-interior rule against the process as it will be sliced.
+checkAnalysis dir spec filaments process skip =
+  analysis = Bambu.get "analysis" spec;
+  entries = Bambu.items "reports" analysis;
+  materialOf key = List.map (fn f -> Bambu.text "material" f) (List.filter (fn f -> key == "" or Bambu.text "key" f == key) (itemsOf filaments));
+  infill = Bambu.text "sparse_infill_density" process;
+  solid = Bambu.get "solid" analysis != J.JBool False;
+  if entries == [] then J.JObj [("checked", J.JBool False), ("why", J.JStr "print.json lists no analysis")]
+  else if skip then J.JObj [("checked", J.JBool False), ("why", J.JStr "--skip-analysis")]
+  else
+    reports = List.map (fn e -> checkReport dir (materialOf (Bambu.text "filament" e)) e) entries;
+    if solid and infill != "100%" then error "the stress analysis models a solid part, but the process prints {infill} infill: set sparse_infill_density to 100%, or \"solid\": false in print.json's analysis"
+    else J.JObj [("checked", J.JBool True), ("solid_interior_required", J.JBool solid), ("reports", J.JArr reports)].
+
 # ---------------------------------------------------------------- slice
 sliceJob root dir argv =
   c = common argv;
@@ -170,6 +217,9 @@ sliceJob root dir argv =
   sets = List.map keyValue (allAfter "--set" argv);
   process = layer sets (layer (fieldsOf (Bambu.get "process" own)) (layer (fieldsOf (Bambu.get "process" spec)) (layer support
     (unwrap (J.parse (Bambu.readNow "{presets}/process.json"))))));
+  analysis = checkAnalysis dir spec filaments process (List.has "--skip-analysis" argv);
+  ua = print "analysis: {J.render analysis}";
+  analysed = List.map (fn e -> src = Bambu.text "source" e; (src, J.JStr (sha "{dir}/{src}"))) (if Bambu.get "checked" analysis == J.JBool True then Bambu.items "reports" (Bambu.get "analysis" spec) else []);
   u6 = Bambu.putNow "{job}/process.json" (J.pretty process + Bambu.nl);
   u7 = Bambu.putNow "{job}/machine.json" (J.pretty (Bambu.withCooldown p machine0 (cooldown argv)) + Bambu.nl);
   mapGiven = Bambu.argAfter "--filament-map" argv;
@@ -184,7 +234,7 @@ sliceJob root dir argv =
   record = J.JObj [("name", J.JStr name), ("printer", J.JStr c.printer), ("job", J.JStr c.jobName),
     ("package", J.JStr "slice/{package}.gcode.3mf"), ("bed", J.JStr (if ownBed != "" then ownBed else if jobBed != "" then jobBed else "auto")),
     ("filaments", recorded), ("options", J.JObj (fieldsOf (Bambu.get "options" spec))), ("settings", J.JObj (fieldsOf (Bambu.get "process" spec) + fieldsOf (Bambu.get "process" own) + sets)),
-    ("sources", J.JObj [("print.json", J.JStr (sha "{dir}/print.json")), (model, J.JStr (sha "{dir}/{model}"))]),
+    ("sources", J.JObj ([("print.json", J.JStr (sha "{dir}/print.json")), (model, J.JStr (sha "{dir}/{model}"))] + analysed)), ("analysis", analysis),
     ("coscad", J.JStr (Bambu.out [bin, "--version"])), ("sliced_at", J.JStr (Bambu.now Unit)), ("result", J.without "package" result)];
   u8 = Bambu.putNow "{job}/job.json" (J.pretty record + Bambu.nl);
   print (J.pretty result).
