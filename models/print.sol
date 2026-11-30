@@ -238,6 +238,7 @@ sliceJob root dir argv =
   # The record keeps print.json's own preset names, so it holds no path of this machine.
   recorded = J.JArr (List.map (fn pair -> (f, s) = pair; J.set "preset" (Bambu.get "preset" s) f) (List.zip (itemsOf filaments) (Bambu.items "filaments" spec)));
   record = J.JObj [("name", J.JStr name), ("printer", J.JStr c.printer), ("job", J.JStr c.jobName),
+    ("cooldown_min", J.JNum (cooldown argv)),
     ("package", J.JStr "slice/{package}.gcode.3mf"), ("bed", J.JStr (if ownBed != "" then ownBed else if jobBed != "" then jobBed else "auto")),
     ("filaments", recorded), ("options", J.JObj (fieldsOf (Bambu.get "options" spec))), ("settings", J.JObj (fieldsOf (Bambu.get "process" spec) + fieldsOf (Bambu.get "process" own) + sets)),
     ("sources", J.JObj ([("print.json", J.JStr (sha "{dir}/print.json")), (model, J.JStr (sha "{dir}/{model}"))] + analysed)), ("analysis", analysis),
@@ -247,6 +248,9 @@ sliceJob root dir argv =
 
 # ---------------------------------------------------------------- send
 changed dir kv = (file, was) = kv; sha "{dir}/{file}" != textOf was.
+# "-coolN" in the name the printer reports, so the dashboard at 3dprint.cswine.cloud can count
+# the cool-down's N minutes down (fprisc examples/printer-dashboard/printertelemetry.fpr reads it).
+coolTag record = case Bambu.get "cooldown_min" record of J.JNum n -> (if n > 0 then "-cool{n}" else "") | _ -> "".
 sendJob root dir argv =
   c = common argv;
   job = "{dir}/{c.jobName}";
@@ -256,7 +260,7 @@ sendJob root dir argv =
   u1 = if stale == [] then Unit else error "{Str.join ", " stale} changed since {job} was sliced: slice again";
   u2 = if Bambu.text "printer" record == c.printer then Unit else error "{job} was sliced for {Bambu.text "printer" record}, not {c.printer}";
   Bambu.dispatch {dir = job, printer = c.printer, package = "{job}/{Bambu.text "package" record}",
-      remote = "{Bambu.text "name" record}-{c.jobName}-{Bambu.stamp Unit}.gcode.3mf",
+      remote = "{Bambu.text "name" record}-{c.jobName}{coolTag record}-{Bambu.stamp Unit}.gcode.3mf",
       filaments = Bambu.filamentsOf (J.set "dir" (J.JStr dir) record), bed = Bambu.text "bed" record,
       options = fieldsOf (Bambu.get "options" record)}
     (List.has "--confirm-bed-clear" argv) (Bambu.argAfter "--note" argv) (List.has "--dry-run" argv).
