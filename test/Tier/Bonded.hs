@@ -229,7 +229,7 @@ multigridTier t = do
       root = Body "root" (grid 0) 2000 0.3
       tip = Body "tip" (grid 10) 700 0.35
       end body sign = Patch (bodyName body) [f | f <- exteriorFaces (bodyGrid body), faceAxis f == 0, faceSign f == sign]
-      problem bond = BondedProblem [root,tip] [bond] [end root (-1)] [(end tip 1,(0.2,0,-1))] 1e-9 20000 Multigrid
+      problem bond = BondedProblem [root,tip] [bond] [end root (-1)] [(end tip 1,(0.2,0,-1))] 1e-9 20000 Multigrid []
       named q r = case bondedJson q r of
         JObject fields -> case lookup "solver" fields of
           Just (JObject solver) -> lookup "preconditioner" solver

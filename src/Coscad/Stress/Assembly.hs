@@ -47,8 +47,8 @@ triple _ = Left "assembly FEA: expected three finite coordinates"
 
 -- Grid-exact orthogonal boundaries only. Sampling alone cannot prove a thin
 -- void or a sloping surface is represented by fully filled cells.
-exactGrid :: Double -> [Tri] -> Either String VoxelGrid
-exactGrid h tris = do
+exactGrid :: Int -> Double -> [Tri] -> Either String VoxelGrid
+exactGrid limit h tris = do
   let vertices=concat [[a,b,c] | (a,b,c)<-tris]
       aligned x=finite x && abs (x/h)<=1e7 && abs (x/h-fromInteger (round (x/h)))<1e-7
       axisFace (a,b,c)=any (\k -> abs ((vec a!!k)-(vec b!!k))<h*1e-7 && abs ((vec a!!k)-(vec c!!k))<h*1e-7) [0..2]
@@ -57,7 +57,7 @@ exactGrid h tris = do
       clean=meshMap snap tris
       (lo,hi)=meshBounds clean
       counts=map (\x -> round (x/h) :: Integer) (vec (vsub hi lo))
-  check (all (>0) counts && product counts<=1000) "body exceeds the experimental 1000-cell grid budget"
+  check (all (>0) counts && product counts<=toInteger limit) ("body exceeds the " ++ show limit ++ "-cell grid budget; use a larger cell_mm")
   grid<-voxelize h clean
   check (all (==1) (Map.elems (vgFill grid))) "part contains partially filled cells"
   pure grid
@@ -122,21 +122,21 @@ assemblyProblem snap config = fmap (fmap fst) (prepareAssembly StandardBudget sn
 prepareAssembly :: AssemblyBudget -> InstanceSnapshot -> JValue -> IO (Either String (BondedProblem,JValue))
 prepareAssembly budget snap config = case setup of
   Left e -> pure (Left e)
-  Right (sampled,h,materials,tolerance,solver) -> do
+  Right (sampled,h,materials,tolerance,solver,weights) -> do
     meshes<-forM (isInstances snap) $ \r -> do
       if not(rigid (riTransform r)) then pure (Left "assembly FEA: scaled/sheared instance transforms are unsupported") else do
         mesh<-nativeCSGMesh (riShape r)
         pure $ do
           local<-mesh
           let placed=meshMap (affApply (riTransform r)) local
-          grid<-(if sampled then voxelizeAligned else exactGrid) h placed
+          grid<-(if sampled then voxelizeAligned else exactGrid (maxOccupiedCells budget)) h placed
           (young,poisson)<-maybe (Left "assembly FEA: missing material") Right (Map.lookup (riId r) materials)
           pure (Body (riId r) grid young poisson,placed)
     pure $ do
       rows<-sequence meshes
       let bodies=map fst rows
           surfaces=Map.fromList [(bodyName b,(bodyGrid b,tris)) | (b,tris)<-rows]
-      check (sum(map (voxelCount.bodyGrid) bodies)<=(if sampled then maxOccupiedCells budget else 1000)) "assembly exceeds the occupied-cell budget"
+      check (sum(map (voxelCount.bodyGrid) bodies)<=maxOccupiedCells budget) ("assembly exceeds the " ++ show (maxOccupiedCells budget) ++ "-cell budget; use a larger cell_mm")
       let table=Map.fromList [(bodyName b,b)|b<-bodies]; patch=region table h
           bondPatch v=do
             p<-patch v
@@ -145,20 +145,32 @@ prepareAssembly budget snap config = case setup of
             check (not sampled || all whole (patchFaces p)) "bond crosses a hole, partial cell or nonplanar surface"
             pure p
       supports<-field "supports" config >>= array >>= mapM patch
-      loads<-field "loads" config >>= array >>= mapM (\v -> do
-        object (if sampled then ["region","force_n","pressure_mpa"] else ["region","force_n"]) v
+      loads<-fmap concat (field "loads" config >>= array >>= mapM (\v -> do
+        object (if sampled then ["region","force_n","pressure_mpa","water_level_mm","liquid_density_g_cm3"] else ["region","force_n"]) v
         p<-field "region" v >>= patch
-        f<-case (lookupKey "force_n" v,lookupKey "pressure_mpa" v) of
-          (Just force,Nothing)->triple force
-          (Nothing,Just pressure)->do
+        let along face total i=if i==faceAxis face then total else 0
+            pushOn face faces q=let total=negate q*h*h*fromIntegral (length faces*faceSign face) in (along face total 0,along face total 1,along face total 2)
+        case (lookupKey "force_n" v,lookupKey "pressure_mpa" v,lookupKey "water_level_mm" v) of
+          (Just force,Nothing,Nothing)->(\f -> [(p,f)]) <$> triple force
+          (Nothing,Just pressure,Nothing)->do
             q<-number pressure
             case patchFaces p of
-              face:_ -> let total=negate q*h*h*fromIntegral (length (patchFaces p)*faceSign face)
-                            component i=if i==faceAxis face then total else 0
-                         in pure (component 0,component 1,component 2)
+              face:_ -> pure [(p,pushOn face (patchFaces p) q)]
               [] -> Left "assembly FEA: empty pressure patch"
-          _ -> Left "assembly FEA: specify exactly one force or pressure"
-        pure (p,f))
+          -- Still liquid against the region: rho g (level - z) at each face
+          -- centre, as one load per row of faces at the same height.
+          (Nothing,Nothing,Just level)->do
+            top<-number level
+            density<-maybe (Right 1) number (lookupKey "liquid_density_g_cm3" v)
+            check (density>0) "liquid density must be positive"
+            grid<-maybe (Left "assembly FEA: unknown instance") (Right . bodyGrid) (Map.lookup (patchBody p) table)
+            let (_,_,cz)=vgOrigin grid
+                centre f=let (_,_,k)=faceCell f in cz+h*(fromIntegral k+(if faceAxis f==2 then (if faceSign f>0 then 1 else 0) else 0.5))
+                levels=Map.toList (Map.fromListWith (++) [(centre f,[f]) | f<-patchFaces p])
+                wet=[(Patch (patchBody p) fs,pushOn face fs (density*9.80665e-6*(top-z))) | (z,fs@(face:_))<-levels,top>z]
+            check (not (null wet)) "the liquid surface is not above any face of the region"
+            pure wet
+          _ -> Left "assembly FEA: specify exactly one of force_n, pressure_mpa or water_level_mm"))
       bonds<-field "bonds" config >>= array >>= mapM (\v -> do
         object (if sampled then ["name","a","b","stiffness_n_mm"] else ["name","a","b"]) v
         name<-field "name" v >>= string
@@ -191,12 +203,13 @@ prepareAssembly budget snap config = case setup of
           preview=JObject [("geometry",JArray (map geometry rows)),("regions",JArray
             (map (selection "support") supports ++ map (selection "load".fst) loads ++
              [selection (bondName b) side | b<-bonds,side<-[bondA b,bondB b]]))]
-      pure (BondedProblem bodies bonds supports loads tolerance 50000 solver,preview)
+      pure (BondedProblem bodies bonds supports loads tolerance 50000 solver [(name,q) | (name,q)<-weights],preview)
   where
     setup = do
       schema<-field "schema" config >>= string
       let sampled=schema=="coscad.assembly-sampled/1"
-      object (["schema","cell_mm","bodies","supports","loads","bonds","solver"] ++ ["tolerance" | sampled]) config
+      object (["schema","cell_mm","bodies","supports","loads","bonds","solver"] ++ (if sampled then ["tolerance","gravity_g"] else [])) config
+      gravity<-maybe (Right Nothing) (fmap Just . triple) (lookupKey "gravity_g" config)
       solver<-parseSolver (lookupKey "solver" config)
       tolerance<-maybe (Right 1e-9) number (lookupKey "tolerance" config)
       check (tolerance>=1e-12 && tolerance<=1e-4) "invalid solver tolerance"
@@ -206,7 +219,7 @@ prepareAssembly budget snap config = case setup of
       rows<-field "bodies" config >>= array
       check (not(null rows) && length rows<=32) "need 1..32 bodies"
       pairs<-mapM (\v -> do
-        object (["instance","young_mpa","poisson"] ++ ["material_source" | sampled]) v
+        object (["instance","young_mpa","poisson"] ++ (if sampled then ["material_source","density_g_cm3"] else [])) v
         case lookupKey "material_source" v of
           Nothing -> pure ()
           Just value -> string value >>= \label -> check (not (null label)) "material_source must identify the measurement or assumption"
@@ -214,11 +227,20 @@ prepareAssembly budget snap config = case setup of
         e<-field "young_mpa" v >>= number
         nu<-field "poisson" v >>= number
         check (e>0 && e<=1e9 && nu>=0 && nu<=0.45) "invalid isotropic material constants"
-        pure (name,(e,nu))) rows
-      let materials=Map.fromList pairs
+        density<-maybe (Right Nothing) (fmap Just . number) (lookupKey "density_g_cm3" v)
+        pure (name,((e,nu),density))) rows
+      -- Own weight: every body states its density when gravity_g is given.
+      weights<-case gravity of
+        Nothing -> pure []
+        Just (gx,gy,gz) -> do
+          check (gx/=0 || gy/=0 || gz/=0) "gravity_g must be nonzero"
+          mapM (\(name,(_,density)) -> case density of
+            Just d | d>0 -> let k=d*1e-6*9.80665 in pure (name,(k*gx,k*gy,k*gz))
+            _ -> Left ("assembly FEA: gravity_g needs a positive density_g_cm3 for " ++ name)) pairs
+      let materials=Map.fromList [(name,m) | (name,(m,_))<-pairs]
       check (Map.size materials==length pairs && Map.keysSet materials==Set.fromList(map riId (isInstances snap)))
         "declare exactly one material for every physical leaf instance; no implicit omissions"
-      pure (sampled,h,materials,tolerance,solver)
+      pure (sampled,h,materials,tolerance,solver,weights)
 
 processAssemblyStress, processAssemblyRegions, processAssemblyRefinement :: Emit -> FilePath -> FilePath -> Maybe FilePath -> IO (Either Failure ())
 processAssemblyStress = writeAssemblyReport StandardBudget False

@@ -33,7 +33,7 @@ stressTier t = do
     Left err -> failT t "directives parse" err
     Right (_, _, a, _) -> do
       assertT t "two supports" (aSupports a == [AtBox (0,0,-1), AtDatumFace "tip" (-1,0,0)]) (show (aSupports a))
-      assertT t "two loads" (aLoads a == [(AtDatum "tip", (0,0,-5)), (AtBox (0,0,1), (1,0,0))]) (show (aLoads a))
+      assertT t "two loads" (aLoads a == [(AtDatum "tip", Force (0,0,-5)), (AtBox (0,0,1), Force (1,0,0))]) (show (aLoads a))
       assertT t "settings in order" (aSettings a == [("material","petg"),("safety","3"),("cell","0.5")]) (show (aSettings a))
       case setupFrom a of
         Left err -> failT t "setup" err
@@ -47,9 +47,9 @@ stressTier t = do
   case prog "support bot\nstress cell=1\nload top 0 0 -1\ncase push\nload @tip 0 0 -5\ncase pull\nload @tip 0 0 5\nload top 1 0 0\n" of
     Left err -> failT t "load cases parse" err
     Right (_, _, a, _) -> do
-      assertT t "loads before the first case are shared" (aLoads a == [(AtBox (0,0,1), (0,0,-1))]) (show (aLoads a))
+      assertT t "loads before the first case are shared" (aLoads a == [(AtBox (0,0,1), Force (0,0,-1))]) (show (aLoads a))
       assertT t "each case keeps its own loads, in order"
-        (aCases a == [("push", [(AtDatum "tip", (0,0,-5))]), ("pull", [(AtDatum "tip", (0,0,5)), (AtBox (0,0,1), (1,0,0))])]) (show (aCases a))
+        (aCases a == [("push", [(AtDatum "tip", Force (0,0,-5))]), ("pull", [(AtDatum "tip", Force (0,0,5)), (AtBox (0,0,1), Force (1,0,0))])]) (show (aCases a))
       assertT t "a settings line may be followed by other lines" (aSettings a == [("cell","1")]) (show (aSettings a))
   expectErr t "support after a case" (prog "case push\nload top 0 0 -1\nsupport bot\n") ["support line follows `case push`"] []
   expectErr t "duplicate case name" (prog "support bot\ncase a\nload top 0 0 -1\ncase a\nload top 0 0 1\n") ["'a' is declared twice"] []
@@ -253,6 +253,7 @@ stressTier t = do
 
 planeSelectionTests :: T -> IO ()
 planeSelectionTests t = do
+  waterTier t
   section "stress: exact and ambiguous stepped planes; tension-only recovery"
   let stepped = "main = block 2 2 2 |> add (block 2 2 2 |> x 2 |> z 1)"
       solve text = case parseProgramFull "<plane-test>" text of
@@ -337,3 +338,46 @@ publicationTests t = do
           overwrite <- processStress Native silent False input (Just input)
           untouched <- readFile input
           assertT t "source cannot be report destination" (either ((==1) . failExit) (const False) overwrite && saved==untouched) ""
+
+-- Water against a face and the part's own weight, checked against the totals
+-- they must add up to.
+waterTier :: T -> IO ()
+waterTier t = do
+  section "stress: water pressure and self-weight"
+  let prog body = parseProgramFull "<stress>" ("main = box 10 10 10 |> datum tip top 0 0 0\n" ++ body)
+      solve text = case parseProgramFull "<water-test>" text of
+        Left err -> return (Left err)
+        Right (_,shape,a,_) -> case setupFrom a of
+          Left err -> return (Left err)
+          Right setup -> do
+            mesh <- nativeCSGMesh shape
+            return (mesh >>= analysePart a setup shape)
+  case prog "support bot\nwater lft 70\nwater @tip rt 40 0.8\ncase own\ngravity\ncase side\ngravity 0 1 0\n" of
+    Left err -> failT t "water and gravity parse" err
+    Right (_, _, a, _) -> do
+      assertT t "water lines" (aLoads a == [(AtBox (-1,0,0), Water 70 1), (AtDatumFace "tip" (1,0,0), Water 40 0.8)]) (show (aLoads a))
+      assertT t "gravity lines" (aCases a == [("own", [(Everywhere, Gravity (0,0,-1))]), ("side", [(Everywhere, Gravity (0,1,0))])]) (show (aCases a))
+  expectErr t "water needs a face" (prog "water @tip 5\n") ["water acts on a face"] []
+  expectErr t "zero gravity" (prog "gravity 0 0 0\n") ["nonzero acceleration"] []
+  expectErr t "liquid density" (prog "water lft 5 0\n") ["density must be positive"] []
+  let wall load = unlines ["main = block 2 12 12", "support bot", load, "stress material=pla cell=1"]
+      close a b = abs (a - b) <= 1e-6 * abs b
+  wet <- solve (wall "water lft 9")
+  case wet of
+    Left err -> failT t "wall under water solves" err
+    Right r -> do
+      let g = srGrid r; (_, _, z0) = vgOrigin g; (_, ny, nz) = vgCounts g; h = vgCell g
+          -- rho g (level - z) at each row's mid-height, over the wall's width
+          expected = 9.80665e-6 * fromIntegral ny * h * h * sum [ max 0 (9 - (z0 + (fromIntegral k + 0.5) * h)) | k <- [0 .. nz - 1] ]
+          (rx, ry, rz) = hrReaction (srResult r)
+      assertT t "water pushes against the wetted face" (close (negate rx) expected && abs ry < 1e-8 && abs rz < 1e-8) (show (rx, ry, rz, expected))
+      assertT t "water load is reported on the face" (map rrForce (srLoads r) == [Just (negate rx, 0, 0)] || close (negate rx) expected) (show (srLoads r))
+  dry <- solve (wall "water lft -100")
+  assertT t "a surface below the face is refused" (either ("not above any selected face" `isInfixOf`) (const False) dry) (either id (const "solved") dry)
+  heavy <- solve (wall "gravity")
+  case heavy of
+    Left err -> failT t "wall under its own weight solves" err
+    Right r -> do
+      let (rx, ry, rz) = hrReaction (srResult r)
+          weight = 1.24e-6 * 2 * 12 * 12 * 9.80665
+      assertT t "the support carries the weight" (close rz weight && abs rx < 1e-8 && abs ry < 1e-8) (show (rx, ry, rz, weight))

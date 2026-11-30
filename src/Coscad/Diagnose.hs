@@ -130,6 +130,7 @@ validateProject emit file sources = do
               checkWhere (AtDatum name) = check name
               checkWhere (AtDatumFace name _) = check name
               checkWhere (AtBox _) = return ()
+              checkWhere Everywhere = return ()
           either failAt (const (return ())) (setupFrom analysis)
           mapM_ checkWhere (aSupports analysis ++ map fst (aLoads analysis ++ concatMap snd (aCases analysis)))
     checkAnalysis _ = return ()

@@ -135,7 +135,7 @@ analyseCases analysis setup shape tris = do
   unless (not (null (aSupports analysis))) (Left "stress: the part declares no support; add a line like `support bot`")
   case [ name | (name, []) <- caseList ] of
     [] -> Right ()
-    Nothing : _ -> Left "stress: the part declares no load; add a line like `load top 0 0 -20`"
+    Nothing : _ -> Left "stress: the part declares no load; add a line like `load top 0 0 -20`, `water lft 70` or `gravity`"
     Just name : _ -> Left ("stress: load case '" ++ name ++ "' declares no load; add a line like `load top 0 0 -20` after `case " ++ name ++ "`")
   let resolved = resolve shape
       (lo, hi) = bbox resolved
@@ -186,6 +186,7 @@ analyseCases analysis setup shape tris = do
           let (axis, _) = axisOf normal
           planarFaces normal (component axis p)
         AtDatum _ -> Right []
+        Everywhere -> Right []
       nearestNode p = case sortOn snd [ (k, vlen (vsub (nodePosition grid k) p)) | k <- Set.toList (allNodes grid) ] of
         ((k, _):_) -> k
         [] -> (0,0,0) -- the grid is never empty here
@@ -199,10 +200,35 @@ analyseCases analysis setup shape tris = do
             unless (not (null selected)) (Left ("stress: " ++ describeWhere w ++ " selects no exterior face of the voxel mesh"))
             return (selected, [ (k, wgt / fromIntegral (length selected)) | f <- selected, (k, wgt) <- faceNodes f ])
   supportSel <- mapM regionNodes (aSupports analysis)
-  loadSels <- mapM (mapM (\(w, f) -> (\(fs, ns) -> (w, f, fs, ns)) <$> regionNodes w) . snd) caseList
+  -- Every load becomes a total force and node weights that sum to one.
+  let material = suMaterial setup
+      standardG = 9.80665
+      resolveLoad (w, load) = case load of
+        Force f -> (\(fs, ns) -> (w, f, fs, ns)) <$> regionNodes w
+        -- Hydrostatic pressure at each face centre, rho g (level - z), pushing
+        -- against the face. 1 g/cm3 under 1 g is 9.80665e-6 MPa per mm of depth.
+        Water level density -> do
+          selected <- selectFaces w
+          unless (not (null selected)) (Left ("stress: water " ++ describeWhere w ++ " selects no exterior face of the voxel mesh"))
+          let centreZ f@(Face c axis _) = if axis == 2 then planeOf f else component 2 (cellCorner grid c) + h / 2
+              push f = density * standardG * 1e-6 * max 0 (level - centreZ f) * h * h
+              total = sum (map push selected)
+              direction = case selected of
+                Face _ axis sgn : _ -> let s = negate (fromIntegral sgn) in (if axis == 0 then s else 0, if axis == 1 then s else 0, if axis == 2 then s else 0)
+                [] -> (0, 0, 0)
+          unless (total > 0) (Left ("stress: water " ++ describeWhere w ++ ": the surface at z=" ++ show level ++ " is not above any selected face"))
+          return (w, scale total direction, selected, [ (k, wgt * push f / total) | f <- selected, (k, wgt) <- faceNodes f ])
+        -- Own weight of the solid material (infill is not modelled), as the
+        -- consistent nodal load of a uniform body force: corners -1/8, edges 1/6.
+        Gravity g -> do
+          let cells = Set.toList (vgCells grid)
+              weightOf c = matDensity material * 1e-6 * h * h * h * Map.findWithDefault 1 c (vgFill grid) * standardG
+              total = sum (map weightOf cells)
+              share (a, b, c0) = if even a && even b && even c0 then -1/8 else 1/6
+          return (w, scale total g, [], [ (k, share k * weightOf c / total) | c <- cells, k <- cellNodes c ])
+  loadSels <- mapM (mapM resolveLoad . snd) caseList
   let clamped = Set.fromList [ k | (_, ns) <- supportSel, (k, _) <- ns ]
       loadsOf loadSel = Map.fromListWith vadd [ (k, scale wgt force) | (_, force, _, ns) <- loadSel, (k, wgt) <- ns ]
-      material = suMaterial setup
       problem = Hex20Problem grid (matYoungMPa material) (matPoisson material) clamped Map.empty solveTolerance 50000
   results <- solveHex20With (suSolver setup) problem (map loadsOf loadSels)
   return [ (name, caseReport setup grid h meshVol ratio (zip (aSupports analysis) supportSel) clamped loadSel result)

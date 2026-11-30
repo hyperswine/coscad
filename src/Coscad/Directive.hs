@@ -17,7 +17,7 @@
 -- the stress command; the geometry paths ignore them. They live in this
 -- neutral leaf so the parser does not depend on the stress feature.
 module Coscad.Directive
-  ( Where (..), Analysis (..), emptyAnalysis, faceAnchor, faceAnchorName, describeWhere ) where
+  ( Where (..), Load (..), Analysis (..), emptyAnalysis, faceAnchor, faceAnchorName, describeWhere, describeLoad ) where
 
 import Coscad.Linalg (V3)
 
@@ -26,13 +26,21 @@ data Where
   = AtBox V3                -- ^ the part's bounding-box face with this outward normal
   | AtDatumFace String V3   -- ^ exterior faces with this normal in the plane through a datum
   | AtDatum String          -- ^ the surface node nearest a datum
+  | Everywhere              -- ^ the whole part (self-weight)
+  deriving (Eq, Show)
+
+-- | What acts there.
+data Load
+  = Force V3              -- ^ total force in N, spread evenly over the selected faces
+  | Water Double Double   -- ^ still liquid against the selected faces: free-surface height (z, mm) and density (g/cm3)
+  | Gravity V3            -- ^ the part's own weight: acceleration in g (0 0 -1 is down)
   deriving (Eq, Show)
 
 data Analysis = Analysis
   { aSupports :: [Where]
-  , aLoads :: [(Where, V3)]          -- ^ total force in N; with cases, the loads every case shares
+  , aLoads :: [(Where, Load)]        -- ^ with cases, the loads every case shares
   , aSettings :: [(String, String)]  -- ^ key=value pairs from `stress` lines, in order
-  , aCases :: [(String, [(Where, V3)])]  -- ^ named load cases, in order, each with its own loads
+  , aCases :: [(String, [(Where, Load)])]  -- ^ named load cases, in order, each with its own loads
   } deriving (Eq, Show)
 
 emptyAnalysis :: Analysis
@@ -53,3 +61,11 @@ describeWhere w = case w of
   AtBox v -> faceAnchorName v
   AtDatumFace d v -> "@" ++ d ++ " " ++ faceAnchorName v
   AtDatum d -> "@" ++ d
+  Everywhere -> "everywhere"
+
+-- | The directive line that declares a load, given how to print a number.
+describeLoad :: (Double -> String) -> (Where, Load) -> String
+describeLoad showD (w, l) = case l of
+  Force (x,y,z) -> "load " ++ describeWhere w ++ " " ++ unwords (map showD [x,y,z])
+  Water level density -> "water " ++ describeWhere w ++ " " ++ showD level ++ (if density == 1 then "" else " " ++ showD density)
+  Gravity (x,y,z) -> "gravity " ++ unwords (map showD [x,y,z])

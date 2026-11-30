@@ -20,7 +20,7 @@ import Coscad.Dim (Dim (D2), dimOf)
 import Coscad.Parser.Core
 import Coscad.Parser.Grammar (expression)
 import Coscad.Shape
-import Coscad.Directive (Analysis (..), Where (..), emptyAnalysis, faceAnchor)
+import Coscad.Directive (Analysis (..), Load (..), Where (..), emptyAnalysis, faceAnchor)
 import Coscad.Validate (validateShape)
 import Control.Monad (void, when)
 import Data.Char (isAlphaNum, isLetter, isSpace)
@@ -191,10 +191,11 @@ program file mode = do
         _ -> Right (varTable, mainShape, analysis, [(defName d, defOf (defName d)) | d <- varDefs])
 
 -- ANALYSIS DIRECTIVES -------------------------------------------
--- `support WHERE`, `load WHERE fx fy fz`, `stress key=value ...`, `case NAME` lines; see
+-- `support WHERE`, `load WHERE fx fy fz`, `water FACE level [density]`, `gravity [gx gy gz]`,
+-- `stress key=value ...`, `case NAME` lines; see
 -- Coscad.Directive. A definition named support/load/stress still parses
 -- because a directive is never followed by '='.
-data Directive = DSupport Where | DLoad Where (Double, Double, Double) | DSettings [(String, String)] | DCase String
+data Directive = DSupport Where | DLoad Where Load | DSettings [(String, String)] | DCase String
 
 addDirective :: Analysis -> Directive -> Analysis
 addDirective a d = case d of
@@ -223,6 +224,8 @@ directive :: Parser Directive
 directive = choice
   [ dir "support" (DSupport <$> whereP)
   , dir "load" loadP
+  , dir "water" waterP
+  , dir "gravity" gravityP
   , dir "stress" (DSettings <$> some setting)
   , dir "case" (DCase <$> (identifier <?> "load case name"))
   ]
@@ -247,7 +250,29 @@ directive = choice
       fy <- double <?> "force y in N"
       fz <- double <?> "force z in N"
       when (fx == 0 && fy == 0 && fz == 0) (setOffset o *> fail "a load needs a nonzero force (N)")
-      return (DLoad w (fx, fy, fz))
+      return (DLoad w (Force (fx, fy, fz)))
+    -- Still liquid against a face: the height of its free surface, and its
+    -- density in g/cm3 when it is not water.
+    waterP = do
+      o <- getOffset
+      w <- whereP
+      case w of
+        AtDatum _ -> setOffset o *> fail "water acts on a face; name one (top, bot, lft, rt, fwd, bak), optionally through a datum: water @d lft 70"
+        _ -> return ()
+      level <- double <?> "height of the liquid surface (z, mm)"
+      density <- optional (try (double <?> "liquid density in g/cm3"))
+      case density of
+        Just d | d <= 0 -> setOffset o *> fail "liquid density must be positive (g/cm3)"
+        _ -> return ()
+      return (DLoad w (Water level (maybe 1 id density)))
+    -- The part's own weight. With no numbers it acts down (0 0 -1 g).
+    gravityP = do
+      o <- getOffset
+      g <- optional (try ((,,) <$> (double <?> "acceleration x in g") <*> (double <?> "acceleration y in g") <*> (double <?> "acceleration z in g")))
+      case g of
+        Just (0, 0, 0) -> setOffset o *> fail "gravity needs a nonzero acceleration (in g)"
+        _ -> return ()
+      return (DLoad Everywhere (Gravity (maybe (0, 0, -1) id g)))
     setting = do
       o <- getOffset
       -- Backtrack when the next word is not `key=`: it is the next line (a

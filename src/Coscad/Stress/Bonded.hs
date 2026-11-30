@@ -37,6 +37,7 @@ data BondedProblem = BondedProblem
   { bpBodies :: [Body], bpBonds :: [Bond], bpSupports :: [Patch]
   , bpLoads :: [(Patch, V3)], bpTolerance :: Double, bpIterations :: Int
   , bpSolver :: Preconditioner   -- ^ multigrid unless the problem says `"solver":"ssor"`
+  , bpBodyForces :: [(String, V3)]  -- ^ a uniform force per volume (N/mm3) on a named body: its weight
   } deriving (Eq, Show)
 
 type Node = (String, Key)
@@ -73,16 +74,20 @@ addW (Wrench f m) (Wrench g n) = Wrench (vadd f g) (vadd m n)
 sumW :: [Wrench] -> Wrench
 sumW = foldl' addW (Wrench zero zero)
 
--- The larger budget is reserved for explicitly requested refinement experiments.
+-- Budgets follow memory, the thing that actually runs out. The multigrid
+-- solve of a 774,705-unknown assembly (54,251 cells) measured 5.0 GB at its
+-- peak, about 6.4 KB an unknown, so the standard budget is about 10 GB. The
+-- larger budget is reserved for explicitly requested refinement experiments
+-- on a machine with the memory for it; nothing has been run at that size.
 data AssemblyBudget = StandardBudget | RefinementBudget
 
 maxOccupiedCells :: AssemblyBudget -> Int
-maxOccupiedCells StandardBudget = 8000
-maxOccupiedCells RefinementBudget = 56000
+maxOccupiedCells StandardBudget = 100000
+maxOccupiedCells RefinementBudget = 200000
 
 maxDegreesOfFreedom :: AssemblyBudget -> Int
-maxDegreesOfFreedom StandardBudget = 160000
-maxDegreesOfFreedom RefinementBudget = 950000
+maxDegreesOfFreedom StandardBudget = 1500000
+maxDegreesOfFreedom RefinementBudget = 3000000
 
 solveBonded :: BondedProblem -> Either String BondedResult
 solveBonded = solveBondedWithBudget StandardBudget
@@ -93,10 +98,13 @@ solveBondedWithBudget budget p = do
   check (not (null bodies) && length bodies <= 32) "need 1..32 bodies"
   check (all (not . null) names && Set.size (Set.fromList names) == length names) "body names must be nonempty and unique"
   check (sum (map (toInteger . voxelCount . bodyGrid) bodies) <= toInteger (maxOccupiedCells budget))
-    ("assembly exceeds the " ++ show (maxOccupiedCells budget) ++ "-cell budget")
+    ("assembly exceeds the " ++ show (maxOccupiedCells budget) ++ "-cell budget; use a larger cell_mm")
   check (finite (bpTolerance p) && bpTolerance p >= 1e-12 && bpTolerance p <= 1e-4) "tolerance must be in [1e-12,1e-4]"
   check (bpIterations p >= 1 && bpIterations p <= 50000) "iterations must be in [1,50000]"
-  check (length (bpBonds p) <= 64 && length (bpSupports p) <= 64 && length (bpLoads p) <= 64) "at most 64 bonds, supports and loads each"
+  -- A depth-varying pressure is one load per row of faces, so loads are many.
+  check (length (bpBonds p) <= 64 && length (bpSupports p) <= 64 && length (bpLoads p) <= 8192) "at most 64 bonds and supports and 8192 loads"
+  forM_ (bpBodyForces p) $ \(name,q) -> check (name `elem` names && all finite (components q) && vlen q > 0) ("body force names an unknown body or is zero: " ++ name)
+  check (Set.size (Set.fromList (map fst (bpBodyForces p))) == length (bpBodyForces p)) "one body force per body"
   firstBody <- first "no bodies" bodies
   let table = Map.fromList [(bodyName b,b) | b <- bodies]
       firstGrid = bodyGrid firstBody; h = vgCell firstGrid
@@ -185,10 +193,16 @@ solveBondedWithBudget budget p = do
   forM_ (bpLoads p) $ \(_,f) -> check (all finite (components f) && vlen f > 0) "load must be finite and nonzero"
   -- Aggregate each traction independently, then combine load cases. Equal
   -- and opposite tractions cancel exactly instead of leaving summation noise.
-  let loads = Map.unionsWith vadd
+  -- A uniform body force is spread by the element's consistent weights:
+  -- -1/8 at each corner, 1/6 at each edge midpoint, times the cell's fill.
+  let share (a,b,c) = if even a && even b && even c then -1/8 else 1/6 :: Double
+      bodyLoads = Map.fromListWith vadd
+        [((name,k), scale (share k * Map.findWithDefault 1 c (vgFill g) * h*h*h) q)
+        | (name,q) <- bpBodyForces p, b <- bodies, bodyName b == name, let g = bodyGrid b, c <- Set.toList (vgCells g), k <- cellNodes c]
+      loads = Map.unionsWith vadd (bodyLoads :
         [Map.fromListWith vadd [((patchBody patch,k), scale (w / fromIntegral (length (patchFaces patch))) f)
                               | face <- patchFaces patch, (k,w) <- faceNodes face]
-        | (patch,f) <- bpLoads p]
+        | (patch,f) <- bpLoads p])
       aliases = Map.fromList [(n,min a b) | (Bond {},ps) <- zip (bpBonds p) pairs, (a,b) <- ps, n <- [a,b]]
       representative n = Map.findWithDefault n n aliases
       nodeList = [(bodyName b,k) | b <- bodies, k <- Set.toList (allNodes (bodyGrid b))]
@@ -205,7 +219,7 @@ solveBondedWithBudget budget p = do
       nd = 3 * length reps
       reducedLoads = Map.fromListWith vadd [(index n,f) | (n,f) <- Map.toList loads]
       fixedIndices = Set.map index fixed
-  check (nd <= maxDegreesOfFreedom budget) ("assembly exceeds " ++ show (maxDegreesOfFreedom budget) ++ " degrees of freedom")
+  check (nd <= maxDegreesOfFreedom budget) ("assembly exceeds " ++ show (maxDegreesOfFreedom budget) ++ " degrees of freedom; use a larger cell_mm")
   check (any (\(n,f) -> Set.notMember n fixedIndices && vlen f > 0) (Map.toList reducedLoads)) "no nonzero free load after reduction"
   let stiffness = Map.fromSet (\(e,nu) -> elementStiffness e nu h)
                     (Set.fromList [(bodyYoung b,bodyPoisson b) | b <- bodies])
@@ -295,7 +309,7 @@ parseBondedProblem text = do
   tol <- maybe (Right 1e-9) number (lookupKey "tolerance" value)
   iterations <- maybe (Right 20000) integer (lookupKey "iterations" value)
   solver <- parseSolver (lookupKey "solver" value)
-  return (BondedProblem bodies bonds supports loads tol iterations solver)
+  return (BondedProblem bodies bonds supports loads tol iterations solver [])
   where
     body v = do
       object ["name","origin_mm","cell_mm","counts","young_mpa","poisson"] v
@@ -356,6 +370,7 @@ bondedJson p r = JObject
   ,("bodies",JArray (map body (baBodies r))), ("interfaces",JArray (map interface (baInterfaces r)))
   ,("supports",JArray (map patch (bpSupports p)))
   ,("loads",JArray [JObject [("patch",patch ps),("force_n",vec f)] | (ps,f) <- bpLoads p])
+  ,("body_forces",JArray [JObject [("body",JString name),("force_n_per_mm3",vec q)] | (name,q) <- bpBodyForces p])
   ,("bonds",JArray [JObject [("name",JString (bondName b)),("stiffness_n_mm",maybe JNull vec (jointStiffness b)),("a",patch (bondA b)),("b",patch (bondB b))] | b <- bpBonds p])
   ,("solver",JObject ([("tolerance",JNumber (bpTolerance p)),("iteration_limit",num (bpIterations p))
                       ,("preconditioner",JString (if bpSolver p == Multigrid && baFallback r == Nothing then "multigrid" else "gauss-seidel"))]

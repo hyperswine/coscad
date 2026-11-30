@@ -41,10 +41,14 @@ leaf IDs, part-to-assembly and explicitly declared print transforms. Print quant
 does not define physical multiplicity. `coscad stress model.assemble --bonded
 analysis.json` accepts explicit material and bounded rectangular region declarations
 for experimental bonded Hex20 analysis. Geometric `fixed`/`mate` never imply
-mechanical supports or bonds. Use the exact schema for orthogonal solids (1000 cells) or
+mechanical supports or bonds. Use the exact schema for orthogonal solids or
 `coscad.assembly-sampled/1` for partial-cell stiffness, pressure loads and optional
-compliant planar patches (8000 cells, 160000 reduced DOF). Both require rigid
-placements and accept up to 32 bodies. Add `--preview` to inspect selected faces. The solve
+compliant planar patches. Either takes up to 100000 cells and 1500000 reduced DOF
+(about 10 GB; 775000 DOF measured 5 GB and two minutes). Both require rigid
+placements and accept up to 32 bodies. Add `--preview` to inspect selected faces. A sampled load may give
+`water_level_mm` (hydrostatic pressure below that height) instead of a force or pressure, and
+`gravity_g` with a `density_g_cm3` on every body adds self-weight. In a part, `water FACE LEVEL`
+and `gravity` are load lines beside `load`. The solve
 uses multigrid; `"solver": "ssor"` in the analysis file selects symmetric Gauss-Seidel.
 Read `docs/2026-11-10-ASSEMBLY-ANALYSIS-INTEGRATION.md` and its runnable shelf fixtures
 before creating a configuration. Never infer slicer bed placement from print orientation.
