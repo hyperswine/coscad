@@ -7,6 +7,7 @@ runs:
       shell: sh
       run: |
         if [ "${{ runner.os }}" = Linux ]; then
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           apt-get update
           apt-get install -y --no-install-recommends git curl ca-certificates make gcc g++ pkg-config xz-utils libgit2-dev libarchive-dev libcurl4-openssl-dev libegl-dev libgl-dev
         fi
