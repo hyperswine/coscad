@@ -55,6 +55,7 @@ examples/cylinder.coscad 783.333 -5.000 -4.990 0.000 5.000 4.990 10.000
 examples/demo.coscad 1828.805 -10.000 -9.980 0.000 10.000 9.980 20.000
 examples/extrusion.coscad 2776.541 -24.000 -6.928 0.000 24.000 6.928 15.000
 examples/gear_test.coscad 508.845 -12.000 -12.000 0.000 12.000 12.000 2.000
+examples/glider-mk3-light.coscad 8412.671 -60.227 -68.640 -6.838 60.227 67.588 20.646
 examples/glider.coscad 10045.484 -60.227 -68.640 -4.725 60.227 67.588 20.646
 examples/grease_claw.coscad 35404.668 0.000 -11.000 -7.400 226.800 11.000 7.400
 examples/loft.coscad 8252.719 -20.000 -20.000 0.000 25.464 20.000 52.000
