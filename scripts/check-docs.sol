@@ -10,6 +10,7 @@ matches spec =
   | Ok (ProcessResult code _ err) -> error "grep exited {code}: {err}"
   | Err why -> error why.
 findText pattern input = matches (P.withStdin input (P.spec ["grep","-Eo",pattern])).
+hasLine pattern input = matches (P.withStdin input (P.spec ["grep","-El",pattern])) != [].
 section source start end =
   i = Str.indexOf start source;
   if i < 0 then "" else
@@ -23,9 +24,9 @@ commandErrors cmds synopsis readme =
   noCommands = whenMissing "app/Main.hs: no commands found in usage" (cmds != []);
   missing = List.concat (List.map (fn cmd ->
     whenMissing "man/coscad.1: SYNOPSIS does not list `{cmd}` (in --help)"
-      (findText ("^\\.Cm " + cmd + "([^[:alnum:]_]|$)") synopsis != []) +
+      (hasLine ("^\\.Cm " + cmd + "([^[:alnum:]_]|$)") synopsis) +
     whenMissing "README.md: never shows `coscad {cmd}` (in --help)"
-      (findText ("coscad " + cmd + "([^[:alnum:]_]|$)") readme != [])) cmds);
+      (hasLine ("coscad " + cmd + "([^[:alnum:]_]|$)") readme)) cmds);
   extra = names ".Cm " "^\\.Cm [a-z]+" synopsis |> List.filter (fn cmd -> not (List.has cmd cmds));
   noCommands + missing + List.map (fn cmd -> "man/coscad.1: SYNOPSIS lists `{cmd}`, which --help does not") extra.
 exitCases = [("validate/plan design errors",["design error"]),("check overlaps",["overlap"]),
