@@ -1,0 +1,25 @@
+# Shared slicer presets
+
+One set of Bambu Studio presets per printer, read by [../print.sol](../print.sol):
+
+```
+<printer>/machine.json          the printer
+<printer>/process.json          0.20 mm Standard; a model lays its own settings over this
+<printer>/filament/<name>.json  print.json names it: "preset": "pla"
+```
+
+A model does not copy these. Its `print.json` lists only the process settings it changes, so a new
+nozzle, firmware or slicer version is one edit here. To add a filament, export its preset from
+Bambu Studio into `<printer>/filament/`.
+
+Where they came from (2026-11-30):
+
+| printer | machine, process | `filament/pla.json` |
+|---|---|---|
+| x1c, a1, x2d | the long tweezers' presets (2026-11-28) | Bambu PLA Basic (x1c, a1), SUNLU PLA+ 2.0 Black (x2d) |
+| p1s | machine: the copy 35 earlier jobs share; process: the x1c one, which Bambu Studio also uses for the P1S | Bambu PLA Basic @BBL P1S |
+
+These are exports, not stock profiles. The x1c and p1s process has `brim_type` `no_brim`, and the x2d
+process has `enable_support` on: a model that cares about either should say so in its `print.json`.
+
+Older model folders keep their own `presets/` copies as the record of what was printed.

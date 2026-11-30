@@ -3,6 +3,8 @@
 #
 #   Bambu = use "../../lib/bambu".        (relative to the importing script)
 #
+# models/print.sol is the driver for a model with a print.json; a model needs no script of its own.
+#
 # Colour by tags. A model's parts.json says which filament (material + colour) each part
 # prints in. `slice` turns that into a Bambu Studio assemble list: every part at the same plate
 # position, one filament each, merged into one object, so no hand-made template project is

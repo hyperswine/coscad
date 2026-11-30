@@ -79,3 +79,4 @@ at the first three.
 | 2026-11-29 | [FEA-SOLVER-PROPOSAL](2026-11-29-FEA-SOLVER-PROPOSAL.md) | proposed faster `coscad stress` solve: timings, cheaper iterations and multi-case runs, smoothed-aggregation AMG, optional direct solver |
 | 2026-11-28 | [X2D operations](X2D-OPERATIONS.md) | Local credentials, dashboard, plate selection, AMS mapping and verified LAN dispatch |
 | 2026-11-25 | [X2D-AMS2-INTEGRATION](2026-11-25-X2D-AMS2-INTEGRATION.md) | X2D material routing, AMS 2 Pro telemetry, dispatch and dashboard arrival checks |
+| 2026-11-30 | [PRINT-DRIVER](2026-11-30-PRINT-DRIVER.md) | one `models/print.sol` for slicing and sending any model from its `print.json`; shared presets in `models/presets/` |

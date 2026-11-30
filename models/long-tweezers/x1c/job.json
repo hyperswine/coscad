@@ -1,0 +1,48 @@
+{
+  "name": "long-tweezers",
+  "printer": "x1c",
+  "job": "x1c",
+  "package": "slice/long-tweezers-x1c.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "",
+      "idx": "",
+      "preset": "/Users/jasonqin/Documents/GitHub/coscad/models/presets/x1c/filament/pla.json"
+    }
+  ],
+  "options": null,
+  "settings": {
+    "wall_loops": "8",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "infill_direction": "135",
+    "solid_infill_direction": "135",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "layer_height": "0.2"
+  },
+  "sources": {
+    "print.json": "dc710acf279fc16106dd8bcd637350bb914b784f8ddfe0919c1dde80193bbcfc",
+    "print.coscad": "3eb7f46686f0b6a068dbef0f24e1adad8d5a644e8b88dd949f9fd37b1e1e6c22"
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-11-30T11:28:54+1100",
+  "result": {
+    "package": "/Users/jasonqin/Documents/GitHub/coscad/models/long-tweezers/x1c/slice/long-tweezers-x1c.gcode.3mf",
+    "hours": 1.77,
+    "grams": [
+      64.3
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

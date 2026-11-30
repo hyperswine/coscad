@@ -1,0 +1,26 @@
+{
+  "name": "long-tweezers-v2",
+  "model": "print.coscad",
+  "filaments": [
+    {"key": "pla", "material": "PLA", "colour": "", "idx": "", "preset": "pla", "note": "any loaded PLA, or --colour"}
+  ],
+  "parts": [
+    {"name": "main", "filament": "pla"}
+  ],
+  "supports": "pla",
+  "process": {
+    "wall_loops": "8",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "infill_direction": "135",
+    "solid_infill_direction": "135",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "layer_height": "0.2"
+  },
+  "printers": {
+    "x2d": {"bed": "textured_plate"}
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "name": "long-tweezers",
+  "printer": "p1s",
+  "job": "p1s",
+  "package": "slice/long-tweezers-p1s.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "",
+      "idx": "",
+      "preset": "pla"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "wall_loops": "8",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "infill_direction": "135",
+    "solid_infill_direction": "135",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "layer_height": "0.2"
+  },
+  "sources": {
+    "print.json": "dc710acf279fc16106dd8bcd637350bb914b784f8ddfe0919c1dde80193bbcfc",
+    "print.coscad": "3eb7f46686f0b6a068dbef0f24e1adad8d5a644e8b88dd949f9fd37b1e1e6c22"
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-11-30T11:29:20+1100",
+  "result": {
+    "hours": 1.76,
+    "grams": [
+      64
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

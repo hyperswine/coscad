@@ -1,0 +1,214 @@
+# Slice and send any model that has a print.json (2026-11-30). One driver for every model, so a
+# model folder holds its job description and no build.sol / dispatch.sol or preset copies.
+#
+#   sol models/print.sol slice long-tweezers --printer x1c
+#   sol models/print.sol slice long-tweezers --printer x2d --colour "#000000" --cooldown
+#   sol models/print.sol send  long-tweezers --printer x2d --dry-run
+#   sol models/print.sol send  long-tweezers --printer x2d --confirm-bed-clear --note "owner confirmed ..."
+#
+# The model is a folder holding print.json: a path, or a name under models/.
+#
+# slice options
+#   --printer P        x1c, a1, p1s or x2d
+#   --job NAME         output folder inside the model folder (default: the printer name)
+#   --colour #RRGGBB   spool colour for every filament whose "colour" is ""
+#   --cooldown[=MIN]   fans at full speed for MIN minutes after the print (default 10)
+#   --set KEY=VALUE    one more process setting, after the job's own; may be repeated
+#   --filament-map "1 2"   nozzle for each filament on a two-nozzle printer (default: read from
+#                          the printer's live spool report, read-only)
+# send options
+#   --printer P, --job NAME as above; --dry-run, or --confirm-bed-clear --note TEXT
+#
+# print.json
+#   {"name": "long-tweezers",            package and remote file names
+#    "model": "print.coscad",
+#    "filaments": [{"key": "pla", "material": "PLA", "colour": "", "idx": "", "preset": "pla"}],
+#    "parts": [{"name": "main", "filament": "pla"}],
+#    "supports": "pla",                  filament for supports (matters with two or more filaments)
+#    "process": {"wall_loops": "8"},     settings laid over the shared process preset
+#    "bed": "auto",
+#    "position": [x, y],                 plate position of the model origin (default: footprint centred)
+#    "options": {},                      extra fields for the printer's start command
+#    "printers": {"x2d": {"bed": "textured_plate", "process": {}}}}
+#
+# Presets come from models/presets/<printer>/: machine.json, process.json and filament/<preset>.json.
+# A filament "preset" with a "/" or ending in .json is a file relative to the model folder instead.
+#
+# Parts. One part without "main" renders the model as it stands. Otherwise each part is the model
+# with its `main = ...` line replaced by the part's "main" (or its name), and the parts share one
+# plate position, so colours stay registered.
+#
+# slice writes <job>/job.json: what was sliced, for which spools, and the SHA-256 of the model and
+# print.json. send reads it and refuses when either file has changed since. The printer checks,
+# upload, start and the once-only print-run.json are models/lib/bambu.sol.
+J = use "sol/lib/json".
+Bambu = use "lib/bambu".
+
+usage = "usage: sol models/print.sol slice|send MODEL --printer x1c|a1|p1s|x2d [options]; see the head of models/print.sol".
+printers = ["x1c", "a1", "p1s", "x2d"].
+
+# ---------------------------------------------------------------- small helpers
+fieldsOf j = case J.fields j of Ok kvs -> kvs | Err _ -> [].
+itemsOf j = case J.items j of Ok xs -> xs | Err _ -> [].
+textOf j = case J.text j of Ok t -> t | Err _ -> "".
+layer overrides base = List.fold (fn acc kv -> (k, v) = kv; J.set k v acc) base overrides.
+sha path = h = Bambu.out ["sh", "-c", "shasum -a 256 \"$1\" | cut -d' ' -f1", "print-sha", path];
+  if Str.len h == 64 then h else error "cannot hash {path}".
+# Values of a repeated flag, in order.
+allAfter flag argv = List.fold (fn acc i -> if argv ! i == flag then acc + [argv ! (i + 1)] else acc) [] (List.range 0 (List.len argv - 2)).
+keyValue kv = i = Str.find 61 kv;
+  if i < 1 then error "--set takes KEY=VALUE, not '{kv}'" else (Str.slice kv 0 i, J.JStr (Str.slice kv (i + 1) (Str.len kv))).
+cooldown argv = given = List.fold (fn acc a -> if a == "--cooldown" then "10" else if Str.startsWith "--cooldown=" a then Str.slice a 11 (Str.len a) else acc) "" argv;
+  if given == "" then 0 else unwrap (Try.parseInt given).
+
+# COSCAD, else the newest binary built in this checkout, else `coscad` from PATH.
+builtCoscad root = built = Bambu.out ["sh", "-c", "ls -t \"$1\"/dist-newstyle/build/*/*/coscad-*/x/coscad/build/coscad/coscad 2>/dev/null | head -1", "print-coscad", root];
+  if built == "" then "coscad" else built.
+coscadBin root = case unwrap (Env.get "COSCAD") of
+    EnvText path -> path
+  | EnvMissing -> builtCoscad root.
+
+# A folder holding print.json: absolute, or relative to the working directory, the repository or models/.
+modelDir root target =
+  cwd = unwrap (IO.cwd Unit);
+  tries = if Str.startsWith "/" target then [target] else ["{cwd}/{target}", "{root}/{target}", "{root}/models/{target}"];
+  found = List.filter (fn d -> Bambu.exists "{d}/print.json") tries;
+  case found of
+    d :: _ -> Bambu.out ["sh", "-c", "cd \"$1\" && pwd", "print-dir", d]
+  | [] -> error "no print.json for '{target}' (looked in {Str.join ", " tries})".
+readJob dir = unwrap (J.parse (Bambu.readNow "{dir}/print.json")).
+common argv = printer = Bambu.argAfter "--printer" argv;
+  named = Bambu.argAfter "--job" argv;
+  if not (List.has printer printers) then error usage else
+  {printer = printer, jobName = if named == "" then printer else named}.
+
+# ---------------------------------------------------------------- presets and filaments
+presetDir root printer = "{root}/models/presets/{printer}".
+filamentPreset root dir printer q =
+  if q == "" then error "a filament in print.json has no \"preset\""
+  else if Str.contains "/" q or Str.endsWith ".json" q then Bambu.within dir q
+  else "{presetDir root printer}/filament/{q}.json".
+# The job's filaments for one printer: preset files resolved, unset colours taken from --colour.
+filamentsFor root dir printer colour job = J.JArr (List.map (fn f ->
+    own = Bambu.text "colour" f;
+    J.JObj [("key", J.JStr (Bambu.text "key" f)), ("material", J.JStr (Bambu.text "material" f)),
+      ("colour", J.JStr (if own == "" then colour else own)), ("idx", J.JStr (Bambu.text "idx" f)),
+      ("preset", J.JStr (filamentPreset root dir printer (Bambu.text "preset" f)))]) (Bambu.items "filaments" job)).
+# Usable bed from the machine preset's printable_area ("0x0", "256x0", ...).
+bedSize machine =
+  points = List.map (fn j -> List.map (fn w -> unwrap (Try.parseNum (Str.trim w))) (Str.split 120 (textOf j))) (Bambu.items "printable_area" machine);
+  if points == [] then error "the machine preset has no printable_area" else
+  List.fold (fn acc pt -> (w, h) = acc; (Numeric.max w (pt ! 0), Numeric.max h (pt ! 1))) (0, 0) points.
+
+# ---------------------------------------------------------------- parts
+# "... bounds [x0 y0 z0] .. [x1 y1 z1]" from coscad stl.
+bounds line = i = Str.indexOf "bounds [" line;
+  t = if i < 0 then error "coscad stl printed no bounds: {line}" else Str.slice line (i + 8) (Str.len line);
+  ws = Str.words (Str.replace "]" " " (Str.replace "[" " " (Str.replace ".." " " t)));
+  List.map (fn w -> unwrap (Try.parseNum w)) (List.take 6 ws).
+withMain source expr = Str.join Bambu.nl (List.map (fn l -> if Str.startsWith "main = " l then "main = {expr}" else l) (Str.lines source)).
+# Render one part into the job folder: {name, stl, box}.
+render bin dir job model alone q =
+  name = Bambu.text "name" q;
+  given = Bambu.text "main" q;
+  expr = if given != "" then given else if alone then "" else name;
+  src = if expr == "" then "{dir}/{model}" else "{job}/{name}.coscad";
+  u = if expr == "" then Unit else Bambu.putNow src (withMain (Bambu.readNow "{dir}/{model}") expr + Bambu.nl);
+  stl = "{job}/{name}.stl";
+  ProcessResult code stdout err = Bambu.run [bin, "stl", src, "-o", stl];
+  if code != 0 then error "coscad failed on {name}: {err}{stdout}" else
+  v = Bambu.run ["rm", "-f", "{job}/{name}.scad"];
+  {name = name, stl = stl, box = bounds stdout}.
+# The box around every part: [x0, y0, x1, y1].
+footprint rendered = head = rendered ! 0; b0 = head.box;
+  List.fold (fn acc r -> b = r.box;
+    [Numeric.min (acc ! 0) (b ! 0), Numeric.min (acc ! 1) (b ! 1), Numeric.max (acc ! 2) (b ! 3), Numeric.max (acc ! 3) (b ! 4)])
+  [b0 ! 0, b0 ! 1, b0 ! 3, b0 ! 4] rendered.
+
+# Two-nozzle printers: which nozzle holds each tagged spool now (read-only status).
+liveMap p tags = code = Bambu.accessCode p;
+  u = Bambu.identity p code;
+  pl = Bambu.plan p (Bambu.status p code) (Bambu.filamentsOf tags);
+  u2 = print "spools now: {J.render (Bambu.planJson p pl)}";
+  pl.filamentMap.
+
+# ---------------------------------------------------------------- slice
+sliceJob root dir argv =
+  c = common argv;
+  p = Bambu.printer c.printer;
+  spec = readJob dir;
+  name = Bambu.text "name" spec;
+  model = Bambu.text "model" spec;
+  own = Bambu.get c.printer (Bambu.get "printers" spec);
+  u0 = if name == "" or model == "" then error "print.json needs \"name\" and \"model\"" else Unit;
+  job = "{dir}/{c.jobName}";
+  # A printed job's folder is its record: the package there is the one print-run.json names.
+  u1 = if Bambu.exists "{job}/print-run.json" then error "{job} was printed (print-run.json): slice into another folder with --job NAME"
+    else Bambu.run ["mkdir", "-p", job];
+  bin = coscadBin root;
+  u2 = print "coscad: {bin} ({Bambu.out [bin, "--version"]})";
+  parts = Bambu.items "parts" spec;
+  rendered = List.map (render bin dir job model (List.len parts == 1)) parts;
+  u3 = if rendered == [] then error "print.json names no parts" else Unit;
+  presets = presetDir root c.printer;
+  machine0 = unwrap (J.parse (Bambu.readNow "{presets}/machine.json"));
+  (bedW, bedH) = bedSize machine0;
+  f = footprint rendered;
+  w = (f ! 2) - (f ! 0);
+  h = (f ! 3) - (f ! 1);
+  u4 = if w > bedW or h > bedH then error "footprint {w} x {h} mm does not fit the {c.printer} bed ({bedW} x {bedH} mm)" else Unit;
+  given = Bambu.items "position" spec;
+  cx = if given == [] then bedW / 2.0 - ((f ! 0) + (f ! 2)) / 2.0 else unwrap (J.num (given ! 0));
+  cy = if given == [] then bedH / 2.0 - ((f ! 1) + (f ! 3)) / 2.0 else unwrap (J.num (given ! 1));
+  u5 = print "footprint {w} x {h} mm, placed at {cx}, {cy}";
+  filaments = filamentsFor root dir c.printer (Bambu.argAfter "--colour" argv) spec;
+  tags = J.JObj [("dir", J.JStr dir), ("filaments", filaments), ("parts", J.JArr parts)];
+  supports = Bambu.text "supports" spec;
+  support = if supports == "" or List.len (Bambu.items "filaments" spec) < 2 then [] else
+    k = J.JStr (str (Bambu.filamentIndex tags supports));
+    [("support_filament", k), ("support_interface_filament", k)];
+  sets = List.map keyValue (allAfter "--set" argv);
+  process = layer sets (layer (fieldsOf (Bambu.get "process" own)) (layer (fieldsOf (Bambu.get "process" spec)) (layer support
+    (unwrap (J.parse (Bambu.readNow "{presets}/process.json"))))));
+  u6 = Bambu.putNow "{job}/process.json" (J.pretty process + Bambu.nl);
+  u7 = Bambu.putNow "{job}/machine.json" (J.pretty (Bambu.withCooldown p machine0 (cooldown argv)) + Bambu.nl);
+  mapGiven = Bambu.argAfter "--filament-map" argv;
+  fmap = if List.len p.physical < 2 then "" else if mapGiven != "" then mapGiven else liveMap p tags;
+  package = "{name}-{c.jobName}";
+  result = Bambu.slice {dir = job, tags = tags, stls = List.map (fn r -> (r.name, r.stl)) rendered, machine = "{job}/machine.json",
+    process = "{job}/process.json", center = (cx, cy), filamentMap = fmap, name = package};
+  ownBed = Bambu.text "bed" own;
+  jobBed = Bambu.text "bed" spec;
+  # The record keeps print.json's own preset names, so it holds no path of this machine.
+  recorded = J.JArr (List.map (fn pair -> (f, s) = pair; J.set "preset" (Bambu.get "preset" s) f) (List.zip (itemsOf filaments) (Bambu.items "filaments" spec)));
+  record = J.JObj [("name", J.JStr name), ("printer", J.JStr c.printer), ("job", J.JStr c.jobName),
+    ("package", J.JStr "slice/{package}.gcode.3mf"), ("bed", J.JStr (if ownBed != "" then ownBed else if jobBed != "" then jobBed else "auto")),
+    ("filaments", recorded), ("options", J.JObj (fieldsOf (Bambu.get "options" spec))), ("settings", J.JObj (fieldsOf (Bambu.get "process" spec) + fieldsOf (Bambu.get "process" own) + sets)),
+    ("sources", J.JObj [("print.json", J.JStr (sha "{dir}/print.json")), (model, J.JStr (sha "{dir}/{model}"))]),
+    ("coscad", J.JStr (Bambu.out [bin, "--version"])), ("sliced_at", J.JStr (Bambu.now Unit)), ("result", J.without "package" result)];
+  u8 = Bambu.putNow "{job}/job.json" (J.pretty record + Bambu.nl);
+  print (J.pretty result).
+
+# ---------------------------------------------------------------- send
+changed dir kv = (file, was) = kv; sha "{dir}/{file}" != textOf was.
+sendJob root dir argv =
+  c = common argv;
+  job = "{dir}/{c.jobName}";
+  u0 = if Bambu.exists "{job}/job.json" then Unit else error "no {job}/job.json: slice first (sol models/print.sol slice ... --printer {c.printer})";
+  record = unwrap (J.parse (Bambu.readNow "{job}/job.json"));
+  stale = List.map (fn kv -> (file, was) = kv; file) (List.filter (changed dir) (fieldsOf (Bambu.get "sources" record)));
+  u1 = if stale == [] then Unit else error "{Str.join ", " stale} changed since {job} was sliced: slice again";
+  u2 = if Bambu.text "printer" record == c.printer then Unit else error "{job} was sliced for {Bambu.text "printer" record}, not {c.printer}";
+  Bambu.dispatch {dir = job, printer = c.printer, package = "{job}/{Bambu.text "package" record}",
+      remote = "{Bambu.text "name" record}-{c.jobName}-{Bambu.stamp Unit}.gcode.3mf",
+      filaments = Bambu.filamentsOf (J.set "dir" (J.JStr dir) record), bed = Bambu.text "bed" record,
+      options = fieldsOf (Bambu.get "options" record)}
+    (List.has "--confirm-bed-clear" argv) (Bambu.argAfter "--note" argv) (List.has "--dry-run" argv).
+
+> argv = args Unit;
+  root = Bambu.repoRoot Unit;
+  toSlice = Bambu.argAfter "slice" argv;
+  toSend = Bambu.argAfter "send" argv;
+  if toSlice != "" then sliceJob root (modelDir root toSlice) argv
+  else if toSend != "" then sendJob root (modelDir root toSend) argv
+  else error usage.
