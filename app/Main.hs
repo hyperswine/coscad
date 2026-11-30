@@ -187,7 +187,7 @@ runCLI = do
       case filter (/= "--keep-temp") remaining of
         [f] -> needExt ".assemble" f >> processCheckWithBackend backend stderrEmit keep f >>= finish
         _ -> bad "check takes one .assemble file (and optionally --keep-temp)"
-    args | [f] <- filter (not . isPrefixOf "--layout=") args, takeExtension f == ".assemble" -> do
+    _ | [f] <- filter (not . isPrefixOf "--layout=") args, takeExtension f == ".assemble" -> do
       (layout,_) <- layoutArgs "design stage" args
       processAssembleLayout stderrEmit layout f >>= finish
     rest -> withInOut "compile" rest (\f o -> compilePart stderrEmit f o >>= finish)

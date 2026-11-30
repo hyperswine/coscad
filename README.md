@@ -220,7 +220,7 @@ for editor diagnostics, backend selection and a reproducible stress-to-slice exa
 
 ## Sol batch scripts
 
-Use FP-RISC 0.13.1's Sol runner, or set `SOL` to its executable. From this checkout:
+Use FP-RISC 0.17.0's Sol runner, or set `SOL` to its executable. From this checkout:
 
 ```sh
 sol scripts/sol-only-check.sol
@@ -291,6 +291,10 @@ src/Coscad/Stress/Hex20.hs   quadratic hexahedra and stress recovery
 src/Coscad/Stress/Sparse.hs  CSR matrix and preconditioned solver
 src/Coscad/Stress/Multigrid.hs smoothed-aggregation multigrid preconditioner
 src/Coscad/Stress/Voxel.hs   mesh voxelization and connectivity
+src/Coscad/Flight.hs         wing and tail flight analysis
+src/Coscad/Gear.hs           gear mesh analysis
+src/Coscad/Hydro.hs          hydrostatic equilibrium
+src/Coscad/Stress/Timing.hs  solver timing
 src/Coscad/Stress/Part.hs    part regions, solve and safety report
 src/Coscad/Stress/Command.hs stress CLI and report output
 src/Coscad/Part.hs      single-part compile / stl commands
