@@ -1,0 +1,35 @@
+{
+  "plates": [
+    {
+      "plate_name": "x2d-support-test-x2d-petg-trees",
+      "need_arrange": false,
+      "plate_params": {
+        "filament_map_mode": "Manual",
+        "filament_maps": "2 1",
+        "filament_map": "2,1"
+      },
+      "objects": [
+        {
+          "path": "/Users/jasonqin/Documents/GitHub/coscad/models/x2d-support-test/x2d-petg-trees/main.stl",
+          "count": 1,
+          "subtype": "normal_part",
+          "filaments": [
+            1
+          ],
+          "assemble_index": [
+            1
+          ],
+          "pos_x": [
+            128
+          ],
+          "pos_y": [
+            128
+          ],
+          "pos_z": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

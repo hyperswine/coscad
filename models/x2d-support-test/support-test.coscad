@@ -1,0 +1,14 @@
+// Support test for the X2D: PLA part on PETG tree supports that stand on
+// the bed only. A round table on one leg: the whole underside of the top
+// is a flat overhang 22 mm above the bed, so the slicer must raise trees
+// all the way round the leg. The underside is the surface to judge.
+
+leg_r = 7      // leg radius
+top_r = 24     // table top radius
+top_z = 22     // underside of the top, above the bed
+top_h = 3      // thickness of the top
+
+leg = ◎ leg_r (top_z + top_h)
+top = ζ top_z (◎ top_r top_h)
+
+main = leg ⊕ top

@@ -1,0 +1,69 @@
+{
+  "name": "x2d-support-test",
+  "printer": "x2d",
+  "job": "x2d-petg-trees",
+  "cooldown_min": 10,
+  "package": "slice/x2d-support-test-x2d-petg-trees.gcode.3mf",
+  "bed": "textured_plate",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#0ACC38",
+      "idx": "GFA00",
+      "preset": "pla-basic"
+    },
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "#000000",
+      "idx": "GFG00",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "15%",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "brim_type": "no_brim",
+    "enable_support": "1",
+    "support_type": "tree(auto)",
+    "support_on_build_plate_only": "1",
+    "support_threshold_angle": "35",
+    "support_top_z_distance": "0",
+    "support_bottom_z_distance": "0",
+    "support_interface_top_layers": "3",
+    "support_interface_bottom_layers": "2",
+    "support_interface_spacing": "0",
+    "support_object_xy_distance": "0.35",
+    "enable_prime_tower": "1",
+    "wipe_tower_x": "180",
+    "wipe_tower_y": "170"
+  },
+  "sources": {
+    "print.json": "d4247f7c5ef1a979bcb9576e879596dd52a381b0ed45c67e7b8ea7c50b36da6b",
+    "support-test.coscad": "e55581e444641e4a887d058760d6773bbb96f7ac72ee400a3e8f993454d0a5af"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-01T07:15:13+1100",
+  "result": {
+    "hours": 1.58,
+    "grams": [
+      12.2,
+      16.3
+    ],
+    "warning": "",
+    "filament_map": "2,1",
+    "tool_changes": 110,
+    "support_paths": 110,
+    "prime_tower_paths": 439,
+    "cooldown": true
+  }
+}
