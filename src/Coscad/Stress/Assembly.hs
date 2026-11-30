@@ -122,7 +122,7 @@ assemblyProblem snap config = fmap (fmap fst) (prepareAssembly StandardBudget sn
 prepareAssembly :: AssemblyBudget -> InstanceSnapshot -> JValue -> IO (Either String (BondedProblem,JValue))
 prepareAssembly budget snap config = case setup of
   Left e -> pure (Left e)
-  Right (sampled,h,materials,tolerance) -> do
+  Right (sampled,h,materials,tolerance,solver) -> do
     meshes<-forM (isInstances snap) $ \r -> do
       if not(rigid (riTransform r)) then pure (Left "assembly FEA: scaled/sheared instance transforms are unsupported") else do
         mesh<-nativeCSGMesh (riShape r)
@@ -191,12 +191,13 @@ prepareAssembly budget snap config = case setup of
           preview=JObject [("geometry",JArray (map geometry rows)),("regions",JArray
             (map (selection "support") supports ++ map (selection "load".fst) loads ++
              [selection (bondName b) side | b<-bonds,side<-[bondA b,bondB b]]))]
-      pure (BondedProblem bodies bonds supports loads tolerance 50000,preview)
+      pure (BondedProblem bodies bonds supports loads tolerance 50000 solver,preview)
   where
     setup = do
       schema<-field "schema" config >>= string
       let sampled=schema=="coscad.assembly-sampled/1"
-      object (["schema","cell_mm","bodies","supports","loads","bonds"] ++ ["tolerance" | sampled]) config
+      object (["schema","cell_mm","bodies","supports","loads","bonds","solver"] ++ ["tolerance" | sampled]) config
+      solver<-parseSolver (lookupKey "solver" config)
       tolerance<-maybe (Right 1e-9) number (lookupKey "tolerance" config)
       check (tolerance>=1e-12 && tolerance<=1e-4) "invalid solver tolerance"
       check (schema `elem` ["coscad.assembly-bonded/1","coscad.assembly-sampled/1"]) "unknown assembly analysis schema"
@@ -217,7 +218,7 @@ prepareAssembly budget snap config = case setup of
       let materials=Map.fromList pairs
       check (Map.size materials==length pairs && Map.keysSet materials==Set.fromList(map riId (isInstances snap)))
         "declare exactly one material for every physical leaf instance; no implicit omissions"
-      pure (sampled,h,materials,tolerance)
+      pure (sampled,h,materials,tolerance,solver)
 
 processAssemblyStress, processAssemblyRegions, processAssemblyRefinement :: Emit -> FilePath -> FilePath -> Maybe FilePath -> IO (Either Failure ())
 processAssemblyStress = writeAssemblyReport StandardBudget False

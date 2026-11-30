@@ -44,7 +44,8 @@ for experimental bonded Hex20 analysis. Geometric `fixed`/`mate` never imply
 mechanical supports or bonds. Use the exact schema for orthogonal solids (1000 cells) or
 `coscad.assembly-sampled/1` for partial-cell stiffness, pressure loads and optional
 compliant planar patches (8000 cells, 160000 reduced DOF). Both require rigid
-placements and accept up to 32 bodies. Add `--preview` to inspect selected faces.
+placements and accept up to 32 bodies. Add `--preview` to inspect selected faces. The solve
+uses multigrid; `"solver": "ssor"` in the analysis file selects symmetric Gauss-Seidel.
 Read `docs/2026-11-10-ASSEMBLY-ANALYSIS-INTEGRATION.md` and its runnable shelf fixtures
 before creating a configuration. Never infer slicer bed placement from print orientation.
 

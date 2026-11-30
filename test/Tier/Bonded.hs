@@ -3,7 +3,7 @@ module Tier.Bonded (bondedTier) where
 import Control.Monad (forM_)
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
-import Coscad.Json (encode, decode)
+import Coscad.Json (JValue (..), encode, decode)
 import Coscad.Linalg (V3, vadd, vsub, vlen, cross)
 import Coscad.Stress.Bonded
 import Coscad.Stress.Hex20
@@ -113,6 +113,7 @@ bondedTier t = do
           assertT t "mean axial connector opening equals F/k" (abs (mean b - mean a - 1/k)<1e-8) ""
           balanced t "connector reactions" 1e-7 (baSupport r) (baApplied r)
           assertT t "connector contributes stored energy" (baEnergy r > sum (map brEnergy (baBodies r))) ""
+  multigridTier t
   shelfTier t
 
 failureCases :: T -> BondedProblem -> IO ()
@@ -143,7 +144,10 @@ failureCases t p = do
   err "nonfinite load" p {bpLoads=[(fst (the "loads" (bpLoads p)),(0/0,0,0))]} ["finite"]
   err "no load" p {bpLoads=[]} ["free load"]
   err "loads cancel" p {bpLoads=[(fst (the "loads" (bpLoads p)),(0,0,1)),the "loads" (bpLoads p)]} ["free load"]
-  err "iteration failure" p {bpIterations=1} ["did not converge"]
+  -- A fixture this small is solved directly on the coarsest multigrid level,
+  -- so the iteration limit is exercised with symmetric Gauss-Seidel.
+  err "iteration failure" p {bpIterations=1, bpSolver=SymmetricGaussSeidel} ["did not converge"]
+  expectErr t "JSON rejects an unknown solver" (parseSolver (Just (JString "direct"))) ["ssor or amg"] []
   err "invalid tolerance" p {bpTolerance=0/0} ["tolerance"]
   expectErr t "JSON rejects unknown fields" (parseBondedProblem "{\"schema\":\"coscad.bonded-problem/1\",\"typo\":1}") ["unknown"] []
   expectErr t "JSON rejects duplicate fields" (parseBondedProblem "{\"schema\":\"a\",\"schema\":\"b\"}") ["duplicate"] []
@@ -211,3 +215,40 @@ shelfTier t = do
           assertT t "linear displacement and quadratic energy scaling"
             (abs (magnitude r/magnitude a-2)<1e-8 && abs (baEnergy r/baEnergy a-4)<1e-8) ""
           assertT t "doubled load doubles reaction" (abs (vertical "left" r-1)<1e-8) ""
+
+-- Two beams large enough for multigrid to build real levels (the small
+-- fixtures above are solved directly on the coarsest level), end to end with
+-- different moduli: once tied, once joined by springs. Multigrid must be
+-- what solved it, and must agree with symmetric Gauss-Seidel.
+multigridTier :: T -> IO ()
+multigridTier t = do
+  section "bonded assembly: multigrid agrees with symmetric Gauss-Seidel"
+  let counts = (10,5,5)
+      cells = Set.fromList [(i,j,k) | i <- [0..9], j <- [0..4], k <- [0..4]]
+      grid x = VoxelGrid (x,0,0) 1 counts cells Map.empty
+      root = Body "root" (grid 0) 2000 0.3
+      tip = Body "tip" (grid 10) 700 0.35
+      end body sign = Patch (bodyName body) [f | f <- exteriorFaces (bodyGrid body), faceAxis f == 0, faceSign f == sign]
+      problem bond = BondedProblem [root,tip] [bond] [end root (-1)] [(end tip 1,(0.2,0,-1))] 1e-9 20000 Multigrid
+      named q r = case bondedJson q r of
+        JObject fields -> case lookup "solver" fields of
+          Just (JObject solver) -> lookup "preconditioner" solver
+          _ -> Nothing
+        _ -> Nothing
+      moves r = Map.fromList [((brName b,k),u) | b <- baBodies r, (k,_,u) <- brNodes b]
+      compare' name p = case (solveBonded p, solveBonded p {bpSolver=SymmetricGaussSeidel}) of
+        (Right m, Right g) -> do
+          let reference = moves g
+              largest = maximum (map vlen (Map.elems reference))
+              worst = maximum [vlen (vsub u (reference Map.! k)) | (k,u) <- Map.toList (moves m)]
+          assertT t (name ++ ": multigrid solved it") (baFallback m == Nothing && baFallback g == Nothing) (show (baFallback m))
+          assertT t (name ++ ": report names the preconditioner")
+            (named p m == Just (JString "multigrid") && named p {bpSolver=SymmetricGaussSeidel} g == Just (JString "gauss-seidel")) ""
+          assertT t (name ++ ": displacements agree") (worst <= 1e-6 * largest) (show (worst,largest))
+          assertT t (name ++ ": energy agrees") (abs (baEnergy m / baEnergy g - 1) < 1e-7) (show (baEnergy m,baEnergy g))
+          assertT t (name ++ ": fewer iterations") (baIterations m < baIterations g) (show (baIterations m,baIterations g))
+          balanced t (name ++ " multigrid") 1e-6 (baSupport m) (baApplied m)
+        (Left err, _) -> failT t (name ++ ": multigrid solve") err
+        (_, Left err) -> failT t (name ++ ": Gauss-Seidel solve") err
+  compare' "tied beams" (problem (Bond "joint" (end root 1) (end tip (-1))))
+  compare' "sprung beams" (problem (Spring "joint" (end root 1) (end tip (-1)) (4000,4000,4000)))

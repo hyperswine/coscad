@@ -731,3 +731,53 @@ solved it, and the fallback note still appears when multigrid was given up.
 The recorded reports under `models/` were made with Gauss-Seidel and have
 not been regenerated.
 
+
+## Multigrid under the bonded assembly path (2026-11-30)
+
+`coscad stress model.assemble --bonded analysis.json` now solves with the
+same multigrid preconditioner as a single part. Both analysis schemas
+(`coscad.assembly-bonded/1`, `coscad.assembly-sampled/1`) and the scratch
+`coscad.bonded-problem/1` format take an optional `"solver"`: `"amg"`
+(the default) or `"ssor"` for the old symmetric Gauss-Seidel.
+
+What changed in `Coscad.Stress.Bonded`:
+
+- Free nodes are numbered before supported ones, so the solve runs on the
+  leading free-free block with no masks, as the part solver does.
+- The fine-level bound is the largest element bound over the materials
+  present. It does not depend on modulus or cell fill, so bodies of
+  different stiffness and partial cells are covered; a spring's two-node
+  element has the bound 2.
+- The same fallback: if the hierarchy cannot be built or the cycle is not
+  positive definite, Gauss-Seidel solves it and the report says why.
+- The report's `solver` object gains `preconditioner` (`multigrid` or
+  `gauss-seidel`) and, after a fallback, `note`.
+- The tolerance is still strict. The part solver's acceptance of a solve
+  stalled at the double-precision floor (up to 1e-5) is not applied here.
+
+Measured on `models/bolted-glider-balanced/structural/wing-saddle.json`
+(wing on its saddle, 4 mm cells, 122,583 unknowns, tolerance 1e-6):
+
+| Preconditioner | Iterations | Wall time | Strain energy (N mm) |
+|---|---:|---:|---:|
+| Gauss-Seidel | 3,622 | 175.4 s | 0.8571293541 |
+| Multigrid | 66 | 17.3 s | 0.8571293532 |
+
+The energies agree to 1e-9 relative. The wall times include meshing and the
+report, which are the same in both runs.
+
+Tests (1,648 passed, 0 failed, geometry tier skipped): a new tier solves two
+beams of different moduli end to end, once tied and once joined by springs,
+with both preconditioners and requires agreement, no fallback, and fewer
+iterations. The iteration-limit test now asks for Gauss-Seidel, because its
+fixture is small enough to be solved directly on the coarsest level.
+
+Not done:
+
+- The cell and unknown budgets (8,000 cells standard, 56,000 refinement) are
+  unchanged. The 2 mm version of the same analysis is still refused by them.
+- One assembly was timed. Soft springs between stiff bodies, many bodies,
+  and bodies touching over small patches are untested for convergence.
+- `pcgSolve` and the masked Gauss-Seidel sweep in `Coscad.Stress.Sparse` now
+  have no caller and were left in place.
+- No test forces the fallback.

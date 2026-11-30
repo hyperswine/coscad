@@ -6,7 +6,7 @@ module Coscad.Stress.Bonded
   ( Body (..), Patch (..), Bond (Bond,Spring,bondName,bondA,bondB), BondedProblem (..)
   , Wrench (..), InterfaceResult (..), BodyResult (..), BondedResult (..)
   , AssemblyBudget(StandardBudget, RefinementBudget), maxOccupiedCells, solveBondedWithBudget
-  , solveBonded, parseBondedProblem, bondedJson
+  , solveBonded, parseBondedProblem, parseSolver, bondedJson
   ) where
 
 import Control.Monad (unless, forM_)
@@ -17,6 +17,7 @@ import qualified Data.Set as Set
 import Coscad.Json
 import Coscad.Linalg (V3, vadd, vsub, cross, vlen)
 import Coscad.Stress.Hex20
+import Coscad.Stress.Multigrid
 import Coscad.Stress.Sparse
 import Coscad.Stress.Voxel
 import Coscad.Validate (finite)
@@ -35,6 +36,7 @@ pattern Spring name a b k = Joint name a b (Just k)
 data BondedProblem = BondedProblem
   { bpBodies :: [Body], bpBonds :: [Bond], bpSupports :: [Patch]
   , bpLoads :: [(Patch, V3)], bpTolerance :: Double, bpIterations :: Int
+  , bpSolver :: Preconditioner   -- ^ multigrid unless the problem says `"solver":"ssor"`
   } deriving (Eq, Show)
 
 type Node = (String, Key)
@@ -51,6 +53,7 @@ data BondedResult = BondedResult
   { baBodies :: [BodyResult], baInterfaces :: [InterfaceResult]
   , baSupport :: Wrench, baApplied :: Wrench, baEnergy :: Double
   , baIterations :: Int, baResidual :: Double, baDofs :: Int
+  , baFallback :: Maybe String   -- ^ why multigrid was given up, when symmetric Gauss-Seidel solved it instead
   }
 
 check :: Bool -> String -> Either String ()
@@ -189,7 +192,14 @@ solveBondedWithBudget budget p = do
       aliases = Map.fromList [(n,min a b) | (Bond {},ps) <- zip (bpBonds p) pairs, (a,b) <- ps, n <- [a,b]]
       representative n = Map.findWithDefault n n aliases
       nodeList = [(bodyName b,k) | b <- bodies, k <- Set.toList (allNodes (bodyGrid b))]
-      reps = sortOn (\n -> (worldKey n,n)) (Set.toList (Set.fromList (map representative nodeList)))
+      -- Free nodes are numbered first and supported nodes after them, each in
+      -- world order, so the free-free block is the leading block of the matrix
+      -- and the solve runs on it with no masks. Supports never sit on tied
+      -- nodes (checked above), so a supported node is its own representative.
+      ordered = sortOn (\n -> (worldKey n,n)) (Set.toList (Set.fromList (map representative nodeList)))
+      freeReps = filter (`Set.notMember` fixed) ordered
+      reps = freeReps ++ filter (`Set.member` fixed) ordered
+      nf = 3 * length freeReps
       indices = Map.fromList (zip reps [0..])
       index n = indices Map.! representative n
       nd = 3 * length reps
@@ -212,9 +222,29 @@ solveBondedWithBudget budget p = do
         ([(map index ns,fill b c,ke b) | (b,c,ns) <- elements] ++
          [([index a,index b],1,springMatrix ks) | (a,b,ks)<-springs])
       rhs = vecFromList (concat [components (Map.findWithDefault zero i reducedLoads) | i <- [0..length reps-1]])
-      free = listArray (0,nd-1) [Set.notMember i fixedIndices | i <- [0..length reps-1], _ <- [0::Int,1,2]]
+      freeMatrix = csrLeading nf matrix
+      -- The fine-level bound holds element by element (see elementSpectralBound):
+      -- it does not depend on an element's modulus or fill, so one bound per
+      -- Poisson ratio covers every body, and a spring's two-node element has
+      -- the bound 2.
+      hierarchy = do
+        bounds <- mapM elementSpectralBound (Map.elems stiffness)
+        buildHierarchy defaultMultigrid { moFineBound = Just (maximum (bounds ++ [2 | not (null springs)])) }
+          freeMatrix (rigidBodyModes (vecFromList (concatMap (components . pos) freeReps)))
+      run precondition = fmap (\(x,n,r) -> (vecPad nd x,n,r))
+        (pcgRun (bpIterations p) (bpTolerance p) (bpTolerance p) nf (matApply freeMatrix) precondition (vecTake nf rhs))
+      plain why = fmap (\r -> (r,why)) (run (ssorPreconditioner freeMatrix))
   check (all finite (elems (csrVal matrix)) && all (>0) (elems (csrDiagonal matrix))) "invalid stiffness matrix"
-  (u,it,res) <- pcgSolve (bpIterations p) (bpTolerance p) matrix free rhs
+  -- Multigrid that cannot be set up, or whose cycle turns out not to be
+  -- positive definite, is given up for symmetric Gauss-Seidel and the result
+  -- says why; any other failure is the system's and is reported as it is.
+  ((u,it,res),fallback) <- case bpSolver p of
+    SymmetricGaussSeidel -> plain Nothing
+    Multigrid -> case hierarchy of
+      Left why -> plain (Just why)
+      Right levels -> case run (vcycle levels) of
+        Left why | why == curvatureLost -> plain (Just why)
+        other -> fmap (\r -> (r,Nothing)) other
   let displacement n = let i = 3*index n in (u!i,u!(i+1),u!(i+2))
       contributions = [(n,f) | (b,c,ns) <- elements, (n,f) <- zip ns (elementForces (fill b c) (ke b) (map displacement ns))]
       internal = Map.fromListWith vadd contributions
@@ -237,17 +267,25 @@ solveBondedWithBudget budget p = do
         [sum (zipWith (\k x -> k*x*x/2) ks (components (vsub (displacement a) (displacement b)))) | (a,b,ks)<-springs]
       wrenchNumbers (Wrench f m) = components f ++ components m
   check (all finite (elems u ++ [energy] ++ concatMap brNumbers results ++ concatMap interfaceNumbers interfaces ++ wrenchNumbers applied ++ wrenchNumbers support)) "nonfinite result"
-  return (BondedResult results interfaces support applied energy it res nd)
+  return (BondedResult results interfaces support applied energy it res nd fallback)
   where
     brNumbers b = brEnergy b : concat [csCentre s ++ [csCentreVonMises s,csPeakVonMises s,csPeakTensionZ s] | (_,_,s) <- brCells b]
     interfaceNumbers i = concat [components f ++ components m | Wrench f m <- [irOnA i,irOnB i]]
 
 -- | Strict, versioned scratch format. Rectangular grids and explicit local
 -- cell faces avoid inventing .assemble region syntax before semantics settle.
+-- | The optional `"solver"` field of a problem: multigrid (`"amg"`) when absent.
+parseSolver :: Maybe JValue -> Either String Preconditioner
+parseSolver Nothing = Right Multigrid
+parseSolver (Just v) = string v >>= \name -> case name of
+  "amg" -> Right Multigrid
+  "ssor" -> Right SymmetricGaussSeidel
+  _ -> Left ("FEA bonded: solver must be ssor or amg, got '" ++ name ++ "'")
+
 parseBondedProblem :: String -> Either String BondedProblem
 parseBondedProblem text = do
   value <- decode text
-  object ["schema","bodies","bonds","supports","loads","tolerance","iterations"] value
+  object ["schema","bodies","bonds","supports","loads","tolerance","iterations","solver"] value
   schema <- field "schema" value >>= string
   check (schema == "coscad.bonded-problem/1") "expected schema coscad.bonded-problem/1"
   bodies <- field "bodies" value >>= array >>= mapM body
@@ -256,7 +294,8 @@ parseBondedProblem text = do
   loads <- field "loads" value >>= array >>= mapM load
   tol <- maybe (Right 1e-9) number (lookupKey "tolerance" value)
   iterations <- maybe (Right 20000) integer (lookupKey "iterations" value)
-  return (BondedProblem bodies bonds supports loads tol iterations)
+  solver <- parseSolver (lookupKey "solver" value)
+  return (BondedProblem bodies bonds supports loads tol iterations solver)
   where
     body v = do
       object ["name","origin_mm","cell_mm","counts","young_mpa","poisson"] v
@@ -318,7 +357,9 @@ bondedJson p r = JObject
   ,("supports",JArray (map patch (bpSupports p)))
   ,("loads",JArray [JObject [("patch",patch ps),("force_n",vec f)] | (ps,f) <- bpLoads p])
   ,("bonds",JArray [JObject [("name",JString (bondName b)),("stiffness_n_mm",maybe JNull vec (jointStiffness b)),("a",patch (bondA b)),("b",patch (bondB b))] | b <- bpBonds p])
-  ,("solver",JObject [("tolerance",JNumber (bpTolerance p)),("iteration_limit",num (bpIterations p))])
+  ,("solver",JObject ([("tolerance",JNumber (bpTolerance p)),("iteration_limit",num (bpIterations p))
+                      ,("preconditioner",JString (if bpSolver p == Multigrid && baFallback r == Nothing then "multigrid" else "gauss-seidel"))]
+                      ++ [("note",JString ("Multigrid was given up (" ++ why ++ "); solved with symmetric Gauss-Seidel instead")) | Just why <- [baFallback r]]))
   ,("limitations",JArray (map JString
     ["Experimental small-strain isotropic Hex20; common aligned grids and explicit matching planar patches."
     ,"No contact, bolt preload, infill, print-layer stiffness model or strength verdict."
