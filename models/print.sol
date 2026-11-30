@@ -5,6 +5,7 @@
 #   sol models/print.sol slice long-tweezers --printer x2d --colour "#000000" --cooldown
 #   sol models/print.sol send  long-tweezers --printer x2d --dry-run
 #   sol models/print.sol send  long-tweezers --printer x2d --confirm-bed-clear --note "owner confirmed ..."
+#   sol models/print.sol spools --printer x2d      (state and loaded spools, read-only)
 #
 # The model is a folder holding print.json: a path, or a name under models/.
 #
@@ -26,11 +27,13 @@
 #    "filaments": [{"key": "pla", "material": "PLA", "colour": "", "idx": "", "preset": "pla"}],
 #    "parts": [{"name": "main", "filament": "pla"}],
 #    "supports": "pla",                  filament for supports (matters with two or more filaments)
+#    "support_interface": "petg",        filament for the layers that touch the part (default: "supports")
 #    "process": {"wall_loops": "8"},     settings laid over the shared process preset
+#    "machine": {},                      settings laid over the shared machine preset (rarely needed)
 #    "bed": "auto",
 #    "position": [x, y],                 plate position of the model origin (default: footprint centred)
 #    "options": {},                      extra fields for the printer's start command
-#    "printers": {"x2d": {"bed": "textured_plate", "process": {}}},
+#    "printers": {"x2d": {"bed": "textured_plate", "process": {}, "machine": {}}},
 #    "analysis": {"reports": [{"source": "fea.coscad", "report": "fea/cases.json"}], "solid": true}}
 #
 # Presets come from models/presets/<printer>/: machine.json, process.json and filament/<preset>.json.
@@ -211,9 +214,11 @@ sliceJob root dir argv =
   filaments = filamentsFor root dir c.printer (Bambu.argAfter "--colour" argv) spec;
   tags = J.JObj [("dir", J.JStr dir), ("filaments", filaments), ("parts", J.JArr parts)];
   supports = Bambu.text "supports" spec;
-  support = if supports == "" or List.len (Bambu.items "filaments" spec) < 2 then [] else
-    k = J.JStr (str (Bambu.filamentIndex tags supports));
-    [("support_filament", k), ("support_interface_filament", k)];
+  interfaces = Bambu.text "support_interface" spec;
+  index key = J.JStr (str (Bambu.filamentIndex tags key));
+  support = if List.len (Bambu.items "filaments" spec) < 2 then [] else
+    (if supports == "" then [] else [("support_filament", index supports)]) +
+    (if interfaces != "" then [("support_interface_filament", index interfaces)] else if supports != "" then [("support_interface_filament", index supports)] else []);
   sets = List.map keyValue (allAfter "--set" argv);
   process = layer sets (layer (fieldsOf (Bambu.get "process" own)) (layer (fieldsOf (Bambu.get "process" spec)) (layer support
     (unwrap (J.parse (Bambu.readNow "{presets}/process.json"))))));
@@ -221,7 +226,8 @@ sliceJob root dir argv =
   ua = print "analysis: {J.render analysis}";
   analysed = List.map (fn e -> src = Bambu.text "source" e; (src, J.JStr (sha "{dir}/{src}"))) (if Bambu.get "checked" analysis == J.JBool True then Bambu.items "reports" (Bambu.get "analysis" spec) else []);
   u6 = Bambu.putNow "{job}/process.json" (J.pretty process + Bambu.nl);
-  u7 = Bambu.putNow "{job}/machine.json" (J.pretty (Bambu.withCooldown p machine0 (cooldown argv)) + Bambu.nl);
+  machine = layer (fieldsOf (Bambu.get "machine" own)) (layer (fieldsOf (Bambu.get "machine" spec)) machine0);
+  u7 = Bambu.putNow "{job}/machine.json" (J.pretty (Bambu.withCooldown p machine (cooldown argv)) + Bambu.nl);
   mapGiven = Bambu.argAfter "--filament-map" argv;
   fmap = if List.len p.physical < 2 then "" else if mapGiven != "" then mapGiven else liveMap p tags;
   package = "{name}-{c.jobName}";
@@ -255,10 +261,19 @@ sendJob root dir argv =
       options = fieldsOf (Bambu.get "options" record)}
     (List.has "--confirm-bed-clear" argv) (Bambu.argAfter "--note" argv) (List.has "--dry-run" argv).
 
+# ---------------------------------------------------------------- spools
+spools argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
+  code = Bambu.accessCode p;
+  u = Bambu.identity p code;
+  report = Bambu.status p code;
+  u2 = print "state: {J.render (Bambu.summary report)}";
+  print (Str.join Bambu.nl (List.map (fn f -> "{Bambu.describe f}, nozzle {Bambu.nozzleOf p report f}") (Bambu.feeds report))).
+
 > argv = args Unit;
   root = Bambu.repoRoot Unit;
   toSlice = Bambu.argAfter "slice" argv;
   toSend = Bambu.argAfter "send" argv;
   if toSlice != "" then sliceJob root (modelDir root toSlice) argv
   else if toSend != "" then sendJob root (modelDir root toSend) argv
+  else if List.has "spools" argv then spools argv
   else error usage.

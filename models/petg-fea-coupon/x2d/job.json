@@ -1,0 +1,45 @@
+{
+  "name": "petg-coupon",
+  "printer": "x2d",
+  "job": "x2d",
+  "package": "slice/petg-coupon-x2d.gcode.3mf",
+  "bed": "textured_plate",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "#000000",
+      "idx": "GFG00",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "top_shell_layers": "20",
+    "support_type": "normal(auto)",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "2174fc1175a67c5d83075d0329fd2fac7e61ee89cb1c7d89c9fe9b2732253156",
+    "../pla-fea-coupon/coupon.coscad": "cbf451bd25c038da40d34d6586fa20bf804ee946d8054ef78f99ec0ff7475e5a"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-11-30T12:08:56+1100",
+  "result": {
+    "hours": 0.23,
+    "grams": [
+      5.7
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

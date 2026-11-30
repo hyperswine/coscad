@@ -1,0 +1,35 @@
+{
+  "plates": [
+    {
+      "plate_name": "globe-v3-x2d",
+      "need_arrange": false,
+      "plate_params": {
+        "filament_map_mode": "Manual",
+        "filament_maps": "2 1",
+        "filament_map": "2,1"
+      },
+      "objects": [
+        {
+          "path": "/Users/jasonqin/Documents/GitHub/coscad/models/print-in-place-globe/v3-tilted/x2d/main.stl",
+          "count": 1,
+          "subtype": "normal_part",
+          "filaments": [
+            1
+          ],
+          "assemble_index": [
+            1
+          ],
+          "pos_x": [
+            128
+          ],
+          "pos_y": [
+            186.495
+          ],
+          "pos_z": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

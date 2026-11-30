@@ -1,0 +1,10 @@
+[2026-11-30 12:43:35.972168] [0x00000001fbad1300] [trace]   Initializing StaticPrintConfigs
+[2026-11-30 12:43:36.030486] [0x00000001fbad1300] [warning] cli mode, Current BambuStudio Version 02.08.02.61
+[2026-11-30 12:43:36.046054] [0x00000001fbad1300] [warning] 2189: not support to slice plate 1, reset to 0
+[2026-11-30 12:43:36.052464] [0x00000001fbad1300] [warning] load_nozzle_infos_with_compatibility: building nozzle list from filament map and volume types
+[2026-11-30 12:43:36.054837] [0x00000001fbad1300] [error]   update_values_to_printer_extruders_for_multiple_filaments, Line 8936: could not found extruder_type Bowden, nozzle_volume_type Standard, filament_index 1, extruder index 2
+[2026-11-30 12:43:36.959414] [0x000000016b41f000] [error]   ZFiller: encounter idx from clip: 53
+[2026-11-30 12:43:37.060959] [0x00000001fbad1300] [warning] tree support default to hybrid tree due to adaptive layer height
+[2026-11-30 12:43:39.011928] [0x00000001fbad1300] [error]   update_values_to_printer_extruders_for_multiple_filaments, Line 8936: could not found extruder_type Bowden, nozzle_volume_type Standard, filament_index 1, extruder index 2
+[2026-11-30 12:43:40.326496] [0x00000001fbad1300] [error]   Invalid T command (T65279).
+[2026-11-30 12:43:40.326509] [0x00000001fbad1300] [error]   Invalid T command (T65535).

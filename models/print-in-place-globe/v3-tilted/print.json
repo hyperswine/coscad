@@ -1,0 +1,37 @@
+{
+  "name": "globe-v3",
+  "model": "globe.coscad",
+  "filaments": [
+    {"key": "pla", "material": "PLA", "colour": "#0ACC38", "idx": "GFA00", "preset": "pla-basic", "note": "green Bambu PLA Basic, external spool"},
+    {"key": "petg", "material": "PETG", "colour": "#000000", "idx": "GFG00", "preset": "petg", "note": "black Bambu PETG Basic: support interface only"}
+  ],
+  "parts": [
+    {"name": "main", "filament": "pla"}
+  ],
+  "supports": "pla",
+  "support_interface": "petg",
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "10%",
+    "sparse_infill_pattern": "lightning",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "brim_type": "outer_only",
+    "brim_width": "5",
+    "enable_support": "1",
+    "support_type": "tree(auto)",
+    "support_on_build_plate_only": "0",
+    "support_threshold_angle": "35",
+    "support_top_z_distance": "0",
+    "support_bottom_z_distance": "0",
+    "support_interface_top_layers": "3",
+    "support_interface_bottom_layers": "2",
+    "support_interface_spacing": "0",
+    "support_object_xy_distance": "0.35",
+    "enable_prime_tower": "0"
+  },
+  "printers": {
+    "x2d": {"bed": "textured_plate", "machine": {"bed_temperature_formula": "by_first_filament"}}
+  }
+}

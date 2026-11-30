@@ -1,0 +1,19 @@
+{
+  "name": "petg-coupon",
+  "model": "../pla-fea-coupon/coupon.coscad",
+  "filaments": [
+    {"key": "petg", "material": "PETG", "colour": "#000000", "idx": "GFG00", "preset": "petg", "note": "Bambu PETG Basic, black"}
+  ],
+  "parts": [
+    {"name": "main", "filament": "petg"}
+  ],
+  "process": {
+    "top_shell_layers": "20",
+    "support_type": "normal(auto)",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "printers": {
+    "x2d": {"bed": "textured_plate"}
+  }
+}

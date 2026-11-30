@@ -1,0 +1,381 @@
+{
+  "printer": "x2d",
+  "serial": "20P8BJ692700673",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad/models/petg-fea-coupon/x2d/slice/petg-coupon-x2d.gcode.3mf",
+  "package_sha256": "ea6620796beddd54287f6de75ccd37be5e26136b061c673a7aaf8f6800316cba",
+  "package_md5": "51f7a339c5c763c3503a555a0652c3ac",
+  "remote_name": "petg-coupon-x2d-20261130-121404.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "owner confirmed the X2D bed is clear, 2026-11-30 chat: 'Yes X2D clear ... Start print when ready'",
+  "before": {
+    "gcode_state": "FINISH",
+    "mc_percent": 100,
+    "layer_num": 60,
+    "total_layer_num": 60,
+    "mc_remaining_time": 0,
+    "subtask_name": "long-tweezers-v2-x2d-20261129-213638",
+    "print_error": 0,
+    "fail_reason": "0",
+    "stg_cur": -1,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": true,
+    "ams_mapping": [
+      2
+    ],
+    "spools": [
+      {
+        "filament": "petg",
+        "feed": "AMS 0 slot 3: PETG 000000FF GFG00",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "first-layer",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-11-30T12:14:54+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 20,
+        "mc_remaining_time": 13,
+        "subtask_name": "petg-coupon-x2d-20261130-121404",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 13,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-11-30T12:15:18+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 20,
+        "mc_remaining_time": 13,
+        "subtask_name": "petg-coupon-x2d-20261130-121404",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 74,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-11-30T12:15:39+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 20,
+        "mc_remaining_time": 13,
+        "subtask_name": "petg-coupon-x2d-20261130-121404",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 11,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-11-30T12:16:04+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 20,
+        "mc_remaining_time": 13,
+        "subtask_name": "petg-coupon-x2d-20261130-121404",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-11-30T12:16:28+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 20,
+        "mc_remaining_time": 13,
+        "subtask_name": "petg-coupon-x2d-20261130-121404",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-11-30T12:16:53+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 20,
+        "mc_remaining_time": 13,
+        "subtask_name": "petg-coupon-x2d-20261130-121404",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-11-30T12:17:18+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 20,
+        "mc_remaining_time": 13,
+        "subtask_name": "petg-coupon-x2d-20261130-121404",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-11-30T12:17:42+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 20,
+        "mc_remaining_time": 13,
+        "subtask_name": "petg-coupon-x2d-20261130-121404",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-11-30T12:18:07+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 20,
+        "mc_remaining_time": 13,
+        "subtask_name": "petg-coupon-x2d-20261130-121404",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-11-30T12:18:31+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 20,
+        "mc_remaining_time": 13,
+        "subtask_name": "petg-coupon-x2d-20261130-121404",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-11-30T12:18:56+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 20,
+        "mc_remaining_time": 13,
+        "subtask_name": "petg-coupon-x2d-20261130-121404",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-11-30T12:19:21+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 20,
+        "mc_remaining_time": 13,
+        "subtask_name": "petg-coupon-x2d-20261130-121404",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-11-30T12:19:45+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 20,
+        "mc_remaining_time": 13,
+        "subtask_name": "petg-coupon-x2d-20261130-121404",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-11-30T12:20:10+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 20,
+        "mc_remaining_time": 13,
+        "subtask_name": "petg-coupon-x2d-20261130-121404",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-11-30T12:20:34+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 3,
+        "layer_num": 0,
+        "total_layer_num": 20,
+        "mc_remaining_time": 13,
+        "subtask_name": "petg-coupon-x2d-20261130-121404",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-11-30T12:20:59+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 3,
+        "layer_num": 0,
+        "total_layer_num": 20,
+        "mc_remaining_time": 13,
+        "subtask_name": "petg-coupon-x2d-20261130-121404",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-11-30T12:21:23+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 3,
+        "layer_num": 0,
+        "total_layer_num": 20,
+        "mc_remaining_time": 13,
+        "subtask_name": "petg-coupon-x2d-20261130-121404",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-11-30T12:21:48+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 36,
+        "layer_num": 0,
+        "total_layer_num": 20,
+        "mc_remaining_time": 8,
+        "subtask_name": "petg-coupon-x2d-20261130-121404",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 51,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-11-30T12:22:13+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 38,
+        "layer_num": 1,
+        "total_layer_num": 20,
+        "mc_remaining_time": 8,
+        "subtask_name": "petg-coupon-x2d-20261130-121404",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 0,
+        "hms": []
+      }
+    }
+  ],
+  "created_at": "2026-11-30T12:14:13+1100",
+  "remote_content_sha256": "ea6620796beddd54287f6de75ccd37be5e26136b061c673a7aaf8f6800316cba",
+  "command": {
+    "sequence_id": "1796001264",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "ftp:///petg-coupon-x2d-20261130-121404.gcode.3mf",
+    "subtask_name": "petg-coupon-x2d-20261130-121404",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "51f7a339c5c763c3503a555a0652c3ac",
+    "bed_type": "textured_plate",
+    "bed_levelling": true,
+    "timelapse": false,
+    "use_ams": true,
+    "ams_mapping": [
+      2
+    ],
+    "ams_mapping2": [
+      {
+        "ams_id": 0,
+        "slot_id": 2
+      }
+    ]
+  },
+  "reply": {
+    "ams_mapping": [
+      2
+    ],
+    "ams_mapping2": [
+      {
+        "ams_id": 0,
+        "slot_id": 2
+      }
+    ],
+    "bed_levelling": true,
+    "bed_type": "textured_plate",
+    "command": "project_file",
+    "err_code": 0,
+    "is_from_mqtt": true,
+    "md5": "51f7a339c5c763c3503a555a0652c3ac",
+    "param": "Metadata/plate_1.gcode",
+    "profile_id": "0",
+    "project_id": "0",
+    "reason": "SUCCESS",
+    "result": "SUCCESS",
+    "sequence_id": "1796001264",
+    "subtask_id": "0",
+    "subtask_name": "petg-coupon-x2d-20261130-121404",
+    "task_id": "0",
+    "timelapse": false,
+    "url": "ftp:///petg-coupon-x2d-20261130-121404.gcode.3mf",
+    "use_ams": true
+  }
+}
