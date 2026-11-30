@@ -142,8 +142,13 @@
     "1.75"
   ],
   "filament_extruder_variant": [
-    "Direct Drive Standard"
-  ],
+        "Direct Drive Standard",
+        "Direct Drive High Flow",
+        "Direct Drive E3D High Flow",
+        "Bowden Standard",
+        "Bowden High Flow",
+        "Bowden E3D High Flow"
+    ],
   "filament_flow_ratio": [
     "0.98",
     "0.98",

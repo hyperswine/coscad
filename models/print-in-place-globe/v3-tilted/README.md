@@ -55,3 +55,25 @@ sol models/print.sol send  print-in-place-globe/v3-tilted --printer x2d --dry-ru
 
 Sent to the X2D on 2026-11-30 (`x2d/print-run.json`); it reached the first layer with no errors.
 Outcome not yet known.
+
+## Stringing on the second print, and two fixes (2026-12-01)
+
+The owner saw a lot of stringing on the `x2d-petg-trees` print. Its
+temperatures were the stock ones (PLA 220 C, PETG 250 C). Two things in the
+slice explain stringing better:
+
+- **The PLA retracted 0.4 mm on the Bowden nozzle.** The external spool
+  feeds the X2D's Bowden-type nozzle, where Bambu's PLA Basic value is 3 mm.
+  Our copy of the preset (`models/presets/x2d/filament/pla-basic.json`) listed
+  only the "Direct Drive Standard" variant, so the slicer applied the
+  direct-drive value. With the six variants restored, a re-slice retracts
+  3.0 mm for PLA and still 0.4 mm for the PETG on the direct-drive nozzle.
+- **No prime tower with 856 nozzle switches.** `print.json` had
+  `enable_prime_tower` 0, so a nozzle was never primed or wiped after a
+  switch. It is now 1, which is also the owner's rule for two-filament X2D
+  prints.
+
+Both jobs in this folder were sliced before these fixes; the figures above
+are theirs. Nothing has been re-sliced or printed with the fixes, so their
+effect on the stringing, and the tower's cost in time and filament, are not
+yet known.
