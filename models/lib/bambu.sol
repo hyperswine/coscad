@@ -186,7 +186,10 @@ filamentIndex tags key = k = listIndex key (List.map (fn f -> f.key) (filamentsO
   if k < 1 then error "unknown filament '{key}' in parts.json" else k.
 
 # ---------------------------------------------------------------- cool-down
-anchor = ";=====printer finish air purification=========".
+# Where the fan run goes in a machine's end G-code, after the hotend is off: before the air
+# purification on the X1C and X2D; on the P1S (which has none) before the bed is lowered.
+anchors = [";=====printer finish air purification=========", "M400 ; wait all motion done" + nl + "M17 S"].
+anchorIn end = List.fold (fn acc a -> if acc >= 0 then acc else Str.indexOf a end) (0 - 1) anchors.
 cooldownBlock p minutes = on = Str.join "" (List.map (fn f -> "M106 {f} S255" + nl) p.fans);
   off = Str.join "" (List.map (fn f -> "M106 {f} S0" + nl) p.fans);
   ";===== coscad rapid cool-down: {Str.join " " p.fans} at full speed for {minutes} min =====" + nl + on +
@@ -194,9 +197,9 @@ cooldownBlock p minutes = on = Str.join "" (List.map (fn f -> "M106 {f} S255" + 
 # A copy of the machine preset whose end G-code runs the fans after the hotends are off.
 withCooldown p machine minutes = if minutes <= 0 then machine else
   end = text "machine_end_gcode" machine;
-  i = Str.indexOf anchor end;
+  i = anchorIn end;
   if p.fans == [] then error "{p.name} has no cool-down fans"
-  else if i < 0 then error "machine end G-code has no '{anchor}' to anchor the cool-down"
+  else if i < 0 then error "machine end G-code has none of the known places to anchor the cool-down"
   else J.set "machine_end_gcode" (J.JStr (Str.slice end 0 i + cooldownBlock p minutes + Str.slice end i (Str.len end))) machine.
 
 # ---------------------------------------------------------------- slicing

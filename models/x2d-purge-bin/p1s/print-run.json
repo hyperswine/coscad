@@ -1,0 +1,155 @@
+{
+  "printer": "p1s",
+  "serial": "01P00A442400974",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad/models/x2d-purge-bin/p1s/slice/x2d-purge-bin-p1s.gcode.3mf",
+  "package_sha256": "56a1dd1f06e11d41361c52b35412fd0c35206828c68ad73e34ebaa0605a7e6e1",
+  "package_md5": "334996af4e5b7012bf976a9181c2bf58",
+  "remote_name": "x2d-purge-bin-p1s-cool10-20261201-001404.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "Owner confirmed in chat 2026-12-01 that the P1S bed is clear and a 120 mm bin fits under the X2D chute",
+  "before": {
+    "gcode_state": "FINISH",
+    "mc_percent": 100,
+    "layer_num": 70,
+    "total_layer_num": 70,
+    "mc_remaining_time": 0,
+    "subtask_name": "belt-base-20261127-171939.gcode.3mf",
+    "print_error": 0,
+    "fail_reason": null,
+    "stg_cur": 255,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": false,
+    "ams_mapping": [
+      254
+    ],
+    "spools": [
+      {
+        "filament": "pla",
+        "feed": "external spool (254): PLA FFF144FF GFSNL03",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "attention",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-01T00:15:55+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 600,
+        "mc_remaining_time": 147,
+        "subtask_name": "x2d-purge-bin-p1s-cool10-20261201-001404",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T00:16:30+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 600,
+        "mc_remaining_time": 147,
+        "subtask_name": "x2d-purge-bin-p1s-cool10-20261201-001404",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T00:17:05+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 600,
+        "mc_remaining_time": 146,
+        "subtask_name": "x2d-purge-bin-p1s-cool10-20261201-001404",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T00:17:39+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 3,
+        "layer_num": 0,
+        "total_layer_num": 600,
+        "mc_remaining_time": 142,
+        "subtask_name": "x2d-purge-bin-p1s-cool10-20261201-001404",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 14,
+        "hms": [
+          {
+            "attr": 50344192,
+            "code": 65537,
+            "action": 0,
+            "timestamp": 1792232718
+          }
+        ]
+      }
+    }
+  ],
+  "created_at": "2026-12-01T00:14:26+1100",
+  "remote_content_sha256": "56a1dd1f06e11d41361c52b35412fd0c35206828c68ad73e34ebaa0605a7e6e1",
+  "command": {
+    "sequence_id": "1796044493",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/x2d-purge-bin-p1s-cool10-20261201-001404.gcode.3mf",
+    "subtask_name": "x2d-purge-bin-p1s-cool10-20261201-001404",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": [
+      254
+    ]
+  },
+  "reply": {
+    "sequence_id": "1796044493",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/x2d-purge-bin-p1s-cool10-20261201-001404.gcode.3mf",
+    "subtask_name": "x2d-purge-bin-p1s-cool10-20261201-001404",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": [
+      254
+    ],
+    "reason": "success",
+    "result": "success"
+  }
+}

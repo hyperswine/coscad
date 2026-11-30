@@ -1,0 +1,31 @@
+// Purge waste bin for the Bambu X2D: stands on the table behind the
+// printer, under the purge chute at the back. Open top, walls flared
+// outward so the mouth is much larger than the footprint and overhangs
+// toward the printer. Prints upright with no supports (walls lean 12.7
+// degrees from vertical). Fits the P1S's 256 mm bed.
+//
+// The chute's height above the table is not known here: `h` must be less
+// than that height. Measure before printing and change `h` if needed.
+
+h = 120        // overall height
+bx = 190       // footprint, along the printer's back
+by = 90        // footprint, front to back
+tx = 244       // mouth, along the printer's back
+ty = 134       // mouth, front to back
+// The inside is the outside's slope moved in and up by `floor`. Moving it up
+// adds floor x slope to the wall (0.27 mm on the long sides, 0.22 on the
+// short), so the wall is about 1.0 mm: two full lines of a 0.4 mm nozzle.
+// At 0.84 mm the slicer laid a single line.
+wall = 1.5
+floor = 1.2
+rim = 8        // height of the thicker band around the mouth
+rimwall = 3.46 // the band is 2 mm thick, so the mouth keeps its shape
+
+outer = ⏢ bx by tx ty h
+// The same slope moved in and up, so it leaves the floor and cuts through the top.
+inner = ζ floor (⏢ (bx - wall) (by - wall) (tx - wall) (ty - wall) h)
+thick = ζ floor (⏢ (bx - rimwall) (by - rimwall) (tx - rimwall) (ty - rimwall) h)
+band = ζ (h / 2 - rim / 2) (▣ (tx + 2) (ty + 2) rim 0)
+
+// The prismoid is centred on the origin; lift it so the floor sits on z = 0.
+main = ζ (h / 2) ((outer ⊖ inner) ⊕ ((outer ∩ band) ⊖ thick))

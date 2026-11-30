@@ -1,0 +1,49 @@
+{
+  "name": "x2d-purge-bin",
+  "printer": "p1s",
+  "job": "p1s",
+  "cooldown_min": 10,
+  "package": "slice/x2d-purge-bin-p1s.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#FFF144",
+      "idx": "",
+      "preset": "pla"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "wall_loops": "2",
+    "sparse_infill_density": "15%",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "6",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "layer_height": "0.2"
+  },
+  "sources": {
+    "print.json": "4ff989c25485f36aa76e1e234653877e6ed06d79d2eb8325510e78ecaa849d44",
+    "purge-bin.coscad": "d553b09e07d9fe42f0268f09ffd30ada11ff0e765fa89f02b8fa8e68ea92541d"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-01T00:07:17+1100",
+  "result": {
+    "hours": 2.46,
+    "grams": [
+      122
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

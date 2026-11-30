@@ -1,0 +1,87 @@
+{
+  "printer": "a1",
+  "serial": "03919D4A1103804",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad/models/x2d-purge-bin/a1/slice/x2d-purge-bin-a1.gcode.3mf",
+  "package_sha256": "a6c58841555b5300b6382e0e518824f04e92f21aaa97d501d1a6e56c07624052",
+  "package_md5": "131c8d4eb44e7e6f2bc84b6631f00846",
+  "remote_name": "x2d-purge-bin-a1-20261201-003518.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "Owner confirmed in chat 2026-12-01 that the A1 bed is clear; AMS slot 1 white PLA, no cooldown",
+  "before": {
+    "gcode_state": "IDLE",
+    "mc_percent": 0,
+    "layer_num": 0,
+    "total_layer_num": 0,
+    "mc_remaining_time": 0,
+    "subtask_name": "",
+    "print_error": 0,
+    "fail_reason": null,
+    "stg_cur": 0,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": true,
+    "ams_mapping": [
+      0
+    ],
+    "spools": [
+      {
+        "filament": "pla",
+        "feed": "AMS 0 slot 1: PLA FFFFFFFF GFSNL04",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "acknowledged",
+  "dispatch_attempted": true,
+  "events": [],
+  "created_at": "2026-12-01T00:35:43+1100",
+  "remote_content_sha256": "a6c58841555b5300b6382e0e518824f04e92f21aaa97d501d1a6e56c07624052",
+  "command": {
+    "sequence_id": "1796045778",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/x2d-purge-bin-a1-20261201-003518.gcode.3mf",
+    "subtask_name": "x2d-purge-bin-a1-20261201-003518",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "131c8d4eb44e7e6f2bc84b6631f00846",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": true,
+    "ams_mapping": [
+      0
+    ]
+  },
+  "reply": {
+    "sequence_id": "1796045778",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/x2d-purge-bin-a1-20261201-003518.gcode.3mf",
+    "subtask_name": "x2d-purge-bin-a1-20261201-003518",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "131c8d4eb44e7e6f2bc84b6631f00846",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": true,
+    "ams_mapping": [
+      0
+    ],
+    "reason": "success",
+    "result": "success"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "x2d-purge-bin",
+  "model": "purge-bin.coscad",
+  "filaments": [
+    {"key": "pla", "material": "PLA", "colour": "", "idx": "", "preset": "pla", "note": "any loaded PLA, or --colour"}
+  ],
+  "parts": [
+    {"name": "main", "filament": "pla"}
+  ],
+  "supports": "pla",
+  "process": {
+    "wall_loops": "2",
+    "sparse_infill_density": "15%",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "6",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "layer_height": "0.2"
+  }
+}
