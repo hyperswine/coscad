@@ -3,13 +3,12 @@
   "model": "globe.coscad",
   "filaments": [
     {"key": "pla", "material": "PLA", "colour": "#0ACC38", "idx": "GFA00", "preset": "pla-basic", "note": "green Bambu PLA Basic, external spool"},
-    {"key": "petg", "material": "PETG", "colour": "#000000", "idx": "GFG00", "preset": "petg", "note": "black Bambu PETG Basic: support interface only"}
+    {"key": "petg", "material": "PETG", "colour": "#000000", "idx": "GFG00", "preset": "petg", "note": "black Bambu PETG Basic: tree supports and their contact layers"}
   ],
   "parts": [
     {"name": "main", "filament": "pla"}
   ],
-  "supports": "pla",
-  "support_interface": "petg",
+  "supports": "petg",
   "process": {
     "layer_height": "0.2",
     "wall_loops": "3",

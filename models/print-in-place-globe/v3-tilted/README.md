@@ -1,7 +1,7 @@
 # Tilted globe, revision 3 (2026-11-30)
 
 A 100 mm globe (the earlier ones are 64 mm) that spins on an axis tilted 23.4 degrees. Printed in
-green PLA with a black PETG support interface on the X2D, as the first trial of PETG supports.
+green PLA with black PETG supports on the X2D, as the first trial of PETG supports.
 
 ![plate](plate-x2d.png)
 
@@ -37,6 +37,16 @@ would save another 21 g but thins the ring and axle). PETG interfaces are at z 2
 globe) and z 119 to 127.8 (under the ring's crown, standing on the globe). No support enters the
 socket or the lower bearing; under the crown, support comes within about 4.5 mm of the axle and has
 to be picked out around it.
+
+## Second print: the whole tree in PETG (2026-11-30)
+
+The first print (job `x2d/`) had only the interface layers in PETG and the tree bodies in green
+PLA. The owner wanted the supports themselves in black PETG, so `print.json` now has
+`"supports": "petg"` and no separate interface filament; the description above is the first print.
+
+Job `x2d-petg-trees/`, sliced with `--cooldown=20` (fans at full speed for 20 minutes after the
+print): 9.05 h, 114 g PLA, 25.3 g PETG, 856 nozzle switches. The PETG trees start on a 55 C
+plate, cooler than PETG's usual 70 C; whether they hold is not yet known.
 
 ```
 sol models/print.sol slice print-in-place-globe/v3-tilted --printer x2d
