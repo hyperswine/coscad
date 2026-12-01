@@ -100,6 +100,16 @@ cool-down. Neither has been printed.
 | `bed-only` | slicer trees, from the bed only | 10.6 h | 112 g | 56 g | 612 |
 | `custom-props` | modelled PETG parts, slicer supports off | 8.5 h | 108 g | 43 g | 294 |
 
+**Strings inside the globe.** The `custom-props` print (sent 2026-12-01)
+left green strings and zits inside the globe. The PLA preset is Bambu's
+stock one; the cause is `reduce_infill_retraction_mode = Auto`, which for
+PLA skips retraction on travels inside the infill area, and with 10%
+lightning infill that area is the hollow of the globe: about 1,100 travels
+over 20 mm, up to 96 mm, went without a retraction. `print.json` now sets
+it to `Disabled`; the job `custom-props-retract` is the same slice with
+that one change: 9.0 h instead of 8.5 h, and no unretracted PLA travel
+over 5 mm outside the prime tower. Not printed.
+
 **Bed-only trees** (`--set` values are in the job's `job.json`; print.json
 now describes the other job). The trees do reach in over the foot and
 support the globe from its first layer (contact from 9 mm off the axis at

@@ -41,7 +41,8 @@
     "brim_type": "outer_only",
     "brim_width": "5",
     "enable_support": "0",
-    "enable_prime_tower": "1"
+    "enable_prime_tower": "1",
+    "reduce_infill_retraction_mode": "Disabled"
   },
   "printers": {
     "x2d": {
