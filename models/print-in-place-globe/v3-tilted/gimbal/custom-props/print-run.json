@@ -1,0 +1,472 @@
+{
+  "printer": "x2d",
+  "serial": "20P8BJ692700673",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad-main/models/print-in-place-globe/v3-tilted/gimbal/custom-props/slice/globe-v3-gimbal-custom-props.gcode.3mf",
+  "package_sha256": "37f568024522f72c4b83c0c19bba981b63a3bc5327d9525206e386d806a12114",
+  "package_md5": "146ce569b434bed0a2ada6bae233dee6",
+  "remote_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "Owner confirmed bed clear in chat 2026-12-01; globe and ring with custom PETG supports, prime tower, 20 min cooldown",
+  "before": {
+    "gcode_state": "FINISH",
+    "mc_percent": 100,
+    "layer_num": 125,
+    "total_layer_num": 125,
+    "mc_remaining_time": 0,
+    "subtask_name": "x2d-support-test-x2d-petg-trees-cool10-20261201-071831",
+    "print_error": 0,
+    "fail_reason": "0",
+    "stg_cur": -1,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "2 1",
+    "use_ams": true,
+    "ams_mapping": [
+      255,
+      2
+    ],
+    "spools": [
+      {
+        "filament": "pla",
+        "feed": "external spool (255): PLA 0ACC38FF GFA00",
+        "nozzle": 2
+      },
+      {
+        "filament": "petg",
+        "feed": "AMS 0 slot 3: PETG 000000FF GFG00",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "first-layer",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-01T15:38:43+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 512,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 13,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:39:08+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 512,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 74,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:39:29+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 512,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 11,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:39:53+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 512,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:40:18+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 512,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:40:43+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 512,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:41:07+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 512,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:41:32+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 512,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:41:57+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 512,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:42:22+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 512,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:42:46+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 512,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:43:11+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 512,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:43:35+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 511,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:44:00+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 511,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:44:25+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 511,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:44:49+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 511,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:45:14+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 511,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:45:39+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 507,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 3,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:46:03+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 507,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 39,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:46:28+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 507,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 39,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:46:53+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 507,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 39,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:47:17+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 507,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 39,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:47:37+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 669,
+        "mc_remaining_time": 507,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 51,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T15:48:01+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 1,
+        "total_layer_num": 669,
+        "mc_remaining_time": 506,
+        "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 0,
+        "hms": []
+      }
+    }
+  ],
+  "created_at": "2026-12-01T15:37:58+1100",
+  "remote_content_sha256": "37f568024522f72c4b83c0c19bba981b63a3bc5327d9525206e386d806a12114",
+  "command": {
+    "sequence_id": "1796099890",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "ftp:///globe-v3-gimbal-custom-props-cool20-20261201-153747.gcode.3mf",
+    "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "146ce569b434bed0a2ada6bae233dee6",
+    "bed_type": "textured_plate",
+    "bed_levelling": true,
+    "timelapse": false,
+    "use_ams": true,
+    "ams_mapping": [
+      255,
+      2
+    ],
+    "ams_mapping2": [
+      {
+        "ams_id": 255,
+        "slot_id": 0
+      },
+      {
+        "ams_id": 0,
+        "slot_id": 2
+      }
+    ]
+  },
+  "reply": {
+    "ams_mapping": [
+      255,
+      2
+    ],
+    "ams_mapping2": [
+      {
+        "ams_id": 255,
+        "slot_id": 0
+      },
+      {
+        "ams_id": 0,
+        "slot_id": 2
+      }
+    ],
+    "bed_levelling": true,
+    "bed_type": "textured_plate",
+    "command": "project_file",
+    "err_code": 0,
+    "is_from_mqtt": true,
+    "md5": "146ce569b434bed0a2ada6bae233dee6",
+    "param": "Metadata/plate_1.gcode",
+    "profile_id": "0",
+    "project_id": "0",
+    "reason": "SUCCESS",
+    "result": "SUCCESS",
+    "sequence_id": "1796099890",
+    "subtask_id": "0",
+    "subtask_name": "globe-v3-gimbal-custom-props-cool20-20261201-153747",
+    "task_id": "0",
+    "timelapse": false,
+    "url": "ftp:///globe-v3-gimbal-custom-props-cool20-20261201-153747.gcode.3mf",
+    "use_ams": true
+  }
+}
