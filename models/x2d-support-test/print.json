@@ -26,9 +26,7 @@
     "support_interface_bottom_layers": "2",
     "support_interface_spacing": "0",
     "support_object_xy_distance": "0.35",
-    "enable_prime_tower": "1",
-    "wipe_tower_x": "180",
-    "wipe_tower_y": "170"
+    "enable_prime_tower": "1"
   },
   "printers": {
     "x2d": {"bed": "textured_plate", "machine": {"bed_temperature_formula": "by_first_filament"}}

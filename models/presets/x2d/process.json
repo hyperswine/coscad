@@ -273,6 +273,8 @@
   "wall_infill_order": "inner wall/outer wall/infill",
   "wall_loops": "2",
   "wipe_tower_no_sparse_layers": "0",
+  "wipe_tower_x": "200",
+  "wipe_tower_y": "200",
   "xy_contour_compensation": "0",
   "xy_hole_compensation": "0",
   "z_direction_outwall_speed_continuous": "1",

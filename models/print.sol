@@ -182,6 +182,22 @@ checkAnalysis dir spec filaments process skip =
     if solid and infill != "100%" then error "the stress analysis models a solid part, but the process prints {infill} infill: set sparse_infill_density to 100%, or \"solid\": false in print.json's analysis"
     else J.JObj [("checked", J.JBool True), ("solid_interior_required", J.JBool solid), ("reports", J.JArr reports)].
 
+# The prime tower must not land on the part. The preset gives it a fixed place (a slicer left to
+# choose put it at x < 20.5 on the X2D, where the second nozzle cannot reach, 2026-12-01), so a
+# large part can reach it. The tower is taken as a square of its width from (x, y); its depth
+# grows with the purge volume and is not known before slicing. `towerMargin` covers brim and
+# supports around the part. `box` is the parts' [x0, y0, x1, y1] on the bed.
+towerMargin = 8.0.
+setting key process = case Try.parseNum (Bambu.text key process) of Ok n -> n | Err _ -> 0.0 - 1.0.
+towerClear printer process filaments box =
+  tx = setting "wipe_tower_x" process;
+  ty = setting "wipe_tower_y" process;
+  tw = setting "prime_tower_width" process;
+  if filaments < 2 or Bambu.text "enable_prime_tower" process != "1" or tx < 0.0 or ty < 0.0 or tw < 0.0 then Unit
+  else if (box ! 2) + towerMargin > tx and (box ! 0) - towerMargin < tx + tw and (box ! 3) + towerMargin > ty and (box ! 1) - towerMargin < ty + tw then
+    error "the parts (x {box ! 0}..{box ! 2}, y {box ! 1}..{box ! 3}) come within {towerMargin} mm of the prime tower at x {tx}, y {ty} ({tw} mm wide): move the tower with \"wipe_tower_x\"/\"wipe_tower_y\" in print.json's process, or the parts with \"position\""
+  else print "prime tower at x {tx}, y {ty}, clear of the parts".
+
 # ---------------------------------------------------------------- slice
 sliceJob root dir argv =
   c = common argv;
@@ -222,6 +238,7 @@ sliceJob root dir argv =
   sets = List.map keyValue (allAfter "--set" argv);
   process = layer sets (layer (fieldsOf (Bambu.get "process" own)) (layer (fieldsOf (Bambu.get "process" spec)) (layer support
     (unwrap (J.parse (Bambu.readNow "{presets}/process.json"))))));
+  ut = towerClear c.printer process (List.len (Bambu.items "filaments" spec)) [cx + (f ! 0), cy + (f ! 1), cx + (f ! 2), cy + (f ! 3)];
   analysis = checkAnalysis dir spec filaments process (List.has "--skip-analysis" argv);
   ua = print "analysis: {J.render analysis}";
   analysed = List.map (fn e -> src = Bambu.text "source" e; (src, J.JStr (sha "{dir}/{src}"))) (if Bambu.get "checked" analysis == J.JBool True then Bambu.items "reports" (Bambu.get "analysis" spec) else []);
