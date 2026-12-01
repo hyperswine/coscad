@@ -1,0 +1,29 @@
+{
+  "name": "bin-grabber",
+  "model": "grabber.coscad",
+  "filaments": [
+    {"key": "petg", "material": "PETG", "colour": "#000000", "idx": "GFG00", "preset": "petg", "note": "black Bambu PETG Basic: tougher than PLA and does not soften in a hot shed"}
+  ],
+  "parts": [
+    {"name": "grabber", "main": "plate", "filament": "petg"}
+  ],
+  "supports": "petg",
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "8",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "infill_direction": "135",
+    "solid_infill_direction": "135",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "analysis": {
+    "reports": [{"source": "grabber.coscad", "report": "fea/cases.json"}]
+  },
+  "printers": {
+    "x2d": {"bed": "textured_plate"}
+  }
+}

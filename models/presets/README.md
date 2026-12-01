@@ -23,3 +23,7 @@ These are exports, not stock profiles. The x1c and p1s process has `brim_type` `
 process has `enable_support` on: a model that cares about either should say so in its `print.json`.
 
 Older model folders keep their own `presets/` copies as the record of what was printed.
+
+2026-12-01: `x1c/filament/petg.json` is Bambu PETG HF @BBL X1C, copied from the beach outrigger's
+`x1c-petg` job (a system preset, 245 C). It is HF, not Basic: export the Basic preset over it if that
+is the spool in use.

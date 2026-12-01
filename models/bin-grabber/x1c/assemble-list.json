@@ -1,0 +1,31 @@
+{
+  "plates": [
+    {
+      "plate_name": "bin-grabber-x1c",
+      "need_arrange": false,
+      "plate_params": {},
+      "objects": [
+        {
+          "path": "/Users/jasonqin/Documents/GitHub/coscad-main/models/bin-grabber/x1c/grabber.stl",
+          "count": 1,
+          "subtype": "normal_part",
+          "filaments": [
+            1
+          ],
+          "assemble_index": [
+            1
+          ],
+          "pos_x": [
+            252.995
+          ],
+          "pos_y": [
+            2.9950000000000045
+          ],
+          "pos_z": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "name": "bin-grabber",
+  "printer": "x1c",
+  "job": "x1c",
+  "cooldown_min": 10,
+  "package": "slice/bin-grabber-x1c.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "#000000",
+      "idx": "GFG00",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "8",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "infill_direction": "135",
+    "solid_infill_direction": "135",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "ce05462fc270314cccb473384113eb5c92b0e5d66714bd974572b1fe82b5f495",
+    "grabber.coscad": "70220837d45c94efc6c160d9e16dbda098210714ffb9dcf892c27954543a8475",
+    "grabber.coscad": "70220837d45c94efc6c160d9e16dbda098210714ffb9dcf892c27954543a8475"
+  },
+  "analysis": {
+    "checked": true,
+    "solid_interior_required": true,
+    "reports": [
+      {
+        "source": "grabber.coscad",
+        "source_sha256": "70220837d45c94efc6c160d9e16dbda098210714ffb9dcf892c27954543a8475",
+        "report": "fea/cases.json",
+        "material": "petg",
+        "safety_requested": 2,
+        "safety_lowest": 2.5090613181925727
+      }
+    ]
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-01T18:17:50+1100",
+  "result": {
+    "hours": 4.18,
+    "grams": [
+      257.5
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}
