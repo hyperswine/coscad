@@ -27,3 +27,8 @@ Older model folders keep their own `presets/` copies as the record of what was p
 2026-12-01: `x1c/filament/petg.json` is Bambu PETG HF @BBL X1C, copied from the beach outrigger's
 `x1c-petg` job (a system preset, 245 C). It is HF, not Basic: export the Basic preset over it if that
 is the spool in use.
+
+`p1s/filament/petg.json` (2026-12-01) is Bambu PETG Basic (GFG00, 255 C, 15 mm3/s): the Bambu Studio
+system profile `Bambu PETG Basic @BBL X1C`, which lists the P1S, with its inherited values resolved
+and laid over the flattened P1S PETG HF preset from the beach outrigger so every key is present.
+It is not an export from Bambu Studio.

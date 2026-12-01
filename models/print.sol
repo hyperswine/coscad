@@ -6,6 +6,7 @@
 #   sol models/print.sol send  long-tweezers --printer x2d --dry-run
 #   sol models/print.sol send  long-tweezers --printer x2d --confirm-bed-clear --note "owner confirmed ..."
 #   sol models/print.sol spools --printer x2d      (state and loaded spools, read-only)
+#   sol models/print.sol setspool --printer p1s --material PETG --idx GFG00 --colour "#00AE42" --temp-min 240 --temp-max 270
 #
 # The model is a folder holding print.json: a path, or a name under models/.
 #
@@ -290,11 +291,34 @@ spools argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
   u2 = print "state: {J.render (Bambu.summary report)}";
   print (Str.join Bambu.nl (List.map (fn f -> "{Bambu.describe f}, nozzle {Bambu.nozzleOf p report f}") (Bambu.feeds report))).
 
+# ---------------------------------------------------------------- setspool
+# Tell a printer what is on its external spool (the printer cannot read a spool without an AMS):
+#   sol models/print.sol setspool --printer p1s --material PETG --idx GFG00 --colour "#00AE42" --temp-min 240 --temp-max 270
+# Sends ams_filament_setting for the external spool (ams 255, tray 254), then prints the spools
+# the printer reports. External spool only; AMS trays report their own RFID spools.
+setspool argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
+  material = Bambu.argAfter "--material" argv;
+  idx = Bambu.argAfter "--idx" argv;
+  colour = Str.upper (Str.replace "#" "" (Bambu.argAfter "--colour" argv));
+  tmin = Bambu.toInt (Bambu.argAfter "--temp-min" argv);
+  tmax = Bambu.toInt (Bambu.argAfter "--temp-max" argv);
+  ok = material != "" and idx != "" and Str.len colour == 6 and tmin > 0 and tmax >= tmin;
+  code = if ok then Bambu.accessCode p else error "setspool needs --printer, --material, --idx, --colour #RRGGBB, --temp-min and --temp-max";
+  u = Bambu.identity p code;
+  cmd = J.JObj [("sequence_id", J.JStr "0"), ("command", J.JStr "ams_filament_setting"), ("ams_id", J.JNum 255), ("tray_id", J.JNum 254),
+    ("slot_id", J.JNum 0), ("tray_info_idx", J.JStr idx), ("tray_color", J.JStr "{colour}FF"), ("nozzle_temp_min", J.JNum tmin),
+    ("nozzle_temp_max", J.JNum tmax), ("tray_type", J.JStr material)];
+  replies = List.filter (fn m -> Bambu.text "command" (Bambu.get "print" m) == "ams_filament_setting")
+    (Bambu.exchange p code (J.render (J.JObj [("print", cmd)])) 6 10);
+  u2 = print "reply: {Str.join " " (List.map (fn m -> J.render (Bambu.get "print" m)) replies)}";
+  spools argv.
+
 > argv = args Unit;
   root = Bambu.repoRoot Unit;
   toSlice = Bambu.argAfter "slice" argv;
   toSend = Bambu.argAfter "send" argv;
   if toSlice != "" then sliceJob root (modelDir root toSlice) argv
   else if toSend != "" then sendJob root (modelDir root toSend) argv
+  else if List.has "setspool" argv then setspool argv
   else if List.has "spools" argv then spools argv
   else error usage.

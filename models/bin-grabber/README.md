@@ -38,11 +38,14 @@ sol models/print.sol send  bin-grabber --printer x2d --dry-run
 
 | printer | job | time | PETG | note |
 |---|---|---|---|---|
-| X2D | `x2d/` | 4.8 h | 251 g | Bambu PETG Basic preset; black PETG is in AMS slot 3 |
-| X1C | `x1c/` | 4.18 h | 258 g | Bambu PETG HF preset (the only X1C PETG preset on hand); no slicer warning; the X1C held white PLA only on 2026-12-01, so PETG has to be loaded and the job re-sliced if it is not black |
+| P1S | `p1s/` | 4.83 h | 251 g | Bambu PETG Basic, green, external spool; **sent 2026-12-01** (`p1s/print-run.json`) |
+| X2D | `x2d/` | 4.8 h | 251 g | Bambu PETG Basic preset; black PETG is in AMS slot 3; not sent |
+| X1C | `x1c/` | 4.18 h | 258 g | Bambu PETG HF preset (the only X1C PETG preset on hand); the X1C held white PLA only on 2026-12-01; not sent |
 
-The footprint also fits the P1S and A1 beds (no PETG preset for them yet) and clears the X1C/P1S
-excluded front-left corner. There is no room on the plate for a brim or mouse ears at this size.
+The spool colour is given at the slice: `--colour "#00AE42"` for the P1S job, `"#000000"` for the others.
+
+The footprint also fits the A1 bed (no PETG preset for it yet) and clears the X1C/P1S excluded
+front-left corner. There is no room on the plate for a brim or mouse ears at this size.
 
 ## Stress (`coscad stress grabber.coscad -o fea/cases.json`)
 
@@ -76,7 +79,7 @@ the source and the print is solid.
 
 ## Not checked
 
-- Not printed. The handle diameter is from a council specification, not measured on a bin here:
+- The handle diameter is from a council specification, not measured on a bin here:
   measure one bar before printing and change `slot` if it is over 34 mm.
 - The 45 degree claw has not been tried on a bin: how easily it hooks on and whether the lid or
   the hinge lugs get in the way is unknown until then.

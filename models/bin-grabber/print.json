@@ -2,7 +2,7 @@
   "name": "bin-grabber",
   "model": "grabber.coscad",
   "filaments": [
-    {"key": "petg", "material": "PETG", "colour": "#000000", "idx": "GFG00", "preset": "petg", "note": "black Bambu PETG Basic: tougher than PLA and does not soften in a hot shed"}
+    {"key": "petg", "material": "PETG", "colour": "", "idx": "GFG00", "preset": "petg", "note": "PETG, tougher than PLA and does not soften in a hot shed; give the spool colour with --colour"}
   ],
   "parts": [
     {"name": "grabber", "main": "plate", "filament": "petg"}

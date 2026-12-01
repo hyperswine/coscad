@@ -1,0 +1,155 @@
+{
+  "printer": "p1s",
+  "serial": "01P00A442400974",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad-main/models/bin-grabber/p1s/slice/bin-grabber-p1s.gcode.3mf",
+  "package_sha256": "408a8f2d07e4dd63d12a6731514165076c2aa6966b689d4aa18b656c360925b9",
+  "package_md5": "afb75739b1e25bed6b65ab74005141ad",
+  "remote_name": "bin-grabber-p1s-20261201-183915.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "owner confirmed the P1S bed is clear and green PETG Basic is loaded, 2026-12-01",
+  "before": {
+    "gcode_state": "FINISH",
+    "mc_percent": 100,
+    "layer_num": 340,
+    "total_layer_num": 340,
+    "mc_remaining_time": 0,
+    "subtask_name": "sg90-lift-05a34c3.gcode.3mf",
+    "print_error": 0,
+    "fail_reason": null,
+    "stg_cur": 0,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": false,
+    "ams_mapping": [
+      254
+    ],
+    "spools": [
+      {
+        "filament": "petg",
+        "feed": "external spool (254): PETG 00AE42FF GFG00",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "attention",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-01T18:42:06+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 100,
+        "mc_remaining_time": 289,
+        "subtask_name": "bin-grabber-p1s-20261201-183915",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T18:42:42+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 100,
+        "mc_remaining_time": 289,
+        "subtask_name": "bin-grabber-p1s-20261201-183915",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T18:43:17+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 100,
+        "mc_remaining_time": 288,
+        "subtask_name": "bin-grabber-p1s-20261201-183915",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-01T18:43:51+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 100,
+        "mc_remaining_time": 284,
+        "subtask_name": "bin-grabber-p1s-20261201-183915",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": [
+          {
+            "attr": 50344192,
+            "code": 65537,
+            "action": 0,
+            "timestamp": 1792299097
+          }
+        ]
+      }
+    }
+  ],
+  "created_at": "2026-12-01T18:39:37+1100",
+  "remote_content_sha256": "408a8f2d07e4dd63d12a6731514165076c2aa6966b689d4aa18b656c360925b9",
+  "command": {
+    "sequence_id": "1796110861",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/bin-grabber-p1s-20261201-183915.gcode.3mf",
+    "subtask_name": "bin-grabber-p1s-20261201-183915",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": [
+      254
+    ]
+  },
+  "reply": {
+    "sequence_id": "1796110861",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/bin-grabber-p1s-20261201-183915.gcode.3mf",
+    "subtask_name": "bin-grabber-p1s-20261201-183915",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": [
+      254
+    ],
+    "reason": "success",
+    "result": "success"
+  }
+}
