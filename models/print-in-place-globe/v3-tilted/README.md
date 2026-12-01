@@ -77,3 +77,54 @@ Both jobs in this folder were sliced before these fixes; the figures above
 are theirs. Nothing has been re-sliced or printed with the fixes, so their
 effect on the stringing, and the tower's cost in time and filament, are not
 yet known.
+
+## After the fixes: less stringing, supports still hard to peel (2026-12-01)
+
+The owner's report on a globe printed with the two fixes above: stringing
+is drastically reduced. The tree supports are still hard to peel off.
+
+On this part that is a matter of shape more than of settings. The same
+PLA-on-PETG settings released cleanly on the flat test
+(`models/x2d-support-test/`). Here the trees form one mass under the globe
+that wraps the axle, the lower collar and the saddle, and more stand on the
+globe's top under the ring's crown.
+
+## The captive part alone, two ways (`gimbal/`, 2026-12-01)
+
+`gimbal/print.json` prints `stand ⊕ rotor` without the base. Both jobs
+below were sliced for the X2D with the prime tower and a 20 minute
+cool-down. Neither has been printed.
+
+| job | supports | time | PLA | PETG | nozzle switches |
+|---|---|---|---|---|---|
+| `bed-only` | slicer trees, from the bed only | 10.6 h | 112 g | 56 g | 612 |
+| `custom-props` | modelled PETG parts, slicer supports off | 8.5 h | 108 g | 43 g | 294 |
+
+**Bed-only trees** (`--set` values are in the job's `job.json`; print.json
+now describes the other job). The trees do reach in over the foot and
+support the globe from its first layer (contact from 9 mm off the axis at
+z 25). Under the ring's crown they reach only a strip 24 to 30 mm from the
+axle; the rest of the crown would bridge to the axle's top collar. The
+mass under the globe is still one piece around the axle.
+
+**Custom supports** (`cup` and `crown_pad` in `globe.coscad`, the `props`
+part, printed in PETG touching the PLA with no gap):
+
+- `cup`: four blocks on the bed under the globe's lower cap, out to where
+  the sphere reaches 45 degrees (36 mm from the axis). Over the foot they
+  lean in at 45 degrees; they stop 0.6 mm from the saddle and leave an
+  11 mm slab open along the ring, which the globe's layers bridge. Nothing
+  stands on the foot or ring, and nothing wraps the axle, so each block
+  pulls out sideways, away from the ring.
+- `crown_pad`: two slivers between the top of the globe and the underside
+  of the crown, where the ring is flatter than 45 degrees. These do rest on
+  the globe. They are 10 mm deep and slide out sideways once the cup is out
+  and the globe has dropped 0.8 mm onto its collar.
+
+Mesh checks: `props ∩ stand` and `props ∩ rotor` are both empty. The slicer
+warns of floating regions, which is the globe starting on the PETG cup.
+
+![sections of the custom-props slice](gimbal/custom-props-sections.png)
+
+Green is PLA, black is PETG: in the ring's plane, across the ring, and
+12 mm off the ring's plane.

@@ -1,0 +1,60 @@
+{
+  "name": "globe-v3-gimbal",
+  "printer": "x2d",
+  "job": "custom-props",
+  "cooldown_min": 20,
+  "package": "slice/globe-v3-gimbal-custom-props.gcode.3mf",
+  "bed": "textured_plate",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#0ACC38",
+      "idx": "GFA00",
+      "preset": "pla-basic"
+    },
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "#000000",
+      "idx": "GFG00",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "10%",
+    "sparse_infill_pattern": "lightning",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "brim_type": "outer_only",
+    "brim_width": "5",
+    "enable_support": "0",
+    "enable_prime_tower": "1"
+  },
+  "sources": {
+    "print.json": "24bacb892c18ff0962a530aaf297cd750e43527298b5350cb2eb382ff6b4e7c3",
+    "../globe.coscad": "59d3d33f18bc83dddd50924e1c8211269bf2d92ad4358805021330260b36b807"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-01T15:33:44+1100",
+  "result": {
+    "hours": 8.54,
+    "grams": [
+      107.6,
+      42.6
+    ],
+    "warning": "It seems object assemble_1 has floating regions. Please re-orient the object or enable support generation.",
+    "filament_map": "2,1",
+    "tool_changes": 294,
+    "support_paths": 0,
+    "prime_tower_paths": 1531,
+    "cooldown": true
+  }
+}

@@ -147,5 +147,25 @@ pedestal = (χ -29.4 (ζ 5 (◎ 24 2))) ⇓ pad
 tenon_shape = (χ -6.8 (ψ -6.8 (ζ -1 (▬ 13.6 13.6 9)))) ⇓ (χ -6.3 (ψ -6.3 (ζ 9 (▬ 12.6 12.6 0.01))))
 tenon = χ -29.4 (ζ 20 (ϕ tilt tenon_shape))
 base = base_disc ⊕ pedestal ⊕ tenon
+// Custom supports (2026-12-01), printed in PETG as a part of their own, with the slicer's
+// supports off. They touch the PLA with no gap: PETG does not bond to PLA.
+// `cup`: four blocks standing on the bed under the globe's lower cap, out to where the
+// sphere reaches 45 degrees. Nothing stands on the foot or the ring: over the foot the cup
+// leans in at 45 degrees, and it stops 0.6 mm from the saddle. A slab is left open along the
+// ring (the globe's layers bridge its 11 mm), so each block pulls out sideways, away from
+// the ring.
+cup_blank = ◎ 36 41
+cup_core = (◎ 21.5 11.5) ⊕ ((ζ 11.5 (◎ 21.5 0.01)) ⇓ (ζ 25 (◎ 7 0.01))) ⊕ (◎ 7 41)
+ring_big = ζ center_z (θ 90 (ζ -5.6 ((◎ 60.6 11.2) ⊖ (ζ -0.1 (◎ 53.4 11.4)))))
+ring_bottom_big = ring_big ∩ (χ -28.6 (ψ -5.6 (▬ 57.2 11.2 30.6)))
+saddle_big = ((◎ 20.6 12.6) ⇓ ring_bottom_big) ⊖ (ζ center_z (θ 90 (ζ -30 (◎ 53.4 60))))
+ring_slab = χ -40 (ψ -5.6 (▬ 80 11.2 45))
+cross_slot = χ -0.4 (ψ -40 (▬ 0.8 80 45))
+cup = cup_blank ⊖ rotor ⊖ cup_core ⊖ saddle_big ⊖ ring_slab ⊖ cross_slot
+// `crown_pad`: two slivers between the globe's top and the underside of the ring's crown,
+// where the ring is flatter than 45 degrees. They rest on the globe and slide out sideways
+// once the globe has dropped onto its lower collar.
+crown_pad = ((χ -38 (ψ -5 (ζ 105 (▬ 76 10 26)))) ∩ ring_inside) ⊖ rotor ⊖ (ζ 100 (◎ 7 32))
+props = cup ⊕ crown_pad
 // Plate: the captive globe and ring, with the base beside them.
 main = stand ⊕ rotor ⊕ (ψ -112 base)

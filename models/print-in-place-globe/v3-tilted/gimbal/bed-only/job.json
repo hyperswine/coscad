@@ -1,0 +1,69 @@
+{
+  "name": "globe-v3-gimbal",
+  "printer": "x2d",
+  "job": "bed-only",
+  "cooldown_min": 20,
+  "package": "slice/globe-v3-gimbal-bed-only.gcode.3mf",
+  "bed": "textured_plate",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#0ACC38",
+      "idx": "GFA00",
+      "preset": "pla-basic"
+    },
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "#000000",
+      "idx": "GFG00",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "10%",
+    "sparse_infill_pattern": "lightning",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "brim_type": "outer_only",
+    "brim_width": "5",
+    "enable_support": "1",
+    "support_type": "tree(auto)",
+    "support_on_build_plate_only": "1",
+    "support_threshold_angle": "35",
+    "support_top_z_distance": "0",
+    "support_bottom_z_distance": "0",
+    "support_interface_top_layers": "3",
+    "support_interface_bottom_layers": "2",
+    "support_interface_spacing": "0",
+    "support_object_xy_distance": "0.35",
+    "enable_prime_tower": "1"
+  },
+  "sources": {
+    "print.json": "d42ae45aa1cf4d7f595a3957ed817c84fc0ecce249340057ef8d63c8e489c592",
+    "../globe.coscad": "79b9238479acd66f7de065462bfcda3ae340695e212fb12b58f5bc687d95e08b"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-01T15:30:11+1100",
+  "result": {
+    "hours": 10.6,
+    "grams": [
+      112.4,
+      56.2
+    ],
+    "warning": "",
+    "filament_map": "2,1",
+    "tool_changes": 612,
+    "support_paths": 1488,
+    "prime_tower_paths": 2447,
+    "cooldown": true
+  }
+}
