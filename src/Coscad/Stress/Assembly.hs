@@ -323,9 +323,9 @@ calibrate budget problem request = do
         | d1==d0 = Left "assembly FEA: the probe does not move with the joint's stiffness; calibrate a joint the probe depends on"
         | otherwise =
             let x2=x1+(target-d1)*(x1-x0)/(d1-d0)
-                rigid=d1-x1*(d1-d0)/(x1-x0)
+                rigidTravel=d1-x1*(d1-d0)/(x1-x0)
              in if x2<=0 || x2/=x2
-                  then Left ("assembly FEA: the measured "++show target++" mm is stiffer than a rigid joint would give (about "++show rigid++" mm); check the model and the material before the joint")
+                  then Left ("assembly FEA: the measured "++show target++" mm is stiffer than a rigid joint would give (about "++show rigidTravel++" mm); check the model and the material before the joint")
                   else if x2>1e9 then Left "assembly FEA: the measurement needs a joint more than a billion times softer than the starting stiffness"
                   else measure x2 >>= \(d2,r2) -> search (n+1) (x1,d1) (x2,d2,r2)
   (da,_)<-measure 1

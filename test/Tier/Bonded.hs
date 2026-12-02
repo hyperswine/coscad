@@ -309,10 +309,10 @@ mixedTier t = do
         assertT t "mixed sizes: largest stretch is at least the mean" (irLargest i >= dx*(1-1e-9)) (show (irLargest i,dx))
       assertT t "mixed sizes: the end moves by the bars' stretch plus the spring's, within 2%" (abs (ux/(bars+16/500)-1) < 0.02) (show (ux,bars+16/500))
   -- Refusals.
-  let odd = Body "tip" (box (8,0,0) 1.5 (4,2,2)) young 0.3
+  let incompatibleTip = Body "tip" (box (8,0,0) 1.5 (4,2,2)) young 0.3
       shifted = Body "tip" (box (8,1,0) 1 (8,4,4)) young 0.3
       small = Body "tip" (box (8,0,0) 1 (8,2,4)) young 0.3
-  expectErr t "a cell size that is not a multiple is refused" (solveBonded (problem (root 0.3) odd (tie (root 0.3) odd) (0,0,-1))) ["whole multiple"] []
+  expectErr t "a cell size that is not a multiple is refused" (solveBonded (problem (root 0.3) incompatibleTip (tie (root 0.3) incompatibleTip) (0,0,-1))) ["whole multiple"] []
   expectErr t "sides that do not cover the same area are refused" (solveBonded (problem (root 0.3) small (tie (root 0.3) small) (0,0,-1))) ["same area"] []
   expectErr t "a finer side that straddles the coarser faces' area is refused" (solveBonded (problem (root 0.3) shifted (tie (root 0.3) shifted) (0,0,-1))) ["same area"] []
   let inside = Body "tip" (box (6,0,0) 1 (8,4,4)) young 0.3

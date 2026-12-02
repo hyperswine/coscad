@@ -48,11 +48,12 @@ stage out scratch record name argv seconds =
         (PipeFileNew stdout) PipeOutputInherit (seconds * 1000) PipeFail;
   start = Sys.mtime Unit;
   outcome = Proc.pipeline cmd;
-  elapsed = Numeric.div ((Sys.mtime Unit - start + 50000) / 100000) 100;
+  centis = (Sys.mtime Unit - start + 50000) / 100000;
+  elapsed = "{centis / 100}.{centis % 100 / 10}{centis % 10}";
   logName = "{name}.log";
   logSpec = PipelineSpec [P.spec ["cat",stdout,stderr]] (PipeBytes (Bytes.empty Unit))
        (PipePublish "{out}/{logName}" True) PipeOutputInherit 0 PipeFail;
-  timed = entry |> J.set "seconds" (J.JNum elapsed);
+  timed = entry |> J.set "seconds" (J.JReal elapsed);
   finishFailed e why = fail out (withEntry (e |> J.set "status" (J.JStr "failed") |> J.set "error" (J.JStr why))) why;
   case outcome of
     Err why -> finishFailed timed (str why)

@@ -220,7 +220,9 @@ packTier t = do
       near a b = abs (a - b) < 1e-9
   case packLayout LayoutElegant (200, 200, 5) mixed of
     Right [bed] -> do
-      let at i = head [p | p <- bed, plInstance p == i]
+      let at i = case [p | p <- bed, plInstance p == i] of
+            [placement] -> placement
+            _ -> error ("Expected exactly one placement for " ++ i)
           lo = minimum [fst (plAt p) | p <- bed]; hi = maximum [fst (plAt p) + fst (plSize p) | p <- bed]
           front = minimum [snd (plAt p) | p <- bed]; back = maximum [snd (plAt p) + snd (plSize p) | p <- bed]
       assertT t "elegant: a variant's instances stay side by side in input order, deepest group first"
@@ -286,7 +288,9 @@ packTier t = do
   let rem1 = [(("pin1", kc, (6, 6), 0), pin), (("p1", kb, (20, 20), 0), plain), (("slab1", ka, (30, 70), 0), slab), (("p2", kb, (20, 20), 0), plain), (("slab2", ka, (30, 70), 0), slab), (("pin2", kc, (6, 6), 0), pin)]
   case packLayoutFacts LayoutRemovable (200, 200, 5) rem1 of
     Right [bed] -> do
-      let at i = head [p | p <- bed, plInstance p == i]
+      let at i = case [p | p <- bed, plInstance p == i] of
+            [placement] -> placement
+            _ -> error ("Expected exactly one placement for " ++ i)
       assertT t "removable: large-contact parts first at the front edge, long side across; then ordinary; fragile last at the back"
         (map plInstance bed == ["slab1", "slab2", "p1", "p2", "pin1", "pin2"]
           && all (\i -> plRotZ (at i) == 90 && plSize (at i) == (70, 30) && near (snd (plAt (at i))) 5) ["slab1", "slab2"])

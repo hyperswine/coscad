@@ -123,7 +123,7 @@ analysisTier t = do
       assertT t "tail moves the neutral point aft of the wing's"
         (maybe False (\x -> x > 40 && x < 58) (field ["stability","neutral_point_x_mm"] v)) (show (field ["stability","neutral_point_x_mm"] v))
   tailHeavy <- flightFile "tail-heavy" 200 [rectWing, tail' (-3)]
-  (code,_,_) <- readProcessWithExitCode "coscad" ["flight",tailHeavy,"-o",dir </> "tail-heavy-report.json"] ""
-  assertT t "CG behind the neutral point is unstable and exits 2" (code == ExitFailure 2) (show code)
+  (flightExit,_,_) <- readProcessWithExitCode "coscad" ["flight",tailHeavy,"-o",dir </> "tail-heavy-report.json"] ""
+  assertT t "CG behind the neutral point is unstable and exits 2" (flightExit == ExitFailure 2) (show flightExit)
   heavyText <- readFile (dir </> "tail-heavy-report.json")
   assertT t "non-finite results are written as null" (either (const False) (const True) (decode heavyText)) (take 200 heavyText)

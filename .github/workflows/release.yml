@@ -114,9 +114,35 @@ jobs:
           name: coscad-vscode
           path: vscode/*.vsix
 
+  install-test:
+    needs: build
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: coscad-linux-x86_64
+          - os: macos-15
+            artifact: coscad-macos-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ matrix.artifact }}
+      - name: Verify and run the downloaded archive on a fresh runner
+        env:
+          ARCHIVE: ${{ matrix.artifact }}
+        run: |
+          shasum -a 256 -c "$ARCHIVE.tar.gz.sha256"
+          tar -xzf "$ARCHIVE.tar.gz"
+          cd "$ARCHIVE"
+          ./coscad doctor
+          ./coscad stl examples/bracket.coscad -o "$RUNNER_TEMP/bracket.stl"
+          test -s "$RUNNER_TEMP/bracket.stl"
+          test -s man/coscad.1
+
   publish:
     if: github.event_name == 'push'
-    needs: [build, vscode]
+    needs: [install-test, vscode]
     runs-on: ubuntu-latest
     permissions:
       contents: write

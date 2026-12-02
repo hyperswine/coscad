@@ -13,10 +13,21 @@ a part can still be exported as `.scad` for people who continue in OpenSCAD.
 .coscad  ──coscad stl──▶ .stl                          (one part)
 .assemble ─coscad───▶  asm + plate PNGs + _design.json  (design stage)
 .assemble ─coscad next▶ bedN.stl + _manifest.json       (manufacturing)
-manifest  → external slicer → printer (legacy LAN automation archived)
+bed STL   → external slicer → printer
 ```
 
 ## Install
+
+Choose the installation for your workflow.
+
+| Workflow | What to install |
+| --- | --- |
+| Design a part, export STL, check an assembly, pack beds, render instructions | The CoScad CLI. Run `coscad doctor` after installation. The archive includes examples, the standard library and a man page. |
+| Edit in VS Code | Install the release’s separate VSIX with **Extensions → Install from VSIX**. Put the CLI on PATH for compiler-backed features. |
+| Analyse a design | Run `coscad --help` to see the analysis commands in your installed version. Development examples under `models/` and `experiments/` require the matching checkout. Assembly FEA is experimental. |
+| Slice and print | Open the bed STL in your slicer. For the repository’s automated Bambu workflow, use a matching source checkout, Sol, Bambu Studio and a supported model with `print.json`. Sending a job also requires configured LAN printer access. See the [print driver guide](docs/2026-11-30-PRINT-DRIVER.md). |
+
+The examples below describe this checkout. For a released binary, use the README packaged with that version.
 
 On Apple Silicon with macOS 15 or newer, install the prebuilt native-kernel
 release from the shared [Homebrew tap](https://github.com/hyperswine/homebrew-tap):
@@ -109,8 +120,7 @@ coscad --help                # command + language cheat sheet
 ```
 
 The VS Code extension lives in `vscode/` (`npm ci && npm test && npm run package`,
-or take the `.vsix` attached to a release). Printer dispatch, package verification
-and live monitoring from the legacy scripts are not supported on this branch.
+or take the `.vsix` attached to a release). The current repository print driver is `models/print.sol`.
 
 Errors carry `file:line:col` and quote the offending line — an unknown
 name, a stray glyph, a circular definition, a duplicate, or a 2D/3D
@@ -185,7 +195,7 @@ A line starting with `|>` continues the previous definition.
   compliant patches and a face preview. See [assembly analysis](docs/2026-11-10-ASSEMBLY-ANALYSIS-INTEGRATION.md).
 - **Mass and balance**: `coscad mass part.coscad --density 1.24` reports uniform-solid
   mass and centre; `coscad mass components.json` combines explicit part/hardware masses.
-  Sliced-filament mass automation is archived pending a Sol implementation.
+  The checkout includes `scripts/slice-mass.sol` for sliced-filament mass analysis.
   See [mass analysis](docs/2026-11-10-MASS-ANALYSIS.md) for schemas and limitations.
 - **Gear mesh**: `coscad gears mesh.json` sweeps a driver through one tooth with the
   driven part linked by a ratio, on the real meshes, and reports interference, gap,
@@ -210,7 +220,7 @@ for editor diagnostics, backend selection and a reproducible stress-to-slice exa
 
 ## Sol batch scripts
 
-Use FP-RISC 0.13.1's Sol runner, or set `SOL` to its executable. From this checkout:
+Use FP-RISC 0.17.0's Sol runner, or set `SOL` to its executable. From this checkout:
 
 ```sh
 sol scripts/sol-only-check.sol
@@ -281,6 +291,10 @@ src/Coscad/Stress/Hex20.hs   quadratic hexahedra and stress recovery
 src/Coscad/Stress/Sparse.hs  CSR matrix and preconditioned solver
 src/Coscad/Stress/Multigrid.hs smoothed-aggregation multigrid preconditioner
 src/Coscad/Stress/Voxel.hs   mesh voxelization and connectivity
+src/Coscad/Flight.hs         wing and tail flight analysis
+src/Coscad/Gear.hs           gear mesh analysis
+src/Coscad/Hydro.hs          hydrostatic equilibrium
+src/Coscad/Stress/Timing.hs  solver timing
 src/Coscad/Stress/Part.hs    part regions, solve and safety report
 src/Coscad/Stress/Command.hs stress CLI and report output
 src/Coscad/Part.hs      single-part compile / stl commands
