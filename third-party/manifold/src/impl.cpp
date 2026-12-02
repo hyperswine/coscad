@@ -211,6 +211,10 @@ void Manifold::Impl::InitializeOriginal() {
                                            hadNormals};
 }
 
+// CoScad local patch: see SetNormalsAndCoplanar. Off by default, so every
+// import behaves as upstream unless the caller asks otherwise.
+thread_local bool coscad_keep_folded_faces = false;
+
 void Manifold::Impl::SetNormalsAndCoplanar() {
   ZoneScoped;
   const int numTri = NumTri();
@@ -257,7 +261,15 @@ void Manifold::Impl::SetNormalsAndCoplanar() {
       if (meshRelation_.triRef[h / 3].coplanarID >= 0) continue;
 
       const vec3 v = vertPos_[halfedge_.End(h)];
-      if (std::abs(dot(v - base, normal)) < tolerance_) {
+      // CoScad local patch (2026-12-02, see third-party/manifold/README.md):
+      // with coscad_keep_folded_faces set, a triangle folded back onto this
+      // plane (facing the other way) is not joined to this face. Joined, it
+      // takes this face's normal, reads as clockwise in RecursiveEdgeSwap and
+      // is removed by edge swaps: right for a thin sliver, but for a folded
+      // sheet with real area the swaps change the solid's volume.
+      if (std::abs(dot(v - base, normal)) < tolerance_ &&
+          (!coscad_keep_folded_faces ||
+           dot(faceNormal_[h / 3], normal) > 0)) {
         const size_t tri = h / 3;
         meshRelation_.triRef[tri].coplanarID = tp.tri;
         faceNormal_[tri] = normal;

@@ -34,3 +34,7 @@ Prepared for yellow PLA in AMS slot 3 (ams2).
 Print sent after the user confirmed the plate clear on 2026-10-06. The A1
 accepted the job and reported PREPARE for egg-box_bed1.gcode with no print
 error. See print-run.json. Completion has not yet been verified.
+
+## In the language (2026-12-02)
+
+[in-language/egg-box.coscad](in-language/egg-box.coscad) is the same box with the cell grid as a `repeat`, so `columns` and `rows` are edited in the file and `generate.sol` is not needed. Its mesh is identical to `egg-box.coscad` (190,500.152 mm^3, 1,036 triangles). The printed box came from `egg-box.coscad`.

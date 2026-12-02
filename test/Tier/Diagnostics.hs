@@ -108,6 +108,88 @@ diagnostics t = do
       (p ("r = " ++ rhs ++ "\nmain = sphere r\n")) ["t.coscad:1:5", "in 'r'", "numeric binding must be finite"] ["circular", "undefined"]
     expectErr t ("non-finite argument: " ++ label)
       (p ("main = sphere (" ++ rhs ++ ")\n")) ["t.coscad:1:15", "numeric argument must be finite"] []
+  -- numeric functions, repeat and each (2026-12-02)
+  let same label a b = assertT t label (fmap (show . snd) (p a) == fmap (show . snd) (p b) && either (const False) (const True) (p a)) (either id (const "shapes differ") (p a))
+  same "sqrt, hypot, min, max, abs, floor, ceil, round, pow, mod"
+    "a = sqrt 16 + hypot 3 4 + min 2 7 + max 2 7 + abs -3 + floor 2.7 + ceil 2.2 + round 2.5 + pow 2 3 + mod 7 3\nmain = cube a\n"
+    "main = cube 38\n"
+  same "trigonometry is in degrees, both ways"
+    "a = sin 30 + cos 60 + tan 45 + asin 1 / 90 + acos 1 + atan 1 / 45 + atan2 1 1 / 45\nmain = cube (round (a * 1000) / 1000)\n"
+    "main = cube 5\n"
+  same "pi, and a function inside a parenthesized argument"
+    "main = box (round (pi * 100)) (sqrt 4) 1\n" "main = box 314 2 1\n"
+  same "a function binds tighter than arithmetic"
+    "a = sqrt 4 * 3 - 1\nmain = cube a\n" "main = cube 5\n"
+  same "a file's own binding with a function's name stays a binding, in any order"
+    "a = floor + 1\nb = floor - 1\nfloor = 3\nmain = box a b floor\n" "main = box 4 2 3\n"
+  same "a function argument may be defined later"
+    "a = sqrt b\nb = 16\nmain = cube a\n" "main = cube 4\n"
+  same "repeat is the union of the body at each index from 0"
+    "main = repeat i 2 (cube 1 |> x (i * 2 + 3))\n"
+    "main = (cube 1 |> x 3) ⊕ (cube 1 |> x 5)\n"
+  assertT t "repeat makes one copy per index"
+    (either (const False) ((== 7) . length . filter (\l -> "cube(" `isInfixOf` l || "cuboid(" `isInfixOf` l) . lines . renderScad . snd) (p "main = repeat i 7 (cube 1 |> x (i * 2))\n")) "expected 7 cubes"
+  same "repeat nests, and takes a numeric binding as its count"
+    "n = 2\nmain = repeat a n (repeat b 2 (cube 1 |> move a b 0))\n"
+    "main = ((cube 1 |> move 0 0 0) ⊕ (cube 1 |> move 0 1 0)) ⊕ ((cube 1 |> move 1 0 0) ⊕ (cube 1 |> move 1 1 0))\n"
+  same "repeat with $ takes a whole expression"
+    "main = repeat i 2 $ cube 1 |> x i\n" "main = (cube 1 |> x 0) ⊕ (cube 1 |> x 1)\n"
+  same "each repeats polygon points, mixed with plain numbers"
+    "main = poly 0 0 each k 2 { (10 + k) (k * 5) } 0 9 |> extrude 1\n"
+    "main = poly 0 0 10 0 11 5 0 9 |> extrude 1\n"
+  same "each nests"
+    "main = poly each a 2 { each b 2 { a b } } |> extrude 1\n" "main = poly 0 0 0 1 1 0 1 1 |> extrude 1\n"
+  same "a line that starts with each continues the polygon above it"
+    "main = poly 0 0\n  each a 2 { (a + 1) 0 }\n  each b 2 { (2 - b) 5 }\n  |> extrude 1\n" "main = poly 0 0 1 0 2 0 2 5 1 5 |> extrude 1\n"
+  same "an open brace keeps the following lines in the polygon"
+    "main = poly each a 2 {\n    (a * 3) 0   // one point\n    (a * 3 + 1) 5\n  }\n  |> extrude 1\n" "main = poly 0 0 1 5 3 0 4 5 |> extrude 1\n"
+  same "let names a number for the shape after it"
+    "main = repeat i 2 (let a (i * 30 + 5) (cube 1 |> rotz a |> x a))\n" "main = (cube 1 |> rotz 5 |> x 5) ⊕ (cube 1 |> rotz 35 |> x 35)\n"
+  same "let with $, and a later let using an earlier one"
+    "main = let a 2 $ let b (a * 3) $ box a b 1\n" "main = box 2 6 1\n"
+  same "let inside each names a number for the points after it, in that group"
+    "main = poly each k 2 { let r (10 + k) let s (r * 2) r 0 s 5 } 0 9 |> extrude 1\n" "main = poly 10 0 20 5 11 0 22 5 0 9 |> extrude 1\n"
+  same "let at the top of a poly"
+    "main = poly let w 4 0 0 w 0 w w |> extrude 1\n" "main = poly 0 0 4 0 4 4 |> extrude 1\n"
+  expectErr t "a let name must be new"
+    (p "w = 3\nmain = let w 2 (cube w)\n") ["t.coscad:2:12", "let name 'w' is already a name"] []
+  expectErr t "a let name does not outlive its each group"
+    (p "main = poly each k 2 { let r 3 r k } r 0 |> extrude 1\n") ["undefined variable 'r'"] []
+  expectErr t "a let name does not outlive its shape"
+    (p "main = (let a 2 (cube a)) ⊕ cube a\n") ["undefined variable 'a'"] []
+  expectErr t "let needs a value"
+    (p "main = let a\n") ["let is missing or has an invalid value"] []
+  expectErr t "an undefined name among polygon points is reported as such"
+    (p "main = poly 0 0 4 0 4 4 q 0 |> extrude 1\n") ["t.coscad:1:25", "undefined variable 'q'"] []
+  expectErr t "sqrt of a negative names the function"
+    (p "a = sqrt -4\nmain = cube a\n") ["t.coscad:1:5", "numeric function sqrt", "not a finite number"] ["undefined"]
+  expectErr t "a function with no argument"
+    (p "a = sqrt\nmain = cube a\n") ["numeric function sqrt is missing"] ["undefined"]
+  expectErr t "a spaced minus is not a second argument"
+    (p "a = min 3 - 4\nmain = cube a\n") ["numeric function min", "negative argument"] ["undefined"]
+  expectErr t "an undefined name inside a function call is the name reported"
+    (p "a = sqrt q\nmain = cube a\n") ["t.coscad:1:10", "undefined variable 'q'"] ["'sqrt'"]
+  expectErr t "a function result that is not finite, in an argument"
+    (p "main = cube (acos 2)\n") ["t.coscad:1:14", "numeric function acos"] []
+  expectErr t "pi cannot be redefined"
+    (p "pi = 3\nmain = cube pi\n") ["reserved word 'pi'"] []
+  forM_ ["0", "2.5", "-1"] $ \n ->
+    expectErr t ("repeat count " ++ n)
+      (p ("main = repeat i " ++ n ++ " (cube 1)\n")) ["t.coscad:1:17", "repeat count must be a whole number, 1 or more"] []
+  expectErr t "repeat index that is already a number"
+    (p "main = repeat i 2 (cube 1)\ni = 3\n") ["t.coscad:1:15", "repeat index 'i' is already a name"] []
+  expectErr t "repeat index that is a shape"
+    (p "main = repeat s 2 (cube 1)\ns = cube 1\n") ["repeat index 's' is already a name"] []
+  expectErr t "nested repeats need different index names"
+    (p "main = repeat i 2 (repeat i 2 (cube 1))\n") ["repeat index 'i' is already a name"] []
+  same "a function's name defined later in the file is that binding, even where a call would parse"
+    "a = floor -1\nfloor = 3\nmain = cube a\n" "main = cube 2\n"
+  expectErr t "the index does not exist outside the body"
+    (p "main = repeat i 3 (cube 1 |> x i) ⊕ cube i\n") ["undefined variable 'i'"] []
+  expectErr t "an undefined shape inside repeat is reported at its place"
+    (p "main = repeat i 3 (q |> x i)\n") ["t.coscad:1:20", "undefined variable 'q'"] ["circular"]
+  expectErr t "each needs braces"
+    (p "main = poly each k 3 k k |> extrude 1\n") ["'{'"] []
   expectErr t "non-finite forward dependency names the originating binding"
     (p "a = b * 2\nb = 1 / 0\nmain = sphere a\n") ["in 'b'", "must be finite"] ["circular"]
   expectErr t "unused non-finite binding is still an error"

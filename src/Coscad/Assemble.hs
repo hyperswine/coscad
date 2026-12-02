@@ -37,6 +37,7 @@ import Coscad.Variants
 import Data.Char (isDigit, isSpace, toLower)
 import qualified Data.List.NonEmpty as NE
 import qualified Data.Map as Map
+import qualified Data.Set as Set
 import Data.Maybe (isJust, isNothing)
 import System.Directory (doesFileExist, canonicalizePath)
 import System.FilePath (dropExtension, takeDirectory, takeExtension, takeFileName, (</>))
@@ -537,7 +538,7 @@ loadAssemblyFrom reader emit visited path contents =
                         tol = last (defaultTolerance : [t | ATolerance t <- stmts])
                         evaluated = do
                           (nums, _) <- either (Left . InputError) Right (numericPhase fmode defs table0)
-                          let env = NumEnv path fbody (Ctx fmode table0 nums)
+                          let env = NumEnv path fbody (Ctx fmode table0 nums (Set.fromList (map defName defs ++ Map.keys table0)))
                           mapM (\c -> either (Left . InputError . prettyBundle) Right (c env)) [c | AConstraint c <- stmts]
                     case evaluated >>= \constraints -> (,) constraints <$> resolveWithConstraints fmode tol defs meta positions constraints table0 of
                       Left err -> return (Left err)

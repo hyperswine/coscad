@@ -8,6 +8,27 @@ and this project adheres to the
 
 ## Unreleased
 
+- **Doubled surface warning:** `coscad stl`, the design stage and `coscad
+  next` warn when part of a finished mesh lies exactly on a face pointing the
+  other way (a zero-thickness sheet, or two bodies with no gap), with the
+  area and a point on it.
+
+- **Fixed: a part refused at an exact tangency.** An operand carrying a
+  zero-thickness folded sheet with real area (two cuts meeting exactly on one
+  plane) came back from the kernel's importer with a different volume and was
+  refused as "near-coincident operand is unresolved". Such an operand is now
+  imported a second time with folds left alone and accepted when its volume
+  is kept. The refusal that remains states the size of the change.
+
+- **Numeric functions and repetition:** arithmetic gains `sqrt abs sin cos tan
+  asin acos atan atan2 hypot min max pow mod floor ceil round` and `pi`
+  (angles in degrees), applied by juxtaposition: `r * cos (i * 30)`.
+  `repeat i n SHAPE` is the union of SHAPE for `i` = 0 to n-1, and inside
+  `poly`, `each i n { x y ... }` gives the braced points once per index, so a
+  curve or a ring of teeth is written in the file instead of generated.
+  `let NAME VALUE` names a number for the shape after it, or for the rest of
+  a group of polygon points. `pi`, `repeat` and `let` are now reserved names.
+
 - **Bed layout presets:** `plate … layout=NAME` in an `.assemble` file, or
   `--layout=NAME` on the design stage and `coscad next`, arranges the plates:
   `shelf` (the default, unchanged), `compact` (fewest plates, then least plate

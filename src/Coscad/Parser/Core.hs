@@ -20,6 +20,10 @@ module Coscad.Parser.Core
   , num
   , numExpr
   , numName
+  , mathFunctions
+  , mathErrPfx
+  , indexed
+  , letBinding
   , srcPos
   , unsupportedOpPfx
   , arg
@@ -36,8 +40,10 @@ import Coscad.Geometry (PointRef (..))
 import Coscad.Shape
 import Coscad.Stdlib (standardNames)
 import Coscad.Validate (maxSides)
+import Control.Monad (when)
 import Data.Char (isSpace)
-import Data.List (intercalate)
+import Data.List (intercalate, isInfixOf, isPrefixOf)
+import qualified Data.Set as Set
 import qualified Data.Map as Map
 import Data.Void (Void)
 import Text.Megaparsec
@@ -53,7 +59,9 @@ import qualified Text.Megaparsec.Char.Lexer as L
 -- '$' (Haskell-style loose application) and |> pipelines work in ALL modes.
 data SynMode = ModeLegacy | ModeGlyph | ModeSimple deriving (Eq, Show)
 
-data Ctx = Ctx {cMode :: SynMode, cVars :: VarTable, cNums :: NumTable}
+-- | @cOwn@ is every name the file defines (resolved yet or not), so that
+-- a name's meaning never depends on the order definitions resolve in.
+data Ctx = Ctx {cMode :: SynMode, cVars :: VarTable, cNums :: NumTable, cOwn :: Set.Set VarName}
 
 glyphOK, simpleOK :: Ctx -> Bool
 glyphOK c = cMode c /= ModeSimple
@@ -154,9 +162,116 @@ numExpr ctx = do
       choice
         [ lexeme (try L.float <|> fromIntegral <$> (L.decimal :: Parser Integer))
         , between (symbol "(") (symbol ")") (numExpr ctx)
+        , mathCall ctx
         , numName ctx
         ]
-        <?> "a number, a numeric binding, or '('"
+        <?> "a number, a numeric binding, a function or '('"
+
+-- | Built-in numeric functions, applied by juxtaposition inside
+-- arithmetic: @sqrt 2@, @r * cos (i * 30)@, @atan2 dy dx@. Each
+-- argument is one atom, as for shapes. Angles are in degrees, like the
+-- rotations. @pi@ takes no argument.
+mathFunctions :: [(String, (Int, [Double] -> Double))]
+mathFunctions =
+  [ ("pi", (0, const pi))
+  , ("sqrt", (1, one sqrt))
+  , ("abs", (1, one abs))
+  , ("sin", (1, one (sin . rad)))
+  , ("cos", (1, one (cos . rad)))
+  , ("tan", (1, one (tan . rad)))
+  , ("asin", (1, one (deg . asin)))
+  , ("acos", (1, one (deg . acos)))
+  , ("atan", (1, one (deg . atan)))
+  , ("floor", (1, one (fromInteger . floor)))
+  , ("ceil", (1, one (fromInteger . ceiling)))
+  , ("round", (1, one (fromInteger . roundHalfUp)))
+  , ("atan2", (2, two (\y x -> deg (atan2 y x))))
+  , ("hypot", (2, two (\a b -> sqrt (a * a + b * b))))
+  , ("min", (2, two min))
+  , ("max", (2, two max))
+  , ("pow", (2, two (**)))
+  , ("mod", (2, two (\a b -> a - b * fromInteger (floor (a / b)))))
+  ]
+  where
+    rad d = d * pi / 180
+    deg r = r * 180 / pi
+    roundHalfUp :: Double -> Integer
+    roundHalfUp v = floor (v + 0.5)
+    one f xs = case xs of
+      [a] -> f a
+      _ -> 0 / 0
+    two f xs = case xs of
+      [a, b] -> f a b
+      _ -> 0 / 0
+
+-- | A function call. A binding of the same name (a file may define
+-- @floor = 3@) is that binding, not the function. Once the name is read
+-- as a function the call is committed, so a bad argument is reported at
+-- the argument.
+mathCall :: Ctx -> Parser Double
+mathCall ctx = do
+  o <- getOffset
+  (name, arity, f) <- try $ do
+    n <- identifier
+    -- not a function: fail where the name starts, so the error that
+    -- survives is the binding lookup's
+    case lookup n mathFunctions of
+      Just (a, g) | not (Map.member n (cNums ctx) || Map.member n (cVars ctx) || Set.member n (cOwn ctx)) -> return (n, a, g)
+      _ -> setOffset o *> empty
+  args <- region (tag name) (mapM (\k -> arg ctx (mathErrPfx ++ name) (argName arity k)) [1 .. arity])
+  let v = f args
+  if isNaN v || isInfinite v
+    then setOffset o *> fail (mathErrPfx ++ name ++ ": " ++ name ++ " " ++ unwords (map show args) ++ " is not a finite number")
+    else return v
+  where
+    argName arity k = if arity == 1 then "numeric" else ["first", "second"] !! (k - 1)
+    -- An error inside an argument names the function, except one about a
+    -- name that may simply not be resolved yet (the definition is retried).
+    tag fname (FancyError at fs) = FancyError at (Set.map (label fname) fs)
+    tag _ e = e
+    label fname (ErrorFail m)
+      | undefPfx `isPrefixOf` m || mathErrPfx `isPrefixOf` m || "is a shape" `isInfixOf` m = ErrorFail m
+      | otherwise = ErrorFail (mathErrPfx ++ fname ++ ": " ++ m)
+    label _ e = e
+
+-- | Prefix of every error raised by a call to a numeric function, followed
+-- by the function's name; the numeric phase reports these directly.
+mathErrPfx :: String
+mathErrPfx = "numeric function "
+
+-- | @NAME COUNT@ and then a body parsed once for each index value
+-- 0 .. COUNT-1, with NAME bound to that value as a number inside the
+-- body. Numbers are evaluated as they are parsed, so repetition is the
+-- same source text read again under a different binding.
+indexed :: Ctx -> String -> (Ctx -> Parser a) -> Parser [a]
+indexed ctx form body = do
+  name <- localName ctx form "index"
+  co <- getOffset
+  n <- arg ctx form "count"
+  when (n < 1 || n /= fromInteger (truncate n)) (setOffset co *> fail (form ++ " count must be a whole number, 1 or more (got " ++ show n ++ ")"))
+  st <- getParserState
+  mapM (\i -> setParserState st *> body ctx {cNums = Map.insert name (fromIntegral i) (cNums ctx)}) [0 .. (round n :: Int) - 1]
+
+-- | @NAME VALUE@ after @let@: the context with NAME bound to that number,
+-- for whatever the caller parses next (a shape, or the rest of a group of
+-- polygon points). The value is one atom and may use enclosing indices and
+-- earlier locals.
+letBinding :: Ctx -> Parser Ctx
+letBinding ctx = do
+  name <- localName ctx "let" "name"
+  v <- arg ctx "let" "value"
+  return ctx {cNums = Map.insert name v (cNums ctx)}
+
+-- | A name introduced inside an expression (an index or a local). It must
+-- not be a name the file defines or one already in scope, so that a name
+-- means one thing wherever it is read.
+localName :: Ctx -> String -> String -> Parser VarName
+localName ctx form what = do
+  o <- getOffset
+  name <- identifier <?> ("a name after " ++ form)
+  when (Map.member name (cVars ctx) || Map.member name (cNums ctx) || Set.member name (cOwn ctx))
+    (setOffset o *> fail (form ++ " " ++ what ++ " '" ++ name ++ "' is already a name in this file or in an enclosing repeat, each or let; pick another name"))
+  return name
 
 -- | Where the next token starts, for attachment nodes (see 'SrcPos').
 -- Definitions are parsed at their own position in the file ('runAt'),
@@ -248,7 +363,7 @@ tuple3 ctx = between (symbol "(") (symbol ")") $ do
 -- | Keywords that take precedence over variable lookup in this mode.
 reservedNames :: SynMode -> [String]
 reservedNames mode =
-  standardNames ++ ["cube", "box", "sphere", "cyl", "tube", "torus", "wedge", "xcyl", "ycyl", "zcyl", "frustum", "pillar", "spike", "prism", "block", "poly", "loft"]
+  standardNames ++ ["pi", "repeat", "let", "cube", "box", "sphere", "cyl", "tube", "torus", "wedge", "xcyl", "ycyl", "zcyl", "frustum", "pillar", "spike", "prism", "block", "poly", "loft"]
     ++ if mode == ModeGlyph then [] else
       [ "Sphere", "Cube", "Box", "Cylinder", "Cone", "Tube", "Torus", "Wedge"
       , "Prismoid", "Circle", "Triangle", "Pentagon", "Bezier"

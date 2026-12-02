@@ -85,3 +85,7 @@ the source and the print is solid.
   the hinge lugs get in the way is unknown until then.
 - Whether the upright T-handle is comfortable with the shaft between the fingers.
 - Bed adhesion of a corner-to-corner PETG part with no brim.
+
+## In the language (2026-12-02)
+
+[in-language/grabber.coscad](in-language/grabber.coscad) is the same shape with `sqrt 2` and `cos 45` in place of the typed `1.41421356`. Its volume equals the original's (127,784.575 mm^3). With the exact value the back circle touches both bed edges exactly, which the kernel refused until the fix of 2026-12-02 (`docs/2026-12-02-FUNCTIONS-AND-REPEAT.md`); the mesh still carries a zero-thickness sheet of about 147 mm^2 where two cuts meet on one plane. The printed part and the stress report belong to `grabber.coscad`.

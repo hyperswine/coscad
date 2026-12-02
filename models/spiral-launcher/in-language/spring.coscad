@@ -1,0 +1,53 @@
+// Spiral (clock) spring of the spiral launcher, written in the language.
+// ../spring.coscad is the same part with its 2,802 outline points written out by ../build.sol.
+//
+// The strip follows r = r_in + rise * k at angle turn * k (k = 0 .. steps), offset half its
+// thickness either side along the spiral's normal. The tangent is (dr, r) turned by the
+// angle, so its length is hypot dr r and the outward normal is
+// (dr sin a + r cos a, r sin a - dr cos a) / hypot dr r.
+
+thick = 2          // strip thickness
+width = 28         // strip width (the print height of the strip)
+r_in  = 8
+r_out = 34
+coils = 7
+steps = 1400       // segments along the strip
+z0    = 1          // strip bottom: 1 mm over the plate, on the hub washer
+z_gear = 33        // top of the hub collar, where the pinion sits
+gear_h = 4
+
+rise = (r_out - r_in) / steps          // radius gained per step
+turn = 360 * coils / steps             // degrees per step
+dr   = (r_out - r_in) / coils / (2 * pi)   // radius gained per radian
+h    = thick / 2
+
+// outer edge from the hub outwards, then the inner edge back. In each group, r and a are
+// the radius and angle at that step and n is the length of the tangent (dr, r).
+outline = poly
+  each k (steps + 1) {
+    let r (r_in + rise * k)
+    let a (turn * k)
+    let n (hypot dr r)
+    (r * cos a + h * (dr * sin a + r * cos a) / n)
+    (r * sin a + h * (r * sin a - dr * cos a) / n)
+  }
+  each k (steps + 1) {
+    let r (r_in + rise * (steps - k))
+    let a (turn * (steps - k))
+    let n (hypot dr r)
+    (r * cos a - h * (dr * sin a + r * cos a) / n)
+    (r * sin a - h * (r * sin a - dr * cos a) / n)
+  }
+strip = outline |> extrude width |> z z0
+
+// The hub turns on the base's printed post; a collar up to the pinion and a hex boss
+// (16 mm across flats) that keys it. The outer end is a clamp block for a pocket in the base.
+hub_r  = r_in + 1
+bore_r = 6.25
+boss   = 16 / sqrt 3                  // circumradius of a 16 mm hexagon
+hub    = zcyl hub_r (z_gear - z0) |> z ((z0 + z_gear) / 2)
+clamp  = box 14 7.6 width |> move (r_out + 6) -3.2 (z0 + width / 2)
+key    = ⎏ 6 boss gear_h |> z z_gear
+bore   = zcyl bore_r (z_gear + gear_h + 2) |> z ((z_gear + gear_h) / 2)
+
+main = (strip ⊕ hub ⊕ clamp ⊕ key) ⊖ bore

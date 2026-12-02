@@ -66,7 +66,7 @@ runCLI = do
       [("schema",JString "coscad.capabilities/1"), ("version",JString (showVersion version))
       ,("default_backend",JString (backendName defaultBackend))
       ,("backends",JArray [JString (backendName defaultBackend)])
-      ,("features",JArray (map JString ["validate-json", "project-buffers", "stress", "assembly-bonded-stress", "instances", "mass", "gears", "float", "flight", "stl", "check", "next", "plan", "image-backends", "native-images", "openscad-retired", "plan-geometry", "plan-joints", "calibrate"]))
+      ,("features",JArray (map JString ["validate-json", "project-buffers", "stress", "assembly-bonded-stress", "instances", "mass", "gears", "float", "flight", "stl", "check", "next", "plan", "image-backends", "native-images", "openscad-retired", "plan-geometry", "plan-joints", "calibrate", "functions", "repeat", "let"]))
       ,("materials",JArray [jobj [("name",JString (matName m)),("young_mpa",JNumber (matYoungMPa m))]
           | m <- materialTable])]))
     ["doctor"] -> runDoctor >>= finish

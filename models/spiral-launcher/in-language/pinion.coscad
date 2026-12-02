@@ -1,0 +1,53 @@
+// Spoked pinion, module 1.25, 44 teeth, of the spiral launcher, written in the language.
+// ../pinion.coscad is the same part with its 704 tooth points written out by ../build.sol.
+//
+// Each tooth is two involute flanks. A flank point at radius r sits at the tooth's centre
+// angle plus or minus (quarter pitch + inv 20 - inv a), where cos a = base radius / r and
+// inv a = tan a - a in radians. Seven radii from the base circle to the tip, plus one
+// root point below the base circle on each side.
+
+module = 1.25
+teeth  = 44
+pitch_r = module * teeth / 2          // 27.5
+base_r  = pitch_r * cos 20
+root_r  = pitch_r - 1.25 * module
+tip_r   = pitch_r + module
+span    = (tip_r - base_r) / 6        // radius step along a flank
+pitch   = 360 / teeth                 // degrees per tooth
+inv20   = (tan 20 - 20 * pi / 180) * 180 / pi   // involute of the pressure angle, in degrees
+half    = pitch / 4 + inv20           // flank angle at the base circle, from the tooth centre
+todeg   = 180 / pi
+z_gear  = 33
+gear_h  = 4
+
+// one tooth: root, flank up (the low-angle side), flank down, root. `mid` is the tooth's
+// centre angle; on a flank, `inv` is the involute angle at radius r, in degrees.
+outline = poly each i teeth {
+    let mid ((i + 0.5) * pitch)
+    (root_r * cos (mid - half)) (root_r * sin (mid - half))
+    each j 7 {
+      let r (base_r + span * j)
+      let a (acos (min 1 (base_r / r)))
+      let inv (tan a * todeg - a)
+      (r * cos (mid - half + inv)) (r * sin (mid - half + inv))
+    }
+    each j 7 {
+      let r (tip_r - span * j)
+      let a (acos (min 1 (base_r / r)))
+      let inv (tan a * todeg - a)
+      (r * cos (mid + half - inv)) (r * sin (mid + half - inv))
+    }
+    (root_r * cos (mid + half)) (root_r * sin (mid + half))
+  }
+
+rim_r  = root_r - 2.5
+hub_r  = 11
+gear   = outline |> extrude gear_h |> z z_gear
+ring   = gear ⊖ (zcyl rim_r (gear_h + 2) |> z (z_gear + gear_h / 2))
+hub    = zcyl hub_r gear_h |> z (z_gear + gear_h / 2)
+spoke  = box (rim_r + 1 - hub_r) 3 gear_h |> move ((hub_r - 0.5 + rim_r + 0.5) / 2) 0 (z_gear + gear_h / 2)
+spokes = repeat k 4 (spoke |> rotz (45 + 90 * k))
+// hex socket for the spring hub's boss, 0.3 mm across flats of clearance
+socket = ⎏ 6 ((16 + 0.3) / sqrt 3) (gear_h + 2) |> z (z_gear - 1)
+
+main = (ring ⊕ hub ⊕ spokes) ⊖ socket

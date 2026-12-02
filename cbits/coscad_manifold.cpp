@@ -20,6 +20,7 @@
 #include <mutex>
 #include <stdexcept>
 
+namespace manifold { extern thread_local bool coscad_keep_folded_faces; } // local patch, third-party/manifold/src/impl.cpp
 using manifold::Manifold;
 using manifold::MeshGL64;
 static_assert(MANIFOLD_VERSION == MANIFOLD_VERSION_NUMBER(3,5,2),
@@ -165,8 +166,21 @@ Manifold read_indexed(const double *vertices, size_t nv, const uint64_t *faces, 
   check_deadline(context);
   if (result.Status()!=Manifold::Error::NoError)
     throw std::runtime_error(std::string("indexed input: ")+status_name(result.Status()));
-  if (std::abs(result.Volume()-before)>std::max(1e-8,std::abs(before)*1e-10))
-    throw std::runtime_error("indexed import changed volume; near-coincident operand is unresolved");
+  const auto drifted=[&](const Manifold &m) { return std::abs(m.Volume()-before)>std::max(1e-8,std::abs(before)*1e-10); };
+  if (drifted(result)) {
+    // The importer removes folded-back faces by edge swaps, which is only
+    // volume-neutral for thin slivers. An operand that carries a folded sheet
+    // with real area (two cuts meeting exactly on one plane leave one) comes
+    // back changed. Import it again with folds left alone; accept that result
+    // only if it is valid and keeps the volume.
+    const double first=result.Volume();
+    manifold::coscad_keep_folded_faces=true;
+    try { result=context.FromMeshGL(mesh); } catch (...) { manifold::coscad_keep_folded_faces=false; throw; }
+    manifold::coscad_keep_folded_faces=false;
+    check_deadline(context);
+    if (result.Status()!=Manifold::Error::NoError || drifted(result))
+      throw std::runtime_error("indexed import changed volume by "+std::to_string(first-before)+" mm3 from "+std::to_string(before)+" ("+std::to_string(nt)+" triangles); near-coincident operand is unresolved");
+  }
   return result;
 }
 

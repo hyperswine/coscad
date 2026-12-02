@@ -201,6 +201,7 @@ processNextLayout backend emit layoutArg strict inputFile = runCommand $ do
             case ro of
               Left err -> return (Left (1 :: Int, err))
               Right mesh -> do
+                mapM_ (emit . Warning . ((vname ++ ": ") ++)) (doubledSheetWarnings mesh)
                 case chooseOrientation bedZ (fpDown fp) mesh of
                   -- too tall for the printer: a design problem (exit 2)
                   Left err -> return (Left (2, inputFile ++ ": " ++ vname ++ ": " ++ err))

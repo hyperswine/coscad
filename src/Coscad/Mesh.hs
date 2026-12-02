@@ -10,6 +10,8 @@ module Coscad.Mesh
   , meshBounds
   , meshVolume
   , meshVolumeCentre
+  , doubledSheets
+  , doubledSheetWarnings
   ) where
 
 import Coscad.Geometry (BBox, fromCorners)
@@ -17,6 +19,8 @@ import Coscad.Linalg (cross, dot3, vlen, vnormed, vsub, vadd, scale3)
 import Coscad.Validate (readFinite)
 import Data.Char (isSpace)
 import Data.List (isPrefixOf, foldl')
+import qualified Data.Map.Strict as Map
+import Text.Printf (printf)
 
 type Tri = ((Double, Double, Double), (Double, Double, Double), (Double, Double, Double))
 
@@ -96,3 +100,76 @@ stlAscii name tris =
             ++ concatMap vtx [a, b, c]
             ++ "    endloop\n  endfacet\n"
     vtx (x, y, z) = "      vertex " ++ unwords (map show [x, y, z]) ++ "\n"
+
+-- | Surface that lies exactly on a face pointing the opposite way: a
+-- zero-thickness sheet (two cuts that met on one plane leave one) or two
+-- bodies with no gap between them. A closed mesh can carry either with the
+-- right volume, so nothing else notices. One entry per plane that has any:
+-- the doubled area in mm^2, counted on one side, and a point on it.
+--
+-- Triangles are bucketed by plane; within a plane every pair facing opposite
+-- ways is intersected exactly (convex clipping in the plane's own 2D frame).
+doubledSheets :: [Tri] -> [(Double, (Double, Double, Double))]
+doubledSheets tris =
+  [ (area, at)
+  | (ups, downs) <- Map.elems planes
+  , not (null ups), not (null downs)
+  , let overlaps = [o | a <- ups, b <- downs, samePlane a b, Just o <- [overlap a b]]
+        area = sum (map fst overlaps)
+  , area > minArea
+  , (_, at) : _ <- [overlaps]
+  ]
+  where
+    minArea = 0.01
+    -- (unit normal, offset, bounds, triangle), normal as wound
+    facets = [(n, dot3 n a, t) | t@(a, b, c) <- tris, let raw = cross (vsub b a) (vsub c a), vlen raw > 1e-12, let n = vnormed raw]
+    planes = foldl' add Map.empty facets
+    add m f@(n, d, _) =
+      let (sgn, key) = planeKey n d
+       in Map.insertWith merge key (if sgn then ([f], []) else ([], [f])) m
+    merge (a, b) (c, e) = (a ++ c, b ++ e)
+    -- The same plane for both windings: the normal flipped so that its first
+    -- component of any size is positive. The rounding grid is offset so that
+    -- round coordinates (0.125, 2.375) do not sit on a bucket boundary.
+    planeKey (x, y, z) d =
+      let up = case [c > 0 | c <- [x, y, z], abs c > 1e-6] of
+            (w : _) -> w
+            [] -> True
+          f = if up then 1 else -1
+          q step v = floor (v / step + 0.137) :: Integer
+       in (up, (q 1e-4 (f * x), q 1e-4 (f * y), q 1e-4 (f * z), q 1e-3 (f * d)))
+    samePlane (n1, d1, _) (n2, d2, _) = vlen (vadd n1 n2) < 1e-6 && abs (d1 + d2) < 1e-6 * (1 + abs d1)
+    -- intersection of two coplanar triangles: area and centroid, if any
+    overlap (n, _, (a, b, c)) (_, _, (p, q, r)) =
+      let u = vnormed (vsub b a)
+          v = cross n u
+          to2 w = let e = vsub w a in (dot3 e u, dot3 e v)
+          subject = map to2 [a, b, c] -- counter-clockwise about n
+          clipper = map to2 [p, r, q] -- the other triangle winds the other way
+          poly = foldl' clipEdge subject (zip clipper (drop 1 clipper ++ take 1 clipper))
+          ar = polyArea poly
+          (cx, cy) = (sum (map fst poly) / fromIntegral (length poly), sum (map snd poly) / fromIntegral (length poly))
+       in if length poly >= 3 && ar > 1e-9 then Just (ar, vadd a (vadd (scale3 cx u) (scale3 cy v))) else Nothing
+    -- Sutherland-Hodgman: keep what is to the left of the edge e0 -> e1
+    clipEdge [] _ = []
+    clipEdge poly ((x0, y0), (x1, y1)) =
+      let side (x, y) = (x1 - x0) * (y - y0) - (y1 - y0) * (x - x0)
+          cut s1@(sx, sy) e1@(ex, ey)
+            | fs >= 0 && fe >= 0 = [e1]
+            | fs >= 0 = [mid]
+            | fe >= 0 = [mid, e1]
+            | otherwise = []
+            where
+              fs = side s1
+              fe = side e1
+              k = fs / (fs - fe)
+              mid = (sx + k * (ex - sx), sy + k * (ey - sy))
+       in concat (zipWith cut (last poly : poly) poly)
+    polyArea ps = abs (sum (zipWith (\(x0, y0) (x1, y1) -> x0 * y1 - x1 * y0) ps (drop 1 ps ++ take 1 ps))) / 2
+
+-- | 'doubledSheets' as warning text, one line per plane.
+doubledSheetWarnings :: [Tri] -> [String]
+doubledSheetWarnings tris =
+  [ printf "%.1f mm^2 of the surface lies exactly on a face pointing the other way, near [%.2f %.2f %.2f]: a zero-thickness sheet (two cuts meeting on one plane) or two bodies with no gap; move one face a little or join the cuts" area x y z
+  | (area, (x, y, z)) <- doubledSheets tris
+  ]

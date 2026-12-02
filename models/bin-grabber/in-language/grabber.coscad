@@ -1,0 +1,111 @@
+// The bin grabber with the language's functions: ../grabber.coscad typed 1.41421356 for
+// the square root of two and divided by it for every 45 degree offset. Here the diagonal
+// is `bed * sqrt 2` and the offsets are `cos 45` and `sin 45` of the distance. The printed
+// part and its stress report belong to ../grabber.coscad; this file is the same shape.
+//
+// Bin grabber: a one-piece pull handle for wheelie bins. A claw at the far
+// end hooks over the bin's handle bar; the hand holds a T-handle at the near
+// end. Printed flat, lying along the bed diagonal, so it is as long as one
+// 256 mm bed allows and every load runs along the extruded lines.
+//
+// Design frame: x along the arm from the hand towards the bin, y up in use,
+// z the thickness (the print height). The bed square is `bed` on a side; its
+// diagonal is the x axis, from the grip corner (x = 0) to the claw corner
+// (x = diag). Anything written "local" is in a frame with its origin in the
+// claw corner and its axes along the two bed edges that meet there.
+
+bed  = 250          // footprint square on the plate (256 mm bed, 3 mm margin)
+c45  = cos 45       // one step along a bed edge, seen along the arm
+diag = bed * sqrt 2 // 353.6: tip to tip along the arm
+
+t    = 20           // thickness
+ch   = 2.5          // edge chamfer on the shaft, handle and claw back
+
+// --- the bin handle ---
+bar  = 30           // handle bar diameter the claw is sized for (AS 4123 guide)
+slot = 36           // slot width: takes bars up to about 34 mm
+sr   = slot / 2
+wall = 16           // prong thickness, and the claw wall beside the slot
+roof = 24           // claw wall over the slot: the curved neck that carries a pull
+cr   = sr + wall    // 34: radius of the claw's back; it sits in the bed corner
+cx   = diag - cr / c45  // centre of the back circle, on the arm axis: it touches both bed edges
+drop = roof - wall  // the slot sits this much further down its own axis
+scx  = cx - drop * c45  // slot centre, 5.7 mm below the arm axis
+scy  = -drop * c45
+sq   = sr + roof    // slot centre along the slot axis, local
+
+// --- shaft and T-handle ---
+// The handle is a crossbar square to the shaft, in the print plane, so in use it stands
+// upright: the fist closes round it thumb up, with the shaft between the middle fingers.
+// Its round ends touch the two bed edges that meet in the grip corner.
+arm_h  = 30         // shaft height in use
+ah     = arm_h / 2
+arm_x1 = 260
+hand_l = 104        // crossbar length, end to end
+hand_w = 24         // crossbar width along the shaft
+hr     = hand_w / 2
+hy     = hand_l / 2 - hr          // 40: centres of the round ends
+hx     = hy + hr / c45            // 57: crossbar centreline; the ends just reach the bed edges
+neck_h = 22         // shaft height where it meets the crossbar (finger room either side)
+nh     = neck_h / 2
+neck_x = hx + hr + 10             // end of the gusset
+tap_x  = 130                      // the shaft is full height from here on
+hcyl   = (ζ ch (◎ hr (t - 2 * ch))) ⊕ (◎ (hr - ch) t)
+handle = (χ hx (ψ hy hcyl)) ⇓ (χ hx (ψ -hy hcyl))
+// chamfered cross-sections of the shaft, 1 mm long, hulled into the tapers
+sec_full = (ψ (ch - ah) (▬ 1 (arm_h - 2 * ch) t)) ⊕ (ψ -ah (ζ ch (▬ 1 arm_h (t - 2 * ch))))
+sec_neck = (ψ (ch - nh) (▬ 1 (neck_h - 2 * ch) t)) ⊕ (ψ -nh (ζ ch (▬ 1 neck_h (t - 2 * ch))))
+sec_root = (ψ (ch - nh - 10) (▬ 1 (neck_h + 20 - 2 * ch) t)) ⊕ (ψ (-nh - 10) (ζ ch (▬ 1 (neck_h + 20) (t - 2 * ch))))
+gusset = (χ hx sec_root) ⇓ (χ neck_x sec_neck)
+taper  = (χ neck_x sec_neck) ⇓ (χ tap_x sec_full)
+shaft  = (χ tap_x sec_full) ⇓ (χ (arm_x1 - 1) sec_full)
+band   = handle ⊕ gusset ⊕ taper ⊕ shaft
+
+// --- claw ---
+// The back of the claw is a full circle round the slot, blended into the arm.
+disc = (ζ ch (◎ cr (t - 2 * ch))) ⊕ (◎ (cr - ch) t)
+back = (χ cx disc) ⇓ (χ scx (ψ scy disc)) ⇓ (χ (arm_x1 - 1) sec_full)
+
+// Local frame: the slot runs along one bed edge, 45 degrees to the arm, and
+// opens down and back towards the hand. The prong lies along the other edge.
+prong_q = 62        // the prong runs this far along the slot, then a round tip
+prong_l = (ψ sq (▬ wall (prong_q - sq) t)) ⇓ (χ (wall / 2) (ψ prong_q (◎ (wall / 2) t)))
+slot_l  = ζ -1 ((χ cr (ψ sq (◎ sr (t + 2)))) ⊕ (χ wall (ψ sq (▬ slot 90 (t + 2)))))
+prong   = χ diag (ω 135 prong_l)
+cut     = χ diag (ω 135 slot_l)
+
+// The back's hull leaves a spur beside the prong tip; trim it before the prong goes on.
+trim    = χ diag (ω 135 (ζ -1 (χ -5 (ψ prong_q (▬ (wall + 5) 40 (t + 2))))))
+
+grabber = (((band ⊕ back) ⊖ cut) ⊖ trim) ⊕ prong
+
+// On the plate: the claw in the back left corner, the T-handle front right.
+plate = ω 135 grabber
+
+// --- stress model: the shaft cut at x = 150 and held there ---
+fea_x = 150
+held  = grabber ∩ (χ fea_x (ψ -80 (▬ 220 160 t)))
+// Each load acts on the flat face of a small pad standing in for the bar's contact patch
+// (16 mm wide, the full thickness), because a force on single nodes is a stress singularity.
+bore    = χ scx (ψ scy (◎ sr t))
+seatpad = (bore ∩ (χ (scx + 10) (ψ (scy - 8) (▬ 10 16 t)))) |> datum seat lft 0 0 0
+roofpad = (bore ∩ (χ (scx - 8) (ψ (scy + 10) (▬ 16 10 t)))) |> datum roof fwd 0 0 0
+// on the inner face of the prong, 6 mm short of where its round tip starts
+tippad  = (χ (diag - (wall + 2 + prong_q - 6) * c45 - 4) (ψ ((wall + 2 - prong_q + 6) * c45 - 4) (▬ 8 8 t))) |> datum tip lft 0 0 0
+
+main = held ⊕ seatpad ⊕ roofpad ⊕ tippad
+
+support lft
+stress material=petg safety=2 cell=2
+// pull: 400 N along the arm with the bar seated (hauling a full 240 L bin over a kerb)
+case pull
+load @seat lft 400 0 0
+// press: 150 N up on the slot roof (leaning on the handle to tip the bin back)
+case press
+load @roof fwd 0 150 0
+// tip: 200 N prising the prong open (a pull with the bar caught on the prong, not seated)
+case tip
+load @tip lft 141.4 -141.4 0
+// side: 60 N across the thickness at the claw (the bin swings sideways)
+case side
+load @seat lft 0 0 60

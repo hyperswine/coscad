@@ -83,9 +83,9 @@ runAt pos prefix input p = snd (runParser' p st)
         }
 
 -- Try to resolve a single definition against the current table
-tryResolveVar :: SynMode -> VarTable -> NumTable -> Def -> Either (Def, Failure) (VarName, Shape)
-tryResolveVar mode table nums d =
-  case runAt (defPos d) (defPrefix d) (defExpr d) (sc *> expression (Ctx mode table nums) <* eof) of
+tryResolveVar :: SynMode -> Set.Set VarName -> VarTable -> NumTable -> Def -> Either (Def, Failure) (VarName, Shape)
+tryResolveVar mode own table nums d =
+  case runAt (defPos d) (defPrefix d) (defExpr d) (sc *> expression (Ctx mode table nums own) <* eof) of
     Right shape -> case dimOf shape >> loftErrors shape >> validateShape shape of
       Right _ -> Right (defName d, shape)
       Left msg -> Left (d, FSyntax (sourcePosPretty (defPos d) ++ ": in '" ++ defName d ++ "': " ++ msg))
@@ -113,6 +113,14 @@ prettyBundle bundle =
 hasUnsupportedOp :: ParseErrorBundle String Void -> Bool
 hasUnsupportedOp b =
   or [unsupportedOpPfx `isPrefixOf` m | FancyError _ fs <- NE.toList (bundleErrors b), ErrorFail m <- Set.toList fs]
+
+-- | A numeric definition that called a built-in function wrongly (a
+-- missing argument, sqrt of a negative). When the file defines that name
+-- itself the call may be the file's own binding, still unresolved, so the
+-- definition is retried instead.
+misusedFunction :: [VarName] -> ParseErrorBundle String Void -> Bool
+misusedFunction names b =
+  or [fn `notElem` names | FancyError _ fs <- NE.toList (bundleErrors b), ErrorFail m <- Set.toList fs, mathErrPfx `isPrefixOf` m, let fn = takeWhile (\c -> isAlphaNum c || c == '_') (drop (length mathErrPfx) m)]
 
 -- Parse a complete program (file name is used in error messages)
 parseProgramNamed :: FilePath -> String -> Either String (VarTable, Shape)
@@ -305,24 +313,40 @@ variableDefinition = do
 
 -- | The raw source text of an expression, for later parsing with
 -- context: the rest of the line, plus any following lines that begin
--- with |> (multi-line pipelines) or a boolean glyph (⊕ ⊖ ∩ ...). Newlines are preserved so error
+-- with |> (multi-line pipelines), a boolean glyph (⊕ ⊖ ∩ ...) or `each NAME`
+-- (a long polygon, one group of points per line), and every line while a
+-- `{` of an `each` group is still open. Newlines are preserved so error
 -- positions inside the expression map back to real file lines, and
 -- a trailing // comment cannot swallow the continuation lines.
 expressionString :: Parser String
-expressionString = lexeme (dropWhileEnd isSpace . fst <$> match (firstLine *> many contLine))
+expressionString = lexeme (dropWhileEnd isSpace . fst <$> match (firstLine >>= more))
   where
     lineEnd = try (void newline) <|> eof
-    firstLine = manyTill anySingle lineEnd
+    -- one line's text, to count its braces (a // comment's are not counted)
+    lineText = manyTill anySingle lineEnd
+    firstLine = depthAfter 0 <$> lineText
+    depthAfter :: Int -> String -> Int
+    depthAfter d txt = d + length (filter (== '{') code) - length (filter (== '}') code)
+      where code = uncommented txt
+    uncommented ('/' : '/' : _) = []
+    uncommented (c : r) = c : uncommented r
+    uncommented [] = []
     -- comment-only lines may sit between continuation lines
     commentLine = try $ do
       _ <- many (char ' ' <|> char '\t')
       _ <- string "//"
       manyTill anySingle lineEnd
-    contLine = try $ do
+    -- A following line belongs to the expression while a brace is open,
+    -- or when it starts with |>, a boolean glyph or `each NAME`.
+    more :: Int -> Parser ()
+    more depth = (contLine depth >>= more) <|> pure ()
+    contLine depth = try $ do
       _ <- many commentLine
       _ <- many (char ' ' <|> char '\t')
-      _ <- lookAhead (string "|>" <|> (pure <$> oneOf "⊕⊛⊖⊝∩⇓⊞↯"))
-      manyTill anySingle lineEnd
+      if depth > 0
+        then notFollowedBy eof
+        else void (lookAhead (string "|>" <|> (pure <$> oneOf "⊕⊛⊖⊝∩⇓⊞↯") <|> try (string "each" <* some (char ' ' <|> char '\t') <* letterChar)))
+      depthAfter depth <$> lineText
 
 -- Parse an expression with variable context
 parseExpression :: Ctx -> String -> Either String Shape
@@ -339,17 +363,18 @@ parseExpression ctx input =
 numericPhase :: SynMode -> [Def] -> VarTable -> Either String (NumTable, [Def])
 numericPhase mode defs table0 = go Map.empty Nothing (map withTokens defs)
   where
+    own = Set.fromList (map defName defs ++ Map.keys table0)
     -- `fresh` is what the previous round resolved (Nothing: the first
     -- round). A definition is parsed again only when its text mentions a
     -- freshly resolved name; otherwise it would fail exactly as before.
     go nums fresh remaining =
       let step (d, toks)
             | not (retry fresh toks) = (Left (d, toks), Nothing)
-            | otherwise = case runAt (defPos d) (defPrefix d) (defExpr d) (sc *> numExpr (Ctx mode table0 nums) <* eof) of
+            | otherwise = case runAt (defPos d) (defPrefix d) (defExpr d) (sc *> numExpr (Ctx mode table0 nums own) <* eof) of
                 Right v -> (Right (defName d, v), Nothing)
                 -- a numeric definition using ^ or ** is reported as such, not
                 -- retried as a shape (which would say "expecting a shape")
-                Left e -> (Left (d, toks), if hasUnsupportedOp e then Just e else Nothing)
+                Left e -> (Left (d, toks), if hasUnsupportedOp e || misusedFunction (map defName defs) e then Just e else Nothing)
           attempts = map step remaining
           results = map fst attempts
           found = rights results
@@ -357,10 +382,17 @@ numericPhase mode defs table0 = go Map.empty Nothing (map withTokens defs)
        in case misusedOp of
           (e : _) -> Left (prettyBundle e)
           [] -> if null found
-            then Right (nums, map fst remaining)
+            then case [e | (d, _) <- remaining, callsFunction d, Left e <- [runAt (defPos d) (defPrefix d) (defExpr d) (sc *> numExpr (Ctx mode table0 nums own) <* eof)]] of
+              -- a definition that opens with a function call is a number; its
+              -- own error is the one to show, not "undefined variable 'sqrt'"
+              (e : _) -> Left (prettyBundle e)
+              [] -> Right (nums, map fst remaining)
             else case [d | (d, _) <- remaining, Just v <- [lookup (defName d) found], isNaN v || isInfinite v] of
               (d : _) -> Left (sourcePosPretty (defPos d) ++ ": in '" ++ defName d ++ "': numeric binding must be finite (check division by zero or overflow)")
               [] -> go (foldl' (\acc (n, v) -> Map.insert n v acc) nums found) (Just (Set.fromList (map fst found))) (lefts results)
+
+    callsFunction d = case span (\c -> isAlphaNum c || c == '_') (dropWhile (\c -> isSpace c || c == '(' || c == '-') (defExpr d)) of
+      (w, _) -> w `elem` map fst mathFunctions && w `notElem` map defName defs && not (Map.member w table0)
 
 -- | A definition with every name its expression could look up.
 withTokens :: Def -> (Def, Set.Set VarName)
@@ -426,7 +458,7 @@ resolveVariables mode defs table0 = do
     go remaining table nums fresh =
       let attempt (d, toks, lastFail) = case lastFail of
             Just f | not (retry fresh toks) -> Left (d, toks, f)
-            _ -> case tryResolveVar mode table nums d of
+            _ -> case tryResolveVar mode known table nums d of
               Right r -> Right r
               Left (_, f) -> Left (d, toks, f)
           results = map attempt remaining

@@ -82,3 +82,4 @@ at the first three.
 | 2026-11-30 | [PRINT-DRIVER](2026-11-30-PRINT-DRIVER.md) | one `models/print.sol` for slicing and sending any model from its `print.json`; shared presets in `models/presets/` |
 | 2026-11-30 | [ASSEMBLY-FEA-STEPS](2026-11-30-ASSEMBLY-FEA-STEPS.md) | assembly FEA after multigrid: caps raised to 100,000 cells on a measured basis, `water` and `gravity` loads for parts and assemblies, what items 3 to 7 need |
 | 2026-11-30 | [BED-LAYOUTS](2026-11-30-BED-LAYOUTS.md) | bed layout presets for the design stage and `coscad next`: `shelf`, `compact`, `removable`, `elegant`; `plate … layout=` and `--layout=` |
+| 2026-12-02 | [FUNCTIONS-AND-REPEAT](2026-12-02-FUNCTIONS-AND-REPEAT.md) | numeric functions (`sqrt`, `sin`, `cos`, ... in degrees, `pi`), `repeat i n SHAPE`, `each i n { ... }` in `poly` and `let NAME VALUE`; in-language versions of four models; what is not done |

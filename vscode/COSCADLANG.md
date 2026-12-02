@@ -38,6 +38,21 @@ main = box w (w / 2) t
   |> cutat top 0 0 (-t / 2) (zcyl 1 50)
 ```
 
+Arithmetic also has functions, applied by juxtaposition: `sqrt abs floor ceil
+round`, `sin cos tan asin acos atan` (degrees), `atan2 hypot min max pow mod`
+(two arguments) and `pi`:
+
+```coscad
+d = r * sqrt 2
+ring = repeat i 12 (tooth |> rotz (i * 30))      // union, i = 0 .. 11
+disc = poly each k 60 { (r * cos (k * 6)) (r * sin (k * 6)) } |> extrude 3
+```
+
+`repeat i n SHAPE` is the union of the shape at each index; `each i n { ... }`
+inside `poly` repeats the braced points.
+`let NAME VALUE` names a number for the shape after it, or for the rest of a
+group of polygon points: `each k n { let a (k * 6) (r * cos a) (r * sin a) }`.
+
 Argument positions take one atom: a literal, a name, `-name`, or a
 parenthesized expression, so `box w h t` stays unambiguous. Using a number
 where a shape is expected (or the reverse) is an error naming the binding.

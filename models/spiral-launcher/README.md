@@ -167,3 +167,7 @@ M5×50 axle. Planning it found three faults in the printed parts: the pinion
 had no shoulder, the clamp block sat over a 1 mm gap, and the bolt-head
 pockets were too shallow. Revision 2 replaces those parts. See the git
 history (7ba2966, 28e8b35) for its sources.
+
+## In the language (2026-12-02)
+
+[in-language/spring.coscad](in-language/spring.coscad) and [in-language/pinion.coscad](in-language/pinion.coscad) are the spring and the pinion with their outlines computed in the file (`each`, `cos`, `sin`, `acos`, `tan`, `hypot`) instead of written out point by point by `build.sol`. Volumes agree with the generated files to 0.03 and 0.08 mm^3; the generated files round points to four decimals. The launcher is still built from `build.sol`'s output.

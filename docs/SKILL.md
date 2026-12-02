@@ -21,7 +21,7 @@ this page, and `--version` does not separate builds: unreleased checkouts still
 say 1.6.0.0. Check the features, not the version:
 
 ```sh
-coscad capabilities --json     # features must include gears, float, flight, mass, plan-joints, calibrate
+coscad capabilities --json     # features must include gears, float, flight, mass, plan-joints, calibrate, functions, repeat, let
 coscad --help | grep layout    # must mention --layout=shelf|compact|removable|elegant
 coscad doctor                  # linked kernel + a native round trip; ends "all good", exit 0
 ```
@@ -58,9 +58,27 @@ coscad words plate.coscad               # rewrite as !simple words (see limits i
   not matter; cycles and duplicates are errors. `//` comments only.
 - A line starting with `|>` continues the previous definition.
 - A file cannot include another file. Share parts through `.assemble`.
-- Numbers: `t = w / 5 - 1`, only `+ - * /` and parentheses (no `^`). Arguments
+- Numbers: `t = w / 5 - 1`, `+ - * /` and parentheses (no `^`; use `pow`). Arguments
   are single atoms: `box w (w / 2) t`, `x -w`. Unary minus touches its operand;
   `box (w - 2) 3 4`, not `box w - 2 3 4`.
+- Functions, inside arithmetic only (so in parentheses when an argument):
+  `sqrt abs floor ceil round`, `sin cos tan` and `asin acos atan` in degrees,
+  two-argument `atan2 y x`, `hypot`, `min`, `max`, `pow`, `mod`, and `pi`.
+  Applied by juxtaposition to atoms and binding tighter than `* /`:
+  `d = r * sqrt 2`, `x (r * cos (i * 30))`. A file's own binding with one of
+  these names (`floor = 3`) is that binding; `pi` cannot be redefined.
+- Repetition: `repeat i n SHAPE` is the union of SHAPE with `i` = 0 .. n-1
+  (`repeat i 12 (tooth |> rotz (i * 30))`; `$` for a whole expression; nests
+  with different index names). In `poly`, `each i n { x y ... }` gives the
+  braced numbers once per index, mixed freely with plain numbers; a line
+  starting with `each`, and every line while a `{` is open, continues the
+  polygon. Worked examples: `models/*/in-language/`. The count is a whole
+  number, 1 or more; the index is a number only inside the body and must not
+  be a name the file defines. `coscad words` writes both out expanded.
+- Local names: `let NAME VALUE SHAPE` (`repeat i 12 (let a (i * 30) (tooth |> rotz a))`),
+  and inside `poly` or an `each` group `let NAME VALUE` names a number for the
+  items after it up to the end of that group. The value is one atom, may use
+  indices and earlier locals, and the name must be new, like an index.
 - Shape keywords are reserved as names, for definitions and for `.assemble` part
   aliases (`block`, `box`, `prism`, `globe_socket`, ...). Stage and anchor words
   (`x`, `top`) are not.
@@ -86,7 +104,7 @@ first line of `!simple` allows words only, `!glyph` glyphs and lowercase words.
 | `pillar` / `spike` | `◎` / `▻` | `r h`: cylinder / cone | z 0..h |
 | `frustum` | | `r1 r2 h` (one may be 0) | z 0..h |
 | `prism` | `⎏` | `n r h`, n whole, 3..4096 | z 0..h |
-| `poly` | | `x y x y ...`, 2D polygon, no holes | as given |
+| `poly` | | `x y x y ...` and `each i n { ... }`, 2D polygon, no holes | as given |
 | | `⭘` `△` `⬠` | `r`: 2D circle (100-gon), triangle, pentagon | centred |
 | | `✎` | 2D cubic bezier outline, 3k+1 points | as given |
 
@@ -354,6 +372,10 @@ behind the neutral point), `no positive trim`, `stalls at trim` (here, with a
 - `a - b * c` and `a ⊖ b ⊕ c` are `(a op b) op c`: the last term is added back.
 - Sphere and cylinder words use 50 facets, inscribed: a radius-50 cylinder is
   0.1 mm flat mid-facet. For a smoother one use `⮕ h (⭘ r)` (100).
+- `Warning: N mm^2 of the surface lies exactly on a face pointing the other way`:
+  the mesh has a zero-thickness sheet (two cuts meeting on one plane) or two
+  bodies with no gap. The volume is still right; move one face a little or
+  make the cuts one cut.
 - Chamfer/rounding: at most half the smallest box side, or min(radius, h/2) on
   cylinders; checked. They apply to **all** edges; no per-edge fillets.
 - 2D/3D mismatches (extruding a solid, a 2D `main`, 2D ⊕ 3D) are errors.

@@ -11,13 +11,66 @@ class ParseError extends Error {
   }
 }
 
+// Numeric functions (angles in degrees), as in Coscad.Parser.Core.
+const DEG = Math.PI / 180
+const NUMERIC_FUNCTIONS = {
+  pi: [0, () => Math.PI],
+  sqrt: [1, Math.sqrt], abs: [1, Math.abs],
+  sin: [1, a => Math.sin(a * DEG)], cos: [1, a => Math.cos(a * DEG)], tan: [1, a => Math.tan(a * DEG)],
+  asin: [1, a => Math.asin(a) / DEG], acos: [1, a => Math.acos(a) / DEG], atan: [1, a => Math.atan(a) / DEG],
+  floor: [1, Math.floor], ceil: [1, Math.ceil], round: [1, a => Math.floor(a + 0.5)],
+  atan2: [2, (y, x) => Math.atan2(y, x) / DEG], hypot: [2, (a, b) => Math.sqrt(a * a + b * b)],
+  min: [2, Math.min], max: [2, Math.max], pow: [2, Math.pow], mod: [2, (a, b) => a - b * Math.floor(a / b)]
+}
+
 class ExpressionParser {
   constructor(owner, tokens, mode, numericNames = new Set()) {
     this.owner = owner
     this.tokens = tokens
     this.mode = mode
     this.numericNames = numericNames
+    this.indexNames = new Set() // indices of the enclosing repeat / each
     this.index = 0
+  }
+
+  // A built-in function, unless the file defines that name itself.
+  isFunction(token) {
+    return token && ['identifier', 'anchor', 'pipeline_stage'].includes(token.type) &&
+      Object.hasOwn(NUMERIC_FUNCTIONS, token.value) && !this.numericNames.has(token.value) &&
+      !this.owner.ownNames?.has(token.value) && !this.indexNames.has(token.value)
+  }
+
+  // A name introduced inside an expression (an index or a local): it must be new.
+  localName(form, what) {
+    const name = this.current()
+    if (!name || !['identifier', 'anchor', 'pipeline_stage'].includes(name.type)) throw new ParseError(`Expected a name after ${form}`, name || this.last())
+    if (this.owner.ownNames?.has(name.value) || this.numericNames.has(name.value) || this.indexNames.has(name.value)) {
+      throw new ParseError(`${form} ${what} '${name.value}' is already a name in this file or in an enclosing repeat, each or let; pick another name`, name)
+    }
+    this.index++
+    return name
+  }
+
+  // `NAME VALUE` after let; returns { name, value }.
+  letHeader() {
+    const name = this.localName('let', 'name')
+    return { name: name.value, value: this.numArg('let is missing or has an invalid value argument') }
+  }
+
+  // `NAME COUNT` after repeat / each; returns { name, count }.
+  indexHeader(form) {
+    const name = this.localName(form, 'index')
+    const countToken = this.current()
+    const count = this.numArg(`${form} is missing or has an invalid count argument`)
+    if (count.type === 'number_literal' && (count.value < 1 || !Number.isInteger(count.value))) {
+      throw new ParseError(`${form} count must be a whole number, 1 or more (got ${count.value})`, countToken)
+    }
+    return { name: name.value, count }
+  }
+
+  withIndex(name, body) {
+    this.indexNames.add(name)
+    try { return body() } finally { this.indexNames.delete(name) }
   }
 
   current() { return this.tokens[this.index] }
@@ -56,7 +109,7 @@ class ExpressionParser {
     return token && ['identifier', 'anchor', 'pipeline_stage'].includes(token.type) && this.numericNames.has(token.value)
   }
 
-  numArg(message = 'Expected a number (literal, numeric binding, or parenthesized arithmetic)') {
+  numArg(message = 'Expected a number (literal, numeric binding, or parenthesized arithmetic)', syntactic = false) {
     const token = this.current()
     if (!token) throw new ParseError(message, this.last())
     if (token.type === 'number') {
@@ -65,14 +118,14 @@ class ExpressionParser {
     }
     if (token.value === '-') {
       this.index++
-      const operand = this.numArg(message)
+      const operand = this.numArg(message, syntactic)
       return this.node('number_expression', token, { operator: 'neg', operand })
     }
     if (token.value === '(') {
       const save = this.index
       this.index++
       try {
-        const inner = this.numExpr()
+        const inner = this.numExpr(syntactic)
         this.expect(')', "Expected ')' to close the arithmetic expression")
         return inner
       } catch (error) {
@@ -82,7 +135,11 @@ class ExpressionParser {
       }
     }
     if (['identifier', 'anchor', 'pipeline_stage'].includes(token.type)) {
-      if (this.numericNames.has(token.value)) {
+      if (this.indexNames.has(token.value)) {
+        this.index++
+        return this.node('index_reference', token, { name: token.value })
+      }
+      if (syntactic || this.numericNames.has(token.value)) {
         this.index++
         return this.node('number_reference', token, { name: token.value })
       }
@@ -99,7 +156,7 @@ class ExpressionParser {
     const save = this.index
     const token = this.current()
     if (!token) return null
-    const starts = token.type === 'number' || token.value === '-' || token.value === '(' || this.isNumericName(token)
+    const starts = token.type === 'number' || token.value === '-' || token.value === '(' || this.isNumericName(token) || this.indexNames.has(token.value)
     if (!starts) return null
     try {
       return this.numArg()
@@ -159,7 +216,21 @@ class ExpressionParser {
       this.expect(')', "Expected ')' to close the arithmetic expression")
       return inner
     }
+    if (this.isFunction(token)) {
+      // applied by juxtaposition, one atom per argument: sqrt 2, atan2 y x
+      this.index++
+      const [arity] = NUMERIC_FUNCTIONS[token.value]
+      const params = []
+      for (let k = 0; k < arity; k++) {
+        params.push(this.numArg(`numeric function ${token.value} is missing or has an invalid ${arity === 1 ? 'numeric' : ['first', 'second'][k]} argument`, syntactic))
+      }
+      return this.node('number_call', token, { name: token.value, params })
+    }
     if (['identifier', 'anchor', 'pipeline_stage'].includes(token.type)) {
+      if (this.indexNames.has(token.value)) {
+        this.index++
+        return this.node('index_reference', token, { name: token.value })
+      }
       if (syntactic || this.numericNames.has(token.value)) {
         this.index++
         return this.node('number_reference', token, { name: token.value })
@@ -369,12 +440,10 @@ class ExpressionParser {
       const info = this.owner.allSymbols[token.value]
       const node = this.node('shape', token, { name: info.name, symbol: token.value, params: [], dim: token.type === 'shape2d' ? 2 : 3 })
       if (info.variadic) {
-        for (;;) {
-          const value = this.tryNumArg()
-          if (!value) break
-          node.params.push(value)
-        }
-        if (token.value === 'poly') {
+        const repeated = this.polyItems(node, token.value === 'poly')
+        if (repeated) {
+          // each groups: the point count depends on values, which the compiler checks
+        } else if (token.value === 'poly') {
           if (node.params.length < 6 || node.params.length % 2) {
             throw new ParseError(`poly needs at least three points as x y pairs (got ${node.params.length} numbers${node.params.length % 2 ? ', one is unpaired' : ''})`, token)
           }
@@ -389,11 +458,73 @@ class ExpressionParser {
       }
       return node
     }
+    if (token.type === 'identifier' && token.value === 'repeat') {
+      // repeat i n SHAPE: the union of SHAPE for i = 0 .. n-1
+      this.index++
+      const { name, count } = this.indexHeader('repeat')
+      const target = this.withIndex(name, () => this.shapeArg())
+      return this.node('repeat', token, { name: 'repeat', index: name, params: [count], target })
+    }
+    if (token.type === 'identifier' && token.value === 'let') {
+      // let NAME VALUE SHAPE: NAME is that number inside SHAPE
+      this.index++
+      const { name, value } = this.letHeader()
+      const target = this.withIndex(name, () => this.shapeArg())
+      return this.node('let', token, { name: 'let', local: name, params: [value], target })
+    }
     if (['identifier', 'anchor', 'pipeline_stage'].includes(token.type)) {
       this.index++
       return this.node('variable_reference', token, { name: token.value })
     }
     throw new ParseError(`Expected a shape expression, found '${token.value}'`, token)
+  }
+
+  // Numbers of a variadic shape; in poly also `each i n { numbers }` groups.
+  // Returns whether any group was read.
+  polyItems(node, allowEach) {
+    let repeated = false
+    const locals = [] // let names, in scope to the end of this group
+    try {
+      repeated = this.polyGroup(node, allowEach, locals)
+    } finally {
+      for (const name of locals) this.indexNames.delete(name)
+    }
+    return repeated
+  }
+
+  polyGroup(node, allowEach, locals) {
+    let repeated = false
+    for (;;) {
+      const token = this.current()
+      if (allowEach && token?.type === 'identifier' && token.value === 'let') {
+        this.index++
+        const { name, value } = this.letHeader()
+        ;(node.locals ||= []).push(value)
+        this.indexNames.add(name)
+        locals.push(name)
+        continue
+      }
+      if (allowEach && token?.type === 'identifier' && token.value === 'each') {
+        this.index++
+        const { name, count } = this.indexHeader('each')
+        this.expect('{', "Expected '{' to open the points of each")
+        const group = this.node('number_each', token, { name: 'each', index: name, params: [count] })
+        this.withIndex(name, () => this.polyItems(group, true))
+        if (group.params.length < 2) throw new ParseError('each needs at least one number between its braces', token)
+        this.expect('}', "Expected '}' to close the points of each")
+        node.params.push(group)
+        repeated = true
+        continue
+      }
+      const value = this.tryNumArg()
+      if (!value) {
+        // a name here can only be meant as a number: report why it is not one
+        if (allowEach && ['identifier', 'anchor', 'pipeline_stage'].includes(token?.type)) this.numArg()
+        break
+      }
+      node.params.push(value)
+    }
+    return repeated
   }
 
   tuple3() {
@@ -566,7 +697,7 @@ class COSCADParser {
       }
       const punctuation = {
         '=': 'assignment', '←': 'part_arrow', '×': 'count', '▽': 'orientation', '(': 'lparen', ')': 'rparen',
-        ',': 'comma', '.': 'dot', '+': 'plus', '$': 'application', '*': 'boolean', '-': 'boolean', '/': 'slash', '#': 'hash', '@': 'reference'
+        ',': 'comma', '{': 'lbrace', '}': 'rbrace', '.': 'dot', '+': 'plus', '$': 'application', '*': 'boolean', '-': 'boolean', '/': 'slash', '#': 'hash', '@': 'reference'
       }
       if (punctuation[char]) { push(punctuation[char], char); index++; column++; continue }
       if (this.allSymbols[char]) { push(this.getSymbolType(char), char); index++; column++; continue }
@@ -594,6 +725,10 @@ class COSCADParser {
   parse(text, options = {}) {
     const ast = { type: 'program', mode: 'legacy', fileType: options.fileType || 'coscad', body: [], errors: [], numericNames: new Set(), failedNames: new Set() }
     const statements = this.logicalStatements(this.tokenize(text), ast)
+    // every name the file defines: such a name is never a built-in function
+    this.ownNames = new Set(statements
+      .filter(tokens => ['identifier', 'anchor', 'pipeline_stage'].includes(tokens[0]?.type) && ['assignment', 'part_arrow'].includes(tokens[1]?.type))
+      .map(tokens => tokens[0].value))
     const pragma = statements.find(statement => statement[0]?.type === 'pragma')
     if (pragma) ast.mode = pragma[0].value.slice(1)
 
@@ -614,6 +749,9 @@ class COSCADParser {
           entry.numericRefs = this.collectReferences(entry.numeric).map(reference => reference.name)
         } catch (error) {
           if (!(error instanceof ParseError)) throw error
+          // a wrong call to a built-in function is a number's own error,
+          // not a reason to read the definition as a shape
+          if (error.message.startsWith('numeric function ')) entry.callError = error
         }
         entries.push(entry)
       } else {
@@ -641,6 +779,7 @@ class COSCADParser {
         }
       }
     }
+    for (const entry of entries) if (entry.callError) numericNames.add(entry.name)
     ast.numericNames = numericNames
     this.declaredShapes = new Set(
       entries.filter(entry => entry.name && !numericNames.has(entry.name)).map(entry => entry.name)
@@ -653,6 +792,7 @@ class COSCADParser {
       if (entry.node) { ast.body.push(entry.node); continue }
       const { first, tokens } = entry
       try {
+        if (entry.callError) throw entry.callError
         if (entry.name && numericNames.has(entry.name)) {
           const value = this.evaluate(entry.numeric, numericValues)
           numericValues.set(entry.name, value)
@@ -690,6 +830,10 @@ class COSCADParser {
     switch (node.type) {
       case 'number_literal': return node.value
       case 'number_reference': return env.has(node.name) ? env.get(node.name) : NaN
+      case 'number_call': {
+        const [arity, f] = NUMERIC_FUNCTIONS[node.name] || [0, () => NaN]
+        return node.params.length === arity ? f(...node.params.map(param => this.evaluate(param, env))) : NaN
+      }
       case 'number_expression': {
         if (node.operator === 'neg') return -this.evaluate(node.operand, env)
         const a = this.evaluate(node.left, env)
@@ -709,16 +853,22 @@ class COSCADParser {
     if (line.length) lines.push(line)
     // A line starting with |> or a boolean glyph continues the previous
     // statement; comment-only lines in between do not break the chain.
-    const continues = token => token.type === 'composition' || (token.type === 'boolean' && token.value !== '*' && token.value !== '-')
+    // So does a line starting with `each NAME` (a long polygon).
+    const continues = (token, next) => token.type === 'composition' || (token.type === 'boolean' && token.value !== '*' && token.value !== '-') ||
+      (token.type === 'identifier' && token.value === 'each' && ['identifier', 'anchor', 'pipeline_stage'].includes(next?.type))
     const statements = []
+    let depth = 0
     for (const tokensOnLine of lines) {
       for (const comment of tokensOnLine.filter(token => token.type === 'comment')) {
         ast.body.push({ type: 'comment', value: comment.value, position: comment.position, line: comment.line, column: comment.column })
       }
       const code = tokensOnLine.filter(token => token.type !== 'comment')
       if (!code.length) continue
-      if (continues(code[0]) && statements.length) statements.at(-1).push(...code)
+      // every line while a `{` of an each group is open belongs to the statement
+      if ((depth > 0 || continues(code[0], code[1])) && statements.length) statements.at(-1).push(...code)
       else statements.push(code)
+      for (const token of code) depth += token.type === 'lbrace' ? 1 : token.type === 'rbrace' ? -1 : 0
+      if (depth < 0) depth = 0
     }
     return statements
   }
@@ -1115,6 +1265,7 @@ class COSCADParser {
       if (!node) return 'any'
       switch (node.type) {
         case 'shape': return node.dim
+        case 'repeat': case 'let': return dimOf(node.target, stack)
         case 'variable_reference': {
           const declaration = byName.get(node.name)
           if (!declaration || declaration.type !== 'variable_declaration' || declaration.kind !== 'shape') return 'any'
@@ -1280,7 +1431,7 @@ class COSCADParser {
     if (!node) return references
     if (node.type === 'variable_reference' || node.type === 'number_reference') references.push(node)
     for (const key of ['value', 'input', 'target', 'left', 'right', 'operand']) this.collectReferences(node[key], references)
-    for (const key of ['params', 'offset']) for (const child of node[key] || []) this.collectReferences(child, references)
+    for (const key of ['params', 'offset', 'locals']) for (const child of node[key] || []) this.collectReferences(child, references)
     for (const profile of node.profiles || []) { this.collectReferences(profile.z, references); this.collectReferences(profile.shape, references) }
     return references
   }

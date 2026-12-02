@@ -6,6 +6,9 @@
 
 ## Unreleased
 
+- Parse the numeric functions (`sqrt`, `sin`, `cos`, ... and `pi`), `repeat i n
+  SHAPE`, `each i n { ... }` inside `poly` and `let NAME VALUE`, including lines
+  that start with `each` or follow an open `{`; hover values use the functions, and the words are highlighted.
 - Accept the `solver=ssor|amg` setting on a `stress` line.
 - Recognise `case NAME` load-case lines for `coscad stress` (parsing,
   completion, hover).

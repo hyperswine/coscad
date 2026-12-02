@@ -15,7 +15,7 @@ import Coscad.Assemble (AsmResult (..), loadAssembleFile, processAssemble, resol
 import Coscad.Check (processCheckIn, processCheckWith, splitBodies)
 import Coscad.Codegen (gen, renderScad)
 import Coscad.Json (asArray, asString, decode, lookupKey)
-import Coscad.Mesh (meshBounds, meshVolume)
+import Coscad.Mesh (doubledSheets, meshBounds, meshMap, meshVolume)
 import Coscad.Next (processNext)
 import Oracle.OpenScad (bosl2Version, openscadVersion)
 import Coscad.Backend (nativeCSGMesh)
@@ -54,6 +54,37 @@ geometry t update oracleBin = do
   let bin = maybe "" id oracleBin
       oracle :: IO () -> IO ()
       oracle check = maybe (return ()) (const check) oracleBin
+  -- A folded sheet in an operand (2026-12-02). The bin grabber's claw with the
+  -- exact cos 45: two cuts meet on one plane and leave a zero-thickness sheet
+  -- with real area. The kernel's importer "repaired" it by edge swaps that
+  -- added 136.7 mm^3, and the bridge refused the operand. It now imports such
+  -- an operand with folds left alone and the volume kept.
+  case parseProgramNamed "folded-sheet.coscad" (unlines foldedSheet) of
+    Left e -> failT t "folded sheet: parse" e
+    Right (_, m) -> do
+      r <- nativeCSGMesh m
+      case r of
+        Left e -> failT t "an operand carrying a folded sheet is imported, not refused" e
+        Right tris -> assertT t "an operand carrying a folded sheet keeps its volume"
+          (abs (meshVolume tris - 58026.022) < 0.01) ("volume " ++ show (meshVolume tris) ++ ", expected 58026.022")
+          >> assertT t "the folded sheet left in that mesh is reported, with its area"
+            (case doubledSheets tris of [(a, _)] -> a > 140 && a < 160; _ -> False) (show (doubledSheets tris))
+  -- doubled surface in a finished mesh: exact overlap of opposing coplanar faces
+  case parseProgramNamed "cube.coscad" "main = cube 10\n" of
+    Left e -> failT t "doubled sheets: parse" e
+    Right (_, m) -> do
+      r <- nativeCSGMesh m
+      case r of
+        Left e -> failT t "doubled sheets: render" e
+        Right cube -> do
+          let shifted dx dy = meshMap (\(x, y, z) -> (x + dx, y + dy, z)) cube
+              areas ts = map fst (doubledSheets ts)
+              near a b = abs (a - b) < 1e-6
+          assertT t "a closed solid has no doubled surface" (null (doubledSheets cube)) (show (doubledSheets cube))
+          assertT t "two solids face to face: the whole shared face" (case areas (cube ++ shifted 10 0) of [a] -> near a 100; _ -> False) (show (areas (cube ++ shifted 10 0)))
+          assertT t "two solids partly face to face: the shared part" (case areas (cube ++ shifted 10 5) of [a] -> near a 50; _ -> False) (show (areas (cube ++ shifted 10 5)))
+          assertT t "two solids apart by a hair: nothing" (null (doubledSheets (cube ++ shifted 10.001 0))) (show (areas (cube ++ shifted 10.001 0)))
+          assertT t "the reported point is on the shared face" (case doubledSheets (cube ++ shifted 10 0) of [(_, (x, _, _))] -> near x 5; _ -> False) (show (doubledSheets (cube ++ shifted 10 0)))
   t0 <- getCurrentTime
   let goldenF = "test/golden/geometry.txt"
   haveG <- doesFileExist goldenF
@@ -347,3 +378,37 @@ goldenMergeTier t = do
   assertT t "golden update retains entries that did not render" (Map.lookup "absent.coscad" updated == Just (geo 7)) (show updated)
   assertT t "without update, drift is never accepted" (Map.lookup "drift.coscad" checked == Just (geo 50)) (show checked)
   assertT t "a run with nothing drifted leaves the golden unchanged" (mergeGeometryGolden True golden [("kept.coscad", geo 100.004)] == golden) ""
+
+-- | The claw of models/bin-grabber/in-language/grabber.coscad with its back
+-- circle exactly tangent to both bed edges.
+foldedSheet :: [String]
+foldedSheet =
+    [ "bed  = 250"
+    , "c45  = cos 45"
+    , "diag = bed * sqrt 2"
+    , "t    = 20"
+    , "ch   = 2.5"
+    , "slot = 36"
+    , "sr   = slot / 2"
+    , "wall = 16"
+    , "roof = 24"
+    , "cr   = sr + wall"
+    , "cx   = diag - cr / c45"
+    , "drop = roof - wall"
+    , "scx  = cx - drop * c45"
+    , "scy  = -drop * c45"
+    , "sq   = sr + roof"
+    , "arm_h  = 30"
+    , "ah     = arm_h / 2"
+    , "arm_x1 = 260"
+    , "sec_full = (ψ (ch - ah) (▬ 1 (arm_h - 2 * ch) t)) ⊕ (ψ -ah (ζ ch (▬ 1 arm_h (t - 2 * ch))))"
+    , "disc = (ζ ch (◎ cr (t - 2 * ch))) ⊕ (◎ (cr - ch) t)"
+    , "back = (χ cx disc) ⇓ (χ scx (ψ scy disc)) ⇓ (χ (arm_x1 - 1) sec_full)"
+    , "prong_q = 62"
+    , "prong_l = (ψ sq (▬ wall (prong_q - sq) t)) ⇓ (χ (wall / 2) (ψ prong_q (◎ (wall / 2) t)))"
+    , "slot_l  = ζ -1 ((χ cr (ψ sq (◎ sr (t + 2)))) ⊕ (χ wall (ψ sq (▬ slot 90 (t + 2)))))"
+    , "prong   = χ diag (ω 135 prong_l)"
+    , "cut     = χ diag (ω 135 slot_l)"
+    , "trim    = χ diag (ω 135 (ζ -1 (χ -5 (ψ prong_q (▬ (wall + 5) 40 (t + 2))))))"
+    , "main = ((back ⊖ cut) ⊖ trim) ⊕ prong"
+    ]

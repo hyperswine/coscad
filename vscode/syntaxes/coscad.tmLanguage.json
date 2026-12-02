@@ -60,6 +60,8 @@
     },
     "pipeline": {
       "patterns": [
+        { "name": "keyword.control.repeat.coscad", "match": "\\b(?:repeat|each|let)\\b" },
+        { "name": "support.function.numeric.coscad", "match": "\\b(?:sqrt|abs|sin|cos|tan|asin|acos|atan|atan2|hypot|min|max|pow|mod|floor|ceil|round|pi)\\b(?!\\s*=)" },
         { "name": "keyword.operator.composition.coscad", "match": "\\|>" },
         { "name": "keyword.control.pipeline.coscad", "match": "\\b(?:x|y|z|rotx|roty|rotz|move|scale|mirror|extrude|revolve|loft|anchor|at|on|cutat|add|cut|isect|hull|mink|datum|frame|place|mate|grid)\\b" }
       ]

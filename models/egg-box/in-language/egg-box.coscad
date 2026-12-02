@@ -1,0 +1,26 @@
+// Open egg box, any number of columns and rows, written in the language.
+// ../egg-box.coscad is the 2 x 2 box with its cells written out by ../generate.sol;
+// here the grid is a repeat, so changing `columns` or `rows` is the whole edit.
+columns = 2
+rows = 2
+cell = 60
+wall = 2.4
+floor = 3            // a binding named like a function stays a binding
+clear_depth = 75
+height = floor + clear_depth
+pitch = cell + wall
+width = columns * cell + (columns + 1) * wall
+depth = rows * cell + (rows + 1) * wall
+outer_radius = 4
+inner_radius = 6
+
+// a rounded rectangle is the hull of four corner posts: one post, placed four times
+post = ◎ outer_radius height
+body = (repeat a 2 (repeat b 2 (χ (outer_radius + a * (width - 2 * outer_radius)) (ψ (outer_radius + b * (depth - 2 * outer_radius)) post))))
+  |> hull
+pin  = ◎ inner_radius (clear_depth + 1)
+hole = (repeat a 2 (repeat b 2 (χ (inner_radius + a * (cell - 2 * inner_radius)) (ψ (inner_radius + b * (cell - 2 * inner_radius)) pin))))
+  |> hull
+
+cells = repeat cx columns (repeat cy rows (χ (wall + cx * pitch) (ψ (wall + cy * pitch) (ζ floor hole))))
+main = body ⊖ cells

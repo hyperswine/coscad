@@ -17,6 +17,7 @@ import Coscad.Stdlib (standardShape)
 import Coscad.Validate (maxQuantity, maxSides, suggestion, validateShape)
 import qualified Data.Map as Map
 import Text.Megaparsec
+import Text.Megaparsec.Char (letterChar)
 
 -- Parse an expression (pipelines bind loosest)
 expression :: Ctx -> Parser Shape
@@ -596,6 +597,8 @@ primaryExpression ctx =
         , keyword "prism" *> prismWord ctx
         , keyword "block" *> (Rectangle <$> num ctx <*> num ctx <*> num ctx)
         , keyword "poly" *> polyBody ctx
+        , keyword "repeat" *> (Union <$> indexed ctx "repeat" shapeArg)
+        , keyword "let" *> (letBinding ctx >>= shapeArg)
         , keyword "torus" *> (Torus <$> num ctx <*> num ctx)
         , keyword "wedge" *> ((\a b c -> Wedge (a, b, c)) <$> num ctx <*> num ctx <*> num ctx)
         ]
@@ -635,7 +638,7 @@ prismWord ctx = do
 -- plain closed polygon (holes have no word spelling).
 polyBody :: Ctx -> Parser Shape
 polyBody ctx = do
-  ns <- some (num ctx)
+  ns <- polyItems ctx
   let n = length ns
   if odd n || n < 6
     then fail ("poly needs at least three points as x y pairs (got " ++ show n ++ " numbers" ++ (if odd n then ", one is unpaired" else "") ++ ")")
@@ -643,6 +646,28 @@ polyBody ctx = do
   where
     pairUp (a : b : r) = (a, b) : pairUp r
     pairUp _ = []
+
+-- | Polygon coordinates up to the end of the group: numbers,
+-- @each NAME COUNT { ... }@ (the braced items once per index) and
+-- @let NAME VALUE@, which names a number for the items after it.
+polyItems :: Ctx -> Parser [Double]
+polyItems ctx =
+  choice
+    [ keyword "let" *> (letBinding ctx >>= polyItems)
+    , (++) <$> (keyword "each" *> (concat <$> indexed ctx "each" group)) <*> polyItems ctx
+    , (:) <$> num ctx <*> polyItems ctx
+      -- a name here can only be meant as a number: say why it is not one
+      -- (undefined, a shape, or a local used outside its group)
+    , lookAhead letterChar *> ((: []) <$> numName ctx)
+    , pure []
+    ]
+  where
+    group c = do
+      _ <- symbol "{" <?> "'{' to open the points of each"
+      o <- getOffset
+      ns <- polyItems c
+      when (null ns) (setOffset o *> fail "each needs at least one number between its braces")
+      ns <$ symbol "}"
 
 bezierBody :: Ctx -> Parser Shape
 bezierBody ctx = do

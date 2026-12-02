@@ -7,7 +7,7 @@ import Coscad.Backend (Backend (..), renderShape)
 import Coscad.Codegen (renderScad)
 import Coscad.Geometry (anchorWarnings, formatAnchorWarning)
 import Coscad.IO (readFileUtf8, writeFileUtf8)
-import Coscad.Mesh (meshBounds, meshVolume)
+import Coscad.Mesh (doubledSheetWarnings, meshBounds, meshVolume)
 import Coscad.Parser (parseProgramNamed)
 import Coscad.Report (Emit, Diag (..), Failure, abort, inputFailure, runCommand)
 import Coscad.Shape (Shape)
@@ -60,3 +60,4 @@ renderPartWith backend emit input out = runCommand $ do
       putStrLn ("Wrote " ++ scadF)
       printf "Wrote %s: %d triangles, volume %.3f mm^3, bounds [%.2f %.2f %.2f] .. [%.2f %.2f %.2f]\n"
         stlF (length tris) (meshVolume tris) x0 y0 z0 x1 y1 z1
+      mapM_ (emit . Warning) (doubledSheetWarnings tris)

@@ -5,7 +5,10 @@
     "revision": "11235e6b8ebea2dbed8aec4285685aafd3d95667",
     "tag": "v3.5.2",
     "layout": "third-party/manifold",
-    "note": "Sources vendored at this revision (include/manifold and src/) and compiled into the coscad library by cxx-sources; cabal needs no CMake, pkg-config or download. include/manifold/version.h is the CMake-generated header, checked in."
+    "note": "Sources vendored at this revision (include/manifold and src/) and compiled into the coscad library by cxx-sources; cabal needs no CMake, pkg-config or download. include/manifold/version.h is the CMake-generated header, checked in.",
+    "local_patches": [
+      "src/impl.cpp: coscad_keep_folded_faces in SetNormalsAndCoplanar (2026-12-02), see third-party/manifold/README.md"
+    ]
   },
   "clipper2": {
     "repository": "https://github.com/AngusJohnson/Clipper2.git",
