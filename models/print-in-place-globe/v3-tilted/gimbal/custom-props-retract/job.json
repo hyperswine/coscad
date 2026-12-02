@@ -2,7 +2,7 @@
   "name": "globe-v3-gimbal",
   "printer": "x2d",
   "job": "custom-props-retract",
-  "cooldown_min": 10,
+  "cooldown_min": 20,
   "package": "slice/globe-v3-gimbal-custom-props-retract.gcode.3mf",
   "bed": "textured_plate",
   "filaments": [
@@ -44,9 +44,9 @@
     "why": "print.json lists no analysis"
   },
   "coscad": "coscad 1.6.0.0",
-  "sliced_at": "2026-12-01T19:54:39+1100",
+  "sliced_at": "2026-12-02T12:21:25+1100",
   "result": {
-    "hours": 8.97,
+    "hours": 8.98,
     "grams": [
       107.6,
       42.6

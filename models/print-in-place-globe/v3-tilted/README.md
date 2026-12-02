@@ -108,7 +108,8 @@ lightning infill that area is the hollow of the globe: about 1,100 travels
 over 20 mm, up to 96 mm, went without a retraction. `print.json` now sets
 it to `Disabled`; the job `custom-props-retract` is the same slice with
 that one change: 9.0 h instead of 8.5 h, and no unretracted PLA travel
-over 5 mm outside the prime tower. Not printed.
+over 5 mm outside the prime tower. Sent to the X2D on 2026-12-02 with a
+20 minute cool-down (`gimbal/custom-props-retract/print-run.json`).
 
 **Bed-only trees** (`--set` values are in the job's `job.json`; print.json
 now describes the other job). The trees do reach in over the foot and
