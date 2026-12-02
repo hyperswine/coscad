@@ -111,6 +111,17 @@ that one change: 9.0 h instead of 8.5 h, and no unretracted PLA travel
 over 5 mm outside the prime tower. Sent to the X2D on 2026-12-02 with a
 20 minute cool-down (`gimbal/custom-props-retract/print-run.json`).
 
+**Prime tower knocked down (owner's report, 2026-12-02).** In the
+`custom-props` print the prime tower was knocked over and its brim was
+failing; the X2D detected a fault and paused, and the owner stopped the
+job. The tower was a little over 50 mm tall at the time, just above the
+z 39 mm change described below. Cause not established. What the G-code shows: the tower is about
+30 x 30 mm and 128 mm tall, with the slicer's automatic brim
+(`prime_tower_brim_width = -1`), on a 55 C bed (PLA's temperature; PETG
+asks for 70 C). PLA builds the walls and PETG a block inside for layers 1
+to 196 and 541 to 638; layers 197 to 540 are PLA alone, so PLA is laid
+over the PETG block at z 39 mm. `custom-props-retract` has the same tower.
+
 **Bed-only trees** (`--set` values are in the job's `job.json`; print.json
 now describes the other job). The trees do reach in over the foot and
 support the globe from its first layer (contact from 9 mm off the axis at
