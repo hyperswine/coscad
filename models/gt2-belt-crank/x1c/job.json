@@ -1,0 +1,50 @@
+{
+  "name": "gt2-belt-crank",
+  "printer": "x1c",
+  "job": "x1c",
+  "cooldown_min": 0,
+  "package": "slice/gt2-belt-crank-x1c.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#FFFFFF",
+      "idx": "",
+      "preset": "pla"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "25%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "e8757b7d28efe3fb8be4af33af0f4b3c368410953a3d49a8472b9890084578ac",
+    "belt-crank.coscad": "a604c2ce440d5724f4ec662ce515931bd9922c1584ddac9f7f863c51441de934"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-02T13:15:01+1100",
+  "result": {
+    "hours": 3.95,
+    "grams": [
+      131.3
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

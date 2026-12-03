@@ -1,0 +1,194 @@
+// GT2 belt crank: a hand-cranked loop of GT2 timing belt on a printed frame.
+// Every part is PLA: no bearings, metal shafts, bolts or springs.
+//
+// The belt (Bambu Lab RD015, 540-2M-06) is a closed loop: 540 mm long, 2 mm
+// pitch (270 teeth), 6 mm wide. It runs round a toothed drive pulley and a
+// smooth idler of the same pitch diameter, so the centre distance is
+// (belt_len - teeth * pitch) / 2.
+//
+// Frame: x from the drive axle (x = 0) to the idler axle (x = cd), y across,
+// z up from the table. `main` is the assembled view with a stand-in belt, for
+// pictures and fit probes; `plate` is what is printed (print.json renders it).
+
+// --- the belt ---
+belt_len = 540      // closed loop length
+pitch    = 2        // GT2
+belt_w   = 6
+pi       = 3.14159265
+
+// --- pulleys ---
+// 90 teeth: the pitch circle is 57.3 mm, which puts the axles 180 mm apart and
+// the base at 233 mm, inside one 256 mm bed. Printed with the axis upright, so
+// the tooth outline is drawn in the layer plane, where a 0.4 mm nozzle is finest.
+// The tooth count is fixed by how `g90` below is put together.
+teeth   = 90
+step    = 360 / teeth                 // 4 degrees
+r_pitch = teeth * pitch / (2 * pi)    // 28.648
+r_od    = r_pitch - 0.254             // 28.394: pitch line sits 0.254 above the pulley surface
+r_idl   = r_od - 0.76                 // 27.634: the smooth idler carries the tooth tips
+cd      = (belt_len - teeth * pitch) / 2   // 180: nominal axle spacing
+fl_t    = 1.5                         // bottom flange
+web     = belt_w + 1                  // 7: belt track height
+fl_h    = 1.6                         // top flange cone, 45 degrees so it prints unsupported
+r_fl    = r_od + fl_h
+hp      = fl_t + web + fl_h + 1       // 11.1: pulley height
+boss_h  = 8                           // hex boss on the drive pulley, for the crank
+hex_r   = 13.856                      // 24 mm across flats
+hd      = hp + boss_h                 // 19.1: drive pulley height
+
+// --- fits (see README: which are proven and which are not) ---
+r_post  = 5         // axle posts, 10 mm
+r_bore  = 5.15      // pulley bores: 0.15 radial, as the turbine-core wheels on their shaft
+play    = 0.3       // axial play of a pulley under its cap
+slide   = 0.3       // horizontal gap between carriage dovetail and rail
+hexgap  = 0.23      // crank socket over the hex boss (0.2 per flat)
+
+// --- heights ---
+floor_t = 4
+seat    = 21        // z of the thrust rims the pulleys sit on
+zmid    = seat + fl_t + web / 2       // 26: middle of the belt
+ax      = 13        // z of the tension screw axis
+
+// --- tensioner ---
+travel  = 5         // the idler moves cd - travel .. cd + travel
+car_a   = 10        // carriage reaches this far behind its post
+car_b   = 31        // and this far in front
+nut_x   = 17        // near face of the nut pocket, from the post
+nut_t   = 8
+nut_s   = 14        // square nut
+wall_t  = 5
+wall_x  = cd + travel + car_b + 1     // 217: inner face of the end wall
+x_end   = wall_x + wall_t             // 222
+x_start = 0 - 11
+shank   = 29        // screw length from under the knob: 1 mm short of the end of its tunnel at full tension
+
+// ---------------------------------------------------------------- pulleys
+// One groove at angle 0: a 1.2 mm round bottom 0.8 deep, opening to 1.4 at the surface.
+g1  = (zcyl 0.6 web |> move (r_od - 0.2) 0 0) |> hull (box 0.6 1.4 web |> move (r_od + 0.3) 0 0)
+g2  = g1  |> add (g1  |> rotz step)
+g4  = g2  |> add (g2  |> rotz (2 * step))
+g8  = g4  |> add (g4  |> rotz (4 * step))
+g16 = g8  |> add (g8  |> rotz (8 * step))
+g32 = g16 |> add (g16 |> rotz (16 * step))
+g64 = g32 |> add (g32 |> rotz (32 * step))
+g90 = g64 |> add (g16 |> rotz (64 * step)) |> add (g8 |> rotz (80 * step)) |> add (g2 |> rotz (88 * step))
+
+flanges = pillar r_fl fl_t
+  |> add (frustum r_od r_fl fl_h |> z (fl_t + web))
+  |> add (pillar r_fl 1 |> z (fl_t + web + fl_h))
+bore = (pillar r_bore 40 |> z -1) |> add (frustum (r_bore + 0.5) r_bore 0.5 |> z -0.01)
+
+idler = flanges |> add (pillar r_idl hp) |> cut bore
+
+drive = flanges
+  |> add (pillar r_od hp)
+  |> cut (g90 |> z (fl_t + web / 2))
+  |> add (prism 6 hex_r boss_h |> z hp)
+  |> cut bore
+
+// ---------------------------------------------------------------- posts, caps
+// A post: thrust rim, plain 10 mm journal, then a threaded stub for the cap.
+// Thread: pitch 3, root r3.05, crest r4.0 (the proven turbine-core thread).
+stub = 10
+post_d = pillar 9 1
+  |> add (pillar r_post (1 + hd + play))
+  |> add (thread_male 3.05 4 3 stub 2.2 0.2 24 |> z (1 + hd + play + stub))
+post_i = pillar 9 1
+  |> add (pillar r_post (1 + hp + play))
+  |> add (thread_male 3.05 4 3 stub 2.2 0.2 24 |> z (1 + hp + play + stub))
+
+// Cap: hex, 16.5 across flats, blind thread. It stops when the stub touches its
+// roof, 0.4 mm clear of the journal shoulder, so it never clamps the pulley.
+cap_h = 11.3
+cap = (prism 6 9.5 cap_h |> z (0 - cap_h)) |> cut (thread_female 3.05 4 3 9.3 2.2 0.2 24 0.35 0.18)
+cap_on = cap |> rotx 180 |> rotz 285 |> z 0.4     // as fitted: mouth down, z = 0 at the journal shoulder, turned to where the threads mesh
+
+// ---------------------------------------------------------------- base
+rail_len = wall_x - (cd - 28)
+rail = (block rail_len 5.95 0.01 |> move (cd - 28) 18.05 floor_t)
+  |> hull (block rail_len 12.45 0.01 |> move (cd - 28) 11.55 10.49)
+notch = (xcyl 4.6 (wall_t + 2) |> move (wall_x + wall_t / 2) 0 ax)
+  |> hull (xcyl 4.6 (wall_t + 2) |> move (wall_x + wall_t / 2) 0 40)
+base = (block (x_end - x_start) 48 floor_t |> move x_start -24 0)
+  |> add (block 16 90 floor_t |> move x_start -45 0)
+  |> add (block 16 90 floor_t |> move (x_end - 16) -45 0)
+  |> add (pillar 11 (seat - 1))
+  |> add (post_d |> z (seat - 1))
+  |> add rail
+  |> add (rail |> mirror 0 1 0)
+  |> add (block wall_t 48 (20 - floor_t) |> move wall_x -24 floor_t)
+  |> cut notch
+
+// ---------------------------------------------------------------- carriage
+// Local frame: idler axle at x = 0. A 45 degree dovetail foot in the rails,
+// a body with the idler post on top, and a pocket that holds the square nut.
+car_l  = car_a + car_b
+car_cx = (car_b - car_a) / 2
+z_foot = floor_t + 0.25
+foot = (box car_l 33 0.01 |> move car_cx 0 z_foot)
+  |> hull (box car_l 34 0.01 |> move car_cx 0 (z_foot + 0.5))
+  |> hull (box car_l 22 0.01 |> move car_cx 0 (z_foot + 6.5))
+carriage = foot
+  |> add (block car_l 22 (seat - 1 - z_foot - 6) |> move (0 - car_a) -11 (z_foot + 6))
+  |> add (post_i |> z (seat - 1))
+  |> cut (block (nut_t + 0.5) (nut_s + 0.6) 30 |> move nut_x (0 - nut_s / 2 - 0.3) (ax - nut_s / 2 - 0.3))
+  |> cut (xcyl 4.6 (car_b - 7 + 1) |> move ((car_b + 1 + 7) / 2) 0 ax)
+
+// ---------------------------------------------------------------- nut, screw
+// Nut: thread axis along its 8 mm thickness; printed flat.
+nut = (box nut_s nut_s nut_t |> z (0 - nut_t / 2)) |> cut (thread_female 3.05 4 3 nut_t 2.2 0.2 24 0.35 0.18)
+// Screw: hex knob (z 0..8) then the thread; printed knob down.
+knob_h = 8
+screw = prism 6 11.5 knob_h
+  |> add (pillar 4.2 0.6 |> z knob_h)
+  |> add (thread_male 3.05 4 3 shank 2.2 0.2 24 |> z (knob_h + shank))
+
+// ---------------------------------------------------------------- crank
+// Hub with a hex socket, a tapered arm, an upright handle. Printed as it is used.
+crank_r = 65
+crank = (pillar 21 boss_h |> hull (pillar 9 boss_h |> x crank_r))
+  |> add (pillar 7 44 |> x crank_r)
+  |> add (frustum 7 5.5 1.5 |> move crank_r 0 44)
+  |> cut (prism 6 (hex_r + hexgap) 20 |> z -1)
+
+// ---------------------------------------------------------------- assembled
+// `at` is the idler position: cd is nominal, cd +- travel are the ends of the adjustment.
+at_x = cd
+belt = ((pillar (r_pitch + 0.45) belt_w |> hull (pillar (r_pitch + 0.45) belt_w |> x at_x))
+  |> cut ((pillar (r_od - 0.76) 20 |> z -5) |> hull (pillar (r_od - 0.76) 20 |> move at_x 0 -5)))
+  |> z (seat + fl_t + 0.5)
+nut_on   = nut |> roty 90 |> move (at_x + nut_x + 0.25 + nut_t) 0 ax
+screw_on = screw |> rotz 195 |> roty -90 |> move (x_end + knob_h) 0 ax
+asm = base
+  |> add (carriage |> x at_x)
+  |> add (drive |> z seat)
+  |> add (idler |> move at_x 0 seat)
+  |> add (crank |> rotz 240 |> z (seat + hp))
+  |> add (cap_on |> z (seat + hd + play))
+  |> add (cap_on |> move at_x 0 (seat + hp + play))
+  |> add nut_on
+  |> add screw_on
+  |> add belt
+// One line, because print.sol swaps exactly this line for the part it renders.
+main = asm
+
+// ---------------------------------------------------------------- print plate
+// Everything in its print orientation, about 245 x 217 mm. The driver centres
+// the footprint; the front-left corner (excluded on the X1C and P1S) stays empty.
+// Mouse ears: one 0.2 mm disc under each corner of the base's feet (modelled,
+// because the Bambu CLI slices no native ear paths). Peel them off afterwards.
+ear  = pillar 6 0.2
+ears = (ear |> move x_start -45 0)
+  |> add (ear |> move x_start 45 0)
+  |> add (ear |> move x_end -45 0)
+  |> add (ear |> move x_end 45 0)
+plate = base
+  |> add ears
+  |> add (drive |> move 22 -85 0)
+  |> add (idler |> move 92 -85 0)
+  |> add (carriage |> move 140 -85 (0 - z_foot))
+  |> add (crank |> move 32 -145 0)
+  |> add (screw |> move 200 -72 0)
+  |> add ((nut |> z nut_t) |> move 200 -104 0)
+  |> add ((cap |> z cap_h) |> move 128 -140 0)
+  |> add ((cap |> z cap_h) |> move 156 -140 0)
