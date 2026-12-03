@@ -105,6 +105,21 @@ status p code =
 summary report = J.JObj (List.map (fn k -> (k, get k report))
   ["gcode_state", "mc_percent", "layer_num", "total_layer_num", "mc_remaining_time", "subtask_name", "print_error", "fail_reason", "stg_cur", "hms"]).
 
+# ---------------------------------------------------------------- camera (ffmpeg)
+# One frame from the RTSPS stream on port 322 into `out`. The stream URL (with the code) and its
+# TLS options reach ffmpeg as an ffconcat script on stdin, so the code is on no command line, and
+# ffmpeg runs with -loglevel quiet so it cannot echo the URL. Verification stays on: the camera
+# port sends only its leaf certificate, so lib/bbl-camera-ca.pem holds the BBL roots plus the
+# device intermediate (BBL Device CA N6-V2, taken from port 8883); the leaf names the serial.
+photo p code out =
+  script = Str.join nl ["ffconcat version 1.0", "file 'rtsps://bblp:{code}@{host p}:322/streaming/live/1'",
+    "option rtsp_transport tcp", "option tls_verify 1", "option verifyhost {p.serial}",
+    "option ca_file '{repoRoot Unit}/models/lib/bbl-camera-ca.pem'", "option timeout 10000000", ""];
+  argv = ["ffmpeg", "-hide_banner", "-loglevel", "quiet", "-nostats", "-y", "-protocol_whitelist", "pipe,file,rtsp,rtsps,tcp,tls,rtp,udp",
+    "-f", "concat", "-safe", "0", "-i", "pipe:0", "-map", "0:v:0", "-frames:v", "1", "-q:v", "2", out];
+  ProcessResult c stdout err = unwrap (Proc.query (P.withStdin script (P.spec argv)));
+  if c == 0 then "" else "ffmpeg exited {c}".
+
 # ---------------------------------------------------------------- FTPS (curl)
 curlArgs p = ["curl", "-sS", "-K", "-", "--ssl-reqd", "--cacert", caFile Unit, "--connect-to", "{p.serial}:990:{host p}:990", "--max-time", "600"].
 curlUser code = "user = \"bblp:{code}\"" + nl.

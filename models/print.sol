@@ -7,6 +7,9 @@
 #   sol models/print.sol send  long-tweezers --printer x2d --confirm-bed-clear --note "owner confirmed ..."
 #   sol models/print.sol spools --printer x2d      (state and loaded spools, read-only)
 #   sol models/print.sol setspool --printer p1s --material PETG --idx GFG00 --colour "#00AE42" --temp-min 240 --temp-max 270
+#   sol models/print.sol report --printer x2d --out FILE.json   (full status report, read-only)
+#   sol models/print.sol photo  --printer x2d --out FILE.jpg    (one camera frame)
+#   sol models/print.sol stop   --printer x2d --confirm-stop    (cancel the running job)
 #
 # The model is a folder holding print.json: a path, or a name under models/.
 #
@@ -313,6 +316,37 @@ setspool argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
   u2 = print "reply: {Str.join " " (List.map (fn m -> J.render (Bambu.get "print" m)) replies)}";
   spools argv.
 
+# ---------------------------------------------------------------- report, photo, stop
+# Full status report as JSON (the pushall reply), for a record of a print's state:
+#   sol models/print.sol report --printer x2d --out FILE.json
+report argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
+  out = Bambu.argAfter "--out" argv;
+  code = if out == "" then error "report needs --printer and --out FILE.json" else Bambu.accessCode p;
+  r = Bambu.status p code;
+  u = Bambu.putNow out (J.pretty r + Bambu.nl);
+  print "state: {J.render (Bambu.summary r)}; full report in {out}".
+# One camera frame from the printer's RTSPS stream (X1C, X2D; port 322), with ffmpeg:
+#   sol models/print.sol photo --printer x2d --out FILE.jpg
+# The access code reaches the shell on stdin, never this command line or the output. ffmpeg
+# itself takes the stream URL as an argument, so the code is visible to local processes while
+# it runs; nothing is logged.
+photo argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
+  out = Bambu.argAfter "--out" argv;
+  code = if out == "" then error "photo needs --printer and --out FILE.jpg" else Bambu.accessCode p;
+  msg = Bambu.photo p code out;
+  if Bambu.exists out then print "photo: {out}" else error "no frame from {p.name}: {msg}".
+# Stop (cancel) the printer's current job; it cannot be resumed:
+#   sol models/print.sol stop --printer x2d --confirm-stop
+stop argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
+  code = if List.has "--confirm-stop" argv then Bambu.accessCode p else error "stop cancels the running job and cannot be undone: pass --confirm-stop";
+  before = Bambu.status p code;
+  u = print "before: {J.render (Bambu.summary before)}";
+  cmd = J.JObj [("print", J.JObj [("sequence_id", J.JStr "0"), ("command", J.JStr "stop"), ("param", J.JStr "")])];
+  replies = List.filter (fn m -> Bambu.text "command" (Bambu.get "print" m) == "stop") (Bambu.exchange p code (J.render cmd) 6 10);
+  u2 = print "reply: {Str.join " " (List.map (fn m -> J.render (Bambu.get "print" m)) replies)}";
+  after = Bambu.status p code;
+  print "after: {J.render (Bambu.summary after)}".
+
 > argv = args Unit;
   root = Bambu.repoRoot Unit;
   toSlice = Bambu.argAfter "slice" argv;
@@ -321,4 +355,7 @@ setspool argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
   else if toSend != "" then sendJob root (modelDir root toSend) argv
   else if List.has "setspool" argv then setspool argv
   else if List.has "spools" argv then spools argv
+  else if List.has "report" argv then report argv
+  else if List.has "photo" argv then photo argv
+  else if List.has "stop" argv then stop argv
   else error usage.
