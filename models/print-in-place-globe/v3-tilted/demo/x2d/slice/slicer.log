@@ -1,0 +1,9 @@
+[2026-12-03 00:00:12.481340] [0x00000001fbad1300] [trace]   Initializing StaticPrintConfigs
+[2026-12-03 00:00:12.557714] [0x00000001fbad1300] [warning] cli mode, Current BambuStudio Version 02.08.02.61
+[2026-12-03 00:00:12.571644] [0x00000001fbad1300] [warning] 2189: not support to slice plate 1, reset to 0
+[2026-12-03 00:00:12.580038] [0x00000001fbad1300] [warning] load_nozzle_infos_with_compatibility: building nozzle list from filament map and volume types
+[2026-12-03 00:00:13.510374] [0x00000001fbad1300] [warning] tree support default to organic support
+[2026-12-03 00:00:13.837971] [0x00000001fbad1300] [warning] plate 1: found NON_CRITICAL slicing warnings: It seems object assemble_1 has floating regions. Please re-orient the object or enable support generation.
+
+[2026-12-03 00:00:14.908220] [0x00000001fbad1300] [error]   Invalid T command (T65279).
+[2026-12-03 00:00:14.908236] [0x00000001fbad1300] [error]   Invalid T command (T65535).

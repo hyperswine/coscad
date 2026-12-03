@@ -27,7 +27,7 @@
     },
     {
       "name": "props",
-      "main": "props",
+      "main": "props_bed",
       "filament": "petg"
     }
   ],

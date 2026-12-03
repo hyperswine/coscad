@@ -167,5 +167,16 @@ cup = cup_blank ⊖ rotor ⊖ cup_core ⊖ saddle_big ⊖ ring_slab ⊖ cross_sl
 // once the globe has dropped onto its lower collar.
 crown_pad = ((χ -38 (ψ -5 (ζ 105 (▬ 76 10 26)))) ∩ ring_inside) ⊖ rotor ⊖ (ζ 100 (◎ 7 32))
 props = cup ⊕ crown_pad
+// Supports from the bed only (2026-12-02): the cup alone. The crown pads stood on the globe and
+// brought PETG back into the prime tower at layer 541, where the tower was knocked down twice.
+// Without them PETG ends with the cup (z 41), so the nozzle switches, and the tower, stop there.
+// The crown then prints unsupported, anchored on the axle's top collar.
+props_bed = cup
+// Prototype of the bed-only supports (2026-12-02, `demo/`): a 24 mm slice through the
+// globe, ring and supports at y = -12 .. 12, full height. It keeps every feature that
+// matters (the PETG cup on the bed under the globe, nozzle switches that stop at z 39,
+// the unsupported crown on the top collar 3 to 4 mm above the globe) at a fraction of
+// the plastic and time.
+demo_slab = χ -70 (ψ -12 (ζ -1 (▬ 140 24 140)))
 // Plate: the captive globe and ring, with the base beside them.
 main = stand ⊕ rotor ⊕ (ψ -112 base)

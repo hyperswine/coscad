@@ -109,18 +109,60 @@ over 20 mm, up to 96 mm, went without a retraction. `print.json` now sets
 it to `Disabled`; the job `custom-props-retract` is the same slice with
 that one change: 9.0 h instead of 8.5 h, and no unretracted PLA travel
 over 5 mm outside the prime tower. Sent to the X2D on 2026-12-02 with a
-20 minute cool-down (`gimbal/custom-props-retract/print-run.json`).
+20 minute cool-down (`gimbal/custom-props-retract/print-run.json`); it failed at
+layer 554 with the prime tower knocked down, as below, so whether the strings
+are gone is still unknown.
 
-**Prime tower knocked down (owner's report, 2026-12-02).** In the
-`custom-props` print the prime tower was knocked over and its brim was
-failing; the X2D detected a fault and paused, and the owner stopped the
-job. The tower was a little over 50 mm tall at the time, just above the
-z 39 mm change described below. Cause not established. What the G-code shows: the tower is about
-30 x 30 mm and 128 mm tall, with the slicer's automatic brim
-(`prime_tower_brim_width = -1`), on a 55 C bed (PLA's temperature; PETG
-asks for 70 C). PLA builds the walls and PETG a block inside for layers 1
-to 196 and 541 to 638; layers 197 to 540 are PLA alone, so PLA is laid
-over the PETG block at z 39 mm. `custom-props-retract` has the same tower.
+**Prime tower knocked down, twice (owner's reports, 2026-12-02).** The
+`custom-props` print (sent 2026-12-01) and the `custom-props-retract` print
+(sent 2026-12-02) both failed the same way at the same point: the prime tower
+was knocked over, the X2D's camera flagged "potential print shift or
+collapse" (0500-8099) and paused, and the owner stopped the job. The second
+time the screen read layer 554 of 669 (82%, z 110.8 mm); the owner says the
+first stopped at the same point. (The first report gave the tower as "around
+5 cm+" tall; layer 554 is about 111 mm, so that was an estimate.) The tower's
+brim was failing the first time.
+
+Same G-code tower both times, so the failure is repeatable, not chance. The
+likely cause, from the G-code: PLA builds the tower walls and PETG a block
+inside them for layers 1 to 196; layers 197 to 540 are PLA alone; at layer
+541 (z 108.2 mm) PETG comes back into the tower, laid straight onto PLA it
+does not bond to, and the tower went 13 layers later. A tower about 30 x 30
+mm and 128 mm tall on the slicer's automatic brim, on a 55 C bed (PLA's
+temperature; PETG asks for 70 C), adds to it. Not yet tested: a tower that
+stays two-material all the way up, a wider brim, a lower top, or purging into
+an object instead.
+
+**Supports from the bed only (`gimbal/bed-cup`, 2026-12-02).** After the two
+tower failures `print.json` prints `props_bed`, the cup alone: every PETG
+support starts on the bed and none rests on the globe. The crown pads are gone,
+so PETG ends with the cup at layer 196 (z 39.2 mm) and so do the nozzle
+switches (195, against 294) and the prime tower, which is now 39 mm tall
+instead of 128. Nothing lays PETG on PLA in the tower. 7.5 h.
+
+The cost: the ring's crown, where it is flatter than 45 degrees above the
+globe, prints unsupported. The slicer prints it as overhang walls and bridges
+from layer 580 up, anchored at the middle on the axle's top collar; its
+underside is 3 to 4 mm above the globe, so some droop is room enough, but how
+much it droops is not known until it prints. Not printed yet.
+
+**Prototype of the bed-only supports (`demo/`, 2026-12-02).** A 24 mm slice
+through the globe, ring and supports (`demo_slab`, y = -12 to 12), at full height:
+the PETG cup on the bed under a slab of the globe, the 195 nozzle switches and
+the 39 mm prime tower, then the crown printed unsupported on the axle's top
+collar (bridges and overhang walls from layer 580). 134 mm tall, 5.7 h, 71 g
+PLA and 19 g PETG; most of the time is the nozzle switches, which the thin
+slice does not reduce. It stands on a 24 x 40 mm piece of the foot and the
+cup, with the 5 mm brim. Sent to the X2D 2026-12-03 (`demo/x2d/print-run.json`).
+It paused at layer 112 of 669 (z 22.4 mm, 27%) on the camera's "possible print shift or
+collapse" detection (error 0500-8099, the same code the prime tower failures raised), and
+was cancelled at the owner's request on 2026-12-03 (`print.sol stop`). That is below the
+end of the cup and the nozzle switches, so it says nothing about the crown. At those layers
+the G-code is printing the PETG cup and, in PLA, "floating vertical shell" and top surfaces:
+PLA laid where the slice has nothing of its own underneath, which here is the PETG cup it
+does not bond to. Cause not confirmed: no camera frame could be taken (the RTSPS stream
+refused the connection from here and from the mini). Status reports from before and after
+the stop are in `demo/x2d/incident-20261203/`.
 
 **Bed-only trees** (`--set` values are in the job's `job.json`; print.json
 now describes the other job). The trees do reach in over the foot and
