@@ -1,0 +1,31 @@
+{
+  "name": "pla-x2d-coupon",
+  "model": "../pla-fea-coupon/coupon.coscad",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "",
+      "idx": "GFA00",
+      "preset": "pla-basic",
+      "note": "Bambu PLA Basic, any colour (--colour picks the spool)"
+    }
+  ],
+  "parts": [
+    {
+      "name": "main",
+      "filament": "pla"
+    }
+  ],
+  "process": {
+    "top_shell_layers": "20",
+    "support_type": "normal(auto)",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "printers": {
+    "x2d": {
+      "bed": "textured_plate"
+    }
+  }
+}
