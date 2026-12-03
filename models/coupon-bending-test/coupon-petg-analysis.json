@@ -1,0 +1,72 @@
+{
+  "schema": "coscad.assembly-sampled/1",
+  "cell_mm": 2,
+  "bodies": [
+    {
+      "instance": "coupon",
+      "young_mpa": 2100,
+      "poisson": 0.38
+    }
+  ],
+  "supports": [
+    {
+      "instance": "coupon",
+      "axis": "z",
+      "side": -1,
+      "plane_mm": 0,
+      "bounds_mm": [[0, -6, 0], [20, 6, 0]]
+    },
+    {
+      "instance": "coupon",
+      "axis": "z",
+      "side": 1,
+      "plane_mm": 4,
+      "bounds_mm": [[0, -6, 4], [20, 6, 4]]
+    }
+  ],
+  "loads": [
+    {
+      "region": {
+        "instance": "coupon",
+        "axis": "z",
+        "side": 1,
+        "plane_mm": 4,
+        "bounds_mm": [[94, 4, 4], [96, 8, 4]]
+      },
+      "force_n": [0, 0, -1.471]
+    },
+    {
+      "region": {
+        "instance": "coupon",
+        "axis": "z",
+        "side": 1,
+        "plane_mm": 4,
+        "bounds_mm": [[94, -8, 4], [96, -4, 4]]
+      },
+      "force_n": [0, 0, -1.471]
+    }
+  ],
+  "probes": [
+    {
+      "name": "hole_center_pos_y",
+      "region": {
+        "instance": "coupon",
+        "axis": "z",
+        "side": 1,
+        "plane_mm": 4,
+        "bounds_mm": [[94, 4, 4], [96, 8, 4]]
+      }
+    },
+    {
+      "name": "hole_center_neg_y",
+      "region": {
+        "instance": "coupon",
+        "axis": "z",
+        "side": 1,
+        "plane_mm": 4,
+        "bounds_mm": [[94, -8, 4], [96, -4, 4]]
+      }
+    }
+  ],
+  "bonds": []
+}

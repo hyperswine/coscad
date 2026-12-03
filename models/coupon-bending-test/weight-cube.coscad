@@ -1,0 +1,39 @@
+// Fillable 50 mm hollow hanging weight cube (body: 50 x 50 x 47 mm; lid adds 3 mm to 50 mm).
+// Print upright on bottom (▽bot), zero supports.
+// Central tube isolates the cord from steel washer/nut ballast (~75 cm^3 cavity -> >300 g capacity).
+// 8 mm clear bore through the center, 20 mm dia x 7 mm deep underside recess for washer + stopper knot.
+// Sequential 2-layer bridge roof at Z = 7.0..7.5 keeps the recess flat and 100% support-free.
+
+// Outer shell: 50 x 50 x 47 mm (Z = 0..47)
+outer = box 50 50 47 |> move 0 0 23.5
+
+// Inner ballast cavity: 44 x 44 mm (3 mm walls), Z = 3..49 (open at top)
+cavity = box 44 44 46 |> move 0 0 26.0
+
+// Central cord tube + lower boss around the underside recess
+// Lower boss: OD 25 mm (r = 12.5), Z = 0..10.5 (2.5 mm wall around 20 mm recess, 3 mm roof)
+lowerBoss = zcyl 12.5 10.5 |> move 0 0 5.25
+// Upper tube: OD 14 mm (r = 7.0), Z = 10.0..47.0 (3 mm wall around 8 mm bore)
+centralTube = zcyl 7.0 37.0 |> move 0 0 28.5
+
+shellWithTube = (outer ⊖ cavity) ⊕ lowerBoss ⊕ centralTube
+
+// Underside washer + stopper knot recess: 20 mm dia (r = 10), Z = -0.2..7.0
+recess = zcyl 10.0 7.2 |> move 0 0 3.4
+
+// Support-free sequential bridge steps above the recess roof (0.25 mm each):
+// Layer 1 (Z = 7.0..7.25): 20 mm x 10 mm slot across the recess (straight bridges on Y = +-5)
+bridge1 = box 20.0 10.0 0.25 |> move 0 0 7.125
+// Layer 2 (Z = 7.25..7.5): 10 mm x 10 mm square (straight bridges on X = +-5)
+bridge2 = box 10.0 10.0 0.25 |> move 0 0 7.375
+
+// 8 mm clear central bore (r = 4.0) from Z = 7.0..48.0
+bore = zcyl 4.0 42.0 |> move 0 0 27.5
+
+// 1 mm x 45 deg chamfer at bottom bore entrance (r = 5.0 at Z = 7.5 -> r = 4.0 at Z = 8.5)
+chamferBot = frustum 5.2 4.0 1.2 |> move 0 0 7.3
+
+// 1 mm x 45 deg lead-in chamfer at top of tube (r = 4.0 at Z = 46.0 -> r = 5.0 at Z = 47.0)
+chamferTop = frustum 4.0 5.2 1.2 |> move 0 0 46.0
+
+main = shellWithTube ⊖ recess ⊖ bridge1 ⊖ bridge2 ⊖ bore ⊖ chamferBot ⊖ chamferTop

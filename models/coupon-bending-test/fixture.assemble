@@ -1,0 +1,23 @@
+// Rail-mounted 300 g coupon bending test fixture.
+// Mounts the holder onto the fixed-jaw 2020 accessory rail of general-purpose-clamp/rail-body.coscad.
+// Clamp is marked x0 (existing printed clamp, included here for interference/clearance verification).
+
+clamp       ← ../general-purpose-clamp/rail-body.coscad ×0 ▽bot material=petg
+holder_base ← holder-base.coscad ×1 ▽fwd material=petg brim=5
+holder_cap  ← holder-cap.coscad  ×1 ▽bot material=petg
+coupon      ← coupon.coscad      ×1 ▽bot material=petg
+weight_cube ← weight-cube.coscad ×1 ▽bot material=petg
+weight_lid  ← weight-lid.coscad  ×1 ▽top material=petg
+
+// Rotate clamp so fixed-jaw rail (+Y) points +Z, rail top face sits at Z = 0,
+// rail width centers on Y = 0, and clamp open end (X = +30) aligns with holder front (X = 35.0).
+fixed clamp       5.0 10 -70 90 0 0
+fixed holder_base 0 0 0 0 0 0
+fixed coupon      15.0 0 7.0 0 0 0
+fixed holder_cap  15.0 0 11.0 0 0 0
+
+// Hanging weight suspended directly below the coupon's 6 mm hole center (X = 110.0, Y = 0).
+fixed weight_cube 110.0 0 -100 0 0 0
+fixed weight_lid  110.0 0 -53 0 0 0
+
+plate 256 256 6 256

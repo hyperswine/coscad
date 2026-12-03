@@ -1,0 +1,15 @@
+// First prototype bed: coupon, rail holder (base + cap), and cord-fit test scrap.
+// Print these first to check rail-holder grip, cap clamping, and 6 mm / 8 mm cord fit
+// with a temporary 300 g load before printing the 50 mm weight cube.
+
+holder_base    ← holder-base.coscad    ×1 ▽fwd material=petg brim=5
+holder_cap     ← holder-cap.coscad     ×1 ▽bot material=petg
+coupon         ← coupon.coscad         ×1 ▽bot material=petg
+cord_fit_scrap ← cord-fit-scrap.coscad ×1 ▽bot material=petg
+
+fixed holder_base    0 0 0 0 0 0
+fixed coupon         15.0 0 7.0 0 0 0
+fixed holder_cap     15.0 0 11.0 0 0 0
+fixed cord_fit_scrap 0 40 0 0 0 0
+
+plate 256 256 6 256

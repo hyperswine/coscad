@@ -1,0 +1,48 @@
+{
+  "name": "coupon-prototype",
+  "model": "prototype-plate.coscad",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "",
+      "idx": "GFG00",
+      "preset": "petg",
+      "note": "Bambu PETG Basic; give the spool colour with --colour"
+    }
+  ],
+  "parts": [
+    {
+      "name": "coupon",
+      "main": "coupon",
+      "filament": "petg"
+    },
+    {
+      "name": "holder_base",
+      "main": "holder_base",
+      "filament": "petg"
+    },
+    {
+      "name": "holder_cap",
+      "main": "holder_cap",
+      "filament": "petg"
+    },
+    {
+      "name": "cord_fit",
+      "main": "cord_fit",
+      "filament": "petg"
+    }
+  ],
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "infill_direction": "0",
+    "solid_infill_direction": "0",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  }
+}

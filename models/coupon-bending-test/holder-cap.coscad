@@ -1,0 +1,13 @@
+// Removable clamping cap for the rail-mounted coupon holder.
+// Flat bottom presses squarely on the 4 mm coupon (Z = 11.0 in holder coords)
+// with 0.8 mm clearance above the 3.2 mm holder cheeks (Z = 10.2).
+// Front edge aligns flush with the holder bed front edge (20 mm length).
+// Print flat on bottom (▽bot), zero supports.
+
+capBlank = box 20.0 30.0 5.0 |> move 10.0 0 2.5
+
+// Two M3 clearance holes (dia 3.4 mm) matching holder-base at X = 10.0 (mid-bed), Y = +-10.8.
+m3HoleL = zcyl 1.7 8.0 |> move 10.0 10.8 2.5
+m3HoleR = zcyl 1.7 8.0 |> move 10.0 -10.8 2.5
+
+main = capBlank ⊖ m3HoleL ⊖ m3HoleR

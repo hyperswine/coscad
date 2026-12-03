@@ -1,0 +1,4 @@
+// Single-body assembly for CoScad sampled Hex20 FEA of the redesigned coupon
+// (20 mm clamped root, 75 mm free span to hole center, 18 mm round tab with 6 mm chamfered hole).
+coupon ← coupon.coscad ×1 ▽bot material=petg
+fixed coupon 0 0 0 0 0 0

@@ -1,0 +1,31 @@
+{
+  "plates": [
+    {
+      "plate_name": "coupon-holder-base-side-p1s",
+      "need_arrange": false,
+      "plate_params": {},
+      "objects": [
+        {
+          "path": "/Users/jasonqin/Documents/GitHub/coscad-main/models/coupon-bending-test/holder-base-side/p1s/holder_base.stl",
+          "count": 1,
+          "subtype": "normal_part",
+          "filaments": [
+            1
+          ],
+          "assemble_index": [
+            1
+          ],
+          "pos_x": [
+            110.5
+          ],
+          "pos_y": [
+            132.35
+          ],
+          "pos_z": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "printer": "p1s",
+  "serial": "01P00A442400974",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad-main/models/coupon-bending-test/holder-base-side/p1s-trees/slice/coupon-holder-base-side-p1s-trees.gcode.3mf",
+  "package_sha256": "3d375c2ef2cc14a9f31bac71db8b938ab80dcc50c81551adcc9a329fdc814074",
+  "package_md5": "56576735b749f767b626f544cfe9ed09",
+  "remote_name": "coupon-holder-base-side-p1s-trees-20261203-020405.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "Owner confirmed P1S bed clear in chat 2026-12-03; holder base on its side with tree supports at 50 degrees",
+  "before": {
+    "gcode_state": "FINISH",
+    "mc_percent": 100,
+    "layer_num": 150,
+    "total_layer_num": 150,
+    "mc_remaining_time": 0,
+    "subtask_name": "coupon-holder-base-side-p1s-20261203-001141",
+    "print_error": 0,
+    "fail_reason": null,
+    "stg_cur": 255,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": false,
+    "ams_mapping": [
+      254
+    ],
+    "spools": [
+      {
+        "filament": "petg",
+        "feed": "external spool (254): PETG 00AE42FF GFG00",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "attention",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-03T02:05:58+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 150,
+        "mc_remaining_time": 42,
+        "subtask_name": "coupon-holder-base-side-p1s-trees-20261203-020405",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-03T02:06:31+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 150,
+        "mc_remaining_time": 42,
+        "subtask_name": "coupon-holder-base-side-p1s-trees-20261203-020405",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-03T02:07:04+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 150,
+        "mc_remaining_time": 41,
+        "subtask_name": "coupon-holder-base-side-p1s-trees-20261203-020405",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-03T02:07:38+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 11,
+        "layer_num": 0,
+        "total_layer_num": 150,
+        "mc_remaining_time": 37,
+        "subtask_name": "coupon-holder-base-side-p1s-trees-20261203-020405",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": [
+          {
+            "attr": 50344192,
+            "code": 65537,
+            "action": 0,
+            "timestamp": 1792412122
+          }
+        ]
+      }
+    }
+  ],
+  "created_at": "2026-12-03T02:04:27+1100",
+  "remote_content_sha256": "3d375c2ef2cc14a9f31bac71db8b938ab80dcc50c81551adcc9a329fdc814074",
+  "command": {
+    "sequence_id": "1796223894",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/coupon-holder-base-side-p1s-trees-20261203-020405.gcode.3mf",
+    "subtask_name": "coupon-holder-base-side-p1s-trees-20261203-020405",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": [
+      254
+    ]
+  },
+  "reply": {
+    "sequence_id": "1796223894",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/coupon-holder-base-side-p1s-trees-20261203-020405.gcode.3mf",
+    "subtask_name": "coupon-holder-base-side-p1s-trees-20261203-020405",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": [
+      254
+    ],
+    "reason": "success",
+    "result": "success"
+  }
+}

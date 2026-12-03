@@ -1,0 +1,24 @@
+// Rail-mounted 300 g bending coupon, printed flat and solid (Z = 0..4 mm).
+// X = 0..20 mm: captured root (square end seats against holder rear stop).
+// X = 20..95 mm: 75 mm free test span from holder front edge to hole center.
+// X = 95 mm: 18 mm round-ended loading tab (R = 9 mm) with 6 mm chamfered hole.
+// Total length = 104 mm (6 mm material beyond hole).
+
+t = 4
+beam = box 95 12 t |> move 47.5 0 (t / 2)
+flareAnchor = box 2 12 t |> move 85 0 (t / 2)
+tabCyl = zcyl 9 t |> move 95 0 (t / 2)
+tabFlare = flareAnchor ⇓ tabCyl
+blank = beam ⊕ tabFlare
+
+// 6 mm through-hole centered at x = 95, y = 0 with 1 mm x 45 deg chamfers top & bottom.
+holeBore = zcyl 3 (t + 2) |> move 95 0 (t / 2)
+// Bottom chamfer: r = 4.0 at z = 0, r = 3.0 at z = 1 (extended 0.2 mm below z = 0).
+chamferBot = frustum 4.2 3.0 1.2 |> move 95 0 -0.2
+// Top chamfer: r = 3.0 at z = 3, r = 4.0 at z = 4 (extended 0.2 mm above z = 4).
+chamferTop = frustum 3.0 4.2 1.2 |> move 95 0 3.0
+holeCut = holeBore ⊕ chamferBot ⊕ chamferTop
+
+main = blank ⊖ holeCut
+  |> datum root_front ctr -32 0 0
+  |> datum load_hole ctr 43 0 2

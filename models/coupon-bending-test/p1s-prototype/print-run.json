@@ -1,0 +1,155 @@
+{
+  "printer": "p1s",
+  "serial": "01P00A442400974",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad-main/models/coupon-bending-test/p1s-prototype/slice/coupon-prototype-p1s-prototype.gcode.3mf",
+  "package_sha256": "40fa7c474961cd161be52f4338c5b0e3fb47e7108fb0d5381bafa784ba4eb7a1",
+  "package_md5": "668aab41771f9e06b2167d12d12054ed",
+  "remote_name": "coupon-prototype-p1s-prototype-20261202-165808.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "Owner confirmed bed clear in chat 2026-12-02; coupon bending test prototype plate in green PETG Basic",
+  "before": {
+    "gcode_state": "FINISH",
+    "mc_percent": 100,
+    "layer_num": 100,
+    "total_layer_num": 100,
+    "mc_remaining_time": 0,
+    "subtask_name": "bin-grabber-p1s-20261201-183915",
+    "print_error": 0,
+    "fail_reason": null,
+    "stg_cur": 255,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": false,
+    "ams_mapping": [
+      254
+    ],
+    "spools": [
+      {
+        "filament": "petg",
+        "feed": "external spool (254): PETG 00AE42FF GFG00",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "attention",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-02T17:00:05+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 175,
+        "mc_remaining_time": 64,
+        "subtask_name": "coupon-prototype-p1s-prototype-20261202-165808",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-02T17:00:40+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 175,
+        "mc_remaining_time": 64,
+        "subtask_name": "coupon-prototype-p1s-prototype-20261202-165808",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-02T17:01:15+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 175,
+        "mc_remaining_time": 64,
+        "subtask_name": "coupon-prototype-p1s-prototype-20261202-165808",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-02T17:01:50+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 7,
+        "layer_num": 0,
+        "total_layer_num": 175,
+        "mc_remaining_time": 59,
+        "subtask_name": "coupon-prototype-p1s-prototype-20261202-165808",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": [
+          {
+            "attr": 50344192,
+            "code": 65537,
+            "action": 0,
+            "timestamp": 1792379376
+          }
+        ]
+      }
+    }
+  ],
+  "created_at": "2026-12-02T16:58:30+1100",
+  "remote_content_sha256": "40fa7c474961cd161be52f4338c5b0e3fb47e7108fb0d5381bafa784ba4eb7a1",
+  "command": {
+    "sequence_id": "1796191139",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/coupon-prototype-p1s-prototype-20261202-165808.gcode.3mf",
+    "subtask_name": "coupon-prototype-p1s-prototype-20261202-165808",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": [
+      254
+    ]
+  },
+  "reply": {
+    "sequence_id": "1796191139",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/coupon-prototype-p1s-prototype-20261202-165808.gcode.3mf",
+    "subtask_name": "coupon-prototype-p1s-prototype-20261202-165808",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": [
+      254
+    ],
+    "reason": "success",
+    "result": "success"
+  }
+}

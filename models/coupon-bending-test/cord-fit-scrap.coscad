@@ -1,0 +1,19 @@
+// Quick-print cord-fit test scrap (40 x 20 x 6 mm, print flat ▽bot).
+// Tests both proposed string passages before printing the 50 mm weight cube:
+//   Left  (X = -10): 6 mm through-hole (coupon tab bore) with 1 mm x 45 deg chamfers
+//   Right (X = +10): 8 mm through-hole (weight cube bore) with 1 mm x 45 deg chamfers
+
+t = 6
+plate = box 40 20 t |> move 0 0 (t / 2)
+
+// 6 mm hole + chamfers at X = -10
+h6 = zcyl 3.0 (t + 2) |> move -10 0 (t / 2)
+c6Bot = frustum 4.2 3.0 1.2 |> move -10 0 -0.2
+c6Top = frustum 3.0 4.2 1.2 |> move -10 0 (t - 1.0)
+
+// 8 mm hole + chamfers at X = +10
+h8 = zcyl 4.0 (t + 2) |> move 10 0 (t / 2)
+c8Bot = frustum 5.2 4.0 1.2 |> move 10 0 -0.2
+c8Top = frustum 4.0 5.2 1.2 |> move 10 0 (t - 1.0)
+
+main = plate ⊖ h6 ⊖ c6Bot ⊖ c6Top ⊖ h8 ⊖ c8Bot ⊖ c8Top

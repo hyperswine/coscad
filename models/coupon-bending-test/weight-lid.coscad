@@ -1,0 +1,23 @@
+// Removable fill lid for the 50 mm hanging weight cube.
+// Outer cap: 50 x 50 x 3 mm (Z = 0..3; assembled top sits at Z = 50 mm on weight-cube).
+// Inner centering flange: 43.5 x 43.5 mm (0.25 mm clearance per side inside 44 mm cavity),
+// extends 4 mm downward (Z = -4..0) with 2.5 mm wall thickness.
+// Central 8 mm clear bore with 1 mm x 45 deg top entrance chamfer.
+// Print inverted on top face (▽top) for zero overhangs and zero supports.
+
+cap = box 50 50 3.0 |> move 0 0 1.5
+
+// Outer centering skirt (Z = -4.0..0.0)
+skirtOuter = box 43.5 43.5 4.0 |> move 0 0 -2.0
+skirtInner = box 38.5 38.5 4.4 |> move 0 0 -2.0
+skirt = skirtOuter ⊖ skirtInner
+
+// Small pry notch on one side edge (+X) for opening the lid by hand
+pryNotch = box 2.0 10.0 1.5 |> move 24.5 0 0.5
+
+// 8 mm clear central bore (r = 4.0) + 1 mm x 45 deg top chamfer (Z = 2.0..3.0)
+bore = zcyl 4.0 10.0 |> move 0 0 0.0
+chamferTop = frustum 4.0 5.2 1.2 |> move 0 0 2.0
+chamferBot = frustum 5.2 4.0 1.2 |> move 0 0 -0.2
+
+main = (cap ⊕ skirt) ⊖ pryNotch ⊖ bore ⊖ chamferTop ⊖ chamferBot

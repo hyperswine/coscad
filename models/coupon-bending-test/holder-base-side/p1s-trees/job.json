@@ -1,0 +1,60 @@
+{
+  "name": "coupon-holder-base-side",
+  "printer": "p1s",
+  "job": "p1s-trees",
+  "cooldown_min": 0,
+  "package": "slice/coupon-holder-base-side-p1s-trees.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "#00AE42",
+      "idx": "GFG00",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "infill_direction": "0",
+    "solid_infill_direction": "0",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "enable_support": "1",
+    "support_type": "tree(auto)",
+    "support_threshold_angle": "50",
+    "support_on_build_plate_only": "0",
+    "support_top_z_distance": "0.2",
+    "support_bottom_z_distance": "0.2",
+    "support_object_xy_distance": "0.35",
+    "support_interface_top_layers": "2"
+  },
+  "sources": {
+    "print.json": "8f7bc88df26ec68ed2546eadedf75965391adbcccb5b2c7ccb1e9e2e45d06962",
+    "../prototype-plate.coscad": "d24a60fe5b425bf17c40e7325e8499625f2486fa59527f24c62e92553b8909a7"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-03T02:03:19+1100",
+  "result": {
+    "hours": 0.7,
+    "grams": [
+      10.6
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 157,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}
