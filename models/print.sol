@@ -327,9 +327,8 @@ report argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
   print "state: {J.render (Bambu.summary r)}; full report in {out}".
 # One camera frame from the printer's RTSPS stream (X1C, X2D; port 322), with ffmpeg:
 #   sol models/print.sol photo --printer x2d --out FILE.jpg
-# The access code reaches the shell on stdin, never this command line or the output. ffmpeg
-# itself takes the stream URL as an argument, so the code is visible to local processes while
-# it runs; nothing is logged.
+# The access code reaches the shell and ffmpeg on stdin, never a command line or the output. The
+# TLS leg runs through a verified OpenSSL 3 relay (see Bambu.photo); needs openssl@3, nc and ffmpeg.
 photo argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
   out = Bambu.argAfter "--out" argv;
   code = if out == "" then error "photo needs --printer and --out FILE.jpg" else Bambu.accessCode p;

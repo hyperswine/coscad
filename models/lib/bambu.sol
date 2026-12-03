@@ -106,19 +106,44 @@ summary report = J.JObj (List.map (fn k -> (k, get k report))
   ["gcode_state", "mc_percent", "layer_num", "total_layer_num", "mc_remaining_time", "subtask_name", "print_error", "fail_reason", "stg_cur", "hms"]).
 
 # ---------------------------------------------------------------- camera (ffmpeg)
-# One frame from the RTSPS stream on port 322 into `out`. The stream URL (with the code) and its
-# TLS options reach ffmpeg as an ffconcat script on stdin, so the code is on no command line, and
-# ffmpeg runs with -loglevel quiet so it cannot echo the URL. Verification stays on: the camera
-# port sends only its leaf certificate, so lib/bbl-camera-ca.pem holds the BBL roots plus the
-# device intermediate (BBL Device CA N6-V2, taken from port 8883); the leaf names the serial.
+# One frame from the RTSPS stream on port 322 into `out`.
+#
+# The camera's leaf certificate names the printer serial only in its common name (no subject
+# alternative name). OpenSSL 4, which Homebrew's ffmpeg links, no longer matches a host name
+# against the common name, so ffmpeg's own `verifyhost <serial>` always fails (exit 251,
+# "certificate verify failed"). OpenSSL 3 still does. So the TLS leg runs in an OpenSSL 3
+# `s_client` that checks the chain against lib/bbl-camera-ca.pem (the BBL roots plus the device
+# intermediate BBL Device CA N6-V2; the camera port sends only its leaf) and the serial, and
+# refuses the connection otherwise. ffmpeg speaks plain RTSP to that relay on 127.0.0.1 through
+# nc and a fifo. The camera answers an `rtsp://` request URL with 301 to `rtsps://`, so sed
+# rewrites the URL at the start of each request line; the digest header keeps ffmpeg's URL, so
+# the digest still matches.
+#
+# The access code reaches the shell on stdin and ffmpeg in an ffconcat script on stdin (printf is
+# a shell builtin), so it is on no command line; ffmpeg runs with -loglevel quiet so it cannot
+# echo the URL. Set BAMBU_OPENSSL to use another OpenSSL 3 binary. macOS (BSD nc, sed -l).
+opensslForCamera unused = case unwrap (Env.get "BAMBU_OPENSSL") of
+    EnvText path -> path
+  | EnvMissing -> "/opt/homebrew/opt/openssl@3/bin/openssl".
+cameraScript = Str.join nl [
+  "IFS= read -r code",
+  "d=$(mktemp -d) || exit 90",
+  "trap 'pkill -P $$ 2>/dev/null; rm -rf \"$d\"' EXIT",
+  "mkfifo \"$d/f\" || exit 91",
+  "port=$((20000 + $$ % 20000))",
+  "nc -l 127.0.0.1 $port < \"$d/f\" | LC_ALL=C sed -l -E \"s|^([A-Z_]+) rtsp://127[.]0[.]0[.]1:$port/|\\1 rtsps://$1:322/|\" | \"$5\" s_client -quiet -connect \"$1:322\" -CAfile \"$3\" -verify_hostname \"$2\" -verify_return_error > \"$d/f\" 2> \"$d/tls\" &",
+  "sleep 0.5",
+  "printf 'ffconcat version 1.0\\nfile %s\\noption rtsp_transport tcp\\n' \"'rtsp://bblp:$code@127.0.0.1:$port/streaming/live/1'\" | ffmpeg -hide_banner -loglevel quiet -nostats -y -protocol_whitelist pipe,file,rtsp,rtsps,tcp,rtp,udp -f concat -safe 0 -i pipe:0 -map 0:v:0 -frames:v 1 -q:v 2 \"$4\"",
+  "rc=$?",
+  "if [ $rc -ne 0 ]; then grep -m1 -E 'verify error|errno|refused|unable' \"$d/tls\" >&2; fi",
+  "exit $rc", ""].
 photo p code out =
-  script = Str.join nl ["ffconcat version 1.0", "file 'rtsps://bblp:{code}@{host p}:322/streaming/live/1'",
-    "option rtsp_transport tcp", "option tls_verify 1", "option verifyhost {p.serial}",
-    "option ca_file '{repoRoot Unit}/models/lib/bbl-camera-ca.pem'", "option timeout 10000000", ""];
-  argv = ["ffmpeg", "-hide_banner", "-loglevel", "quiet", "-nostats", "-y", "-protocol_whitelist", "pipe,file,rtsp,rtsps,tcp,tls,rtp,udp",
-    "-f", "concat", "-safe", "0", "-i", "pipe:0", "-map", "0:v:0", "-frames:v", "1", "-q:v", "2", out];
-  ProcessResult c stdout err = unwrap (Proc.query (P.withStdin script (P.spec argv)));
-  if c == 0 then "" else "ffmpeg exited {c}".
+  ssl = opensslForCamera Unit;
+  u = if not (exists ssl) then error "photo needs OpenSSL 3 at {ssl} (brew install openssl@3, or set BAMBU_OPENSSL)" else Unit;
+  argv = ["sh", "-c", cameraScript, "camera", host p, p.serial, "{repoRoot Unit}/models/lib/bbl-camera-ca.pem", out, ssl];
+  ProcessResult c stdout err = unwrap (Proc.query (P.withStdin (code + nl) (P.spec argv)));
+  why = Str.trim err;
+  if c == 0 then "" else if why == "" then "ffmpeg exited {c}" else "ffmpeg exited {c}: {why}".
 
 # ---------------------------------------------------------------- FTPS (curl)
 curlArgs p = ["curl", "-sS", "-K", "-", "--ssl-reqd", "--cacert", caFile Unit, "--connect-to", "{p.serial}:990:{host p}:990", "--max-time", "600"].
