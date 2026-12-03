@@ -1,14 +1,17 @@
 # Changelog for the CoScad VS Code extension
 
+## 0.7.3 - 2026-12-02
+
+- Parse the numeric functions (`sqrt`, `sin`, `cos`, ... and `pi`), `repeat i n
+  SHAPE`, `each i n { ... }` inside `poly` and `let NAME VALUE`, including lines
+  that start with `each` or follow an open `{`; hover values use the functions, and the words are highlighted.
+
 ## 0.7.2 - 2026-11-22
 
 - Package the current language server with support for polygon loft profiles and frustum primitives.
 
 ## Unreleased
 
-- Parse the numeric functions (`sqrt`, `sin`, `cos`, ... and `pi`), `repeat i n
-  SHAPE`, `each i n { ... }` inside `poly` and `let NAME VALUE`, including lines
-  that start with `each` or follow an open `{`; hover values use the functions, and the words are highlighted.
 - Accept the `solver=ssor|amg` setting on a `stress` line.
 - Recognise `case NAME` load-case lines for `coscad stress` (parsing,
   completion, hover).
