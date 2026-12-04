@@ -1,0 +1,20 @@
+// Example assembly: the coupon holder seated on the 2020-compatible clamp's fixed-jaw rail.
+// Shows the fit: the holder's 6.6 mm locating rib sits in the rail's 7.4 mm slot mouth with the
+// holder's underside on the rail face, the coupon is captured in the bed flush with the cheeks,
+// and the cap clamps it. The clamp is the existing printed general-purpose-clamp (x0, not printed).
+// Hardware: 1x M5x12 + 2020 sliding T-nut (rail), 2x M5x14 + 2x M5 hex nuts (cap, nuts slide
+// into the side slots of holder-base).
+
+clamp       ← ../general-purpose-clamp/rail-body.coscad ×0 ▽bot material=pla
+holder_base ← holder-base.coscad ×1 ▽fwd material=pla
+holder_cap  ← holder-cap.coscad  ×1 ▽bot material=pla
+coupon      ← coupon.coscad      ×1 ▽bot material=pla
+
+// Clamp turned so its fixed-jaw rail (+Y) points +Z: rail face at Z = 0, rail centred on Y = 0,
+// rail running X = -25..35 so the holder (X = 0..35) sits fully on it, front edges flush.
+fixed clamp       5.0 10 -70 90 0 0
+fixed holder_base 0 0 0 0 0 0
+fixed coupon      15.0 0 7.0 0 0 0
+fixed holder_cap  15.0 0 11.0 0 0 0
+
+plate 256 256 6 256

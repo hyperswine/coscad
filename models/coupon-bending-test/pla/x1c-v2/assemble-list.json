@@ -1,0 +1,91 @@
+{
+  "plates": [
+    {
+      "plate_name": "coupon-set-pla-v2-x1c-v2",
+      "need_arrange": false,
+      "plate_params": {},
+      "objects": [
+        {
+          "path": "/Users/jasonqin/Documents/GitHub/coscad/models/coupon-bending-test/pla/x1c-v2/coupon.stl",
+          "count": 1,
+          "subtype": "normal_part",
+          "filaments": [
+            1
+          ],
+          "assemble_index": [
+            1
+          ],
+          "pos_x": [
+            78.5
+          ],
+          "pos_y": [
+            125.455
+          ],
+          "pos_z": [
+            0
+          ]
+        },
+        {
+          "path": "/Users/jasonqin/Documents/GitHub/coscad/models/coupon-bending-test/pla/x1c-v2/holder_base.stl",
+          "count": 1,
+          "subtype": "normal_part",
+          "filaments": [
+            1
+          ],
+          "assemble_index": [
+            1
+          ],
+          "pos_x": [
+            78.5
+          ],
+          "pos_y": [
+            125.455
+          ],
+          "pos_z": [
+            0
+          ]
+        },
+        {
+          "path": "/Users/jasonqin/Documents/GitHub/coscad/models/coupon-bending-test/pla/x1c-v2/holder_cap.stl",
+          "count": 1,
+          "subtype": "normal_part",
+          "filaments": [
+            1
+          ],
+          "assemble_index": [
+            1
+          ],
+          "pos_x": [
+            78.5
+          ],
+          "pos_y": [
+            125.455
+          ],
+          "pos_z": [
+            0
+          ]
+        },
+        {
+          "path": "/Users/jasonqin/Documents/GitHub/coscad/models/coupon-bending-test/pla/x1c-v2/cord_fit.stl",
+          "count": 1,
+          "subtype": "normal_part",
+          "filaments": [
+            1
+          ],
+          "assemble_index": [
+            1
+          ],
+          "pos_x": [
+            78.5
+          ],
+          "pos_y": [
+            125.455
+          ],
+          "pos_z": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

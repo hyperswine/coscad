@@ -1,0 +1,9 @@
+// The mount on the monitor's top edge with the phone in its slot (rev 1, 2026-12-04).
+// All three parts are drawn in the mount's profile coordinates and turned upright together.
+monitor ← monitor-edge.coscad ×0 ▽bot material=pla
+mount   ← mount.coscad        ×1 ▽bot material=pla
+phone   ← phone-16e.coscad    ×0 ▽bot material=pla
+fixed monitor 0 0 0 90 0 0
+fixed mount   0 0 0 90 0 0
+fixed phone   0 0 0 90 0 0
+plate 256 256 6 256

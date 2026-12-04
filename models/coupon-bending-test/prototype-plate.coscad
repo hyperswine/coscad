@@ -31,65 +31,79 @@ c_main = c_blank ⊖ c_holeCut
 
 // ---- holder-base.coscad
 // Rail-mounted coupon holder base.
-// Bolts to the fixed-jaw 2020 accessory rail of general-purpose-clamp/rail-hb_body.coscad.
-// Print standing on the front face (+X, ▽rt): zero overhangs, one 12.6 mm flat bridge
-// at the rear stop, aspect ratio 2.99 (< 3.0 strict limit), and a bed-flat front edge
-// where the 75 mm free span starts.
+// Bolts to the fixed-jaw 2020 accessory rail of general-purpose-clamp/rail-body.coscad
+// (one M5 screw into a 2020 sliding T-nut). See rail-example.assemble for it seated on the rail.
+// Printed lying on its side (the y = -15 face down, prototype-plate.coscad `holder_base_side`).
 //
 // Coordinates:
-//   Z = 0      rail-mating face (locating hb_rib extends Z = -1.5..0 into the 7.4 mm slot mouth)
+//   Z = 0      rail-mating face (locating rib extends Z = -1.5..0 into the 7.4 mm slot mouth)
 //   Z = 7.0    coupon bed floor (and M5 screw head seat; 7 mm stack fits M5x12 into 6.5 mm slot)
-//   Z = 10.2   side cheek top (3.2 mm tall cheeks leave a 4 mm coupon 0.8 mm proud for the cap)
+//   Z = 10.9   side cheek and rear stop top: a 4 mm coupon sits flush (0.1 mm proud, so the cap
+//              clamps the coupon, not the cheeks). Was 10.2 (0.8 mm proud) until 2026-12-04.
 //   X = 0..13.0    M5 rail-bolt pad (hole at X = 7.0, clears 10 mm M5 washer with 1.0 mm margin)
 //   X = 13.0..15.0 rear stop wall (2.0 mm thick)
 //   X = 15.0..35.0 20 mm captured coupon bed (12.6 mm wide for 12 mm coupon)
-//   Y = -15..+15   30 mm wide hb_body; M3 cap screws at Y = +-10.8 (clear of 20 mm rail edges)
+//   Y = -15..+15   30 mm wide body; M5 cap screws at X = 25.0, Y = +-10.5
+
+hb_cheekTop = 10.9
+hb_cheekH = hb_cheekTop - 7.0
 
 // Main base slab (Z = 0..7.0)
 hb_baseSlab = box 35.0 30 7.0 |> move 17.5 0 3.5
 
-// Rear stop wall (X = 13.0..15.0, Z = 7.0..10.2)
-hb_rearStop = box 2.0 30 3.2 |> move 14.0 0 8.6
+// Rear stop wall (X = 13.0..15.0, Z = 7.0..10.9)
+hb_rearStop = box 2.0 30 hb_cheekH |> move 14.0 0 (7.0 + hb_cheekH / 2)
 
-// Left and right bed cheeks (X = 15.0..35.0, Y = +-6.3..+-15.0, Z = 7.0..10.2)
+// Left and right bed cheeks (X = 15.0..35.0, Y = +-6.3..+-15.0, Z = 7.0..10.9)
 // Bed width = 12.6 mm (Y = -6.3..+6.3). Cheek width = 8.7 mm each.
-hb_cheekL = box 20.0 8.7 3.2 |> move 25.0 10.65 8.6
-hb_cheekR = box 20.0 8.7 3.2 |> move 25.0 -10.65 8.6
+hb_cheekL = box 20.0 8.7 hb_cheekH |> move 25.0 10.65 (7.0 + hb_cheekH / 2)
+hb_cheekR = box 20.0 8.7 hb_cheekH |> move 25.0 -10.65 (7.0 + hb_cheekH / 2)
 
-// Underside locating hb_rib: 6.6 mm wide x 1.5 mm deep (fits 7.4 mm nominal rail slot mouth).
+// Underside locating rib: 6.6 mm wide x 1.5 mm deep (fits 7.4 mm nominal rail slot mouth).
 // Runs X = 13.0..35.0 (22.0 mm long), clear of the M5 T-nut at X = 7.0 and flush with front face.
 hb_rib = box 22.0 6.6 1.5 |> move 24.0 0 -0.75
 
 hb_body = hb_baseSlab ⊕ hb_rearStop ⊕ hb_cheekL ⊕ hb_cheekR ⊕ hb_rib
 
+// The three screw holes run sideways when the base prints on its side, so each is a teardrop:
+// round below, 45-degree flanks up to a 1.1 mm flat at +Y (the print's up). They need no
+// support, so the slicer puts none inside them. The extra room is on one side of the screw only.
 // M5 rail-mounting through-hole (dia 5.6 mm, matching 2020 shelf gusset convention).
-hb_m5Hole = zcyl 2.8 12 |> move 7.0 0 3.5
+hb_m5Hole = (zcyl 2.8 12 ⇓ (box 1.12 0.02 12 |> move 0 3.39 0)) |> move 7.0 0 3.5
 
-// Two M3 cap-screw through-holes (dia 3.4 mm) at X = 25.0 (mid-bed), Y = +-10.8.
-hb_m3HoleL = zcyl 1.7 14 |> move 25.0 10.8 5.0
-hb_m3HoleR = zcyl 1.7 14 |> move 25.0 -10.8 5.0
+// Two M5 cap-screw clearance holes (dia 5.5 mm) at X = 25.0 (mid-bed), Y = +-10.5
+// (the +Y teardrop flat then leaves 1.15 mm of wall to the y = 15 face).
+hb_capHole = zcyl 2.75 16 ⇓ (box 1.08 0.02 16 |> move 0 3.34 0)
+hb_capHoleL = hb_capHole |> move 25.0 10.5 5.0
+hb_capHoleR = hb_capHole |> move 25.0 -10.5 5.0
 
-// Side-entry captive M3 hex nut slots (5.8 mm wide in X for 5.5 mm AF nut, 2.6 mm tall at Z = 2.0..4.6).
-// Open to Y = +-15.0; inner stop at Y = +-7.9 (centered on Y = +-10.8).
-hb_nutSlotL = box 5.8 7.5 2.6 |> move 25.0 11.65 3.3
-hb_nutSlotR = box 5.8 7.5 2.6 |> move 25.0 -11.65 3.3
+// Side-entry captive M5 hex nut slots (8.0 mm AF x 4.0 mm nut) at Z = 1.5..5.8: an 8.4 mm wide
+// channel from the y = +-15 face past the screw axis, closed by a 45-degree gable. The nut slides
+// in with its flats on the channel walls; its side corners stop on the gable within 0.3 mm of the
+// screw axis. Lying on its side, the lower slot's end is then a 45-degree roof, not a flat ceiling
+// (a hex pocket's corner-up roof is only 30 degrees), so the slicer puts no support inside it.
+hb_nutH = 4.3
+hb_nutGable = box 5.94 5.94 hb_nutH |> rotz 45
+hb_nutSlotL = ((box 8.4 7.63 hb_nutH |> move 0 1.385 (hb_nutH / 2)) ⊕ (hb_nutGable |> move 0 -2.43 (hb_nutH / 2))) |> move 25.0 10.5 1.5
+hb_nutSlotR = ((box 8.4 7.63 hb_nutH |> move 0 -1.385 (hb_nutH / 2)) ⊕ (hb_nutGable |> move 0 2.43 (hb_nutH / 2))) |> move 25.0 -10.5 1.5
 
-hb_main = hb_body ⊖ hb_m5Hole ⊖ hb_m3HoleL ⊖ hb_m3HoleR ⊖ hb_nutSlotL ⊖ hb_nutSlotR
+hb_main = hb_body ⊖ hb_m5Hole ⊖ hb_capHoleL ⊖ hb_capHoleR ⊖ hb_nutSlotL ⊖ hb_nutSlotR
 
 // ---- holder-cap.coscad
 // Removable clamping cap for the rail-mounted coupon holder.
-// Flat bottom presses squarely on the 4 mm coupon (Z = 11.0 in holder coords)
-// with 0.8 mm clearance above the 3.2 mm holder cheeks (Z = 10.2).
+// Flat bottom presses squarely on the 4 mm coupon (Z = 11.0 in holder coords); the holder
+// cheeks stop at Z = 10.9, so the coupon sits flush and the cap clamps it with 0.1 mm to spare.
 // Front edge aligns flush with the holder bed front edge (20 mm length).
+// Two M5 x 14 cap screws into the captive M5 nuts in holder-base.
 // Print flat on bottom (▽bot), zero supports.
 
 hc_capBlank = box 20.0 30.0 5.0 |> move 10.0 0 2.5
 
-// Two M3 clearance holes (dia 3.4 mm) matching holder-base at X = 10.0 (mid-bed), Y = +-10.8.
-hc_m3HoleL = zcyl 1.7 8.0 |> move 10.0 10.8 2.5
-hc_m3HoleR = zcyl 1.7 8.0 |> move 10.0 -10.8 2.5
+// Two M5 clearance holes (dia 5.5 mm) matching holder-base at X = 10.0 (mid-bed), Y = +-10.5.
+hc_capHoleL = zcyl 2.75 8.0 |> move 10.0 10.5 2.5
+hc_capHoleR = zcyl 2.75 8.0 |> move 10.0 -10.5 2.5
 
-hc_main = hc_capBlank ⊖ hc_m3HoleL ⊖ hc_m3HoleR
+hc_main = hc_capBlank ⊖ hc_capHoleL ⊖ hc_capHoleR
 
 // ---- cord-fit-scrap.coscad
 // Quick-print cord-fit test scrap (40 x 20 x 6 mm, print flat ▽bot).
@@ -127,7 +141,7 @@ coupon = (c_main ⊕ (ear |> move 0 -6 0) ⊕ (ear |> move 0 6 0)) |> move 0 32 
 // holder base on its front face (x = 35 down): rotated about y, then lifted. It stands
 // 35 mm tall on 275 mm^2, so all four corners of its footprint get an ear.
 holder_base = (hb_main |> roty 90 |> move 2 0 35)
-  ⊕ (ear |> move 2 -15 0) ⊕ (ear |> move 2 15 0) ⊕ (ear |> move 12.2 -15 0) ⊕ (ear |> move 12.2 15 0)
+  ⊕ (ear |> move 2 -15 0) ⊕ (ear |> move 2 15 0) ⊕ (ear |> move 12.9 -15 0) ⊕ (ear |> move 12.9 15 0)
 // cap flat
 holder_cap = hc_main |> move 26 0 0
 // cord-fit bar flat

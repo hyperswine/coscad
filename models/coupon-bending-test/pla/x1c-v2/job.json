@@ -1,0 +1,59 @@
+{
+  "name": "coupon-set-pla-v2",
+  "printer": "x1c",
+  "job": "x1c-v2",
+  "cooldown_min": 0,
+  "package": "slice/coupon-set-pla-v2-x1c-v2.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#FFFFFF",
+      "idx": "GFA00",
+      "preset": "pla-basic"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "infill_direction": "0",
+    "solid_infill_direction": "0",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "brim_type": "no_brim",
+    "enable_support": "1",
+    "support_type": "tree(auto)",
+    "support_threshold_angle": "30",
+    "support_on_build_plate_only": "1",
+    "support_top_z_distance": "0.2",
+    "support_bottom_z_distance": "0.2",
+    "support_object_xy_distance": "0.35",
+    "support_interface_top_layers": "2"
+  },
+  "sources": {
+    "print.json": "3220b25018cca2d3cf12b85a0f5f1311419fbbd1ad2d9d157c7d884e977a4c4a",
+    "../prototype-plate.coscad": "08873bb66aa6cb9ae5ea09f8b96a38f460016c1432de78bbf7a7edfd6023f631"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-04T13:46:04+1100",
+  "result": {
+    "hours": 0.79,
+    "grams": [
+      25.6
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 106,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

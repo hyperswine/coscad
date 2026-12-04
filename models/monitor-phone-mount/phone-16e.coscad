@@ -1,0 +1,3 @@
+// Stand-in for an iPhone 16e (146.7 x 71.5 x 7.8 mm), in mount.coscad's profile coordinates:
+// standing on its long edge on the slot ledges. For on-monitor.assemble only; not printed.
+main = box 7.8 71.5 146.7 |> move 12.2 (4.5 + 71.5 / 2) 35.0

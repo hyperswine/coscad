@@ -1,0 +1,48 @@
+// iPhone 16e webcam mount for the top edge of the LG 34WP65C-B (rev 1, 2026-12-04).
+// A saddle that sits on the monitor's top edge with a phone slot on top. The phone stands on
+// its long edge (landscape), rear camera toward the user, camera end up.
+// Drawn as printed: the profile lies on the bed (XY) and is extruded 70 mm along Z, so the lips
+// have no layer lines across them and nothing needs support.
+//
+// Profile coordinates: X runs front (user side, negative) to back, Y is up on the monitor.
+//   The monitor's top edge fills X = 0..gap at Y = 0 and the back flares out below it.
+//
+// Owner's measurements (2026-12-04): 23.8 mm thick at the top edge, 35.8 mm about 25 mm down
+// (read as: the back bulges out 12 mm over that drop, about 26 degrees from vertical).
+topT = 23.8
+fit = 0.6            // slack so it drops on
+gap = topT + fit
+phoneT = 7.8         // iPhone 16e, no case (146.7 x 71.5 x 7.8 mm, 167 g)
+slotW = phoneT + 0.6
+
+len = 70.0           // length along the monitor's top edge
+plateT = 3.0         // plate resting on the top edge
+lipT = 3.0           // front lip: thickness and drop over the bezel (kept short of the picture)
+lipDrop = 6.0
+legT = 4.0           // rear lip: thickness and drop
+legDrop = 9.0
+legOut = 6.3         // how far the rear lip leans back over its drop: 35 degrees, steeper than the
+                     // measured 26, so it touches the monitor only at the top corner and a back
+                     // that bulges faster near the top still clears it
+wallT = 3.0          // slot walls
+frontWallH = 14.0    // low wall on the camera side (the lens sits about 56 mm up)
+rearWallH = 24.0     // taller wall behind the screen
+grooveW = 4.6        // floor groove so the volume and action buttons hang free
+grooveD = 1.5
+
+plate = box (lipT + gap + legT) plateT len |> move ((gap + legT - lipT) / 2) (plateT / 2) (len / 2)
+lip = box lipT lipDrop len |> move (0 - lipT / 2) (0 - lipDrop / 2) (len / 2)
+// Rear lip: a slab leaning back, hulled from a sliver under the plate and a sliver at its foot.
+legTop = box legT 0.02 len |> move (gap + legT / 2) -0.01 (len / 2)
+legFoot = box legT 0.02 len |> move (gap + legOut + legT / 2) (0.01 - legDrop) (len / 2)
+leg = legTop ⇓ legFoot
+
+// Phone cradle centred over the top edge.
+xc = gap / 2
+frontWall = box wallT (grooveD + frontWallH) len |> move (xc - slotW / 2 - wallT / 2) (plateT + (grooveD + frontWallH) / 2) (len / 2)
+rearWall = box wallT (grooveD + rearWallH) len |> move (xc + slotW / 2 + wallT / 2) (plateT + (grooveD + rearWallH) / 2) (len / 2)
+ledgeW = (slotW - grooveW) / 2
+ledgeF = box ledgeW grooveD len |> move (xc - slotW / 2 + ledgeW / 2) (plateT + grooveD / 2) (len / 2)
+ledgeR = box ledgeW grooveD len |> move (xc + slotW / 2 - ledgeW / 2) (plateT + grooveD / 2) (len / 2)
+
+main = plate ⊕ lip ⊕ leg ⊕ frontWall ⊕ rearWall ⊕ ledgeF ⊕ ledgeR

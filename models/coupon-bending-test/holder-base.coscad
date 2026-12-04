@@ -1,28 +1,31 @@
 // Rail-mounted coupon holder base.
-// Bolts to the fixed-jaw 2020 accessory rail of general-purpose-clamp/rail-body.coscad.
-// Print standing on the front face (+X, ▽rt): zero overhangs, one 12.6 mm flat bridge
-// at the rear stop, aspect ratio 2.99 (< 3.0 strict limit), and a bed-flat front edge
-// where the 75 mm free span starts.
+// Bolts to the fixed-jaw 2020 accessory rail of general-purpose-clamp/rail-body.coscad
+// (one M5 screw into a 2020 sliding T-nut). See rail-example.assemble for it seated on the rail.
+// Printed lying on its side (the y = -15 face down, prototype-plate.coscad `holder_base_side`).
 //
 // Coordinates:
 //   Z = 0      rail-mating face (locating rib extends Z = -1.5..0 into the 7.4 mm slot mouth)
 //   Z = 7.0    coupon bed floor (and M5 screw head seat; 7 mm stack fits M5x12 into 6.5 mm slot)
-//   Z = 10.2   side cheek top (3.2 mm tall cheeks leave a 4 mm coupon 0.8 mm proud for the cap)
+//   Z = 10.9   side cheek and rear stop top: a 4 mm coupon sits flush (0.1 mm proud, so the cap
+//              clamps the coupon, not the cheeks). Was 10.2 (0.8 mm proud) until 2026-12-04.
 //   X = 0..13.0    M5 rail-bolt pad (hole at X = 7.0, clears 10 mm M5 washer with 1.0 mm margin)
 //   X = 13.0..15.0 rear stop wall (2.0 mm thick)
 //   X = 15.0..35.0 20 mm captured coupon bed (12.6 mm wide for 12 mm coupon)
-//   Y = -15..+15   30 mm wide body; M3 cap screws at Y = +-10.8 (clear of 20 mm rail edges)
+//   Y = -15..+15   30 mm wide body; M5 cap screws at X = 25.0, Y = +-10.5
+
+cheekTop = 10.9
+cheekH = cheekTop - 7.0
 
 // Main base slab (Z = 0..7.0)
 baseSlab = box 35.0 30 7.0 |> move 17.5 0 3.5
 
-// Rear stop wall (X = 13.0..15.0, Z = 7.0..10.2)
-rearStop = box 2.0 30 3.2 |> move 14.0 0 8.6
+// Rear stop wall (X = 13.0..15.0, Z = 7.0..10.9)
+rearStop = box 2.0 30 cheekH |> move 14.0 0 (7.0 + cheekH / 2)
 
-// Left and right bed cheeks (X = 15.0..35.0, Y = +-6.3..+-15.0, Z = 7.0..10.2)
+// Left and right bed cheeks (X = 15.0..35.0, Y = +-6.3..+-15.0, Z = 7.0..10.9)
 // Bed width = 12.6 mm (Y = -6.3..+6.3). Cheek width = 8.7 mm each.
-cheekL = box 20.0 8.7 3.2 |> move 25.0 10.65 8.6
-cheekR = box 20.0 8.7 3.2 |> move 25.0 -10.65 8.6
+cheekL = box 20.0 8.7 cheekH |> move 25.0 10.65 (7.0 + cheekH / 2)
+cheekR = box 20.0 8.7 cheekH |> move 25.0 -10.65 (7.0 + cheekH / 2)
 
 // Underside locating rib: 6.6 mm wide x 1.5 mm deep (fits 7.4 mm nominal rail slot mouth).
 // Runs X = 13.0..35.0 (22.0 mm long), clear of the M5 T-nut at X = 7.0 and flush with front face.
@@ -30,16 +33,26 @@ rib = box 22.0 6.6 1.5 |> move 24.0 0 -0.75
 
 body = baseSlab ⊕ rearStop ⊕ cheekL ⊕ cheekR ⊕ rib
 
+// The three screw holes run sideways when the base prints on its side, so each is a teardrop:
+// round below, 45-degree flanks up to a 1.1 mm flat at +Y (the print's up). They need no
+// support, so the slicer puts none inside them. The extra room is on one side of the screw only.
 // M5 rail-mounting through-hole (dia 5.6 mm, matching 2020 shelf gusset convention).
-m5Hole = zcyl 2.8 12 |> move 7.0 0 3.5
+m5Hole = (zcyl 2.8 12 ⇓ (box 1.12 0.02 12 |> move 0 3.39 0)) |> move 7.0 0 3.5
 
-// Two M3 cap-screw through-holes (dia 3.4 mm) at X = 25.0 (mid-bed), Y = +-10.8.
-m3HoleL = zcyl 1.7 14 |> move 25.0 10.8 5.0
-m3HoleR = zcyl 1.7 14 |> move 25.0 -10.8 5.0
+// Two M5 cap-screw clearance holes (dia 5.5 mm) at X = 25.0 (mid-bed), Y = +-10.5
+// (the +Y teardrop flat then leaves 1.15 mm of wall to the y = 15 face).
+capHole = zcyl 2.75 16 ⇓ (box 1.08 0.02 16 |> move 0 3.34 0)
+capHoleL = capHole |> move 25.0 10.5 5.0
+capHoleR = capHole |> move 25.0 -10.5 5.0
 
-// Side-entry captive M3 hex nut slots (5.8 mm wide in X for 5.5 mm AF nut, 2.6 mm tall at Z = 2.0..4.6).
-// Open to Y = +-15.0; inner stop at Y = +-7.9 (centered on Y = +-10.8).
-nutSlotL = box 5.8 7.5 2.6 |> move 25.0 11.65 3.3
-nutSlotR = box 5.8 7.5 2.6 |> move 25.0 -11.65 3.3
+// Side-entry captive M5 hex nut slots (8.0 mm AF x 4.0 mm nut) at Z = 1.5..5.8: an 8.4 mm wide
+// channel from the y = +-15 face past the screw axis, closed by a 45-degree gable. The nut slides
+// in with its flats on the channel walls; its side corners stop on the gable within 0.3 mm of the
+// screw axis. Lying on its side, the lower slot's end is then a 45-degree roof, not a flat ceiling
+// (a hex pocket's corner-up roof is only 30 degrees), so the slicer puts no support inside it.
+nutH = 4.3
+nutGable = box 5.94 5.94 nutH |> rotz 45
+nutSlotL = ((box 8.4 7.63 nutH |> move 0 1.385 (nutH / 2)) ⊕ (nutGable |> move 0 -2.43 (nutH / 2))) |> move 25.0 10.5 1.5
+nutSlotR = ((box 8.4 7.63 nutH |> move 0 -1.385 (nutH / 2)) ⊕ (nutGable |> move 0 2.43 (nutH / 2))) |> move 25.0 -10.5 1.5
 
-main = body ⊖ m5Hole ⊖ m3HoleL ⊖ m3HoleR ⊖ nutSlotL ⊖ nutSlotR
+main = body ⊖ m5Hole ⊖ capHoleL ⊖ capHoleR ⊖ nutSlotL ⊖ nutSlotR

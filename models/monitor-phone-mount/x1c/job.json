@@ -1,0 +1,50 @@
+{
+  "name": "monitor-phone-mount",
+  "printer": "x1c",
+  "job": "x1c",
+  "cooldown_min": 0,
+  "package": "slice/monitor-phone-mount-x1c.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#FFFFFF",
+      "idx": "",
+      "preset": "pla"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "20%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "brim_type": "no_brim",
+    "enable_support": "0"
+  },
+  "sources": {
+    "print.json": "fa68ee10725a17342994d61555036203853b7bc2bc52eae6e2164d976eef28c9",
+    "mount.coscad": "a648300a8eb48a8c6db016db1a0fcecff2b6929983894082656a641fd0eefd42"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-04T20:30:14+1100",
+  "result": {
+    "hours": 0.76,
+    "grams": [
+      23.8
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

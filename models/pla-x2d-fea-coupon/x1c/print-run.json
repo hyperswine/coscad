@@ -379,5 +379,22 @@
     "url": "file:///sdcard/pla-x2d-coupon-x1c-20261204-000443.gcode.3mf",
     "use_ams": false,
     "vibration_cali": true
-  }
+  },
+  "filament": [
+    {
+      "feed": "External spool",
+      "unit": 255,
+      "slot": 0,
+      "external": true,
+      "material": "PLA",
+      "colour": "FFFFFFFF",
+      "idx": "GFA00",
+      "remaining_g": null,
+      "used_g": 6.3,
+      "since": "2026-12-04T21:05:14+1100",
+      "last_job": "pla-x2d-coupon-x1c-20261204-000443",
+      "last_g": 6.3,
+      "updated": "2026-12-04T21:05:14+1100"
+    }
+  ]
 }

@@ -1,0 +1,39 @@
+{
+  "name": "coupon-set-pla-v2",
+  "model": "../prototype-plate.coscad",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "",
+      "idx": "GFA00",
+      "preset": "pla-basic",
+      "note": "Bambu PLA Basic; give the spool colour with --colour"
+    }
+  ],
+  "parts": [
+    {"name": "coupon", "main": "coupon", "filament": "pla"},
+    {"name": "holder_base", "main": "holder_base_side |> move 0 -27 0", "filament": "pla"},
+    {"name": "holder_cap", "main": "holder_cap", "filament": "pla"},
+    {"name": "cord_fit", "main": "cord_fit", "filament": "pla"}
+  ],
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "infill_direction": "0",
+    "solid_infill_direction": "0",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "brim_type": "no_brim",
+    "enable_support": "1",
+    "support_type": "tree(auto)",
+    "support_threshold_angle": "30",
+    "support_on_build_plate_only": "1",
+    "support_top_z_distance": "0.2",
+    "support_bottom_z_distance": "0.2",
+    "support_object_xy_distance": "0.35",
+    "support_interface_top_layers": "2"
+  }
+}

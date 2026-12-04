@@ -1,0 +1,10 @@
+[2026-12-04 13:46:03.822615] [0x00000002008e5300] [trace]   Initializing StaticPrintConfigs
+[2026-12-04 13:46:03.828876] [0x00000002008e5300] [warning] cli mode, Current BambuStudio Version 02.08.02.61
+[2026-12-04 13:46:03.835198] [0x00000002008e5300] [warning] 2189: not support to slice plate 1, reset to 0
+[2026-12-04 13:46:03.836675] [0x00000002008e5300] [warning] no filament colors found in projects
+[2026-12-04 13:46:03.837356] [0x00000002008e5300] [warning] load_nozzle_infos_with_compatibility: building nozzle list from filament map and volume types
+[2026-12-04 13:46:03.898660] [0x000000016f04f000] [error]   ZFiller: encounter idx from clip: 25
+[2026-12-04 13:46:03.899727] [0x000000016e42b000] [error]   ZFiller: encounter idx from clip: 17
+[2026-12-04 13:46:03.912956] [0x000000016e837000] [error]   ZFiller: encounter idx from clip: 452
+[2026-12-04 13:46:03.916183] [0x00000002008e5300] [warning] tree support default to organic support
+[2026-12-04 13:46:03.981151] [0x00000002008e5300] [warning] tree support default to organic support

@@ -1,0 +1,340 @@
+{
+  "printer": "x1c",
+  "serial": "00M09D550701167",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad/models/coupon-bending-test/pla/x1c/slice/coupon-set-pla-x1c.gcode.3mf",
+  "package_sha256": "754371cc44b88b60871605fd1acd361a7e92d18fe5000a955e5376ec8e985b43",
+  "package_md5": "1da748c93153c422809c1ab2bfb486f6",
+  "remote_name": "coupon-set-pla-x1c-20261204-010600.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "Owner confirmed 2026-12-04 in chat: X1C bed clear, print the PLA coupon set (coupon, side-lying holder base with tree supports, cap, cord-fit bar)",
+  "before": {
+    "gcode_state": "FINISH",
+    "mc_percent": 100,
+    "layer_num": 20,
+    "total_layer_num": 20,
+    "mc_remaining_time": 0,
+    "subtask_name": "pla-x2d-coupon-x1c-20261204-000443",
+    "print_error": 0,
+    "fail_reason": "0",
+    "stg_cur": -1,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": false,
+    "ams_mapping": [],
+    "spools": [
+      {
+        "filament": "pla",
+        "feed": "external spool (255): PLA FFFFFFFF GFA00",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "first-layer",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-04T01:07:07+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 150,
+        "mc_remaining_time": 48,
+        "subtask_name": "coupon-set-pla-x1c-20261204-010600",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T01:07:32+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 150,
+        "mc_remaining_time": 48,
+        "subtask_name": "coupon-set-pla-x1c-20261204-010600",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T01:07:58+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 150,
+        "mc_remaining_time": 48,
+        "subtask_name": "coupon-set-pla-x1c-20261204-010600",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T01:08:22+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 10,
+        "layer_num": 0,
+        "total_layer_num": 150,
+        "mc_remaining_time": 43,
+        "subtask_name": "coupon-set-pla-x1c-20261204-010600",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T01:08:47+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 11,
+        "layer_num": 0,
+        "total_layer_num": 150,
+        "mc_remaining_time": 43,
+        "subtask_name": "coupon-set-pla-x1c-20261204-010600",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T01:09:13+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 11,
+        "layer_num": 0,
+        "total_layer_num": 150,
+        "mc_remaining_time": 43,
+        "subtask_name": "coupon-set-pla-x1c-20261204-010600",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T01:09:38+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 11,
+        "layer_num": 0,
+        "total_layer_num": 150,
+        "mc_remaining_time": 43,
+        "subtask_name": "coupon-set-pla-x1c-20261204-010600",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T01:10:00+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 11,
+        "layer_num": 0,
+        "total_layer_num": 150,
+        "mc_remaining_time": 43,
+        "subtask_name": "coupon-set-pla-x1c-20261204-010600",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T01:10:25+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 11,
+        "layer_num": 0,
+        "total_layer_num": 150,
+        "mc_remaining_time": 43,
+        "subtask_name": "coupon-set-pla-x1c-20261204-010600",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T01:10:50+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 11,
+        "layer_num": 0,
+        "total_layer_num": 150,
+        "mc_remaining_time": 43,
+        "subtask_name": "coupon-set-pla-x1c-20261204-010600",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T01:11:09+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 11,
+        "layer_num": 0,
+        "total_layer_num": 150,
+        "mc_remaining_time": 42,
+        "subtask_name": "coupon-set-pla-x1c-20261204-010600",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T01:11:33+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 11,
+        "layer_num": 0,
+        "total_layer_num": 150,
+        "mc_remaining_time": 42,
+        "subtask_name": "coupon-set-pla-x1c-20261204-010600",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T01:11:57+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 11,
+        "layer_num": 0,
+        "total_layer_num": 150,
+        "mc_remaining_time": 42,
+        "subtask_name": "coupon-set-pla-x1c-20261204-010600",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T01:12:20+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 13,
+        "layer_num": 0,
+        "total_layer_num": 150,
+        "mc_remaining_time": 42,
+        "subtask_name": "coupon-set-pla-x1c-20261204-010600",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T01:12:48+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 13,
+        "layer_num": 0,
+        "total_layer_num": 150,
+        "mc_remaining_time": 42,
+        "subtask_name": "coupon-set-pla-x1c-20261204-010600",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T01:13:13+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 13,
+        "layer_num": 1,
+        "total_layer_num": 150,
+        "mc_remaining_time": 42,
+        "subtask_name": "coupon-set-pla-x1c-20261204-010600",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 0,
+        "hms": []
+      }
+    }
+  ],
+  "created_at": "2026-12-04T01:06:11+1100",
+  "remote_content_sha256": "754371cc44b88b60871605fd1acd361a7e92d18fe5000a955e5376ec8e985b43",
+  "command": {
+    "sequence_id": "1796306783",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/coupon-set-pla-x1c-20261204-010600.gcode.3mf",
+    "subtask_name": "coupon-set-pla-x1c-20261204-010600",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "1da748c93153c422809c1ab2bfb486f6",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": []
+  },
+  "reply": {
+    "ams_mapping": [],
+    "bed_levelling": true,
+    "bed_type": "auto",
+    "command": "project_file",
+    "err_code": 0,
+    "flow_cali": true,
+    "layer_inspect": true,
+    "md5": "1da748c93153c422809c1ab2bfb486f6",
+    "param": "Metadata/plate_1.gcode",
+    "profile_id": "0",
+    "project_id": "0",
+    "reason": "SUCCESS",
+    "result": "SUCCESS",
+    "sequence_id": "1796306783",
+    "subtask_id": "0",
+    "subtask_name": "coupon-set-pla-x1c-20261204-010600",
+    "task_id": "0",
+    "timelapse": false,
+    "url": "file:///sdcard/coupon-set-pla-x1c-20261204-010600.gcode.3mf",
+    "use_ams": false,
+    "vibration_cali": true
+  },
+  "filament": [
+    {
+      "feed": "External spool",
+      "unit": 255,
+      "slot": 0,
+      "external": true,
+      "material": "PLA",
+      "colour": "FFFFFFFF",
+      "idx": "GFA00",
+      "remaining_g": null,
+      "used_g": 32.7,
+      "since": "2026-12-04T21:05:14+1100",
+      "last_job": "coupon-set-pla-x1c-20261204-010600",
+      "last_g": 26.4,
+      "updated": "2026-12-04T21:05:26+1100"
+    }
+  ]
+}

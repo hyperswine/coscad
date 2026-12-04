@@ -1,0 +1,7 @@
+// Stand-in for a length of the monitor's top edge in mount.coscad's profile coordinates:
+// 23.8 mm thick at the top, the back flaring to 35.8 mm 25 mm down, then straight.
+// For on-monitor.assemble only; not printed.
+top = box 23.8 0.02 260.0 |> move 11.9 -0.01 35.0
+mid = box 35.8 0.02 260.0 |> move 17.9 -25.0 35.0
+low = box 35.8 35.0 260.0 |> move 17.9 -42.5 35.0
+main = (top ⇓ mid) ⊕ low

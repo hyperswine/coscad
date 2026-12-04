@@ -1,0 +1,136 @@
+// The first-prototype plate of the coupon bending test, for print.json: the four parts of
+// prototype.assemble in one file (a file cannot include another), each part's definitions
+// prefixed, in its print orientation and laid out on the bed. The part files are the source;
+// keep this in step with them.
+
+// ---- coupon.coscad
+// Rail-mounted 300 g bending coupon, printed flat and solid (Z = 0..4 mm).
+// X = 0..20 mm: captured root (square end seats against holder rear stop).
+// X = 20..95 mm: 75 mm free test span from holder front edge to hole center.
+// X = 95 mm: 18 mm round-ended loading tab (R = 9 mm) with 6 mm chamfered hole.
+// Total length = 104 mm (6 mm material beyond hole).
+
+c_t = 4
+c_beam = box 95 12 c_t |> move 47.5 0 (c_t / 2)
+c_flareAnchor = box 2 12 c_t |> move 85 0 (c_t / 2)
+c_tabCyl = zcyl 9 c_t |> move 95 0 (c_t / 2)
+c_tabFlare = c_flareAnchor ⇓ c_tabCyl
+c_blank = c_beam ⊕ c_tabFlare
+
+// 6 mm through-hole centered at x = 95, y = 0 with 1 mm x 45 deg chamfers top & bottom.
+c_holeBore = zcyl 3 (c_t + 2) |> move 95 0 (c_t / 2)
+// Bottom chamfer: r = 4.0 at z = 0, r = 3.0 at z = 1 (extended 0.2 mm below z = 0).
+c_chamferBot = frustum 4.2 3.0 1.2 |> move 95 0 -0.2
+// Top chamfer: r = 3.0 at z = 3, r = 4.0 at z = 4 (extended 0.2 mm above z = 4).
+c_chamferTop = frustum 3.0 4.2 1.2 |> move 95 0 3.0
+c_holeCut = c_holeBore ⊕ c_chamferBot ⊕ c_chamferTop
+
+c_main = c_blank ⊖ c_holeCut
+  |> datum root_front ctr -32 0 0
+  |> datum load_hole ctr 43 0 2
+
+// ---- holder-base.coscad
+// Rail-mounted coupon holder base.
+// Bolts to the fixed-jaw 2020 accessory rail of general-purpose-clamp/rail-hb_body.coscad.
+// Print standing on the front face (+X, ▽rt): zero overhangs, one 12.6 mm flat bridge
+// at the rear stop, aspect ratio 2.99 (< 3.0 strict limit), and a bed-flat front edge
+// where the 75 mm free span starts.
+//
+// Coordinates:
+//   Z = 0      rail-mating face (locating hb_rib extends Z = -1.5..0 into the 7.4 mm slot mouth)
+//   Z = 7.0    coupon bed floor (and M5 screw head seat; 7 mm stack fits M5x12 into 6.5 mm slot)
+//   Z = 10.2   side cheek top (3.2 mm tall cheeks leave a 4 mm coupon 0.8 mm proud for the cap)
+//   X = 0..13.0    M5 rail-bolt pad (hole at X = 7.0, clears 10 mm M5 washer with 1.0 mm margin)
+//   X = 13.0..15.0 rear stop wall (2.0 mm thick)
+//   X = 15.0..35.0 20 mm captured coupon bed (12.6 mm wide for 12 mm coupon)
+//   Y = -15..+15   30 mm wide hb_body; M3 cap screws at Y = +-10.8 (clear of 20 mm rail edges)
+
+// Main base slab (Z = 0..7.0)
+hb_baseSlab = box 35.0 30 7.0 |> move 17.5 0 3.5
+
+// Rear stop wall (X = 13.0..15.0, Z = 7.0..10.2)
+hb_rearStop = box 2.0 30 3.2 |> move 14.0 0 8.6
+
+// Left and right bed cheeks (X = 15.0..35.0, Y = +-6.3..+-15.0, Z = 7.0..10.2)
+// Bed width = 12.6 mm (Y = -6.3..+6.3). Cheek width = 8.7 mm each.
+hb_cheekL = box 20.0 8.7 3.2 |> move 25.0 10.65 8.6
+hb_cheekR = box 20.0 8.7 3.2 |> move 25.0 -10.65 8.6
+
+// Underside locating hb_rib: 6.6 mm wide x 1.5 mm deep (fits 7.4 mm nominal rail slot mouth).
+// Runs X = 13.0..35.0 (22.0 mm long), clear of the M5 T-nut at X = 7.0 and flush with front face.
+hb_rib = box 22.0 6.6 1.5 |> move 24.0 0 -0.75
+
+hb_body = hb_baseSlab ⊕ hb_rearStop ⊕ hb_cheekL ⊕ hb_cheekR ⊕ hb_rib
+
+// M5 rail-mounting through-hole (dia 5.6 mm, matching 2020 shelf gusset convention).
+hb_m5Hole = zcyl 2.8 12 |> move 7.0 0 3.5
+
+// Two M3 cap-screw through-holes (dia 3.4 mm) at X = 25.0 (mid-bed), Y = +-10.8.
+hb_m3HoleL = zcyl 1.7 14 |> move 25.0 10.8 5.0
+hb_m3HoleR = zcyl 1.7 14 |> move 25.0 -10.8 5.0
+
+// Side-entry captive M3 hex nut slots (5.8 mm wide in X for 5.5 mm AF nut, 2.6 mm tall at Z = 2.0..4.6).
+// Open to Y = +-15.0; inner stop at Y = +-7.9 (centered on Y = +-10.8).
+hb_nutSlotL = box 5.8 7.5 2.6 |> move 25.0 11.65 3.3
+hb_nutSlotR = box 5.8 7.5 2.6 |> move 25.0 -11.65 3.3
+
+hb_main = hb_body ⊖ hb_m5Hole ⊖ hb_m3HoleL ⊖ hb_m3HoleR ⊖ hb_nutSlotL ⊖ hb_nutSlotR
+
+// ---- holder-cap.coscad
+// Removable clamping cap for the rail-mounted coupon holder.
+// Flat bottom presses squarely on the 4 mm coupon (Z = 11.0 in holder coords)
+// with 0.8 mm clearance above the 3.2 mm holder cheeks (Z = 10.2).
+// Front edge aligns flush with the holder bed front edge (20 mm length).
+// Print flat on bottom (▽bot), zero supports.
+
+hc_capBlank = box 20.0 30.0 5.0 |> move 10.0 0 2.5
+
+// Two M3 clearance holes (dia 3.4 mm) matching holder-base at X = 10.0 (mid-bed), Y = +-10.8.
+hc_m3HoleL = zcyl 1.7 8.0 |> move 10.0 10.8 2.5
+hc_m3HoleR = zcyl 1.7 8.0 |> move 10.0 -10.8 2.5
+
+hc_main = hc_capBlank ⊖ hc_m3HoleL ⊖ hc_m3HoleR
+
+// ---- cord-fit-scrap.coscad
+// Quick-print cord-fit test scrap (40 x 20 x 6 mm, print flat ▽bot).
+// Tests both proposed string passages before printing the 50 mm weight cube:
+//   Left  (X = -10): 6 mm through-hole (coupon tab bore) with 1 mm x 45 deg chamfers
+//   Right (X = +10): 8 mm through-hole (weight cube bore) with 1 mm x 45 deg chamfers
+
+cs_t = 6
+cs_plate = box 40 20 cs_t |> move 0 0 (cs_t / 2)
+
+// 6 mm hole + chamfers at X = -10
+cs_h6 = zcyl 3.0 (cs_t + 2) |> move -10 0 (cs_t / 2)
+cs_c6Bot = frustum 4.2 3.0 1.2 |> move -10 0 -0.2
+cs_c6Top = frustum 3.0 4.2 1.2 |> move -10 0 (cs_t - 1.0)
+
+// 8 mm hole + chamfers at X = +10
+cs_h8 = zcyl 4.0 (cs_t + 2) |> move 10 0 (cs_t / 2)
+cs_c8Bot = frustum 5.2 4.0 1.2 |> move 10 0 -0.2
+cs_c8Top = frustum 4.0 5.2 1.2 |> move 10 0 (cs_t - 1.0)
+
+cs_main = cs_plate ⊖ cs_h6 ⊖ cs_c6Bot ⊖ cs_c6Top ⊖ cs_h8 ⊖ cs_c8Bot ⊖ cs_c8Top
+
+// ---- the plate (print.json renders each part from one of these)
+// Mouse-ear pads: 0.2 mm discs at the corners that lift. The Bambu command-line slicer
+// draws no paths for its own brim_ears, so the ears are modelled; peel them off after.
+ear = pillar 5 0.2
+// holder base on its side (the y = -15 face down), the orientation used from 2026-12-03: its
+// rear stop, bed floor and cheeks are then vertical walls, and nothing bridges more than
+// 3.2 mm. Printed standing on its front face, the stop bridged 12.6 mm over the coupon slot
+// at 20 mm and sagged into it. Ears at the two ends.
+holder_base_side = (hb_main |> rotx 90 |> move 0 0 15) ⊕ (ear |> move 0 -5 0) ⊕ (ear |> move 35 -5 0)
+// coupon flat, along x, so the beam's extrusion lines run along its length; ears at the
+// square root end (the clamped end, so a trace of an ear there does not touch the test span)
+coupon = (c_main ⊕ (ear |> move 0 -6 0) ⊕ (ear |> move 0 6 0)) |> move 0 32 0
+// holder base on its front face (x = 35 down): rotated about y, then lifted. It stands
+// 35 mm tall on 275 mm^2, so all four corners of its footprint get an ear.
+holder_base = (hb_main |> roty 90 |> move 2 0 35)
+  ⊕ (ear |> move 2 -15 0) ⊕ (ear |> move 2 15 0) ⊕ (ear |> move 12.2 -15 0) ⊕ (ear |> move 12.2 15 0)
+// cap flat
+holder_cap = hc_main |> move 26 0 0
+// cord-fit bar flat
+cord_fit = cs_main |> move 82 0 0
+
+main = coupon

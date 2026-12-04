@@ -1,0 +1,385 @@
+{
+  "printer": "x1c",
+  "serial": "00M09D550701167",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad/models/monitor-phone-mount/x1c/slice/monitor-phone-mount-x1c.gcode.3mf",
+  "package_sha256": "ecb7d9635556428c954b6d75202c937f21f3bbdedbbf23e2b6e63c09995b02c9",
+  "package_md5": "16a5bba12c0d0ad62b4a27b5869b0e11",
+  "remote_name": "monitor-phone-mount-x1c-20261204-203704.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "owner confirmed X1C bed clear 2026-12-04; monitor phone mount rev 1, white PLA",
+  "before": {
+    "gcode_state": "FINISH",
+    "mc_percent": 100,
+    "layer_num": 150,
+    "total_layer_num": 150,
+    "mc_remaining_time": 0,
+    "subtask_name": "coupon-set-pla-v2-x1c-v2-20261204-153903",
+    "print_error": 0,
+    "fail_reason": "0",
+    "stg_cur": -1,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": false,
+    "ams_mapping": [],
+    "spools": [
+      {
+        "filament": "pla",
+        "feed": "external spool (255): PLA FFFFFFFF GFA00",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "first-layer",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-04T20:38:06+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 350,
+        "mc_remaining_time": 45,
+        "subtask_name": "monitor-phone-mount-x1c-20261204-203704",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T20:38:31+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 350,
+        "mc_remaining_time": 45,
+        "subtask_name": "monitor-phone-mount-x1c-20261204-203704",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T20:38:56+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 350,
+        "mc_remaining_time": 45,
+        "subtask_name": "monitor-phone-mount-x1c-20261204-203704",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T20:39:21+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 10,
+        "layer_num": 0,
+        "total_layer_num": 350,
+        "mc_remaining_time": 40,
+        "subtask_name": "monitor-phone-mount-x1c-20261204-203704",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T20:39:45+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 11,
+        "layer_num": 0,
+        "total_layer_num": 350,
+        "mc_remaining_time": 40,
+        "subtask_name": "monitor-phone-mount-x1c-20261204-203704",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T20:40:10+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 11,
+        "layer_num": 0,
+        "total_layer_num": 350,
+        "mc_remaining_time": 40,
+        "subtask_name": "monitor-phone-mount-x1c-20261204-203704",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T20:40:36+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 12,
+        "layer_num": 0,
+        "total_layer_num": 350,
+        "mc_remaining_time": 40,
+        "subtask_name": "monitor-phone-mount-x1c-20261204-203704",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T20:41:01+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 12,
+        "layer_num": 0,
+        "total_layer_num": 350,
+        "mc_remaining_time": 40,
+        "subtask_name": "monitor-phone-mount-x1c-20261204-203704",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T20:41:26+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 12,
+        "layer_num": 0,
+        "total_layer_num": 350,
+        "mc_remaining_time": 40,
+        "subtask_name": "monitor-phone-mount-x1c-20261204-203704",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T20:41:52+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 12,
+        "layer_num": 0,
+        "total_layer_num": 350,
+        "mc_remaining_time": 40,
+        "subtask_name": "monitor-phone-mount-x1c-20261204-203704",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T20:42:18+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 12,
+        "layer_num": 0,
+        "total_layer_num": 350,
+        "mc_remaining_time": 40,
+        "subtask_name": "monitor-phone-mount-x1c-20261204-203704",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T20:42:43+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 12,
+        "layer_num": 0,
+        "total_layer_num": 350,
+        "mc_remaining_time": 40,
+        "subtask_name": "monitor-phone-mount-x1c-20261204-203704",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T20:43:09+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 12,
+        "layer_num": 0,
+        "total_layer_num": 350,
+        "mc_remaining_time": 40,
+        "subtask_name": "monitor-phone-mount-x1c-20261204-203704",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T20:43:34+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 12,
+        "layer_num": 0,
+        "total_layer_num": 350,
+        "mc_remaining_time": 40,
+        "subtask_name": "monitor-phone-mount-x1c-20261204-203704",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T20:44:10+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 12,
+        "layer_num": 0,
+        "total_layer_num": 350,
+        "mc_remaining_time": 40,
+        "subtask_name": "monitor-phone-mount-x1c-20261204-203704",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T20:44:35+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 12,
+        "layer_num": 0,
+        "total_layer_num": 350,
+        "mc_remaining_time": 39,
+        "subtask_name": "monitor-phone-mount-x1c-20261204-203704",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T20:45:02+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 14,
+        "layer_num": 0,
+        "total_layer_num": 350,
+        "mc_remaining_time": 39,
+        "subtask_name": "monitor-phone-mount-x1c-20261204-203704",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T20:45:28+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 14,
+        "layer_num": 0,
+        "total_layer_num": 350,
+        "mc_remaining_time": 39,
+        "subtask_name": "monitor-phone-mount-x1c-20261204-203704",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-04T20:45:47+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 15,
+        "layer_num": 1,
+        "total_layer_num": 350,
+        "mc_remaining_time": 38,
+        "subtask_name": "monitor-phone-mount-x1c-20261204-203704",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 0,
+        "hms": []
+      }
+    }
+  ],
+  "created_at": "2026-12-04T20:37:15+1100",
+  "remote_content_sha256": "ecb7d9635556428c954b6d75202c937f21f3bbdedbbf23e2b6e63c09995b02c9",
+  "command": {
+    "sequence_id": "1796377047",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/monitor-phone-mount-x1c-20261204-203704.gcode.3mf",
+    "subtask_name": "monitor-phone-mount-x1c-20261204-203704",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "16a5bba12c0d0ad62b4a27b5869b0e11",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": []
+  },
+  "reply": {
+    "ams_mapping": [],
+    "bed_levelling": true,
+    "bed_type": "auto",
+    "command": "project_file",
+    "err_code": 0,
+    "flow_cali": true,
+    "layer_inspect": true,
+    "md5": "16a5bba12c0d0ad62b4a27b5869b0e11",
+    "param": "Metadata/plate_1.gcode",
+    "profile_id": "0",
+    "project_id": "0",
+    "reason": "SUCCESS",
+    "result": "SUCCESS",
+    "sequence_id": "1796377047",
+    "subtask_id": "0",
+    "subtask_name": "monitor-phone-mount-x1c-20261204-203704",
+    "task_id": "0",
+    "timelapse": false,
+    "url": "file:///sdcard/monitor-phone-mount-x1c-20261204-203704.gcode.3mf",
+    "use_ams": false,
+    "vibration_cali": true
+  },
+  "filament": [
+    {
+      "feed": "External spool",
+      "unit": 255,
+      "slot": 0,
+      "external": true,
+      "material": "PLA",
+      "colour": "FFFFFFFF",
+      "idx": "GFA00",
+      "remaining_g": null,
+      "used_g": 82.1,
+      "since": "2026-12-04T21:05:14+1100",
+      "last_job": "monitor-phone-mount-x1c-20261204-203704",
+      "last_g": 23.8,
+      "updated": "2026-12-04T21:06:12+1100"
+    }
+  ]
+}

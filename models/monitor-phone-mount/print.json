@@ -1,0 +1,27 @@
+{
+  "name": "monitor-phone-mount",
+  "model": "mount.coscad",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "",
+      "idx": "",
+      "preset": "pla",
+      "note": "PLA; give the spool colour with --colour"
+    }
+  ],
+  "parts": [
+    {"name": "main", "filament": "pla"}
+  ],
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "20%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "brim_type": "no_brim",
+    "enable_support": "0"
+  }
+}
