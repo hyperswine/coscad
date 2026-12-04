@@ -10,6 +10,10 @@
 #   sol models/print.sol report --printer x2d --out FILE.json   (full status report, read-only)
 #   sol models/print.sol photo  --printer x2d --out FILE.jpg    (one camera frame)
 #   sol models/print.sol stop   --printer x2d --confirm-stop    (cancel the running job)
+#   sol models/print.sol mass [--printer a1] [--push]           (filament left on each spool)
+#   sol models/print.sol mass --record MODEL --printer a1 [--job NAME]   (take off a job that was sent but not recorded)
+#   sol models/print.sol setmass --printer a1 --slot 1 --grams 1000      (AMS slot; --ams N for a second AMS)
+#   sol models/print.sol setmass --printer x1c --external --grams 640    (external spool; X2D: --unit 254|255)
 #
 # The model is a folder holding print.json: a path, or a name under models/.
 #
@@ -55,11 +59,16 @@
 #     drops this last check for a model whose conclusions do not rest on a solid interior.
 # --skip-analysis slices anyway and job.json says so.
 #
+# Filament mass. When the printer acknowledges a job, send takes the slicer's gram estimate for each
+# filament off the spool it prints from: models/printer-filament.json (see models/lib/filament.sol),
+# which the dashboard at 3dprint.cswine.cloud shows. setmass tells it what a spool weighs now.
+#
 # slice writes <job>/job.json: what was sliced, for which spools, and the SHA-256 of the model and
 # print.json (and of each analysed source). send reads it and refuses when any of them has changed since. The printer checks,
 # upload, start and the once-only print-run.json are models/lib/bambu.sol.
 J = use "sol/lib/json".
 Bambu = use "lib/bambu".
+Filament = use "lib/filament".
 
 usage = "usage: sol models/print.sol slice|send MODEL --printer x1c|a1|p1s|x2d [options]; see the head of models/print.sol".
 printers = ["x1c", "a1", "p1s", "x2d"].
@@ -272,6 +281,14 @@ changed dir kv = (file, was) = kv; sha "{dir}/{file}" != textOf was.
 # "-coolN" in the name the printer reports, so the dashboard at 3dprint.cswine.cloud can count
 # the cool-down's N minutes down (fprisc examples/printer-dashboard/printertelemetry.fpr reads it).
 coolTag record = case Bambu.get "cooldown_min" record of J.JNum n -> (if n > 0 then "-cool{n}" else "") | _ -> "".
+# The printer took the job: take each filament's estimate off its spool and tell the dashboard.
+recordFilament root p name grams pl =
+  uses = List.map (fn pair -> (r, g) = pair; (r.feed, g)) (List.zip pl.rows grams);
+  noted = if List.len grams == List.len pl.rows then Filament.used root p name uses else J.JNull;
+  u = print (if noted == J.JNull then "filament: NOT recorded (job.json has {List.len grams} gram estimates for {List.len pl.rows} filaments)"
+    else "filament: " + Str.join "; " (List.map Filament.describe (itemsOf noted)));
+  u2 = if noted == J.JNull then Unit else print (Filament.push root);
+  noted.
 sendJob root dir argv =
   c = common argv;
   job = "{dir}/{c.jobName}";
@@ -280,8 +297,10 @@ sendJob root dir argv =
   stale = List.map (fn kv -> (file, was) = kv; file) (List.filter (changed dir) (fieldsOf (Bambu.get "sources" record)));
   u1 = if stale == [] then Unit else error "{Str.join ", " stale} changed since {job} was sliced: slice again";
   u2 = if Bambu.text "printer" record == c.printer then Unit else error "{job} was sliced for {Bambu.text "printer" record}, not {c.printer}";
-  Bambu.dispatch {dir = job, printer = c.printer, package = "{job}/{Bambu.text "package" record}",
-      remote = "{Bambu.text "name" record}-{c.jobName}{coolTag record}-{Bambu.stamp Unit}.gcode.3mf",
+  grams = List.map (fn g -> case J.num g of Ok n -> n | Err _ -> 0) (Bambu.items "grams" (Bambu.get "result" record));
+  remote = "{Bambu.text "name" record}-{c.jobName}{coolTag record}-{Bambu.stamp Unit}.gcode.3mf";
+  Bambu.dispatchThen (recordFilament root (Bambu.printer c.printer) (Str.replace ".gcode.3mf" "" remote) grams) {dir = job, printer = c.printer, package = "{job}/{Bambu.text "package" record}",
+      remote = remote,
       filaments = Bambu.filamentsOf (J.set "dir" (J.JStr dir) record), bed = Bambu.text "bed" record,
       options = fieldsOf (Bambu.get "options" record)}
     (List.has "--confirm-bed-clear" argv) (Bambu.argAfter "--note" argv) (List.has "--dry-run" argv).
@@ -293,6 +312,48 @@ spools argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
   report = Bambu.status p code;
   u2 = print "state: {J.render (Bambu.summary report)}";
   print (Str.join Bambu.nl (List.map (fn f -> "{Bambu.describe f}, nozzle {Bambu.nozzleOf p report f}") (Bambu.feeds report))).
+
+# ---------------------------------------------------------------- filament mass
+mass root argv = target = Bambu.argAfter "--record" argv;
+  if target != "" then recordSent root (modelDir root target) argv else
+  u = print (Filament.show root (Bambu.argAfter "--printer" argv));
+  if List.has "--push" argv then print (Filament.push root) else Unit.
+# A job the printer took whose filament was never taken off (sent before the ledger existed, or
+# the driver stopped early): record it once, against the spools the job would use as loaded now.
+recordSent root dir argv =
+  c = common argv;
+  job = "{dir}/{c.jobName}";
+  u0 = if Bambu.exists "{job}/print-run.json" then Unit else error "no {job}/print-run.json: this job was never sent";
+  ran = unwrap (J.parse (Bambu.readNow "{job}/print-run.json"));
+  u1 = if Bambu.has "filament" ran then error "{job} already has its filament recorded" else Unit;
+  u2 = if Bambu.has "reply" ran and Bambu.get "reply" ran != J.JNull then Unit else error "{job} was not acknowledged by the printer (phase {Bambu.text "phase" ran})";
+  record = unwrap (J.parse (Bambu.readNow "{job}/job.json"));
+  p = Bambu.printer c.printer;
+  code = Bambu.accessCode p;
+  u3 = Bambu.identity p code;
+  pl = Bambu.plan p (Bambu.status p code) (Bambu.filamentsOf (J.set "dir" (J.JStr dir) record));
+  grams = List.map (fn g -> case J.num g of Ok n -> n | Err _ -> 0) (Bambu.items "grams" (Bambu.get "result" record));
+  noted = recordFilament root p (Str.replace ".gcode.3mf" "" (Bambu.text "remote_name" ran)) grams pl;
+  if noted == J.JNull then Unit else Bambu.putNow "{job}/print-run.json" (J.pretty (J.set "filament" noted ran) + Bambu.nl).
+# The spool's mass now, in grams of filament (a full 1 kg spool is 1000), for one loaded feed.
+setmass root argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
+  grams = case Try.parseInt (Bambu.argAfter "--grams" argv) of Ok n -> n | Err _ -> 0 - 1;
+  external = List.has "--external" argv;
+  slot = Bambu.toInt (Bambu.argAfter "--slot" argv);
+  ams = if Bambu.argAfter "--ams" argv == "" then 1 else Bambu.toInt (Bambu.argAfter "--ams" argv);
+  unit = Bambu.toInt (Bambu.argAfter "--unit" argv);
+  ok = grams >= 0 and grams <= 10000 and (external or (slot >= 1 and ams >= 1));
+  code = if ok then Bambu.accessCode p else error "setmass needs --printer, --grams N (0..10000) and --slot N [--ams N] or --external [--unit N]";
+  u = Bambu.identity p code;
+  loaded = Bambu.feeds (Bambu.status p code);
+  fits = List.filter (fn f -> if external then f.external and (unit < 0 or f.unit == unit) else not f.external and f.unit == ams - 1 and f.slot == slot - 1) loaded;
+  f = case fits of
+      [x] -> x
+    | [] -> error "{p.name} reports no such spool; loaded: {Str.join "; " (List.map Bambu.describe loaded)}"
+    | _ -> error "{p.name} has more than one external spool: add --unit N; loaded: {Str.join "; " (List.map Bambu.describe loaded)}";
+  e = Filament.setMass root p f grams;
+  u2 = print "{p.name}  {Filament.describe e}";
+  print (Filament.push root).
 
 # ---------------------------------------------------------------- setspool
 # Tell a printer what is on its external spool (the printer cannot read a spool without an AMS):
@@ -352,6 +413,8 @@ stop argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
   toSend = Bambu.argAfter "send" argv;
   if toSlice != "" then sliceJob root (modelDir root toSlice) argv
   else if toSend != "" then sendJob root (modelDir root toSend) argv
+  else if List.has "setmass" argv then setmass root argv
+  else if List.has "mass" argv then mass root argv
   else if List.has "setspool" argv then setspool argv
   else if List.has "spools" argv then spools argv
   else if List.has "report" argv then report argv

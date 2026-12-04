@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "updated": "2026-12-04T21:06:12+1100",
+  "printers": [
+    {
+      "id": "x1c",
+      "spools": [
+        {
+          "feed": "External spool",
+          "unit": 255,
+          "slot": 0,
+          "external": true,
+          "material": "PLA",
+          "colour": "FFFFFFFF",
+          "idx": "GFA00",
+          "remaining_g": null,
+          "used_g": 82.1,
+          "since": "2026-12-04T21:05:14+1100",
+          "last_job": "monitor-phone-mount-x1c-20261204-203704",
+          "last_g": 23.8,
+          "updated": "2026-12-04T21:06:12+1100"
+        }
+      ]
+    },
+    {
+      "id": "a1",
+      "spools": [
+        {
+          "feed": "AMS 1 slot 1",
+          "unit": 0,
+          "slot": 0,
+          "external": false,
+          "material": "PLA",
+          "colour": "FFFFFFFF",
+          "idx": "GFSNL04",
+          "remaining_g": null,
+          "used_g": 42,
+          "since": "2026-12-04T21:06:00+1100",
+          "last_job": "rail-clamp-pla-a1-20261204-161716",
+          "last_g": 42,
+          "updated": "2026-12-04T21:06:00+1100"
+        }
+      ]
+    }
+  ]
+}

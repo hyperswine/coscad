@@ -304,7 +304,10 @@ startCommand p job pl remote md5 =
     + (if p.ams2 then [("ams_mapping2", amsMapping2 pl)] else []);
   List.fold (fn acc kv -> (k, v) = kv; J.set k v acc) (J.JObj base) job.options.
 
-dispatch job confirmed note dryRun =
+dispatch job confirmed note dryRun = dispatchThen (fn pl -> J.JNull) job confirmed note dryRun.
+# `started` runs once, with the spool plan, when the printer has acknowledged the start; what it
+# returns is kept in print-run.json as "filament" (models/print.sol records the filament used).
+dispatchThen started job confirmed note dryRun =
   p = printer job.printer;
   record = "{job.dir}/print-run.json";
   _ = if exists record and not dryRun then error "{record} exists: this job was dispatched; check the printer instead of resending" else Unit;
@@ -342,6 +345,9 @@ dispatch job confirmed note dryRun =
   rec3 = J.set "reply" reply (J.set "phase" (J.JStr (if replies == [] then "no-acknowledgement" else "acknowledged")) rec2);
   _ = save rec3;
   _ = print "reply: {J.render reply}";
+  refused = replies == [] or Str.contains "fail" (Str.lower (text "result" reply));
+  rec4 = if refused then rec3 else J.set "filament" (started pl) rec3;
+  _ = save rec4;
   subtask = Str.replace ".gcode.3mf" "" remote;
   final = List.fold (fn acc i -> (r, done) = acc;
       if done then acc else
@@ -355,7 +361,7 @@ dispatch job confirmed note dryRun =
       r2 = J.set "events" events (if bad then J.set "phase" (J.JStr "attention") r else if first then J.set "phase" (J.JStr "first-layer") r else r);
       _ = save r2;
       _ = print (J.render sm);
-      (r2, bad or first)) (rec3, False) (List.range 1 60);
+      (r2, bad or first)) (rec4, False) (List.range 1 60);
   (r, _) = final;
   print "phase: {text "phase" r}".
 
