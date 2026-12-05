@@ -14,6 +14,8 @@
 #   sol models/print.sol mass --record MODEL --printer a1 [--job NAME]   (take off a job that was sent but not recorded)
 #   sol models/print.sol setmass --printer a1 --slot 1 --grams 1000      (AMS slot; --ams N for a second AMS)
 #   sol models/print.sol setmass --printer x1c --external --grams 640    (external spool; X2D: --unit 254|255)
+#   sol models/print.sol reload --printer x1c [--grams 1000]              (a new spool was loaded: start it at --grams,
+#                                                    1000 if not given; name the feed as for setmass when there is more than one)
 #
 # The model is a folder holding print.json: a path, or a name under models/.
 #
@@ -336,21 +338,24 @@ recordSent root dir argv =
   noted = recordFilament root p (Str.replace ".gcode.3mf" "" (Bambu.text "remote_name" ran)) grams pl;
   if noted == J.JNull then Unit else Bambu.putNow "{job}/print-run.json" (J.pretty (J.set "filament" noted ran) + Bambu.nl).
 # The spool's mass now, in grams of filament (a full 1 kg spool is 1000), for one loaded feed.
-setmass root argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
-  grams = case Try.parseInt (Bambu.argAfter "--grams" argv) of Ok n -> n | Err _ -> 0 - 1;
+setmass reload root argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
+  given = Bambu.argAfter "--grams" argv;
+  grams = if reload and given == "" then 1000 else case Try.parseInt given of Ok n -> n | Err _ -> 0 - 1;
   external = List.has "--external" argv;
   slot = Bambu.toInt (Bambu.argAfter "--slot" argv);
   ams = if Bambu.argAfter "--ams" argv == "" then 1 else Bambu.toInt (Bambu.argAfter "--ams" argv);
   unit = Bambu.toInt (Bambu.argAfter "--unit" argv);
-  ok = grams >= 0 and grams <= 10000 and (external or (slot >= 1 and ams >= 1));
-  code = if ok then Bambu.accessCode p else error "setmass needs --printer, --grams N (0..10000) and --slot N [--ams N] or --external [--unit N]";
+  named = external or (slot >= 1 and ams >= 1);
+  only = reload and not external and Bambu.argAfter "--slot" argv == "";
+  ok = grams >= 0 and grams <= 10000 and (named or only);
+  code = if ok then Bambu.accessCode p else error "setmass needs --printer, --grams N (0..10000) and --slot N [--ams N] or --external [--unit N]; reload may leave out --grams (1000) and, with one spool loaded, the feed";
   u = Bambu.identity p code;
   loaded = Bambu.feeds (Bambu.status p code);
-  fits = List.filter (fn f -> if external then f.external and (unit < 0 or f.unit == unit) else not f.external and f.unit == ams - 1 and f.slot == slot - 1) loaded;
+  fits = if only then loaded else List.filter (fn f -> if external then f.external and (unit < 0 or f.unit == unit) else not f.external and f.unit == ams - 1 and f.slot == slot - 1) loaded;
   f = case fits of
       [x] -> x
     | [] -> error "{p.name} reports no such spool; loaded: {Str.join "; " (List.map Bambu.describe loaded)}"
-    | _ -> error "{p.name} has more than one external spool: add --unit N; loaded: {Str.join "; " (List.map Bambu.describe loaded)}";
+    | _ -> error "{p.name} has more than one {if only then "spool: add --slot N or --external" else "external spool: add --unit N"}; loaded: {Str.join "; " (List.map Bambu.describe loaded)}";
   e = Filament.setMass root p f grams;
   u2 = print "{p.name}  {Filament.describe e}";
   print (Filament.push root).
@@ -413,7 +418,8 @@ stop argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
   toSend = Bambu.argAfter "send" argv;
   if toSlice != "" then sliceJob root (modelDir root toSlice) argv
   else if toSend != "" then sendJob root (modelDir root toSend) argv
-  else if List.has "setmass" argv then setmass root argv
+  else if List.has "setmass" argv then setmass False root argv
+  else if List.has "reload" argv then setmass True root argv
   else if List.has "mass" argv then mass root argv
   else if List.has "setspool" argv then setspool argv
   else if List.has "spools" argv then spools argv
