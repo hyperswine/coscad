@@ -1,0 +1,370 @@
+{
+  "printer": "x1c",
+  "serial": "00M09D550701167",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad/models/gt2-screw-lift/base/x1c/slice/gt2-screw-lift-base-x1c.gcode.3mf",
+  "package_sha256": "9b3aa141609abf7de814b1c3b41902e150eb8c1df43efa6f59bf517aae2934a5",
+  "package_md5": "431f5a666331b69c5d9e66e93b2d20dc",
+  "remote_name": "gt2-screw-lift-base-x1c-20261205-195914.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "",
+  "before": {
+    "gcode_state": "FINISH",
+    "mc_percent": 100,
+    "layer_num": 252,
+    "total_layer_num": 252,
+    "mc_remaining_time": 0,
+    "subtask_name": "gt2-belt-crank-base-v2-x1c-20261205-144304",
+    "print_error": 0,
+    "fail_reason": "0",
+    "stg_cur": -1,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": false,
+    "ams_mapping": [],
+    "spools": [
+      {
+        "filament": "pla",
+        "feed": "external spool (255): PLA FFFFFFFF GFA00",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "first-layer",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-05T20:00:53+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 440,
+        "mc_remaining_time": 189,
+        "subtask_name": "gt2-screw-lift-base-x1c-20261205-195914",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-05T20:01:18+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 440,
+        "mc_remaining_time": 189,
+        "subtask_name": "gt2-screw-lift-base-x1c-20261205-195914",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-05T20:01:43+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 440,
+        "mc_remaining_time": 189,
+        "subtask_name": "gt2-screw-lift-base-x1c-20261205-195914",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-05T20:02:07+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 440,
+        "mc_remaining_time": 184,
+        "subtask_name": "gt2-screw-lift-base-x1c-20261205-195914",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-05T20:02:34+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 440,
+        "mc_remaining_time": 184,
+        "subtask_name": "gt2-screw-lift-base-x1c-20261205-195914",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-05T20:02:59+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 440,
+        "mc_remaining_time": 184,
+        "subtask_name": "gt2-screw-lift-base-x1c-20261205-195914",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-05T20:03:25+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 440,
+        "mc_remaining_time": 184,
+        "subtask_name": "gt2-screw-lift-base-x1c-20261205-195914",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-05T20:03:47+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 440,
+        "mc_remaining_time": 184,
+        "subtask_name": "gt2-screw-lift-base-x1c-20261205-195914",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-05T20:04:13+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 440,
+        "mc_remaining_time": 184,
+        "subtask_name": "gt2-screw-lift-base-x1c-20261205-195914",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-05T20:04:40+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 440,
+        "mc_remaining_time": 184,
+        "subtask_name": "gt2-screw-lift-base-x1c-20261205-195914",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-05T20:05:06+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 3,
+        "layer_num": 0,
+        "total_layer_num": 440,
+        "mc_remaining_time": 184,
+        "subtask_name": "gt2-screw-lift-base-x1c-20261205-195914",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-05T20:05:34+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 3,
+        "layer_num": 0,
+        "total_layer_num": 440,
+        "mc_remaining_time": 184,
+        "subtask_name": "gt2-screw-lift-base-x1c-20261205-195914",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-05T20:05:59+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 3,
+        "layer_num": 0,
+        "total_layer_num": 440,
+        "mc_remaining_time": 184,
+        "subtask_name": "gt2-screw-lift-base-x1c-20261205-195914",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-05T20:06:23+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 3,
+        "layer_num": 0,
+        "total_layer_num": 440,
+        "mc_remaining_time": 184,
+        "subtask_name": "gt2-screw-lift-base-x1c-20261205-195914",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-05T20:06:48+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 3,
+        "layer_num": 0,
+        "total_layer_num": 440,
+        "mc_remaining_time": 183,
+        "subtask_name": "gt2-screw-lift-base-x1c-20261205-195914",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-05T20:07:14+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 3,
+        "layer_num": 0,
+        "total_layer_num": 440,
+        "mc_remaining_time": 183,
+        "subtask_name": "gt2-screw-lift-base-x1c-20261205-195914",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-05T20:07:37+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 3,
+        "layer_num": 0,
+        "total_layer_num": 440,
+        "mc_remaining_time": 183,
+        "subtask_name": "gt2-screw-lift-base-x1c-20261205-195914",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 0,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-05T20:08:02+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 3,
+        "layer_num": 1,
+        "total_layer_num": 440,
+        "mc_remaining_time": 182,
+        "subtask_name": "gt2-screw-lift-base-x1c-20261205-195914",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 0,
+        "hms": []
+      }
+    }
+  ],
+  "created_at": "2026-12-05T19:59:26+1100",
+  "remote_content_sha256": "9b3aa141609abf7de814b1c3b41902e150eb8c1df43efa6f59bf517aae2934a5",
+  "command": {
+    "sequence_id": "1796461193",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/gt2-screw-lift-base-x1c-20261205-195914.gcode.3mf",
+    "subtask_name": "gt2-screw-lift-base-x1c-20261205-195914",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "431f5a666331b69c5d9e66e93b2d20dc",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": []
+  },
+  "reply": {
+    "ams_mapping": [],
+    "bed_levelling": true,
+    "bed_type": "auto",
+    "command": "project_file",
+    "err_code": 0,
+    "flow_cali": true,
+    "layer_inspect": true,
+    "md5": "431f5a666331b69c5d9e66e93b2d20dc",
+    "param": "Metadata/plate_1.gcode",
+    "profile_id": "0",
+    "project_id": "0",
+    "reason": "SUCCESS",
+    "result": "SUCCESS",
+    "sequence_id": "1796461193",
+    "subtask_id": "0",
+    "subtask_name": "gt2-screw-lift-base-x1c-20261205-195914",
+    "task_id": "0",
+    "timelapse": false,
+    "url": "file:///sdcard/gt2-screw-lift-base-x1c-20261205-195914.gcode.3mf",
+    "use_ams": false,
+    "vibration_cali": true
+  },
+  "filament": [
+    {
+      "feed": "External spool",
+      "unit": 255,
+      "slot": 0,
+      "external": true,
+      "material": "PLA",
+      "colour": "FFFFFFFF",
+      "idx": "GFA00",
+      "remaining_g": null,
+      "used_g": 408.6,
+      "since": "2026-12-04T21:05:14+1100",
+      "last_job": "gt2-screw-lift-base-x1c-20261205-195914",
+      "last_g": 107.8,
+      "updated": "2026-12-05T20:00:23+1100"
+    }
+  ]
+}

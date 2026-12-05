@@ -1,0 +1,321 @@
+// GT2 screw lift: a platform raised by three printed lead screws that one GT2 belt keeps in step.
+// An SG90 servo turns a 90-tooth pulley; the belt turns a 30-tooth pulley under each screw, three
+// screw turns for one of the servo. Every printed part is PLA; the servo and the belt are bought.
+//
+// The belt is the 540 mm loop of the belt crank (Bambu Lab RD015, 540-2M-06). Seen from above it
+// runs round a square: a screw at three corners, the servo's pulley at the fourth, and a smooth
+// idler on a screw tensioner pushing the left side outwards.
+//
+//        y
+//        ^   D (servo) ------------ S3
+//        |   |                       |
+//   knob-[ I ]   <- tensioner        |
+//        |   |                       |
+//        +-- S1 ------------------- S2 --> x
+//
+// Frame: x and y on the table with screw S1 at the origin, z up from the table. `main` is the
+// assembled view with a stand-in belt and servo; `plate_base` and `plate_parts` are what is printed.
+
+// --- the belt ---
+belt_len = 540      // closed loop
+pitch    = 2        // GT2
+belt_w   = 6
+
+// --- pulleys ---
+n_s   = 30                            // under each screw
+n_d   = 90                            // on the servo
+r_ps  = n_s * pitch / (2 * pi)        // 9.549 pitch radius
+r_pd  = n_d * pitch / (2 * pi)        // 28.648
+r_os  = r_ps - 0.254                  // pulley surfaces: the pitch line sits 0.254 above them
+r_od  = r_pd - 0.254
+r_idl = 12 - 0.254 - 0.76             // 10.986: the smooth idler carries the tooth tips, pitch line at r 12
+fl_t  = 1.5                           // bottom flange
+web   = belt_w + 1                    // 7: belt track of the screw pulleys, which guide the belt
+web_d = 13                            // drive pulley track: 6 mm spare, because the servo's height is not certain
+fl_h  = 1.6                           // top flange cone, 45 degrees
+r_fs  = r_os + fl_h
+r_fd  = r_od + fl_h
+hp    = fl_t + web + fl_h + 1         // 11.1: screw pulley height
+hd    = fl_t + web_d + fl_h + 1       // 17.1: drive pulley height
+idl_h = 12
+
+// --- lead screws ---
+// The belt crank's thread (root r3.05, crest r4.0, ridges 3 mm apart) cut as four starts, so one
+// turn lifts 12 mm. The servo sweeps half a turn: 1.5 screw turns, 18 mm of lift.
+starts  = 4
+lead    = 3 * starts                  // 12
+lift_max = lead * n_d / n_s / 2       // 18, for 180 degrees of servo
+boss_h  = 10                          // thread length in the platform
+th_len  = boss_h + lift_max + 4       // 32
+collar  = 9                           // plain collar between pulley and thread; the platform rests on it
+hub     = hp + collar                 // 20.1
+r_col   = 7.5
+
+// --- fits (all from the belt crank and the SG90 rack, as printed) ---
+r_post  = 5         // 10 mm posts
+r_bore  = 5.15      // bores turning on them
+post_h  = 16.5      // post length inside a screw's bore
+bore_d  = 17
+slide   = 0.3       // carriage dovetail in its rails
+r_spl   = 2.475     // SG90 spline socket (4.95 mm), press fit
+
+// --- guide rods ---
+// Two 12 mm rods stand on the base, 6 mm inside the belt, at the middle of the front and right
+// sides. The platform slides on them in fluted bushings; the screws then only set its height.
+r_rod   = 6
+rod_gap = 0.15              // radial, on the lands: the post-and-bore clearance
+r_bush  = 10
+bush_l  = 25                // bushing length, about two rod diameters
+rod_in  = 6                 // rod axis inside the screw line
+rod_top = 88                // 1.4 above the platform's top at full lift
+
+// --- layout ---
+s    = 119                  // screw spacing
+dx   = r_pd - r_ps          // 19.1: the drive pulley sits in from its corner so the belt sides stay square
+d_x  = dx
+d_y  = s - dx
+i_x  = -23.22               // idler axle, nominal: this is where the path is 540 mm (see README)
+i_y  = 50
+at   = 0                    // tensioner position for the view, -travel (slack) .. travel (tight)
+lift = 9                    // platform height for the view, 0 .. lift_max
+
+// --- heights ---
+floor_t = 4
+z_servo = 3.8               // floor of the servo socket
+z_dp    = 36.7              // underside of the drive pulley, on the servo's boss
+zmid    = 43.5              // middle of the belt
+seat    = zmid - web / 2 - fl_t     // 38.5: the screw pulleys and the idler stand at this height
+beam_h  = 16
+ax      = 22                // tension screw axis
+
+// --- tensioner ---
+travel  = 7
+car_a   = 10
+car_b   = 31
+nut_x   = 17
+nut_t   = 8
+nut_s   = 14
+wall_t  = 5
+wall_x  = travel + car_b + 1      // 39, from the nominal idler axle
+x_end   = wall_x + wall_t         // 44
+wall_z  = ax + 8                  // 30
+rail_x0 = 0 - (travel + car_a + 1)
+pad_x0  = -30
+shank   = 36
+
+// ---------------------------------------------------------------- pulleys
+// One groove: a 1.2 mm round bottom 0.8 deep, opening to 1.4 at the surface (the crank's outline).
+gs1 = (zcyl 0.6 web |> move (r_os - 0.2) 0 0) |> hull (box 0.6 1.4 web |> move (r_os + 0.3) 0 0)
+gd1 = (zcyl 0.6 web_d |> move (r_od - 0.2) 0 0) |> hull (box 0.6 1.4 web_d |> move (r_od + 0.3) 0 0)
+grooves_s = repeat i 30 (gs1 |> rotz (i * 12))
+grooves_d = repeat i 90 (gd1 |> rotz (i * 4))
+
+lead_in = frustum (r_bore + 0.5) r_bore 0.5 |> z -0.01
+
+// Screw: pulley, collar and four-start thread in one piece, printed pulley down. It turns on a
+// base post inside a blind bore and rests on the post's rim; its own weight and the platform's keep it down.
+thread4 = repeat k 4 (thread_male 3.05 4 lead th_len 2.2 0.2 24 |> rotz (k * 90))
+bore_s  = (pillar r_bore (bore_d + 1) |> z -1)
+  |> add (frustum r_bore 2.5 2.6 |> z bore_d)
+  |> add lead_in
+screw = pillar r_fs fl_t
+  |> add (pillar r_os hp)
+  |> add (frustum r_os r_fs fl_h |> z (fl_t + web))
+  |> add (pillar r_fs 1 |> z (fl_t + web + fl_h))
+  |> cut (grooves_s |> z (fl_t + web / 2))
+  |> add (pillar r_col collar |> z hp)
+  |> add (thread4 |> z (hub + th_len))
+  |> cut bore_s
+
+// Drive pulley: pressed on the servo's spline from above and held by the servo's own horn screw,
+// which goes down the counterbore.
+drive = pillar r_fd fl_t
+  |> add (pillar r_od hd)
+  |> add (frustum r_od r_fd fl_h |> z (fl_t + web_d))
+  |> add (pillar r_fd 1 |> z (fl_t + web_d + fl_h))
+  |> cut (grooves_d |> z (fl_t + web_d / 2))
+  |> cut (pillar r_spl 4.41 |> z -0.01)
+  |> cut (frustum (r_spl + 0.41) r_spl 0.42 |> z -0.01)
+  |> cut (pillar 1.3 4 |> z 4)
+  |> cut (pillar 3.5 20 |> z 6.4)
+
+idler = pillar r_idl idl_h |> cut (pillar r_bore 40 |> z -1) |> cut lead_in
+
+// ---------------------------------------------------------------- posts
+post_s = pillar 7 1
+  |> add (pillar r_post (1 + post_h - 0.6))
+  |> add (frustum r_post (r_post - 0.6) 0.6 |> z (1 + post_h - 0.6))
+post_i = pillar 7 1
+  |> add (pillar r_post (1 + idl_h))
+  |> add (frustum r_post (r_post - 0.6) 0.6 |> z (1 + idl_h))
+column = pillar 10 (seat - 1) |> add (post_s |> z (seat - 1))
+
+// ---------------------------------------------------------------- tensioner bay (local frame)
+// Idler axle at the origin, +x towards the end wall. The belt crank's rails, wall and rev 2 ribs.
+rail_len = wall_x - rail_x0
+rail = (block rail_len 5.95 0.01 |> move rail_x0 18.05 floor_t)
+  |> hull (block rail_len 12.45 0.01 |> move rail_x0 11.55 10.49)
+bay_rib = block (x_end - pad_x0) 6 (beam_h - floor_t) |> move pad_x0 18 floor_t
+notch = (xcyl 4.6 (wall_t + 2) |> move (wall_x + wall_t / 2) 0 ax)
+  |> hull (xcyl 4.6 (wall_t + 2) |> move (wall_x + wall_t / 2) 0 50)
+bay = (block (x_end - pad_x0) 48 floor_t |> move pad_x0 -24 0)
+  |> add bay_rib
+  |> add (bay_rib |> mirror 0 1 0)
+  |> add rail
+  |> add (rail |> mirror 0 1 0)
+  |> add (block wall_t 48 (wall_z - floor_t) |> move wall_x -24 floor_t)
+  |> cut notch
+
+// ---------------------------------------------------------------- base
+// An open frame, 16 mm deep, under the belt's path: the belt pulls the axles together 43 mm above
+// the table, and the crank's first base showed what a thin floor does with that.
+b_r = 4
+bp  = pillar b_r beam_h
+beams = (bp |> hull (bp |> x s))
+  |> add ((bp |> x s) |> hull (bp |> move s s 0))
+  |> add ((bp |> move s s 0) |> hull (bp |> move (d_x + 9) d_y 0))
+  |> add (bp |> hull (bp |> move 3 29 0))
+  |> add ((bp |> move 3 71 0) |> hull (bp |> move (d_x - 8) (d_y - 19) 0))
+// Servo socket: the pocket, cable slot and crush ribs of the SG90 rack (rev 4), in a thicker shell.
+// The servo stands on the pocket floor with its shaft on the drive axis and its lead out of the back.
+crush = zcyl 0.65 13
+sock_ribs = (crush |> move 6.65 -10 10.5)
+  |> add (crush |> move -6.65 -10 10.5)
+  |> add (crush |> move 4.5 6.85 10.5)
+  |> add (crush |> move -4.5 6.85 10.5)
+  |> add (crush |> move 4.5 -17.25 10.5)
+  |> add (crush |> move -4.5 -17.25 10.5)
+sock_cut = (box 12.8 23.4 20 |> move 0 -5.2 13.8) |> add (box 6 6 20 |> move 0 9.4 13.8)
+// A rod: a foot on the frame, a cone, the rod, a lead-in at the top.
+rod = pillar 9 18
+  |> add (frustum 9 r_rod 3 |> z 18)
+  |> add (pillar r_rod (rod_top - 1))
+  |> add (frustum r_rod (r_rod - 1) 1 |> z (rod_top - 1))
+base = beams
+  |> add (rod |> move (s / 2) rod_in 0)
+  |> add (rod |> move (s - rod_in) (s / 2) 0)
+  |> add column
+  |> add (column |> x s)
+  |> add (column |> move s s 0)
+  |> add (bay |> rotz 180 |> move i_x i_y 0)
+  |> add (box 22 33 18 |> move d_x (d_y - 5.2) 9)
+  |> cut (sock_cut |> move d_x d_y 0)
+  |> add (sock_ribs |> move d_x d_y 0)
+
+// ---------------------------------------------------------------- carriage, nut, tension screw
+// The belt crank's carriage, taller, with the screw tunnel run on under the post for the longer travel.
+car_l  = car_a + car_b
+car_cx = (car_b - car_a) / 2
+z_foot = floor_t + 0.25
+foot = (box car_l 33 0.01 |> move car_cx 0 z_foot)
+  |> hull (box car_l 34 0.01 |> move car_cx 0 (z_foot + 0.5))
+  |> hull (box car_l 22 0.01 |> move car_cx 0 (z_foot + 6.5))
+carriage = foot
+  |> add (block car_l 22 (seat - 1 - z_foot - 6) |> move (0 - car_a) -11 (z_foot + 6))
+  |> add (post_i |> z (seat - 1))
+  |> cut (block (nut_t + 0.5) (nut_s + 0.6) 40 |> move nut_x (0 - nut_s / 2 - 0.3) (ax - nut_s / 2 - 0.3))
+  |> cut (xcyl 4.6 40 |> move 12 0 ax)
+nut = (box nut_s nut_s nut_t |> z (0 - nut_t / 2)) |> cut (thread_female 3.05 4 3 nut_t 2.2 0.2 24 0.35 0.18)
+knob_h = 8
+tscrew = prism 6 11.5 knob_h
+  |> add (pillar 4.2 0.6 |> z knob_h)
+  |> add (thread_male 3.05 4 3 shank 2.2 0.2 24 |> z (knob_h + shank))
+
+// ---------------------------------------------------------------- platform
+// Local frame: z = 0 at the underside of the three threaded bosses, the top face at z = boss_h.
+// A 3 mm plate on 7 mm ribs; the corner over the servo has no screw and hangs from the ribs.
+plat_t = 3
+pm     = 13
+p_w    = s + 2 * pm                 // 145
+rib_h  = boss_h - plat_t
+nutcut = repeat k 4 (thread_female 3.05 4 lead boss_h 2.2 0.2 24 0.35 0.18 |> rotz (k * 90)) |> rotx 180
+// Bushings. The front one is the printed stand-in for a linear bearing: six narrow lands touch
+// the rod, with flutes between them for grease and for whatever the printer leaves in the bore.
+// The right one is a slot along the line between the rods, so rod spacing cannot bind it.
+bush  = pillar r_bush bush_l |> z (boss_h - bush_l)
+bcham = (frustum (r_rod + 1) (r_rod + rod_gap) 0.85 |> z (boss_h - bush_l - 0.01))
+  |> add (frustum (r_rod + rod_gap) (r_rod + 1) 0.85 |> z (boss_h - 0.84))
+bore_round = (pillar (r_rod + rod_gap) 40 |> z -20)
+  |> add (repeat i 6 (pillar 2.4 40 |> move 5.2 0 -20 |> rotz (i * 60 + 30)))
+  |> add bcham
+bs = pillar (r_rod + rod_gap) 40 |> z -20
+bore_slot = ((bs |> x -0.8) |> hull (bs |> x 0.8) |> rotz 45)
+  |> add bcham
+pr = pillar 1.5 rib_h
+p_ribs = (block p_w 3 rib_h |> move (0 - pm) (0 - pm) 0)
+  |> add (block p_w 3 rib_h |> move (0 - pm) (s + pm - 3) 0)
+  |> add (block 3 p_w rib_h |> move (0 - pm) (0 - pm) 0)
+  |> add (block 3 p_w rib_h |> move (s + pm - 3) (0 - pm) 0)
+  |> add (pr |> hull (pr |> move s s 0))
+  |> add ((pr |> x s) |> hull (pr |> move (0 - pm + 1.5) (s + pm - 1.5) 0))
+platform = (block p_w p_w plat_t |> move (0 - pm) (0 - pm) rib_h)
+  |> add p_ribs
+  |> add (pillar 9 boss_h)
+  |> add (pillar 9 boss_h |> x s)
+  |> add (pillar 9 boss_h |> move s s 0)
+  |> add (bush |> move (s / 2) rod_in 0)
+  |> add (bush |> move (s - rod_in) (s / 2) 0)
+  |> cut (bore_round |> move (s / 2) rod_in 0)
+  |> cut (bore_slot |> move (s - rod_in) (s / 2) 0)
+  |> cut nutcut
+  |> cut (nutcut |> x s)
+  |> cut (nutcut |> move s s 0)
+
+// ---------------------------------------------------------------- assembled
+servo = (box 11.8 22.5 28.7 |> move 0 -5.05 18.15)
+  |> add (box 11.8 32.3 2.5 |> move 0 -5.05 20.95)
+  |> add (zcyl 5.9 4 |> move 0 0 34.5)
+  |> add (zcyl 2.4 4 |> move 0 0 38.5)
+ix = i_x - at
+bo = pillar (r_ps + 0.45) belt_w
+bn = pillar (r_os - 0.76) 20 |> z -5
+belt = ((bo |> hull (bo |> x s) |> hull (bo |> move s s 0)
+    |> hull (pillar (r_pd + 0.45) belt_w |> move d_x d_y 0)
+    |> hull (pillar 12.45 belt_w |> move ix i_y 0))
+  |> cut (bn |> hull (bn |> x s) |> hull (bn |> move s s 0)
+    |> hull (pillar (r_od - 0.76) 20 |> move d_x d_y -5)
+    |> hull (pillar (r_idl - 0.1) 20 |> move ix i_y -5)))
+  |> z (zmid - belt_w / 2)
+turn = lift / lead * 360 + phase
+phase = 60                  // screw angle at which the platform threads mesh in the model
+screw_on = screw |> rotz turn |> z seat
+asm = base
+  |> add (servo |> move d_x d_y 0)
+  |> add (drive |> move d_x d_y z_dp)
+  |> add screw_on
+  |> add (screw_on |> x s)
+  |> add (screw_on |> move s s 0)
+  |> add (carriage |> rotz 180 |> move ix i_y 0)
+  |> add (idler |> move ix i_y seat)
+  |> add (nut |> roty 90 |> move (nut_x + 0.25 + nut_t) 0 ax |> rotz 180 |> move ix i_y 0)
+  |> add (tscrew |> roty -90 |> move (x_end + knob_h) 0 ax |> rotz 180 |> move i_x i_y 0)
+  |> add belt
+  |> add (platform |> z (seat + hub + lift))
+// One line, because print.sol swaps exactly this line for the part it renders.
+main = plate_base
+
+// ---------------------------------------------------------------- print plates
+// Mouse ears: 0.2 mm discs under the corners (modelled; the Bambu CLI slices no ear paths).
+ear = pillar 6 0.2
+plate_base = base
+  |> add (ear |> move -4 -8 0)
+  |> add (ear |> move (s + 4) -8 0)
+  |> add (ear |> move (s + 6) (s + 6) 0)
+  |> add (ear |> move (i_x - x_end) (i_y - 24) 0)
+  |> add (ear |> move (i_x - x_end) (i_y + 24) 0)
+  |> add (ear |> move (d_x - 11) (d_y + 11) 0)
+// The platform prints top face down. Everything else stands as it is used; the nut lies flat.
+plat_down = platform |> rotx 180 |> move pm (s + pm) boss_h    // bushings up, 25 mm tall
+plate_parts = plat_down
+  |> add (ear |> move 0 0 0)
+  |> add (ear |> move p_w 0 0)
+  |> add (ear |> move 0 p_w 0)
+  |> add (ear |> move p_w p_w 0)
+  |> add (drive |> move (p_w + 38) 32 0)
+  |> add (screw |> move (p_w + 20) 80 0)
+  |> add (screw |> move (p_w + 48) 80 0)
+  |> add (screw |> move (p_w + 20) 108 0)
+  |> add (idler |> move (p_w + 48) 108 0)
+  |> add (carriage |> move (p_w + 18) 142 (0 - z_foot))
+  |> add (tscrew |> move (p_w + 20) 176 0)
+  |> add ((nut |> z nut_t) |> move (p_w + 48) 176 0)

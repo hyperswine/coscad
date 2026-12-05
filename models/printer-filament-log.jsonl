@@ -6,3 +6,6 @@
 {"date":"2026-12-04T21:06:12+1100","printer":"x1c","event":"job_sent","job":"monitor-phone-mount-x1c-20261204-203704","feed":"External spool","material":"PLA","colour":"FFFFFFFF","idx":"GFA00","grams":23.8,"remaining_g":null,"used_g":82.1}
 {"date":"2026-12-04T22:51:43+1100","printer":"x1c","event":"job_sent","job":"gt2-belt-crank-x1c-20261204-225034","feed":"External spool","material":"PLA","colour":"FFFFFFFF","idx":"GFA00","grams":131.3,"remaining_g":null,"used_g":213.4}
 {"date":"2026-12-05T14:43:45+1100","printer":"x1c","event":"job_sent","job":"gt2-belt-crank-base-v2-x1c-20261205-144304","feed":"External spool","material":"PLA","colour":"FFFFFFFF","idx":"GFA00","grams":87.4,"remaining_g":null,"used_g":300.8}
+{"date":"2026-12-05T20:00:23+1100","printer":"x1c","event":"job_sent","job":"gt2-screw-lift-base-x1c-20261205-195914","feed":"External spool","material":"PLA","colour":"FFFFFFFF","idx":"GFA00","grams":107.8,"remaining_g":null,"used_g":408.6}
+{"date":"2026-12-05T20:04:40+1100","printer":"x1c","event":"mass_set","feed":"External spool","material":"PLA","colour":"FFFFFFFF","idx":"GFA00","remaining_g":900}
+{"date":"2026-12-05T20:09:27+1100","printer":"x1c","event":"mass_set","feed":"External spool","material":"PLA","colour":"FFFFFFFF","idx":"GFA00","remaining_g":792}
