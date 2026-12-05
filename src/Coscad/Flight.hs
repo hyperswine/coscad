@@ -16,7 +16,7 @@
 -- Trefftz plane; profile drag from each surface's cd0 and a parasite area.
 module Coscad.Flight
   ( Section (..), Surface (..), FlightSpec (..), Lattice (..), Panel (..)
-  , lattice, solveLattice, luSolve, flightArgs, processFlight, flightSpec
+  , lattice, solveLattice, luSolve, processFlight, flightSpec
   ) where
 
 import Coscad.IO (readFileUtf8)
@@ -231,11 +231,6 @@ solveLattice (Lattice ps legL) = do
 
 -- ------------------------------------------------------------------
 -- command
-
-flightArgs :: [String] -> Either String (FilePath, Maybe FilePath)
-flightArgs [f] = Right (f, Nothing)
-flightArgs [f, "-o", o] = Right (f, Just o)
-flightArgs _ = Left "usage: coscad flight <flight.json> [-o report.json]"
 
 processFlight :: FilePath -> IO (Either Failure JValue)
 processFlight input = runCommand $ do

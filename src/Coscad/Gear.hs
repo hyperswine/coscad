@@ -9,7 +9,7 @@
 -- a translation in mm along a direction. The driven part moves `ratio`
 -- driven units per driver degree.
 module Coscad.Gear
-  ( Motion (..), GearSpec (..), gearArgs, processGears, lewisFormFactor, moveMesh
+  ( Motion (..), GearSpec (..), processGears, lewisFormFactor, moveMesh
   ) where
 
 import Coscad.Backend (nativeIndexedCSGMesh)
@@ -80,11 +80,6 @@ lewisFormFactor n
       | x <= fromIntegral b = ya + (yb-ya) * (x - fromIntegral a) / fromIntegral (b - a :: Int)
       | otherwise = interp ((b,yb):rest)
     interp _ = 0.472
-
-gearArgs :: [String] -> Either String (FilePath, Maybe FilePath)
-gearArgs [f] = Right (f, Nothing)
-gearArgs [f,"-o",o] = Right (f, Just o)
-gearArgs _ = Left "usage: coscad gears <mesh.json> [-o report.json]"
 
 processGears :: FilePath -> IO (Either Failure JValue)
 processGears input = runCommand $ do

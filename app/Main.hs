@@ -22,9 +22,9 @@ import Coscad.Stress.Timing (enableTimings)
 import Coscad.Assembly.Instances
 import Coscad.Stress.Assembly (processAssemblyStress, processAssemblyRegions)
 import Coscad.Mass.Command (massArgs, processMass)
-import Coscad.Gear (gearArgs, processGears)
-import Coscad.Hydro (floatArgs, processFloat)
-import Coscad.Flight (flightArgs, processFlight)
+import Coscad.Gear (processGears)
+import Coscad.Hydro (processFloat)
+import Coscad.Flight (processFlight)
 import System.Directory (canonicalizePath)
 import Coscad.Words (renderWords)
 import Coscad.IO (readFileUtf8, writeFileUtf8, writeFileUtf8Atomic)
@@ -148,16 +148,16 @@ runCLI = do
         _ -> bad "usage: coscad stress model.assemble --bonded analysis.json [--preview] [-o report.json]" >> exitFailure
       (if preview then processAssemblyRegions else processAssemblyStress) stderrEmit f config out >>= finish
     ("gears" : rest) -> do
-      (f,out) <- either (\e -> bad e >> exitFailure) pure (gearArgs rest)
+      (f,out) <- either (\e -> bad e >> exitFailure) pure (reportArgs "gears <mesh.json>" rest)
       reportCommand f out (processGears f) $ \report ->
         case lookupKey "verdict" report >>= asString of
           Just "ok" -> pure ()
           v -> hPutStrLn stderr ("Error: gears: " ++ fromMaybe "no verdict" v) >> exitWith (ExitFailure 2)
     ("float" : rest) -> do
-      (f,out) <- either (\e -> bad e >> exitFailure) pure (floatArgs rest)
+      (f,out) <- either (\e -> bad e >> exitFailure) pure (reportArgs "float <part.coscad|float.json>" rest)
       reportCommand f out (processFloat f) (const (pure ()))
     ("flight" : rest) -> do
-      (f,out) <- either (\e -> bad e >> exitFailure) pure (flightArgs rest)
+      (f,out) <- either (\e -> bad e >> exitFailure) pure (reportArgs "flight <flight.json>" rest)
       reportCommand f out (processFlight f) $ \report ->
         case lookupKey "verdict" report >>= asString of
           Just "ok" -> pure ()
@@ -191,6 +191,12 @@ runCLI = do
       (layout,_) <- layoutArgs "design stage" args
       processAssembleLayout stderrEmit layout f >>= finish
     rest -> withInOut "compile" rest (\f o -> compilePart stderrEmit f o >>= finish)
+
+-- | The arguments of the analysis commands that print a JSON report: one input, optionally `-o report.json`.
+reportArgs :: String -> [String] -> Either String (FilePath, Maybe FilePath)
+reportArgs _ [f] = Right (f, Nothing)
+reportArgs _ [f,"-o",o] = Right (f, Just o)
+reportArgs form _ = Left ("usage: coscad " ++ form ++ " [-o report.json]")
 
 -- | `--layout=NAME` overrides the file's `plate … layout=`.
 layoutArgs :: String -> [String] -> IO (Maybe Layout,[String])

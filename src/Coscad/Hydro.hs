@@ -15,7 +15,7 @@
 module Coscad.Hydro
   ( Hydro (..), HeelState (..), FloatSpec (..), Payload (..)
   , submerged, equilibrium, heelState, staticTrim
-  , fillVoids, floatArgs, processFloat, defaultHeels, waterDensity
+  , fillVoids, processFloat, defaultHeels, waterDensity
   ) where
 
 import Coscad.Backend (nativeIndexedCSGMesh)
@@ -161,11 +161,6 @@ staticTrim hy = arm (-20) >>= \a0 -> arm 20 >>= \a1 ->
 
 -- ------------------------------------------------------------------
 -- command
-
-floatArgs :: [String] -> Either String (FilePath, Maybe FilePath)
-floatArgs [f] = Right (f, Nothing)
-floatArgs [f,"-o",o] = Right (f, Just o)
-floatArgs _ = Left "usage: coscad float <part.coscad|float.json> [-o report.json]"
 
 processFloat :: FilePath -> IO (Either Failure JValue)
 processFloat input = runCommand $ do
