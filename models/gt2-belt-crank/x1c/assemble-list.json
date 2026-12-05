@@ -6,7 +6,7 @@
       "plate_params": {},
       "objects": [
         {
-          "path": "/Users/jasonqin/Documents/GitHub/coscad-main/models/gt2-belt-crank/x1c/belt-crank.stl",
+          "path": "/Users/jasonqin/Documents/GitHub/coscad/models/gt2-belt-crank/x1c/belt-crank.stl",
           "count": 1,
           "subtype": "normal_part",
           "filaments": [

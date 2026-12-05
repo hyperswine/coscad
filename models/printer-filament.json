@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-04T21:06:12+1100",
+  "updated": "2026-12-05T14:43:45+1100",
   "printers": [
     {
       "id": "x1c",
@@ -14,11 +14,11 @@
           "colour": "FFFFFFFF",
           "idx": "GFA00",
           "remaining_g": null,
-          "used_g": 82.1,
+          "used_g": 300.8,
           "since": "2026-12-04T21:05:14+1100",
-          "last_job": "monitor-phone-mount-x1c-20261204-203704",
-          "last_g": 23.8,
-          "updated": "2026-12-04T21:06:12+1100"
+          "last_job": "gt2-belt-crank-base-v2-x1c-20261205-144304",
+          "last_g": 87.4,
+          "updated": "2026-12-05T14:43:45+1100"
         }
       ]
     },

@@ -14,7 +14,6 @@
 belt_len = 540      // closed loop length
 pitch    = 2        // GT2
 belt_w   = 6
-pi       = 3.14159265
 
 // --- pulleys ---
 // 90 teeth: the pitch circle is 57.3 mm, which puts the axles 180 mm apart and

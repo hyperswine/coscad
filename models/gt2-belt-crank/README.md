@@ -1,7 +1,22 @@
 # GT2 belt crank (2026-12-02)
 
 A hand-cranked loop of GT2 timing belt on a printed frame, with a screw tensioner. Every part is
-PLA: no bearings, metal shafts, bolts or springs. Nothing here has been printed yet.
+PLA: no bearings, metal shafts, bolts or springs.
+
+**Printed 2026-12-04 on the X1C (rev 1).** It works: the belt runs, and the threads, nut and other
+fits were good. One fault: the base was too thin. Tightening the belt bowed it upwards, because the
+belt pulls the two axles together 26 mm above a 4 mm floor.
+
+**Rev 2 (2026-12-05, not printed): a stiffer base.** Two ribs, 6 mm wide and 15 mm tall, run along
+the edges of the floor from end to end and join the end wall. They sit outside the carriage foot and
+2 mm under the pulley flanges, so every other part of rev 1 fits unchanged; the kernel finds no
+overlap with the carriage (both ends of its travel), pulleys, belt, crank or screw. By the section
+alone the base is about 47 times stiffer in bending (second moment 256 -> about 12,000 mm^4). Only
+the base needs printing again: `base-v2/print.json`, 2.26 h and 87 g on the X1C.
+
+```
+sol models/print.sol slice gt2-belt-crank/base-v2 --printer x1c --colour "#FFFFFF"
+```
 
 ![assembled](preview.png)
 
@@ -65,13 +80,25 @@ clamp a foot to the table.
 
 ## Fits
 
+Printed on the X1C in PLA (0.4 mm nozzle, 0.2 mm layers, 4 walls) on 2026-12-04. The owner's
+report: the belt drive works and most of the tolerances worked well, the threads and nut among them.
+No fit was named as wrong, and none was measured, so "printed" below means it was in the working
+build, not that each was judged one by one.
+
 | fit | value | status |
 |---|---|---|
-| post thread and caps, screw and nut | pitch 3, root r3.05, crest r4.0; nut +0.35 radial, +0.18 per flank | the turbine-core v3 thread, printed and fitted on the P1S |
-| pulley bore on post | 10 mm post, bore r5.15 (0.15 radial) | same clearance as the turbine-core wheels, there on an 8 mm shaft |
-| carriage in rails | 0.3 mm horizontal, 0.25 mm over the floor | new |
-| crank socket on hex | 0.2 mm per flat | new |
-| nut in pocket | 0.3 mm per side | new |
+| post thread and caps, screw and nut | pitch 3, root r3.05, crest r4.0, depth 0.95; female cutter +0.35 radial, +0.18 per flank | printed, worked (also proven on the P1S in turbine-core v3) |
+| longest thread | 29 mm tension screw in an 8 mm nut | printed, worked |
+| pulley bore on post | 10 mm post (r5.0), bore r5.15: 0.15 radial; 0.5 mm lead-in chamfer at the bottom of the bore | printed |
+| pulley under its cap | 0.3 mm axial play; cap stops on the stub 0.4 mm clear of the journal shoulder | printed |
+| carriage in rails | 45 degree dovetail, 0.3 mm horizontal, 0.25 mm over the floor, 0.5 mm relief at the foot's bottom edge | printed |
+| crank socket on hex | 24 mm across flats, 0.2 mm per flat (socket circumradius +0.23) | printed |
+| square nut in pocket | 14 x 14 x 8 nut, 0.3 mm per side, 0.5 mm extra along the thread axis | printed |
+| screw through carriage and wall | 8 mm crest in a 9.2 mm tunnel and notch: 0.6 radial | printed |
+| GT2 groove (drive pulley) | 90 teeth, outer r28.394 (pitch r28.648 - 0.254); round bottom r0.6, 0.8 deep, 1.4 wide at the surface, 0.58 mm land | printed, the belt runs |
+| smooth idler | r27.634 (outer r - 0.76 tooth height) | printed, the belt runs |
+| belt track | 7 mm between flanges for a 6 mm belt; top flange a 45 degree cone 1.6 high | printed |
+| rev 2 ribs | 1 mm from the carriage foot, 2 mm under the pulley flanges | not printed |
 
 Checked in the model with the kernel: no part overlaps another at the nominal position or at either
 end of the travel; the carriage does collide when shifted 0.35 mm sideways or upwards (so the 0.3 mm

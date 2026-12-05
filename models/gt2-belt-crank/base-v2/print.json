@@ -1,0 +1,21 @@
+{
+  "name": "gt2-belt-crank-base-v2",
+  "model": "../belt-crank.coscad",
+  "filaments": [
+    {"key": "pla", "material": "PLA", "colour": "", "idx": "", "preset": "pla", "note": "any PLA; give the spool colour with --colour"}
+  ],
+  "parts": [
+    {"name": "base", "main": "plate_base", "filament": "pla"}
+  ],
+  "supports": "pla",
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "25%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  }
+}

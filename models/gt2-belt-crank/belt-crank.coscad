@@ -14,7 +14,6 @@
 belt_len = 540      // closed loop length
 pitch    = 2        // GT2
 belt_w   = 6
-pi       = 3.14159265
 
 // --- pulleys ---
 // 90 teeth: the pitch circle is 57.3 mm, which puts the axles 180 mm apart and
@@ -109,7 +108,15 @@ rail = (block rail_len 5.95 0.01 |> move (cd - 28) 18.05 floor_t)
   |> hull (block rail_len 12.45 0.01 |> move (cd - 28) 11.55 10.49)
 notch = (xcyl 4.6 (wall_t + 2) |> move (wall_x + wall_t / 2) 0 ax)
   |> hull (xcyl 4.6 (wall_t + 2) |> move (wall_x + wall_t / 2) 0 40)
+// Rev 2: two ribs along the edges of the floor, from end to end. The belt pulls the two
+// axles together 26 mm above the table, and a 4 mm floor alone bowed under it. The ribs stay
+// outside the carriage foot (17 from the centre line) and 2 mm under the pulley flanges.
+rib_w = 6
+rib_z = seat - 2    // 19
+rib   = block (x_end - x_start) rib_w (rib_z - floor_t) |> move x_start (24 - rib_w) floor_t
 base = (block (x_end - x_start) 48 floor_t |> move x_start -24 0)
+  |> add rib
+  |> add (rib |> mirror 0 1 0)
   |> add (block 16 90 floor_t |> move x_start -45 0)
   |> add (block 16 90 floor_t |> move (x_end - 16) -45 0)
   |> add (pillar 11 (seat - 1))
@@ -182,6 +189,8 @@ ears = (ear |> move x_start -45 0)
   |> add (ear |> move x_start 45 0)
   |> add (ear |> move x_end -45 0)
   |> add (ear |> move x_end 45 0)
+// The base alone, for reprinting it against the parts of rev 1.
+plate_base = base |> add ears
 plate = base
   |> add ears
   |> add (drive |> move 22 -85 0)

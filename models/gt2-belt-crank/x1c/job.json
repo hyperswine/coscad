@@ -27,14 +27,14 @@
   },
   "sources": {
     "print.json": "e8757b7d28efe3fb8be4af33af0f4b3c368410953a3d49a8472b9890084578ac",
-    "belt-crank.coscad": "a604c2ce440d5724f4ec662ce515931bd9922c1584ddac9f7f863c51441de934"
+    "belt-crank.coscad": "fa7db234a7a87cfed8388cb510020a31442efe56c2184cbc73d5fa005797ae6a"
   },
   "analysis": {
     "checked": false,
     "why": "print.json lists no analysis"
   },
   "coscad": "coscad 1.6.0.0",
-  "sliced_at": "2026-12-02T13:15:01+1100",
+  "sliced_at": "2026-12-04T22:49:35+1100",
   "result": {
     "hours": 3.95,
     "grams": [
