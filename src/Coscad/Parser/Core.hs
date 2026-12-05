@@ -227,12 +227,12 @@ mathCall ctx = do
     argName arity k = if arity == 1 then "numeric" else ["first", "second"] !! (k - 1)
     -- An error inside an argument names the function, except one about a
     -- name that may simply not be resolved yet (the definition is retried).
-    tag fname (FancyError at fs) = FancyError at (Set.map (label fname) fs)
+    tag fname (FancyError at fs) = FancyError at (Set.map (nameCall fname) fs)
     tag _ e = e
-    label fname (ErrorFail m)
+    nameCall fname (ErrorFail m)
       | undefPfx `isPrefixOf` m || mathErrPfx `isPrefixOf` m || "is a shape" `isInfixOf` m = ErrorFail m
       | otherwise = ErrorFail (mathErrPfx ++ fname ++ ": " ++ m)
-    label _ e = e
+    nameCall _ e = e
 
 -- | Prefix of every error raised by a call to a numeric function, followed
 -- by the function's name; the numeric phase reports these directly.
