@@ -84,3 +84,5 @@ at the first three.
 | 2026-11-30 | [BED-LAYOUTS](2026-11-30-BED-LAYOUTS.md) | bed layout presets for the design stage and `coscad next`: `shelf`, `compact`, `removable`, `elegant`; `plate … layout=` and `--layout=` |
 | 2026-12-02 | [FUNCTIONS-AND-REPEAT](2026-12-02-FUNCTIONS-AND-REPEAT.md) | numeric functions (`sqrt`, `sin`, `cos`, ... in degrees, `pi`), `repeat i n SHAPE`, `each i n { ... }` in `poly` and `let NAME VALUE`; in-language versions of four models; what is not done |
 | 2026-12-02 | [SHAPE-DEFS-AND-IMPORTS](2026-12-02-SHAPE-DEFS-AND-IMPORTS.md) | proposal for numeric-parameter shape definitions, local libraries and a Tesseract III fit regression |
+| 2026-12-04 | [FEATURE-ACCRETION-REVIEW](2026-12-04-FEATURE-ACCRETION-REVIEW.md) | review of feature accretion: one description per object and per print layout; four proposals with acceptance gates |
+| 2026-12-05 | [CLEANUP-SURVEY](2026-12-05-CLEANUP-SURVEY.md) | what the accretion review leaves out: unrunnable scripts, a one-value type, tracked generated files, three Sol versions |
