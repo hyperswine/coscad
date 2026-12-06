@@ -1,0 +1,59 @@
+name: Backfill Linux ARM64 release
+on:
+  push:
+    tags: ["arm64-backfill-v1.6.0.0"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: refs/tags/v1.6.0.0
+          persist-credentials: false
+      - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d
+        with:
+          ghc-version: "9.8.2"
+          cabal-version: "3.16.1.0"
+      - name: Build the tagged native kernel
+        run: |
+          python3 scripts/build-manifold.py
+          echo "PKG_CONFIG_PATH=$PWD/.native/manifold-3.5.2/install/lib/pkgconfig" >> "$GITHUB_ENV"
+      - run: cabal update
+      - run: cabal build --enable-tests all
+      - run: cabal test --test-show-details=direct
+        env:
+          COSCAD_OPENSCAD: none
+      - name: Package and test the release archive
+        run: |
+          bin=$(cabal list-bin exe:coscad)
+          python3 scripts/package-release.py --binary "$bin"
+          cd dist-release
+          sha256sum -c coscad-linux-arm64.tar.gz.sha256
+          tar xzf coscad-linux-arm64.tar.gz
+          cd coscad-linux-arm64
+          test "$(./coscad --version | awk '{print $2}')" = "1.6.0.0"
+          ./coscad stl examples/bracket.coscad -o "$RUNNER_TEMP/bracket.stl"
+          test -s "$RUNNER_TEMP/bracket.stl"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-arm64
+          path: dist-release/*.tar.gz*
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: linux-arm64
+      - name: Add verified archives to the existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c coscad-linux-arm64.tar.gz.sha256
+          gh release upload v1.6.0.0 --repo "$GITHUB_REPOSITORY" coscad-linux-arm64.tar.gz coscad-linux-arm64.tar.gz.sha256
