@@ -8,6 +8,12 @@ and this project adheres to the
 
 ## Unreleased
 
+- **Filament-cutter corner.** On the X1C and P1S, `models/print.sol` refuses a
+  part or prime tower that enters the profile's `bed_exclude_area`: the
+  rectangle from (0, 0) to (18, 28) mm. The A1 and X2D profiles list no
+  such area, and none is added. A job can clear the field in its own
+  machine settings. The edge of the rectangle is still printable.
+
 - **Print beds match the four printers.** `models/print.sol` reads each
   machine preset's height as well as its area, and a two-filament X2D job
   must stay in the area both nozzles can reach. The default `plate` height

@@ -10,6 +10,9 @@
 # area per extruder (the X2D), a job with two or more filaments has to fit
 # the overlap of those areas and the lower height. One filament keeps the
 # whole bed: the driver does not yet know which nozzle will be loaded.
+# bed_exclude_area, when present, is one or more rectangles of 4 points
+# (Bambu Studio groups them that way). The X1C and P1S profiles list the
+# filament-cutter corner; the A1 and X2D profiles leave it empty.
 J = use "std/jsondoc".
 
 text j = case J.text j of Ok t -> t | Err _ -> "".
@@ -60,16 +63,27 @@ limits machine =
       (boxes ! 0) boxes else (0.0, 0.0, bx1, by1);
   u2 = if both and (dx0 >= dx1 or dy0 >= dy1) then error "the machine preset's extruder areas do not overlap" else Unit;
   lowest = if List.len heights == 0 then z else minF heights;
+  excludePts = List.map (fn j -> point "bed_exclude_area" (text j)) (items "bed_exclude_area" machine);
+  nEx = List.len excludePts;
+  u3 = if nEx == 0 or nEx - (nEx / 4) * 4 == 0 then Unit
+    else error "bed_exclude_area must be rectangles of 4 points, not {nEx}";
+  # Bambu Studio takes every four points as one rectangle (Print.cpp, i % 4 == 3).
+  cuts = if nEx == 0 then [] else List.map (fn i -> bbox (List.map (fn k -> excludePts ! (i * 4 + k)) (List.range 0 3)))
+    (List.range 0 (nEx / 4 - 1));
   {w = bx1, d = by1, z = z, dual = both, x0 = dx0, y0 = dy0, x1 = dx1, y1 = dy1,
-   zBoth = if lowest < z then lowest else z}.
+   zBoth = if lowest < z then lowest else z, cuts = cuts}.
+
+# 0.01 mm keeps a value that lands on the boundary inside. 0.02 mm over still fails.
+# A part that shares only the edge of an exclusion does not intrude.
+slack = 0.01.
+fitsXY x0 y0 x1 y1 zone = x0 >= zone.x0 - slack and y0 >= zone.y0 - slack and x1 <= zone.x1 + slack and y1 <= zone.y1 + slack.
+fitsZ h zone = h <= zone.z + slack.
+# Exclusion rectangles this footprint enters. Empty when the preset lists none.
+hitCuts lim x0 y0 x1 y1 = List.filter (fn c -> (a0, b0, a1, b1) = c;
+  x0 < a1 - slack and x1 > a0 + slack and y0 < b1 - slack and y1 > b0 + slack) lim.cuts.
 
 # Rectangle and height a job of `filaments` filaments must fit.
 region lim filaments =
   if filaments >= 2 and lim.dual then
     {x0 = lim.x0, y0 = lim.y0, x1 = lim.x1, y1 = lim.y1, z = lim.zBoth, shared = True}
   else {x0 = 0.0, y0 = 0.0, x1 = lim.w, y1 = lim.d, z = lim.z, shared = False}.
-
-# 0.01 mm keeps a value that lands on the boundary inside. 0.02 mm over still fails.
-slack = 0.01.
-fitsXY x0 y0 x1 y1 zone = x0 >= zone.x0 - slack and y0 >= zone.y0 - slack and x1 <= zone.x1 + slack and y1 <= zone.y1 + slack.
-fitsZ h zone = h <= zone.z + slack.

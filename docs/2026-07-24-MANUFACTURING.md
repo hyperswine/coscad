@@ -211,8 +211,11 @@ sol models/print.sol send  MODEL --printer x2d --dry-run
 
 Presets are shared, one folder per printer, under `models/presets/`. The
 driver reads the bed from that machine preset and refuses a part that does
-not fit, including its height. A two-filament X2D job must also stay inside
-the area both nozzles can reach. Nothing is sent without `send`, and `send`
+not fit, including its height. On the X1C and P1S it also refuses a part or
+prime tower that enters the profile's filament-cutter corner, (0, 0) to
+(18, 28) mm. The A1 and X2D profiles have no such corner. A two-filament
+X2D job must also stay inside the area both nozzles can reach. Nothing is
+sent without `send`, and `send`
 refuses unless the bed has been confirmed.
 
 The Python slicer (`scripts/bambu-slice.py`, `scripts/bambu_preflight.py`,

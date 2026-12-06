@@ -147,3 +147,8 @@ taller than `printable_height`, and a two-filament job on a printer with per-noz
 that leaves the overlap of those areas. One filament still uses the whole bed. The numbers, and how
 they differ from the published volumes, are in [models/presets/README.md](../models/presets/README.md).
 `models/lib/bed-check.sol` checks the four shared presets. No slice was re-run for this.
+
+The X1C and P1S profiles also list `bed_exclude_area` as the rectangle (0, 0)–(18, 28) mm, the
+front-left filament-cutter corner from Bambu's print-volume note. `slice` refuses a part or prime
+tower that enters it. The A1 and X2D profiles leave the field empty, and no corner is invented for
+them. A job that sets `"machine": {"bed_exclude_area": []}` keeps the whole bed.

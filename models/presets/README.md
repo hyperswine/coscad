@@ -36,7 +36,15 @@ The X2D profile is 1 mm taller than the published 260 mm main-nozzle volume, and
 It does not rewrite the export: a plate line for the X2D should still say 260, not 261. A
 two-filament X2D job is held to the overlap (x ≥ 20.5, height 256). A one-filament job keeps the
 whole 256 × 256 bed, because the driver does not yet know which nozzle the spool will load on.
-The X1C and P1S corner exclusion is not applied: a part may still sit in that 18 × 28 mm patch.
+`print.sol` reads `bed_exclude_area` from the machine preset after the job's own machine
+settings are laid over it. On the X1C and P1S that field is one rectangle, (0, 0) to (18, 28) mm:
+18 mm in X and 28 mm in Y, the front-left corner. Bambu's wiki calls this the 18 × 28 mm lost
+volume where the filament-cutter stopper sits, and Bambu Studio refuses a part whose outline
+meets it. A part that only shares the rectangle's edge is allowed; one that enters it is refused,
+as is a prime tower whose square does. The A1 and X2D profiles leave the field empty. Bambu's note
+limits the stopper to the X1 and P1 series (the A1's cutter sits outside the bed), and the X2D
+profile has no excluded area, so none is added for them. Clearing `bed_exclude_area` in a job's
+`machine` settings is the opt-out, the same one Studio documents for using the full volume.
 
 Where they came from (2026-11-30):
 

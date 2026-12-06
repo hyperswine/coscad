@@ -35,5 +35,21 @@ machine root printer = unwrap (J.parse (Bambu.readText "{root}/models/presets/{p
   synthetic = J.JObj [("printable_area", J.JArr [J.JStr "0x0", J.JStr "180x0", J.JStr "180x180", J.JStr "0x180 "]),
     ("printable_height", J.JNum 180)];
   mini = Bed.limits synthetic;
-  u10 = expect "trimmed corner and numeric height" (near mini.w 180.0 and near mini.d 180.0 and near mini.z 180.0 and not mini.dual);
+  u10 = expect "trimmed corner and numeric height" (near mini.w 180.0 and near mini.d 180.0 and near mini.z 180.0 and not mini.dual and List.len mini.cuts == 0);
+  # Filament-cutter corner. The X1C and P1S profiles list one rectangle, (0,0) to (18,28).
+  # The A1 and X2D profiles leave bed_exclude_area empty; nothing is added for them.
+  cut = x1c.cuts ! 0;
+  (cx0, cy0, cx1, cy1) = cut;
+  pcut = p1s.cuts ! 0;
+  (px0, py0, px1, py1) = pcut;
+  u11 = expect "x1c and p1s cutter corner is 18 by 28 mm at the origin"
+    (List.len x1c.cuts == 1 and List.len p1s.cuts == 1 and near cx0 0.0 and near cy0 0.0 and near cx1 18.0 and near cy1 28.0
+      and near px0 0.0 and near py0 0.0 and near px1 18.0 and near py1 28.0);
+  u12 = expect "a1 and x2d have no excluded corner" (List.len a1.cuts == 0 and List.len x2d.cuts == 0);
+  u13 = expect "a part inside the corner is refused on x1c and p1s, and allowed on a1 and x2d"
+    (List.len (Bed.hitCuts x1c 0.0 0.0 10.0 10.0) == 1 and List.len (Bed.hitCuts p1s 0.0 0.0 10.0 10.0) == 1
+      and List.len (Bed.hitCuts a1 0.0 0.0 10.0 10.0) == 0 and List.len (Bed.hitCuts x2d 0.0 0.0 10.0 10.0) == 0);
+  u14 = expect "sharing the corner's edge is not an intrusion; entering it is"
+    (List.len (Bed.hitCuts x1c 18.0 0.0 40.0 40.0) == 0 and List.len (Bed.hitCuts x1c 0.0 28.0 10.0 50.0) == 0
+      and List.len (Bed.hitCuts x1c 17.5 0.0 30.0 10.0) == 1 and List.len (Bed.hitCuts x1c 0.0 27.5 10.0 40.0) == 1);
   print "bed-check: ok".

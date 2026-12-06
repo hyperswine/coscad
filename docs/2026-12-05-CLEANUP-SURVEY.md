@@ -69,7 +69,8 @@ The four shared machine presets already covered X1C, P1S, A1 and X2D. What was w
 that called 250 mm the height of an A1, an X1 and a P1, and the manufacturing page still telling
 you to run `scripts/bambu-slice.py`. Published volumes, checked the same day: X1C, P1S and A1 are
 256 × 256 × 256 mm; Studio's stock X1C and P1S profiles in this repo are 250 mm tall (a 6 mm Z-hop
-buffer; the cutter is a separate 18 × 28 mm corner the driver does not apply); the A1 profile is 256;
+buffer; the cutter is a separate 18 × 28 mm corner, applied from `bed_exclude_area` on 2026-12-06);
+the A1 profile is 256;
 the X2D main nozzle is 256 × 256 × 260 and the auxiliary/dual volume
 is 235.5 × 256 × 256. The X2D profile says height 261 and its last bed corner is `"0x256 "` with a
 trailing space. The driver trims the space and enforces the profile, including the two-nozzle overlap.
