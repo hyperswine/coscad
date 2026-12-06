@@ -64,7 +64,7 @@ prepare variant opts =
     else Unit;
   _ = List.map (fn row -> (name,source) = row; writePath "{dest}/{name}.coscad" source) sources;
   Unit.
-> opts = unwrap (C.parse [C.Option "output" "" C.One,C.Option "coscad" "" C.One,C.Option "render" "" C.Switch] (args Unit));
+>! opts = unwrap (C.parse [C.Option "output" "" C.One,C.Option "coscad" "" C.One,C.Option "render" "" C.Switch] (args Unit));
   case C.operands opts of
     [variant] -> if List.has variant ["v2","v3"] then prepare variant opts else error "expected v2 or v3"
   | _ -> error "usage: prepare-panel.sol v2|v3 [--output DIR] [--render] [--coscad PATH]".

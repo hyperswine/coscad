@@ -54,8 +54,8 @@ and unsaved recursive project validation.
 
 The image decorations live in the VS Code client because standard LSP inlay hints
 have text labels. Other LSP clients retain their existing text hovers. The image
-catalog is `shape-icons.json`; `scripts/render-editor-icons.py --coscad /path/to/coscad`
-(run from the repository root with numpy/trimesh installed) regenerates the bundled
+catalog is `shape-icons.json`; `sol scripts/render-editor-icons.sol --coscad /path/to/coscad`
+(run from the repository root) regenerates the bundled
 SVGs from the native geometry backend. Editing never invokes this generator.
 
 With a compiler advertising `project-buffers`, validation sends a bounded

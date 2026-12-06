@@ -2,7 +2,7 @@
 -- region selection and the command end to end on small fixtures.
 module Tier.Stress (stressTier) where
 
-import Coscad.Backend (Backend (..), nativeMesh, nativeCSGMesh)
+import Coscad.Backend (nativeMesh, nativeCSGMesh)
 import Coscad.Geometry (resolve)
 import Coscad.Json (JValue (..), lookupKey, asNumber, asString)
 import Coscad.Parser (parseProgramFull)
@@ -183,7 +183,7 @@ stressTier t = do
     , "support lft"
     , "load @tip top 0 0 -1"
     , "stress material=pla safety=2 cell=1" ])
-  r' <- processStress Native silent False part Nothing
+  r' <- processStress silent False part Nothing
   case r' of
     Left (Failure code ls) -> failT t "stress command on a bar" (show code ++ " " ++ unlines ls)
     Right () -> do
@@ -201,7 +201,7 @@ stressTier t = do
           assertT t "deflection near the uniform-load beam formula" (maybe False (\d -> abs (d / uniform - 1) < 0.05) (num ["result","max_displacement_mm"])) (show (num ["result","max_displacement_mm"], uniform))
           assertT t "safety reported" (maybe False (> 1) (num ["safety","in_plane"])) ""
   writeFile part (unlines [ "main = ▬ 20 4 4", "support lft", "load rt 0 0 -500", "stress material=pla safety=2 cell=1" ])
-  r2 <- processStress Native silent False part Nothing
+  r2 <- processStress silent False part Nothing
   case r2 of
     Left (Failure 2 ls) -> assertT t "exit 2 names the safety factor" (any ("safety factor" `isInfixOf`) ls) (unlines ls)
     other -> failT t "overloaded bar exits 2" (show (either failExit (const 0) other))
@@ -213,8 +213,8 @@ stressTier t = do
   writeFile single (unlines [ bar, "support lft", "load rt 0 0 -2", "stress material=pla safety=2 cell=1" ])
   writeFile multi (unlines [ bar, "support lft", "stress material=pla safety=2 cell=1"
                            , "case down", "load rt 0 0 -2", "case side", "load rt 0 2 0", "case overload", "load rt 0 0 -500" ])
-  rs <- processStress Native silent False single Nothing
-  rm <- processStress Native silent False multi Nothing
+  rs <- processStress silent False single Nothing
+  rm <- processStress silent False multi Nothing
   case (rs, rm) of
     (Right (), Left (Failure 2 ls)) -> do
       assertT t "the failing case is named" (any ("case overload: safety factor" `isInfixOf`) ls && not (any ("case down" `isInfixOf`) ls)) (unlines ls)
@@ -239,12 +239,12 @@ stressTier t = do
         other -> failT t "case reports parse" (show (either id (const "") (fst other), either id (const "") (snd other)))
     (a, b) -> failT t "single run passes and the overloaded case exits 2" (show (either failExit (const 0) a, either failExit (const 0) b))
   writeFile multi (unlines [ bar, "support lft", "case down", "load rt 0 0 -2", "case empty" ])
-  re <- processStress Native silent False multi Nothing
+  re <- processStress silent False multi Nothing
   case re of
     Left (Failure 1 ls) -> assertT t "a case without a load is an input error" (any ("load case 'empty' declares no load" `isInfixOf`) ls) (unlines ls)
     other -> failT t "empty case exits 1" (show (either failExit (const 0) other))
   writeFile part (unlines [ "main = ▬ 20 4 4", "load rt 0 0 -1" ])
-  r3 <- processStress Native silent False part Nothing
+  r3 <- processStress silent False part Nothing
   case r3 of
     Left (Failure 1 ls) -> assertT t "missing support is an input error" (any ("no support" `isInfixOf`) ls) (unlines ls)
     other -> failT t "missing support exits 1" (show (either failExit (const 0) other))
@@ -295,7 +295,7 @@ publicationTests t = do
       report = dir </> "result.json"
       source = "main = block 2 2 2\nsupport bot\nload top 0 0 -1\nstress cell=1\n"
   writeFile input source
-  first <- processStress Native silent False input (Just report)
+  first <- processStress silent False input (Just report)
   case first of
     Left err -> failT t "initial publication" (show err)
     Right () -> do
@@ -313,7 +313,7 @@ publicationTests t = do
           assertT t "source snapshot matches parser input" (take 1 oldContents==[source]) ""
           before <- sort <$> listDirectory dir
           writeFile input "main = block 3 2 2\nsupport bot\nstress cell=1\n"
-          failure <- processStress Native silent False input (Just report)
+          failure <- processStress silent False input (Just report)
           assertT t "analysis failure exits 1" (either ((==1) . failExit) (const False) failure) ""
           stillReport <- readFile report
           stillContents <- mapM readFile files
@@ -321,7 +321,7 @@ publicationTests t = do
           assertT t "failed analysis preserves report and every artifact" (stillReport==oldReport && stillContents==oldContents) ""
           assertT t "failed analysis removes unpublished generation" (before==after) (show (before,after))
           writeFile input ("// next generation\n" ++ source)
-          second <- processStress Native silent False input (Just report)
+          second <- processStress silent False input (Just report)
           assertT t "replacement publishes successfully" (either (const False) (const True) second) ""
           newReport <- readFile report
           retained <- mapM readFile files
@@ -331,11 +331,11 @@ publicationTests t = do
           let blocked = dir </> "blocked.json"
           createDirectory blocked
           beforeFailure <- sort <$> listDirectory dir
-          ioFailure <- try (processStress Native silent False input (Just blocked)) :: IO (Either IOException (Either Failure ()))
+          ioFailure <- try (processStress silent False input (Just blocked)) :: IO (Either IOException (Either Failure ()))
           afterFailure <- sort <$> listDirectory dir
           assertT t "rename error cleans unpublished artifacts" (either (const True) (const False) ioFailure && beforeFailure==afterFailure) ""
           saved <- readFile input
-          overwrite <- processStress Native silent False input (Just input)
+          overwrite <- processStress silent False input (Just input)
           untouched <- readFile input
           assertT t "source cannot be report destination" (either ((==1) . failExit) (const False) overwrite && saved==untouched) ""
 

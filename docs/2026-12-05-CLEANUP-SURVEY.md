@@ -13,13 +13,13 @@ hand; the rest are the sweep's and should be re-counted before acting.
 
 | # | What | Evidence | Size |
 |---|---|---|---|
-| 1 | Sol scripts that call Python helpers which no longer exist. They cannot run. `scripts/`: center-coupons, render-editor-icons, fea-reference, pipeline-lock, verify-prepared, shelf-bracket-workflow, prepare-projects, slice-mass; `models/`: bolted-glider-balanced (build, slice, provenance), print-in-place-globe (build, finalize, v2-threaded/build), orbit-tower-v2/slice. | `grep -lE 'python3\|\.py"'` over the `.sol` files finds 17 (*checked*); `git ls-files '*.py' '*.sh'` is empty (*checked*) | 15 scripts, about 1,090 lines, plus `ci-actions.lock.json` and the parts of `scripts/sol-workflows.md` that describe them |
-| 3 | `gearArgs`, `floatArgs`, `flightArgs` were the same function. **Done 2026-12-05:** one `reportArgs` in `app/Main.hs`, same usage messages, suite green. Still open: `mass` has its own overwrite guard where `instances` uses `protectInputs`. | `Main.hs:165-178` | small |
-| 4 | `Coscad.Stress.Tetra`, `Stress.Cad`, `Stress.Experiment` are exposed by the library but imported only by `test/Tier/Experiments.hs`. Move them to the test suite or an internal sublibrary. | cabal exposed-modules against imports | 712 lines |
+| 1 | Sol scripts that call Python helpers which no longer exist. They cannot run. `scripts/`: center-coupons, render-editor-icons, fea-reference, pipeline-lock, verify-prepared, shelf-bracket-workflow, prepare-projects, slice-mass; `models/`: bolted-glider-balanced (build, slice, provenance), print-in-place-globe (build, finalize, v2-threaded/build), orbit-tower-v2/slice. | `grep -lE 'python3\|\.py"'` over the `.sol` files finds 17 (*checked*); `git ls-files '*.py' '*.sh'` is empty (*checked*) | 15 scripts, about 1,090 lines, plus `ci-actions.lock.json` and the parts of `scripts/sol-workflows.md` that describe them. **Decided 2026-12-05:** keep them as unfinished ports and finish them; every script moves to Sol 0.18.0 (in progress). **2026-12-06:** all 101 `.sol` files pass `sol --check` on 0.18.0, none runs a Python helper, and CI pins 0.18.0. Still unported, each stopping with a message naming what is missing: the globe builds' mesh checks, slice preparation and toolpath checks; the balanced glider's verifier; `fea-reference`'s independent reference kernels; `prepare-projects`' project exporter; `verify-prepared`'s package reader. |
+| 3 | `gearArgs`, `floatArgs`, `flightArgs` were the same function. **Done 2026-12-05:** one `reportArgs` in `app/Main.hs`, same usage messages, suite green. Still open: `mass` has its own overwrite guard where `instances` uses `protectInputs`. **Done 2026-12-06:** `mass -o` uses the report commands' shared output path and guard. | `Main.hs:165-178` | small |
+| 4 | `Coscad.Stress.Tetra`, `Stress.Cad`, `Stress.Experiment` are exposed by the library but imported only by `test/Tier/Experiments.hs`. Move them to the test suite or an internal sublibrary. | cabal exposed-modules against imports | 712 lines. **Not done; the premise was wrong (checked 2026-12-05):** the sweep read `src/`, `app/` and `test/` only. The `coscad-experiments` executable (`experiments/Main.hs`) imports all three, and they import `Coscad.Stress.Linear`, which the library keeps hidden, so they stay where they are. |
 | 5 | CI: a one-entry matrix with a redundant `if`; the apt + Haskell setup + cache block copied into three jobs; `no-openscad` repeats a full build that the `test` job could cover before it installs OpenSCAD. | `.github/workflows/ci.yml`, `release.yml` | one composite action, one fewer Linux build per push |
-| 6 | Docs index: `docs/README.md` misses SOL-ONLY and RELEASE-JOURNEY (FEATURE-ACCRETION-REVIEW and this page were added 2026-12-05); `check-docs.sol` does not check the index. Living pages that still name deleted `.py`/`.sh` files: `vscode/README.md:57`, `scripts/sol-workflows.md:286`, `.gitignore:49`, `scripts/test-manual-layout.cjs:1`, `experiments/topological/README.md`. `deploy/README.md` lists cmake and pkg-config though the kernel is vendored. | greps | about 10 files |
+| 6 | Docs index: `docs/README.md` misses SOL-ONLY and RELEASE-JOURNEY (FEATURE-ACCRETION-REVIEW and this page were added 2026-12-05); `check-docs.sol` does not check the index. Living pages that still name deleted `.py`/`.sh` files: `vscode/README.md:57`, `scripts/sol-workflows.md:286`, `.gitignore:49`, `scripts/test-manual-layout.cjs:1`, `experiments/topological/README.md`. `deploy/README.md` lists cmake and pkg-config though the kernel is vendored. | greps | about 10 files. **Done 2026-12-05**, except that `check-docs.sol` still does not check the index, and `scripts/sol-workflows.md` goes with the scripts' port. **Done 2026-12-06:** `check-docs.sol` fails when a dated page is missing from the index; `sol-workflows.md` names only 0.18.0. |
 | 7 | Sol helpers copied per file: `ps` (7 copies), JSON `field`/`number` getters (9 and 8), `query`/`command` process helpers (7 and 6), `env` (4), `save` (4). Homes: `models/lib/num.sol` and one shared json/process library. | `grep -nE '^(ps\|field\|number\|query\|command\|env\|save)( [a-z_]+)+ *='` | about 45 one-liners in 25 files |
-| 8 | `stdlib/validation-summary.json` and `stdlib/example-validation.json`: 2026-11-02 snapshots nothing reads. `coscad.cabal:110` indentation. | grep | 2 files |
+| 8 | `stdlib/validation-summary.json` and `stdlib/example-validation.json`: 2026-11-02 snapshots nothing reads. `coscad.cabal:110` indentation. | grep | 2 files. **Done 2026-12-05.** |
 
 ## Needs the owner's decision
 
@@ -30,11 +30,17 @@ hand; the rest are the sweep's and should be re-counted before acting.
   and about 75 places. Its own comment says it is kept "so command-line and library signatures stay stable and
   a future backend has a place to go", and [BACKEND-REVIEW](2026-11-09-BACKEND-REVIEW.md) keeps optional OCCT
   open. Removing it reverses that choice; the `--backend=native` flag could stay either way.
+  **Decided and done 2026-12-05:** no OCCT backend, the type is removed, the flag stays. See
+  [MANIFOLD-ONLY](2026-12-05-MANIFOLD-ONLY.md).
 
 - **Generated files that are tracked although `.gitignore` excludes them.** `git ls-files -ci --exclude-standard`
   lists 184 (*checked*): 71 STL, 61 3MF, 24 G-code, 21 JSON, 4 SCAD. The sweep puts them at about 392 MB of
   working tree. Some are the record of a physical print, so this is per folder: untrack, move to a release
   asset, or keep. History should not be rewritten either way.
+  **Decided and done 2026-12-05:** generated files are not tracked; report files are. 161 files were
+  untracked and left on disk (71 STL, 61 3MF, 24 G-code, 4 SCAD, one stress-report asset), and the 21
+  JSON reports stay. The 4 SCAD are the ones `.gitignore` excludes; the `_next_` scenes under `models/`,
+  which it deliberately keeps, are still tracked. History is not rewritten.
 - **A fresh clone cannot pass the tweezers' analysis check.** `models/long-tweezers/v2/fea/spring.json` (19 MB)
   is tracked; `close.json`, `tip.json` and `side.json` are not (*checked*), though `v2/print.json` requires
   them. Step 1 of the review replaces those three with one `cases.json`; the same question applies to it:

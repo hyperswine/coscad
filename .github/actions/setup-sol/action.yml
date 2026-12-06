@@ -19,12 +19,12 @@ runs:
         mkdir -p "$root"
         if [ "${{ runner.os }}" = macOS ]; then
           platform=macos-arm64
-          expected=39b736f8ced298f35e27a5edf4a75f61c2cf21492fc9b93c9bbb5d9d06e52fde
+          expected=ab88bfc7a15b4c5a43c07f055213993b319c0adda2ca3f558454ad72883f6182
         else
           platform=linux-x86_64
-          expected=53e063d148bd011873e23f97a5e9578cb79126c62f7b8ca7e6cfbf397d660000
+          expected=b16a4d2d75ea4142da584ab55dbd5c746dda613213bba73e09061909758b722d
         fi
-        curl -fL --retry 3 "https://github.com/hyperswine/fprisc/releases/download/v0.17.0/fprisc-0.17.0-$platform.tar.gz" -o "$root/runner.tar.gz"
+        curl -fL --retry 3 "https://github.com/hyperswine/fprisc/releases/download/v0.18.0/fprisc-0.18.0-$platform.tar.gz" -o "$root/runner.tar.gz"
         have=$(shasum -a 256 "$root/runner.tar.gz" | cut -d ' ' -f 1)
         test "$have" = "$expected"
         tar -xzf "$root/runner.tar.gz" -C "$root"

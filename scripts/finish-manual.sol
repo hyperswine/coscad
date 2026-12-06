@@ -1,7 +1,7 @@
 # Shared navigation, link rewriting and render verification for the CoScad manual.
 P = use "sol/lib/proc".
 B = use "sol/lib/base".
-J = use "sol/lib/json".
+J = use "std/jsondoc".
 pages = [("index","Overview"),("langextension","Language"),("topological","Topological"),
          ("manufacturing","Manufacturing"),("plan","Build plans"),("lessons","Lessons"),("syntax","Syntax modes"),
          ("examples","Examples"),("tesseract","Tesseract"),("changelog","Changelog"),("man","man coscad"),("orbit-tower","Orbit Tower notes")].

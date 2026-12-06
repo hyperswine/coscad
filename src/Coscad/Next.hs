@@ -7,15 +7,15 @@ module Coscad.Next
   , instanceBrim
   , processNext
   , processNextWith
-  , processNextWithBackend
   , processNextLayout
+  , processNextTo
   )
 where
 
 import Coscad.Assemble
 import Coscad.Codegen
 import Coscad.Format (roundTo3)
-import Coscad.Backend (Backend (..), backendName, renderShape)
+import Coscad.Backend (backendName, renderShape)
 import Coscad.Geometry
 import Coscad.IO (writeFileUtf8)
 import Coscad.Json
@@ -25,7 +25,8 @@ import Coscad.Report
 import Coscad.Variants
 import Control.Monad (when)
 import Data.List (intercalate)
-import System.FilePath (dropExtension)
+import System.Directory (createDirectoryIfMissing)
+import System.FilePath (dropExtension, takeDirectory)
 
 -- ============================================================
 -- COSCAD NEXT — manufacturing stage (`coscad next foo.assemble`)
@@ -172,19 +173,23 @@ processNext emit = processNextWith emit False
 -- makes the stage exit 2 (the design has a problem) after the beds and
 -- manifest are written, so they can still be inspected.
 processNextWith :: Emit -> Bool -> FilePath -> IO (Either Failure ())
-processNextWith = processNextWithBackend Native
-
-processNextWithBackend :: Backend -> Emit -> Bool -> FilePath -> IO (Either Failure ())
-processNextWithBackend backend emit = processNextLayout backend emit Nothing
+processNextWith emit = processNextLayout emit Nothing
 
 -- | @coscad next --layout=NAME@ overrides the file's @plate … layout=@.
-processNextLayout :: Backend -> Emit -> Maybe Layout -> Bool -> FilePath -> IO (Either Failure ())
-processNextLayout backend emit layoutArg strict inputFile = runCommand $ do
+processNextLayout :: Emit -> Maybe Layout -> Bool -> FilePath -> IO (Either Failure ())
+processNextLayout emit layoutArg strict = processNextTo emit layoutArg strict Nothing
+
+-- | @coscad next -o BASE@ writes the meshes, beds and manifest as
+-- BASE_next_*.stl, BASE_bedN.stl and BASE_manifest.json instead of beside
+-- the assembly, so a print job can keep its own manifest without
+-- touching the model folder's print records.
+processNextTo :: Emit -> Maybe Layout -> Bool -> Maybe FilePath -> FilePath -> IO (Either Failure ())
+processNextTo emit layoutArg strict outBase inputFile = runCommand $ do
   r <- loadAssembly emit [] inputFile
   case r of
     Left err -> abort (asmFailure err)
     Right ar -> do
-      let base = dropExtension inputFile
+      let base = maybe (dropExtension inputFile) id outBase
           (pw, pd, marg) = arPlate ar
           bedZ = arPlateMaxZ ar
           layout = maybe (arPlateLayout ar) id layoutArg
@@ -192,12 +197,14 @@ processNextLayout backend emit layoutArg strict inputFile = runCommand $ do
           asmOnly = [fp | fp <- arFlat ar, fpCount fp <= 0]
       when (null printable) $
         abort (inputFailure (inputFile ++ ": nothing to print: every part is ×0 (assembly-only) or no part is declared"))
+      -- -o BASE may name a folder that does not exist yet
+      maybe (pure ()) (createDirectoryIfMissing True . takeDirectory) outBase
       -- compile each variant to a mesh once
       variantsE <- mapM
         ( \(k, vname, fp) -> do
             let scadF = base ++ "_next_" ++ vname ++ ".scad"
                 stlF = base ++ "_next_" ++ vname ++ ".stl"
-            ro <- renderShape backend scadF stlF (resolve (fpShape fp))
+            ro <- renderShape scadF stlF (resolve (fpShape fp))
             case ro of
               Left err -> return (Left (1 :: Int, err))
               Right mesh -> do
@@ -250,7 +257,7 @@ processNextLayout backend emit layoutArg strict inputFile = runCommand $ do
                     putStrLn ("Wrote " ++ f ++ " (" ++ show (length placed) ++ " parts)")
                 )
                 (zip [(1 :: Int) ..] beds)
-              writeFileUtf8 (nextManifestPath base) (nextManifest backend inputFile base (pw, pd, marg) layout (arPlateBrim ar) bedZ variants beds asmOnly)
+              writeFileUtf8 (nextManifestPath base) (nextManifest inputFile base (pw, pd, marg) layout (arPlateBrim ar) bedZ variants beds asmOnly)
               putStrLn ("Wrote " ++ nextManifestPath base)
               let warned = [v | v <- variants, not (null (printabilityWarnings (vPrint v)))]
                   count = sum (map (length . printabilityWarnings . vPrint) warned)
@@ -278,7 +285,6 @@ instanceBrim plateBrim fp p = case brimHint fp of
     _ -> 0
 
 nextManifest ::
-  Backend ->
   FilePath ->
   String ->
   (Double, Double, Double) ->
@@ -289,11 +295,11 @@ nextManifest ::
   [[(Placement, Variant)]] ->
   [FlatPart] ->
   String
-nextManifest backend src base (pw, pd, m) layout plateBrim bedZ variants beds asmOnly =
+nextManifest src base (pw, pd, m) layout plateBrim bedZ variants beds asmOnly =
   encodePretty $
     jobj
       [ ("schema", JString nextSchema)
-      , ("geometry_backend", JString (backendName backend))
+      , ("geometry_backend", JString backendName)
       , ("source", JString src)
       , ("bed", jobj ([("w", jnum3 pw), ("d", jnum3 pd), ("margin", jnum3 m), ("max_z", jnum3 bedZ)]
                        ++ [("brim_mm", jnum3 b) | Just b <- [plateBrim]]

@@ -37,7 +37,7 @@ batch slicer directory jobs =
     if or (List.has job ["",".",".."]) (Str.contains "/" job) then error "expected a job directory name: {job}"
     else if isDir "{root}/{job}" then sliceJob slicer root stem job else error "missing job directory: {job}") selected;
   Unit.
-> case args Unit of
+>! case args Unit of
     "--slicer" :: slicer :: directory :: jobs -> batch slicer directory jobs
   | directory :: jobs -> batch defaultSlicer directory jobs
   | _ -> error "usage: slice-prepared.sol [--slicer PROGRAM] MODEL-DIR [JOB ...]".

@@ -4,13 +4,12 @@ module Tier.Image (imageTier) where
 import Codec.Picture
 import Control.Exception (bracket)
 import Control.Monad (forM_, when)
-import Coscad.Backend (Backend (..))
 import Coscad.Image
 import Coscad.Linalg (matIdentity)
 import Coscad.Shape (Shape (..))
-import Coscad.Plan (PlanSummary (..), processPlanSummaryWithBackend)
+import Coscad.Plan (PlanSummary (..), processPlanSummary)
 import Coscad.Report (silent)
-import Coscad.Site (processSiteWithBackend)
+import Coscad.Site (processSite)
 import System.Directory
 import System.Environment (lookupEnv, setEnv, unsetEnv)
 import System.FilePath
@@ -79,7 +78,7 @@ imageTier t = do
         files <- listDirectory folder
         forM_ [f | f <- files, takeExtension f `elem` [".coscad",".assemble"]] $ \f ->
           copyFile (folder </> f) (dest </> f)
-        result <- processPlanSummaryWithBackend Native silent True (dest </> name <.> "assemble")
+        result <- processPlanSummary silent True (dest </> name <.> "assemble")
         case result of
           Left e -> failT t ("native plan PNG " ++ tag) (show e)
           Right summary -> forM_ [1..length (psSteps summary)] $ \k -> do
@@ -93,7 +92,7 @@ imageTier t = do
                   (imageWidth a==1200 && imageHeight a==900 && ink>20) "invalid or blank PNG"
         -- Existing planner output is also consumed end to end by the site.
         when (tag=="corner") $ do
-          site <- processSiteWithBackend Native silent (tmp </> "site") [dest </> name <.> "assemble"]
+          site <- processSite silent (tmp </> "site") [dest </> name <.> "assemble"]
           page <- doesFileExist (tmp </> "site" </> name </> "index.html")
           png <- doesFileExist (tmp </> "site" </> name </> name ++ "_step1.png")
           assertT t "native site publishes HTML and PNG with OpenSCAD forbidden"

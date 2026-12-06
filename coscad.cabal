@@ -95,6 +95,7 @@ library
       Coscad.Plan.Render
       Coscad.Plan.Search
       Coscad.Printability
+      Coscad.Profile
       Coscad.Report
       Coscad.Shape
       Coscad.Stdlib
@@ -107,7 +108,7 @@ library
       Coscad.Stress.Tetra
       Coscad.Stress.Sparse
       Coscad.Stress.Timing
-    Coscad.Stress.Multigrid
+      Coscad.Stress.Multigrid
       Coscad.Stress.Voxel
       Coscad.Stress.Hex20
       Coscad.Stress.Material

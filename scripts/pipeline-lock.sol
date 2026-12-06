@@ -1,10 +1,13 @@
 # Pin, check and run exactly the tool dependencies selected by the caller.
+# --pin captures; --check refuses drift; --run checks first. The measurements are lib/pins.sol.
+# No credential files, environment dumps, printer operations or implicit upgrades.
 Git = use "sol/lib/git".
 C = use "sol/lib/cli".
 J = use "std/jsondoc".
 L = use "std/list".
 O = use "std/order".
 P = use "sol/lib/proc".
+Pins = use "lib/pins".
 
 scopes = ["source","build","render","slice","editor","printer","manual","test","infrastructure"].
 env key fallback = case unwrap (Env.get key) of EnvMissing -> fallback | EnvText s -> if s == "" then fallback else s.
@@ -20,9 +23,6 @@ readLock root =
   if J.get "layout" lock == Ok (J.JNum 1) then
     pins = field "pins" lock; _ = fields pins; pins
   else _ = refuse "unsupported pipeline lock layout"; J.JObj [].
-host root python mode input =
-  spec = P.spec [python,"{root}/scripts/pipeline_lock_host.py",mode] |> P.withStdin input;
-  must (P.output (Proc.query spec) |>? J.parse).
 
 # A probe specifies the key in pipeline.lock.json and the host input it measures.
 probe scope name kind key suffix arguments = (scope,J.JArr [J.JStr name,J.JStr scope,J.JStr kind,J.JStr key,J.JStr suffix,J.strs arguments]).
@@ -55,10 +55,10 @@ probes = [
   probe "printer" "deployed_source" "deployment" "native_receipt" "" [],
   file "infrastructure" "tailscale" "tailscale" "",probe "infrastructure" "tailscale_version" "version" "tailscale" "" ["version"],
   probe "infrastructure" "linode" "linode" "" "" []].
-inventory root python paths selected =
+inventory : unsafe String -> J.Json -> List String -> J.Json .
+inventory root paths selected =
   rows = List.filter (fn pair -> (scope,row) = pair; List.has scope selected) probes;
-  request = J.JObj [("paths",paths),("probes",J.JArr (List.map (fn pair -> (scope,row) = pair; row) rows))];
-  pins = host root python "inspect" (J.render request);
+  pins = Pins.inspect root paths (List.map (fn pair -> (scope,row) = pair; row) rows);
   if not (List.has "printer" selected) then pins else
     receipt = field "deployed_source" pins;
     _ = if string "binary_sha256" receipt == string "sha256" (field "native_host" pins) then Unit else
@@ -80,15 +80,16 @@ changes expected current selected =
   names = L.sortWith O.string (L.unique (keys want + keys current));
   List.filter (fn name -> (J.get name want |> mapOk canonical) != (J.get name current |> mapOk canonical)) names.
 fullCommit s = Str.len s == 40 and List.all (fn c -> (c >= 48 and c <= 57) or (c >= 97 and c <= 102)) (Str.codes s).
-checkCI root python pins =
+checkCI : unsafe String -> J.Json -> Unit .
+checkCI root pins =
   config = jsonFile "{root}/ci-actions.lock.json";
   _ = if J.get "layout" config != Ok (J.JNum 1) then refuse "unsupported CI action lock layout" else Unit;
   actions = field "actions" config;
   _ = List.map (fn pair -> (name,row) = pair;
     if fullCommit (string "revision" row) then Unit else refuse "CI action needs a full commit: {name}") (fields actions);
   bosl = string "revision" (field "bosl2" pins);
-  refs = must (J.items (host root python "ci" ""));
-  _ = List.map (fn row -> case List.map (fn cell -> must (J.text cell)) (must (J.items row)) of
+  refs = Pins.ciRefs root;
+  _ = List.map (fn row -> case row of
       [workflow,"action",name,revision] -> if J.path [name,"revision"] actions == Ok (J.JStr revision) then Unit
         else refuse "unpinned/mismatched CI action in {workflow}: {name}"
     | [workflow,"bosl2",name,revision] -> if revision == bosl then Unit else refuse "CI BOSL2 revision differs from pipeline lock"
@@ -114,24 +115,35 @@ runTool selected paths argv = case argv of [] -> refuse "--run needs a named pin
     code = must (Proc.inheritNow spec);
     if code == 0 then Unit else Script.exit (if code < 0 then 256 + code else code).
 
-pinCandidate : unsafe String -> String -> Unit.
-pinCandidate root python =
-  paths = host root python "paths" "";
-  first = inventory root python paths scopes;
-  second = inventory root python paths scopes;
+# The complete baseline, measured twice: a vendor auto-updater mid-inventory is refused.
+baseline : unsafe String -> J.Json .
+baseline root =
+  paths = Pins.paths root;
+  first = inventory root paths scopes;
+  second = inventory root paths scopes;
   _ = if canonical first == canonical second then Unit else refuse "dependency changed during inventory; previous lock preserved";
-  _ = checkCI root python first;
+  _ = checkCI root first;
   revision = Str.trim (must (Git.head (Git.repo root)));
-  print (J.render (J.JObj [("repository",J.JStr "coscad-pipeline"),("layout",J.JNum 1),
-    ("baseline_source_revision",J.JStr revision),("pins",first)])).
+  J.JObj [("repository",J.JStr "coscad-pipeline"),("layout",J.JNum 1),("baseline_source_revision",J.JStr revision),("pins",first)].
+pinCandidate : unsafe String -> Unit.
+pinCandidate root = print (J.render (baseline root)).
+# Written beside the lock, then renamed over it, so a reader never sees half a lock.
+pinWrite : unsafe String -> Unit.
+pinWrite root =
+  value = canonical (baseline root);
+  lock = "{root}/pipeline.lock.json";
+  temp = "{root}/.pipeline.lock.json-new";
+  _ = writeNow temp (J.pretty value + "\n");
+  _ = must (P.output (Proc.query (P.spec ["mv","-f",temp,lock])));
+  print "Pinned {List.len (keys (field "pins" value))} dependencies; review and commit pipeline.lock.json".
 
 # All tokens after --run belong to the child, including its own --scope or --help.
 splitRun : (argv : List String | measure argv) -> (List String,Bool,List String).
 splitRun argv = case argv of [] -> ([],False,[]) | "--run" :: rest -> ([],True,rest)
   | word :: rest -> (before,present,after) = splitRun rest; (word :: before,present,after).
 usage = "usage: pipeline-lock.sol [--scope SCOPE ...] (--pin | --check | --check-ci | --run TOOL [ARG ...])".
-mainWith : unsafe String -> String -> List String -> Unit.
-mainWith root python argv =
+mainWith : unsafe String -> List String -> Unit.
+mainWith root argv =
   (before,run,after) = splitRun argv;
   if List.any (fn a -> List.has a ["-h","--help"]) before then print usage else
     opts = case C.parse [C.Option "pin" "" C.Switch,C.Option "check" "" C.Switch,C.Option "check-ci" "" C.Switch,
@@ -142,21 +154,18 @@ mainWith root python argv =
     modes = List.filter (fn value -> value) [C.flag "pin" opts,C.flag "check" opts,C.flag "check-ci" opts,run];
     if List.len modes != 1 or C.operands opts != [] or not (List.all (fn scope -> List.has scope scopes) selected)
     then _ = unwrap (IO.stderrText (usage + "\n")); Script.exit 2
-    else if C.flag "check-ci" opts then _ = checkCI root python (field "pins" (jsonFile "{root}/pipeline.lock.json"));
+    else if C.flag "check-ci" opts then _ = checkCI root (field "pins" (jsonFile "{root}/pipeline.lock.json"));
       print "CI action and BOSL2 pins hold"
     else if C.flag "pin" opts then
-      if chosen != [] then refuse "--pin always captures the complete baseline" else
-        status = must (Proc.streamNow (P.spec [python,"{root}/scripts/pipeline_lock_host.py","pin",env "SOL" "sol"]));
-        if status == 0 then Unit else Script.exit status
+      if chosen != [] then refuse "--pin always captures the complete baseline" else pinWrite root
     else
       expected = readLock root;
-      paths = host root python "paths" "";
-      current = inventory root python paths selected;
+      paths = Pins.paths root;
+      current = inventory root paths selected;
       drift = changes expected current selected;
       if drift != [] then refuse ("dependency drift: " + Str.join ", " drift + "; restore the pin or review an explicit --pin update") else
-        _ = checkCI root python expected;
+        _ = checkCI root expected;
         _ = unwrap (IO.stdoutText ("Pipeline lock holds ({List.len (keys current)} pins)\n"));
         if run then runTool selected paths after else Unit.
->! root = env "COSCAD_PIN_ROOT" ".";
-  python = env "COSCAD_PIN_PYTHON" "python3";
-  case args Unit of ["--capture-candidate"] -> pinCandidate root python | argv -> mainWith root python argv.
+>! root = Str.trim (must (P.output (Proc.query (P.spec ["realpath",env "COSCAD_PIN_ROOT" "."]))));
+  case args Unit of ["--capture-candidate"] -> pinCandidate root | argv -> mainWith root argv.

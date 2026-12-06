@@ -17,12 +17,21 @@
 # project_file, then status until the first layer. print-run.json is written before the upload
 # and after every step; if it exists the job is never sent again.
 #
+# A stale alert (2026-12-06): an HMS entry the printer keeps reporting after the owner has looked
+# at the printer and found nothing wrong blocks every send. `dispatchAccepting` takes the codes the
+# owner chose to send past ("ATTR:CODE", the printer's decimal numbers). An entry is accepted only
+# with exactly that attr and code and only when it was raised at least a day ago (ts_unix against
+# the clock 24 h back, so a few hours of time-zone doubt do not matter). Only those occurrences
+# are accepted: any other alert, or the same code raised again, still refuses the send and still
+# marks the watch "attention". print-run.json records what was accepted.
+#
 # Secrets: the access code comes from BAMBU_ACCESS_CODE_<PRINTER>, the printer's keys in
 # coscad/.env, BAMBU_ACCESS_CODE in ~/.config/bambu/<printer>.env (mode 600), or BAMBU_ACCESS_CODE. It is never printed, written or put on a command line:
 # mosquitto reads its options from a bash process substitution fed on stdin, curl reads its
 # `user` line from stdin (-K -). curl checks the printer certificate against bbl-ca.pem with the
 # serial number as the host name (--connect-to); that is the identity check before MQTT is used.
-J = use "sol/lib/json".
+J = use "std/jsondoc".
+N = use "num".
 P = use "sol/lib/proc".
 D = use "sol/lib/digest".
 
@@ -45,19 +54,19 @@ printer name = case name of
 
 # ---------------------------------------------------------------- small helpers
 nl = Str.fromCode 10.
-run argv = unwrap (Proc.query (P.spec argv)).
+runCmd argv = unwrap (Proc.query (P.spec argv)).
 out argv = Str.trim (unwrap (P.output (Proc.query (P.spec argv)))).
-ok argv = ProcessResult code _ _ = run argv; code == 0.
+ok argv = ProcessResult code _ _ = runCmd argv; code == 0.
 repoRoot unused = out ["git", "rev-parse", "--show-toplevel"].
 now unused = out ["date", "+%Y-%m-%dT%H:%M:%S%z"].
 stamp unused = out ["date", "+%Y%m%d-%H%M%S"].
-pause seconds = run ["sleep", str seconds].
-exists path = ok ["test", "-e", path].
+pause seconds = runCmd ["sleep", str seconds].
+pathExists path = ok ["test", "-e", path].
 # Written by an external process, so the file lands now, not at the end of the transaction.
 putNow path text = ProcessResult code _ err = unwrap (Proc.query (P.withStdin text (P.spec
     ["sh", "-c", "cat > \"$1.tmp\" && mv \"$1.tmp\" \"$1\"", "bambu-put", path])));
   if code == 0 then Unit else error "cannot write {path}: {err}".
-readNow path = unwrap (P.output (Proc.query (P.spec ["cat", path]))).
+readText path = unwrap (P.output (Proc.query (P.spec ["cat", path]))).
 envValue key = case unwrap (Env.get key) of EnvText v -> v | EnvMissing -> "".
 unquote s = if Str.len s >= 2 and (Str.startsWith "\"" s and Str.endsWith "\"" s or Str.startsWith "'" s and Str.endsWith "'" s)
   then Str.slice s 1 (Str.len s - 1) else s.
@@ -72,6 +81,19 @@ has key j = case J.get key j of Ok _ -> True | Err _ -> False.
 get key j = case J.get key j of Ok v -> v | Err _ -> J.JNull.
 text key j = case J.get key j |>? J.text of Ok t -> t | Err _ -> "".
 num key j = case J.get key j |>? J.num of Ok n -> n | Err _ -> 0 - 1.
+# JSON keeps whole numbers as JNum and the rest as JReal text; these read and write either as a float.
+realOf : J.Json -> Result F64 String .
+realOf j = case j of J.JNum n -> Ok (F64.ofInt n) | J.JReal t -> Try.parseF64 t | _ -> Err "json: not a number".
+real : String -> J.Json -> F64 .
+real key j = case J.get key j |>? realOf of Ok x -> x | Err _ -> 0.0 - 1.0.
+jreal : F64 -> J.Json .
+jreal x = n = Num.floor x; if F64.ofInt n == x then J.JNum n else J.JReal (N.repr x).
+# A float for a message: whole numbers without a point, the rest in full (F64.str cuts digits).
+show : F64 -> String .
+show x = n = Num.floor x; if F64.ofInt n == x then str n else N.repr x.
+# x rounded to `per` parts of one (10: one decimal, 100: two).
+rounded : Int -> F64 -> F64 .
+rounded per x = F64.ofInt (Num.round (F64.ofInt per * x)) / F64.ofInt per.
 items key j = case J.get key j |>? J.items of Ok xs -> xs | Err _ -> [].
 toInt s = if s == "" then 0 - 1 else case Try.parseInt s of Ok n -> n | Err _ -> 0 - 1.
 # 1-based position of x in xs (0 when absent); `!` itself is 0-based.
@@ -139,7 +161,7 @@ cameraScript = Str.join nl [
   "exit $rc", ""].
 photo p code out =
   ssl = opensslForCamera Unit;
-  u = if not (exists ssl) then error "photo needs OpenSSL 3 at {ssl} (brew install openssl@3, or set BAMBU_OPENSSL)" else Unit;
+  u = if not (pathExists ssl) then error "photo needs OpenSSL 3 at {ssl} (brew install openssl@3, or set BAMBU_OPENSSL)" else Unit;
   argv = ["sh", "-c", cameraScript, "camera", host p, p.serial, "{repoRoot Unit}/models/lib/bbl-camera-ca.pem", out, ssl];
   ProcessResult c stdout err = unwrap (Proc.query (P.withStdin (code + nl) (P.spec argv)));
   why = Str.trim err;
@@ -220,7 +242,7 @@ amsMapping2 pl = J.JArr (List.map (fn r -> J.JObj [("ams_id", J.JNum r.feed.unit
 filamentsOf tags = List.map (fn f -> {key = text "key" f, material = text "material" f, colour = text "colour" f, idx = text "idx" f,
   preset = within (text "dir" tags) (text "preset" f)}) (items "filaments" tags).
 within dir q = if Str.startsWith "/" q then q else "{dir}/{q}".
-readTags dir = J.set "dir" (J.JStr dir) (unwrap (J.parse (readNow "{dir}/parts.json"))).
+readTags dir = J.set "dir" (J.JStr dir) (unwrap (J.parse (readText "{dir}/parts.json"))).
 partsOf tags = List.map (fn q -> {name = text "name" q, filament = text "filament" q}) (items "parts" tags).
 filamentIndex tags key = k = listIndex key (List.map (fn f -> f.key) (filamentsOf tags));
   if k < 1 then error "unknown filament '{key}' in parts.json" else k.
@@ -244,33 +266,42 @@ withCooldown p machine minutes = if minutes <= 0 then machine else
 
 # ---------------------------------------------------------------- slicing
 slicer = "/Applications/BambuStudio.app/Contents/MacOS/BambuStudio".
-# job: {dir, tags, stls (part name -> STL), machine, process, center (x, y), filamentMap, name}
+# One plate of slicer objects. Each object is {path, filament (1-based), x, y, index}: the STL is
+# placed with its own coordinates moved by (x, y), and objects that share an index are one assembled
+# object (the parts of a multi-material model, kept registered); distinct indices are separate objects.
 # Bambu Studio takes the manual nozzle map from plate_params "filament_map" (comma separated).
+assembleListOf name filamentMap objects =
+  entries = List.map (fn o -> J.JObj [("path", J.JStr o.path), ("count", J.JNum 1), ("subtype", J.JStr "normal_part"),
+      ("filaments", J.nums [o.filament]), ("assemble_index", J.nums [o.index]),
+      ("pos_x", J.JArr [jreal o.x]), ("pos_y", J.JArr [jreal o.y]), ("pos_z", J.nums [0])]) objects;
+  params = J.JObj (if filamentMap == "" then [] else [("filament_map_mode", J.JStr "Manual"), ("filament_maps", J.JStr filamentMap),
+      ("filament_map", J.JStr (Str.replace " " "," filamentMap))]);
+  J.JObj [("plates", J.JArr [J.JObj [("plate_name", J.JStr name), ("need_arrange", J.JBool False), ("plate_params", params), ("objects", J.JArr entries)]])].
+# job: {dir, tags, stls (part name -> STL), machine, process, center (x, y), filamentMap, name}
+# Every part of parts.json is one piece of a single assembled object at the plate position center.
 assembleList job = (cx, cy) = job.center;
-  objects = List.map (fn q -> J.JObj [("path", J.JStr (lookup q.name job.stls)), ("count", J.JNum 1), ("subtype", J.JStr "normal_part"),
-      ("filaments", J.nums [filamentIndex job.tags q.filament]), ("assemble_index", J.nums [1]),
-      ("pos_x", J.nums [cx]), ("pos_y", J.nums [cy]), ("pos_z", J.nums [0])]) (partsOf job.tags);
-  params = J.JObj (if job.filamentMap == "" then [] else [("filament_map_mode", J.JStr "Manual"), ("filament_maps", J.JStr job.filamentMap),
-      ("filament_map", J.JStr (Str.replace " " "," job.filamentMap))]);
-  J.JObj [("plates", J.JArr [J.JObj [("plate_name", J.JStr job.name), ("need_arrange", J.JBool False), ("plate_params", params), ("objects", J.JArr objects)]])].
-slice job =
+  assembleListOf job.name job.filamentMap (List.map (fn q -> {path = lookup q.name job.stls, filament = filamentIndex job.tags q.filament,
+    x = cx, y = cy, index = 1}) (partsOf job.tags)).
+slice job = sliceList {dir = job.dir, tags = job.tags, machine = job.machine, process = job.process, name = job.name} (assembleList job).
+# Slice one assemble list. job: {dir, tags (for the filament presets), machine, process, name}.
+sliceList job list =
   sliceDir = "{job.dir}/slice";
-  _ = run ["mkdir", "-p", sliceDir];
+  _ = runCmd ["mkdir", "-p", sliceDir];
   listPath = "{job.dir}/assemble-list.json";
-  _ = putNow listPath (J.pretty (assembleList job) + nl);
+  _ = putNow listPath (J.pretty list + nl);
   presets = Str.join ";" (List.map (fn f -> f.preset) (filamentsOf job.tags));
-  ProcessResult code _ err = run ["sh", "-c", "log=$1; shift; exec \"$@\" >\"$log\" 2>&1", "bambu-slice", "{sliceDir}/slicer.log",
+  ProcessResult code _ err = runCmd ["sh", "-c", "log=$1; shift; exec \"$@\" >\"$log\" 2>&1", "bambu-slice", "{sliceDir}/slicer.log",
       slicer, "--debug", "2", "--load-settings", "{job.machine};{job.process}", "--load-filaments", presets,
       "--load-assemble-list", listPath, "--arrange", "0", "--orient", "0", "--slice", "1",
       "--export-3mf", "{job.name}.gcode.3mf", "--outputdir", sliceDir];
-  result = unwrap (J.parse (readNow "{sliceDir}/result.json"));
+  result = unwrap (J.parse (readText "{sliceDir}/result.json"));
   if code != 0 then error "Bambu Studio exited {code} ({text "error_string" result}); see {sliceDir}/slicer.log" else
   plate = case items "sliced_plates" result of x :: _ -> x | [] -> error "no sliced plate";
   gcode = "{sliceDir}/plate_1.gcode";
   count pattern = toInt (out ["sh", "-c", "grep -c -E \"$1\" \"$2\" || true", "bambu-count", pattern, gcode]);
   setting key = out ["sh", "-c", "grep -m1 \"^; $1 = \" \"$2\" | sed 's/^[^=]*= //'", "bambu-setting", key, gcode];
-  J.JObj [("package", J.JStr "{sliceDir}/{job.name}.gcode.3mf"), ("hours", J.JNum (Num.div (Num.round (Num.div (num "total_predication" plate) 36)) 100)),
-    ("grams", J.JArr (List.map (fn f -> J.JNum (Num.div (Num.round (10 * (case J.get "total_used_g" f |>? J.num of Ok g -> g | Err _ -> 0))) 10)) (items "filaments" plate))),
+  J.JObj [("package", J.JStr "{sliceDir}/{job.name}.gcode.3mf"), ("hours", jreal (rounded 100 (real "total_predication" plate / 3600.0))),
+    ("grams", J.JArr (List.map (fn f -> jreal (rounded 10 (case J.get "total_used_g" f |>? realOf of Ok g -> g | Err _ -> 0.0))) (items "filaments" plate))),
     ("warning", get "warning_message" plate), ("filament_map", J.JStr (setting "filament_map")),
     ("tool_changes", J.JNum (count "^T[0-9]( |$)")), ("support_paths", J.JNum (count "^; FEATURE: .*[Ss]upport")),
     ("prime_tower_paths", J.JNum (count "^; FEATURE: Prime tower")), ("cooldown", J.JBool (count "coscad rapid cool-down" > 0))].
@@ -278,9 +309,18 @@ slice job =
 # ---------------------------------------------------------------- dispatch
 pkgSetting package key = out ["sh", "-c", "unzip -p \"$1\" Metadata/plate_1.gcode | grep -m1 \"^; $2 = \" | sed 's/^[^=]*= //'", "bambu-pkg", package, key].
 pkgFilaments package = toInt (out ["sh", "-c", "unzip -p \"$1\" Metadata/slice_info.config | grep -c '<filament id' || true", "bambu-pkg", package]).
-idle report = List.has (text "gcode_state" report) ["FINISH", "IDLE", "FAILED"] and num "print_error" report == 0 and items "hms" report == [].
-checkIdle p report = if idle report then Unit else
+idle report = idleAccepting [] report.
+checkIdle p report = checkIdleAccepting [] p report.
+# HMS entries in a report other than the accepted occurrences.
+unaccepted accepted report = List.filter (fn e -> not (List.has e accepted)) (items "hms" report).
+idleAccepting accepted report = List.has (text "gcode_state" report) ["FINISH", "IDLE", "FAILED"] and num "print_error" report == 0 and unaccepted accepted report == [].
+checkIdleAccepting accepted p report = if idleAccepting accepted report then Unit else
   error "{p.name} is not ready: state {text "gcode_state" report}, print_error {num "print_error" report}, hms {J.render (get "hms" report)}".
+# The entries of a report that `accept` names and that were raised at least a day ago.
+hmsKey e = "{num "attr" e}:{num "code" e}".
+staleAlerts accept report = cutoff = toInt (out ["date", "-v-1d", "+%Y%m%d%H%M%S"]);
+  raised e = toInt (text "ts_unix" e);
+  List.filter (fn e -> List.has (hmsKey e) accept and raised e > 0 and raised e < cutoff) (items "hms" report).
 # Same filaments in the same order, and on the X2D the same nozzle for each.
 checkPackage p pl package filaments =
   n = pkgFilaments package;
@@ -307,15 +347,18 @@ startCommand p job pl remote md5 =
 dispatch job confirmed note dryRun = dispatchThen (fn pl -> J.JNull) job confirmed note dryRun.
 # `started` runs once, with the spool plan, when the printer has acknowledged the start; what it
 # returns is kept in print-run.json as "filament" (models/print.sol records the filament used).
-dispatchThen started job confirmed note dryRun =
+dispatchThen started job confirmed note dryRun = dispatchAccepting [] started job confirmed note dryRun.
+dispatchAccepting accept started job confirmed note dryRun =
   p = printer job.printer;
   record = "{job.dir}/print-run.json";
-  _ = if exists record and not dryRun then error "{record} exists: this job was dispatched; check the printer instead of resending" else Unit;
-  _ = if exists job.package then Unit else error "no package at {job.package}";
+  _ = if pathExists record and not dryRun then error "{record} pathExists: this job was dispatched; check the printer instead of resending" else Unit;
+  _ = if pathExists job.package then Unit else error "no package at {job.package}";
   code = accessCode p;
   _ = identity p code;
   report = status p code;
-  _ = if dryRun then print "state: {J.render (summary report)}" else checkIdle p report;
+  accepted = staleAlerts accept report;
+  _ = if accept == [] then Unit else print "accepting stale alerts: {J.render (J.JArr accepted)} (asked for {Str.join ", " accept})";
+  _ = if dryRun then print "state: {J.render (summary report)}" else checkIdleAccepting accepted p report;
   pl = plan p report job.filaments;
   _ = checkPackage p pl job.package job.filaments;
   _ = print "spools: {J.render (planJson p pl)}";
@@ -324,10 +367,10 @@ dispatchThen started job confirmed note dryRun =
   sha = unwrap (D.sha256File job.package);
   md5 = out ["md5", "-q", job.package];
   remote = job.remote;
-  rec0 = J.JObj [("printer", J.JStr p.name), ("serial", J.JStr p.serial), ("package", J.JStr job.package), ("package_sha256", J.JStr sha),
+  rec0 = J.JObj ([("printer", J.JStr p.name), ("serial", J.JStr p.serial), ("package", J.JStr job.package), ("package_sha256", J.JStr sha),
     ("package_md5", J.JStr md5), ("remote_name", J.JStr remote), ("bed_clear_owner_confirmed", J.JBool True), ("authorization_note", J.JStr note),
     ("before", summary report), ("plan", planJson p pl), ("phase", J.JStr "preflight"), ("dispatch_attempted", J.JBool False),
-    ("events", J.JArr []), ("created_at", J.JStr (now Unit))];
+    ("events", J.JArr []), ("created_at", J.JStr (now Unit))] + (if accepted == [] then [] else [("accepted_stale_hms", J.JArr accepted)]));
   save r = putNow record (J.pretty r + nl);
   _ = save rec0;
   ProcessResult upc _ uperr = curl p code ["-T", job.package, "ftps://{p.serial}:990/{remote}"];
@@ -336,7 +379,7 @@ dispatchThen started job confirmed note dryRun =
   rec1 = J.set "phase" (J.JStr "uploaded-verified") (J.set "remote_content_sha256" (J.JStr back) rec0);
   _ = save rec1;
   again = status p code;
-  _ = checkIdle p again;
+  _ = checkIdleAccepting accepted p again;
   cmd = startCommand p job pl remote md5;
   rec2 = J.set "command" cmd (J.set "dispatch_attempted" (J.JBool True) (J.set "phase" (J.JStr "start-intent") rec1));
   _ = save rec2;
@@ -356,7 +399,7 @@ dispatchThen started job confirmed note dryRun =
       sm = summary s;
       ours = text "subtask_name" s == subtask;
       events = J.JArr (items "events" r + [J.JObj [("at", J.JStr (now Unit)), ("status", sm)]]);
-      bad = num "print_error" s != 0 or items "hms" s != [] or (ours and List.has (text "gcode_state" s) ["FAILED", "PAUSE"]);
+      bad = num "print_error" s != 0 or unaccepted accepted s != [] or (ours and List.has (text "gcode_state" s) ["FAILED", "PAUSE"]);
       first = ours and num "layer_num" s >= 1;
       r2 = J.set "events" events (if bad then J.set "phase" (J.JStr "attention") r else if first then J.set "phase" (J.JStr "first-layer") r else r);
       _ = save r2;

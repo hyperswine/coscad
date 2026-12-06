@@ -24,8 +24,10 @@ C = use "sol/lib/cli".
 rho = 0.00124.
 
 f v = N.trim v.
-half a b = Num.div (a + b) 2.
-neg x = 0 - x.
+half : F64 -> F64 -> F64 .
+half a b = (a + b) / 2.0.
+neg : F64 -> F64 .
+neg x = 0.0 - x.
 box x0 x1 y0 y1 z0 z1 =
   "(box {f (x1 - x0)} {f (y1 - y0)} {f (z1 - z0)} |> move {f (half x0 x1)} {f (half y0 y1)} {f (half z0 z1)})".
 poly pts h = "(⮕ {f h} (poly " + Str.join " " (List.map (fn p -> (a, b) = p; "{f a} {f b}") pts) + "))".
@@ -55,47 +57,49 @@ zSaddleMid = 12.3.                    # wing underside at mid-chord on the centr
 ballastX = [44.0, 52.0].
 
 # Fuselage top line: flat at 10 from the nose to x = -30, then down to 9 at the tail.
-topZ x = if x >= 0 - 30 then zTop else zTop - Num.div ((0 - 30 - x) * 1.0) (0 - 30 - tail).
+topZ : F64 -> F64 .
+topZ x = if x >= 0.0 - 30.0 then zTop else zTop - ((0.0 - 30.0 - x) * 1.0) / (0.0 - 30.0 - tail).
 
-podOutline = [(podRear, podBot), (nose - 12, podBot), (nose - 4, 0 - 1.5), (nose, 3), (nose - 1.5, 7.5), (nose - 7, zTop)].
+podOutline = [(podRear, podBot), (nose - 12.0, podBot), (nose - 4.0, 0.0 - 1.5), (nose, 3.0), (nose - 1.5, 7.5), (nose - 7.0, zTop)].
 fuselage =
-  body = podOutline + [(0 - 30, zTop), (tail, topZ tail), (tail, zBot), (podRear, zBot)];
-  fin = [(tail, topZ tail - 1.5), (tail, 34.0), (tail + 7, 36.0), (tail + 30, topZ (tail + 30) - 1.5)];
+  body = podOutline + [(0.0 - 30.0, zTop), (tail, topZ tail), (tail, zBot), (podRear, zBot)];
+  fin = [(tail, topZ tail - 1.5), (tail, 34.0), (tail + 7.0, 36.0), (tail + 30.0, topZ (tail + 30.0) - 1.5)];
   pod = podOutline + [(podRear, zTop)];
-  shape = un [xz body (neg (Num.div tFus 2)) (Num.div tFus 2), xz pod (neg (Num.div tFus 2)) (neg (Num.div tFus 2) + tPod),
-              xz fin (neg (Num.div tFus 2)) (neg (Num.div tFus 2) + tFin)];
+  shape = un [xz body (neg (tFus / 2.0)) (tFus / 2.0), xz pod (neg (tFus / 2.0)) (neg (tFus / 2.0) + tPod),
+              xz fin (neg (tFus / 2.0)) (neg (tFus / 2.0) + tFin)];
   chamfer = [(podRear - 0.01, neg slotHalf - 0.8), (podRear + 1.2, neg slotHalf), (podRear + 1.2, slotHalf), (podRear - 0.01, slotHalf + 0.8)];
-  cuts = [box (podRear - 2) 0 (0 - 2) 2 (neg slotHalf) slotHalf,                   # hook slot
+  cuts = [box (podRear - 2.0) 0.0 (0.0 - 2.0) 2.0 (neg slotHalf) slotHalf,                   # hook slot
           # entry chamfer so the slot finds the pin
-          "((θ 90 {poly chamfer 4}) |> move 0 2 0)",
-          box stabX0 stabX1 (0 - 2) 2 stabZ0 stabZ1]                               # stab slot
-         + List.map (fn x -> ycyl 1.6 (0 - 2) 2 x 1.0) ballastX;                  # M3 trim weights
+          "((θ 90 {poly chamfer 4.0}) |> move 0 2 0)",
+          box stabX0 stabX1 (0.0 - 2.0) 2.0 stabZ0 stabZ1]                               # stab slot
+         + List.map (fn x -> ycyl 1.6 (0.0 - 2.0) 2.0 x 1.0) ballastX;                  # M3 trim weights
   dif shape cuts.
 
 # Flat, mid-chord at x = 0, underside z = 0. Spar ridge on top at 30% chord,
 # stopped short of the centre so the plate bends into the saddle's dihedral.
 wing =
-  c2 = Num.div chord 2; s2 = Num.div span 2;
-  pts = [(c2, neg (s2 - 25)), (c2, s2 - 25), (c2 - 10, s2), (neg c2, s2), (neg c2, neg s2), (c2 - 10, neg s2)];
+  c2 = chord / 2.0; s2 = span / 2.0;
+  pts = [(c2, neg (s2 - 25.0)), (c2, s2 - 25.0), (c2 - 10.0, s2), (neg c2, s2), (neg c2, neg s2), (c2 - 10.0, neg s2)];
   xs = c2 - 0.3 * chord;
-  un [poly pts wingT, box (xs - 0.6) (xs + 0.6) 10 (s2 - 12) (wingT - 0.01) (wingT + sparH),
-      box (xs - 0.6) (xs + 0.6) (neg (s2 - 12)) (0 - 10) (wingT - 0.01) (wingT + sparH)].
+  un [poly pts wingT, box (xs - 0.6) (xs + 0.6) 10.0 (s2 - 12.0) (wingT - 0.01) (wingT + sparH),
+      box (xs - 0.6) (xs + 0.6) (neg (s2 - 12.0)) (0.0 - 10.0) (wingT - 0.01) (wingT + sparH)].
 
-stab = poly [(11, 0 - 28), (11, 28), (4, 35), (0 - 11, 35), (0 - 11, 0 - 35), (4, 0 - 35)] stabT.
+stab = poly [(11.0, 0.0 - 28.0), (11.0, 28.0), (4.0, 35.0), (0.0 - 11.0, 35.0), (0.0 - 11.0, 0.0 - 35.0), (4.0, 0.0 - 35.0)] stabT.
 
 # Three ribs with a V top (dihedral) rising toward the front (incidence),
 # joined by keel walls that straddle the fuselage top edge.
+saddle : F64 -> String .
 saddle xLe =
-  xMid = xLe - Num.div chord 2;
+  xMid = xLe - chord / 2.0;
   zc = fn x -> zSaddleMid + (x - xMid) * N.tan (N.radians incidence);
   w = 9.0; k = N.tan (N.radians dihedral);
-  ribs = List.map (fn r -> (x0, x1) = r; z = zc (Num.div (x0 + x1) 2);
-      yzRib [(neg w, 6.0), (w, 6.0), (w, z - w * k), (0, z), (neg w, z - w * k)] x0 x1)
+  ribs = List.map (fn r -> (x0, x1) = r; z = zc ((x0 + x1) / 2.0);
+      yzRib [(neg w, 6.0), (w, 6.0), (w, z - w * k), (0.0, z), (neg w, z - w * k)] x0 x1)
     [(xLe - 1.2, xLe), (xMid - 0.6, xMid + 0.6), (xLe - chord, xLe - chord + 1.2)];
-  g = Num.div tFus 2 + 0.025;
+  g = tFus / 2.0 + 0.025;
   keel = [box (xLe - chord) xLe g (g + 0.8) 6.0 10.6, box (xLe - chord) xLe (neg g - 0.8) (neg g) 6.0 10.6,
           box (xLe - chord) xLe (neg g - 0.8) (g + 0.8) 10.0 10.6];
-  dif (un (ribs + keel)) [box (xLe - chord - 1) (xLe + 1) (neg g) g 5.0 10.0].
+  dif (un (ribs + keel)) [box (xLe - chord - 1.0) (xLe + 1.0) (neg g) g 5.0 10.0].
 
 notes = [("glider-fuselage", "// Glider frame. Print on its side, fin side down (fwd).\n"),
          ("glider-wing", "// Flat; bend into the saddle's 6 deg dihedral and glue.\n"),
@@ -118,38 +122,41 @@ render compiler name body =
   _ = case Proc.pipeline pipe of Ok (PipelineResult 0 _ _ _) -> Unit | other -> error "cannot stage {path}: {other}";
   _ = runCmd [compiler, "stl", path, "-o", "{stage}/{name}.stl"];
   (stage, readPath "{stage}/{name}.stl").
-num s = unwrap (Try.parseNum s).
+num : String -> F64 .
+num s = unwrap (Try.parseF64 s).
 vertices stl = List.concat (List.map (fn line -> case Str.words line of
     ["vertex", a, b, c] -> [(num a, num b, num c)]
   | _ -> []) (Str.lines stl)).
 triples vs = case vs of
     a :: b :: c :: rest -> (a, b, c) :: triples rest
   | _ -> [].
-triples : (vs : List (Int, Int, Int) | measure vs) -> List ((Int, Int, Int), (Int, Int, Int), (Int, Int, Int)).
+triples : (vs : List (F64, F64, F64) | measure vs) -> List ((F64, F64, F64), (F64, F64, F64), (F64, F64, F64)).
 # Volume and centroid, summed in the same order as the Python original.
 massProps staged =
   (stage, stl) = staged;
   (vol, cx, cy, cz) = List.fold (fn acc t -> (vv, sx, sy, sz) = acc; (a, b, c) = t;
       (a0, a1, a2) = a; (b0, b1, b2) = b; (c0, c1, c2) = c;
-      v = Num.div (a0 * (b1 * c2 - b2 * c1) - a1 * (b0 * c2 - b2 * c0) + a2 * (b0 * c1 - b1 * c0)) 6;
-      (vv + v, sx + Num.div (v * (a0 + b0 + c0)) 4, sy + Num.div (v * (a1 + b1 + c1)) 4, sz + Num.div (v * (a2 + b2 + c2)) 4))
+      v = (a0 * (b1 * c2 - b2 * c1) - a1 * (b0 * c2 - b2 * c0) + a2 * (b0 * c1 - b1 * c0)) / 6.0;
+      (vv + v, sx + (v * (a0 + b0 + c0)) / 4.0, sy + (v * (a1 + b1 + c1)) / 4.0, sz + (v * (a2 + b2 + c2)) / 4.0))
     (0.0, 0.0, 0.0, 0.0) (triples (vertices stl));
-  {volume = vol, mass = vol * rho, cgx = Num.div cx vol, stage = stage}.
+  {volume = vol, mass = vol * rho, cgx = cx / vol, stage = stage}.
 
 # ---- JSON in Python's json.dumps(indent=1) layout -------------------------------
-rounded n x = N.repr (unwrap (Try.parseNum (N.fixed n x))).
+rounded : Int -> F64 -> String .
+rounded n x = N.repr (unwrap (Try.parseF64 (N.fixed n x))).
 
+glider : String -> String -> F64 -> Unit .
 glider dir compiler mBallast =
   pFus = massProps (render compiler "glider-fuselage" fuselage);
   pWing = massProps (render compiler "glider-wing" wing);
   pStab = massProps (render compiler "glider-stab" stab);
   mGlue = 0.3;
   sm = 0.1;
-  sW = chord * span - 2 * 0.5 * 10 * 25;
-  sH = 22 * 70 - 2 * 0.5 * 7 * 7;
-  cgFrac = fn xLe -> lh = (xLe - 0.25 * chord) - (stabX1 - 0.25 * 22);
-    vh = Num.div (sH * lh) (sW * chord); 0.25 + 0.48 * vh - sm;     # neutral point minus the margin (rough)
-  fixedMoment = pFus.mass * pFus.cgx + Num.div (pStab.mass * (stabX0 + stabX1)) 2 + Num.div (mBallast * List.fold (fn a x -> a + x) 0 ballastX) 2;
+  sW = chord * span - 2.0 * 0.5 * 10.0 * 25.0;
+  sH = 22.0 * 70.0 - 2.0 * 0.5 * 7.0 * 7.0;
+  cgFrac = fn xLe -> lh = (xLe - 0.25 * chord) - (stabX1 - 0.25 * 22.0);
+    vh = (sH * lh) / (sW * chord); 0.25 + 0.48 * vh - sm;     # neutral point minus the margin (rough)
+  fixedMoment = pFus.mass * pFus.cgx + (pStab.mass * (stabX0 + stabX1)) / 2.0 + (mBallast * List.fold (fn a x -> a + x) 0.0 ballastX) / 2.0;
   # six rounds: re-render the saddle at the current leading edge, then solve
   # for the leading edge with the CG fraction evaluated at the previous one
   # (as in the original, the published saddle is the last one rendered, i.e.
@@ -159,31 +166,31 @@ glider dir compiler mBallast =
       mMove = pWing.mass + p.mass + mGlue;
       m = pFus.mass + pStab.mass + mBallast + mMove;
       k = cgFrac x;
-      (Num.div (fixedMoment - Num.div (mMove * chord) 2 + k * chord * m) (m - mMove), p, m, x))
+      ((fixedMoment - (mMove * chord) / 2.0 + k * chord * m) / (m - mMove), p, m, x))
     (0.0, pWing, 0.0, 0.0) (List.range 1 6);
   cgf = cgFrac xLe;
   xCg = xLe - cgf * chord;
-  lh = (xLe - 0.25 * chord) - (stabX1 - 0.25 * 22);
-  vh = Num.div (sH * lh) (sW * chord);
-  wgt = Num.div mTotal 1000 * 9.81;
-  vGlide = Num.sqrt (Num.div (2 * wgt) (1.225 * sW * 0.000001 * 0.6));
+  lh = (xLe - 0.25 * chord) - (stabX1 - 0.25 * 22.0);
+  vh = (sH * lh) / (sW * chord);
+  wgt = (mTotal / 1000.0) * 9.81;
+  vGlide = Num.sqrt ((2.0 * wgt) / (1.225 * sW * 0.000001 * 0.6));
   json = "\{\n \"parts\": \{\n"
     + "  \"glider-fuselage\": {rounded 2 pFus.mass},\n  \"glider-wing\": {rounded 2 pWing.mass},\n"
     + "  \"glider-stab\": {rounded 2 pStab.mass},\n  \"glider-saddle\": {rounded 2 pSaddle.mass}\n \},\n"
     + " \"ballast_g\": {N.repr mBallast},\n \"glue_g\": {N.repr mGlue},\n \"total_g\": {rounded 2 mTotal},\n"
     + " \"wing_le_x\": {rounded 1 xLe},\n \"cg_x\": {rounded 1 xCg},\n"
-    + " \"wing_area_cm2\": {rounded 1 (Num.div sW 100)},\n \"wing_loading_g_dm2\": {rounded 1 (Num.div mTotal (Num.div sW 10000))},\n"
+    + " \"wing_area_cm2\": {rounded 1 (sW / 100.0)},\n \"wing_loading_g_dm2\": {rounded 1 (mTotal / (sW / 10000.0))},\n"
     + " \"tail_volume\": {rounded 2 vh},\n \"cg_chord_fraction\": {rounded 3 cgf},\n \"static_margin\": {N.repr sm},\n"
     + " \"glide_speed_CL06\": {rounded 1 vGlide}\n\}";
   _ = print json;
-  xw = xLe - Num.div chord 2;
+  xw = xLe - chord / 2.0;
   assemble = "// 10 g glider in its own frame (origin = hook slot end). Wing shown flat at 2 deg incidence;\n"
     + "// in use it is bent into the saddle's 6 deg dihedral.\nplate 256 256 6\n"
     + "fuselage ← glider-fuselage.coscad ×1 ▽fwd material=pla\nwing ← glider-wing.coscad ×1 ▽bot material=pla\n"
     + "stab ← glider-stab.coscad ×1 ▽bot material=pla\nsaddle ← glider-saddle.coscad ×1 ▽bot material=pla\n\n"
     + "fixed fuselage 0 0 0 0 0 0\nfixed saddle 0 0 0 0 0 0\n"
     + "fixed wing {f xw} 0 {f zSaddleMid} 0 {f (neg incidence)} 0\n"
-    + "fixed stab {f (Num.div (stabX0 + stabX1) 2)} 0 {f (stabZ0 + Num.div (stabZ1 - stabZ0 - stabT) 2)} 0 0 0\n";
+    + "fixed stab {f ((stabX0 + stabX1) / 2.0)} 0 {f (stabZ0 + (stabZ1 - stabZ0 - stabT) / 2.0)} 0 0 0\n";
   # publish: meshes copied now (before any queued write), then sources and
   # reports through the transaction
   _ = List.map (fn r -> (name, stage) = r; case Fs.copyPublishNow "{stage}/{name}.stl" "{dir}/{name}.stl" 65536 True of
@@ -194,8 +201,8 @@ glider dir compiler mBallast =
   _ = writePath "{dir}/glider.json" (json + "\n");
   writePath "{dir}/glider.assemble" assemble.
 
-> opts = unwrap (C.parse [C.Option "coscad" "" C.One] (args Unit));
+>! opts = unwrap (C.parse [C.Option "coscad" "" C.One] (args Unit));
   dir = R.modelDir "models/pla-bow-launcher" "glider.sol";
   envCompiler = case unwrap (Env.get "COSCAD") of EnvText p -> p | EnvMissing -> "{dir}/../../dist-newstyle/build/aarch64-osx/ghc-9.8.2/coscad-1.6.0.0/x/coscad/build/coscad/coscad";
-  ballast = case C.operands opts of [b] -> unwrap (Try.parseNum b) | [] -> 0.0 | _ -> error "usage: glider.sol [BALLAST_G] [--coscad PATH]";
+  ballast = case C.operands opts of [b] -> unwrap (Try.parseF64 b) | [] -> 0.0 | _ -> error "usage: glider.sol [BALLAST_G] [--coscad PATH]";
   glider dir (C.valueOr envCompiler "coscad" opts) ballast.

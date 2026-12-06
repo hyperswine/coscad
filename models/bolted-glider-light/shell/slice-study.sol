@@ -4,5 +4,5 @@
 S = use "../slice-study-common".
 # Screw-on nose hardware.
 main : unsafe Unit -> Unit.
-main Unit = S.main "models/bolted-glider-light/shell" "shell" S.allParts False [(5, 0 - 53)].
-> main Unit.
+main Unit = S.main "models/bolted-glider-light/shell" "shell" S.allParts False [(5.0, -53.0)].
+>! main Unit.

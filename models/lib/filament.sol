@@ -18,14 +18,15 @@
 # full, and purge and failed prints are not seen. Weigh the spool and `setmass` to correct it.
 # A feed whose material, colour or filament id no longer matches its entry holds another spool:
 # the old entry is logged and a new one starts with remaining_g unknown.
-J = use "sol/lib/json".
+J = use "std/jsondoc".
 P = use "sol/lib/proc".
 Bambu = use "bambu".
 
 ledgerPath root = "{root}/models/printer-filament.json".
 logPath root = "{root}/models/printer-filament-log.jsonl".
-round1 g = Num.div (Num.round (10 * g)) 10.
-load root = if Bambu.exists (ledgerPath root) then unwrap (J.parse (Bambu.readNow (ledgerPath root)))
+round1 : F64 -> F64 .
+round1 g = Bambu.rounded 10 g.
+load root = if Bambu.pathExists (ledgerPath root) then unwrap (J.parse (Bambu.readText (ledgerPath root)))
   else J.JObj [("schema", J.JNum 1), ("updated", J.JStr ""), ("printers", J.JArr [])].
 printersOf ledger = Bambu.items "printers" ledger.
 spoolsOf id ledger = List.fold (fn acc q -> if Bambu.text "id" q == id then Bambu.items "spools" q else acc) [] (printersOf ledger).
@@ -42,9 +43,9 @@ sameSpool f e = Str.upper (Bambu.text "material" e) == Str.upper f.material and 
 fresh p f when = J.JObj [("feed", J.JStr (label p f)), ("unit", J.JNum f.unit), ("slot", J.JNum f.slot), ("external", J.JBool f.external),
   ("material", J.JStr f.material), ("colour", J.JStr (Str.upper f.colour)), ("idx", J.JStr f.idx), ("remaining_g", J.JNull), ("used_g", J.JNum 0),
   ("since", J.JStr when), ("last_job", J.JStr ""), ("last_g", J.JNum 0), ("updated", J.JStr when)].
-remaining e = case J.get "remaining_g" e |>? J.num of Ok r -> [r] | Err _ -> [].
-describe e = left = case remaining e of r :: _ -> "{r} g left, " | [] -> "mass not set, ";
-  "{Bambu.text "feed" e}: {Bambu.text "material" e} {Bambu.text "colour" e} {Bambu.text "idx" e}: {left}used {Bambu.num "used_g" e} g since {Str.slice (Bambu.text "since" e) 0 10}".
+remaining e = case J.get "remaining_g" e |>? Bambu.realOf of Ok r -> [r] | Err _ -> [].
+describe e = left = case remaining e of r :: _ -> "{Bambu.show r} g left, " | [] -> "mass not set, ";
+  "{Bambu.text "feed" e}: {Bambu.text "material" e} {Bambu.text "colour" e} {Bambu.text "idx" e}: {left}used {Bambu.show (Bambu.real "used_g" e)} g since {Str.slice (Bambu.text "since" e) 0 10}".
 
 event root fields = line = J.render (J.JObj fields) + Bambu.nl;
   ProcessResult code _ err = unwrap (Proc.query (P.withStdin line (P.spec ["sh", "-c", "cat >> \"$1\"", "filament-log", logPath root])));
@@ -56,9 +57,9 @@ entryFor p f spools when = case List.filter (isFeed f) spools of
     e :: _ -> (if sameSpool f e then (e, False) else (fresh p f when, True))
   | [] -> (fresh p f when, False).
 take grams job when e =
-  left = case remaining e of r :: _ -> J.JNum (round1 (r - grams)) | [] -> J.JNull;
-  J.set "updated" (J.JStr when) (J.set "last_g" (J.JNum grams) (J.set "last_job" (J.JStr job)
-    (J.set "used_g" (J.JNum (round1 (Bambu.num "used_g" e + grams))) (J.set "remaining_g" left e)))).
+  left = case remaining e of r :: _ -> Bambu.jreal (round1 (r - grams)) | [] -> J.JNull;
+  J.set "updated" (J.JStr when) (J.set "last_g" (Bambu.jreal grams) (J.set "last_job" (J.JStr job)
+    (J.set "used_g" (Bambu.jreal (round1 (Bambu.real "used_g" e + grams))) (J.set "remaining_g" left e)))).
 
 # A job was started: take `grams` off each feed. uses: [(feed, grams)]. Returns what was recorded.
 used root p job uses =
@@ -74,7 +75,7 @@ used root p job uses =
       e2 = take grams job when e;
       u2 = event root [("date", J.JStr when), ("printer", J.JStr p.name), ("event", J.JStr "job_sent"), ("job", J.JStr job),
         ("feed", J.JStr (label p f)), ("material", J.JStr f.material), ("colour", J.JStr (Str.upper f.colour)), ("idx", J.JStr f.idx),
-        ("grams", J.JNum grams), ("remaining_g", Bambu.get "remaining_g" e2), ("used_g", Bambu.get "used_g" e2)];
+        ("grams", Bambu.jreal grams), ("remaining_g", Bambu.get "remaining_g" e2), ("used_g", Bambu.get "used_g" e2)];
       (List.filter (fn x -> not (isFeed f x)) rows + [e2], said + [e2])) (start, []) uses;
   u3 = save root (withSpools p.name spools ledger) when;
   J.JArr notes.
@@ -83,10 +84,10 @@ used root p job uses =
 setMass root p f grams =
   when = Bambu.now Unit;
   ledger = load root;
-  e = J.set "remaining_g" (J.JNum (round1 grams)) (fresh p f when);
+  e = J.set "remaining_g" (Bambu.jreal (round1 grams)) (fresh p f when);
   spools = List.filter (fn x -> not (isFeed f x)) (spoolsOf p.name ledger) + [e];
   u = event root [("date", J.JStr when), ("printer", J.JStr p.name), ("event", J.JStr "mass_set"), ("feed", J.JStr (label p f)),
-    ("material", J.JStr f.material), ("colour", J.JStr (Str.upper f.colour)), ("idx", J.JStr f.idx), ("remaining_g", J.JNum (round1 grams))];
+    ("material", J.JStr f.material), ("colour", J.JStr (Str.upper f.colour)), ("idx", J.JStr f.idx), ("remaining_g", Bambu.jreal (round1 grams))];
   u2 = save root (withSpools p.name spools ledger) when;
   e.
 
@@ -99,11 +100,11 @@ show root only = ledger = load root;
 push root =
   remote = Bambu.lookup "FILAMENT_LEDGER_REMOTE" (Bambu.dotenv "{Bambu.envValue "HOME"}/.config/bambu/dashboard.env");
   at = Str.find 58 remote;
-  if not (Bambu.exists (ledgerPath root)) then "dashboard: nothing to copy yet"
+  if not (Bambu.pathExists (ledgerPath root)) then "dashboard: nothing to copy yet"
   else if remote == "" then "dashboard: not updated (no FILAMENT_LEDGER_REMOTE in ~/.config/bambu/dashboard.env)"
   else if at < 1 then "dashboard: not updated (FILAMENT_LEDGER_REMOTE must be user@host:/path)"
   else
     host = Str.slice remote 0 at;
     path = Str.slice remote (at + 1) (Str.len remote);
-    ProcessResult code _ err = Bambu.run ["sh", "-c", "ssh -o BatchMode=yes -o ConnectTimeout=10 \"$1\" \"cat > '$2.tmp' && mv '$2.tmp' '$2'\" < \"$3\"", "filament-push", host, path, ledgerPath root];
+    ProcessResult code _ err = Bambu.runCmd ["sh", "-c", "ssh -o BatchMode=yes -o ConnectTimeout=10 \"$1\" \"cat > '$2.tmp' && mv '$2.tmp' '$2'\" < \"$3\"", "filament-push", host, path, ledgerPath root];
     if code == 0 then "dashboard: ledger copied to {host}" else "dashboard: NOT updated (ssh {code}: {Str.trim err}); run `sol models/print.sol mass --push` later".

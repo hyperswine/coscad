@@ -415,6 +415,35 @@ printabilityProbes t = do
       writeFile (dir </> "clean.assemble") "blk ← cube.coscad ×1 ▽bot\ncup ← cup.coscad ×1 ▽bot\n"
       (cc, _, ec) <- readProcessWithExitCode bin ["next", "--strict", dir </> "clean.assemble"] ""
       assertT t "next --strict on a clean assembly exits 0" (cc == ExitSuccess && not ("Warning: " `isInfixOf` ec)) (show (cc, ec))
+      -- -o BASE: the outputs go to BASE_*, nothing is written beside the assembly, and the
+      -- manifest names the assembly as its source and the meshes under BASE; BASE's folder
+      -- need not exist yet
+      let ob = dir </> "outbase" </> "deeper" </> "job"
+      (co, _, eo) <- readProcessWithExitCode bin ["next", dir </> "clean.assemble", "-o", ob] ""
+      oWritten <- mapM doesFileExist [ob ++ "_manifest.json", ob ++ "_bed1.stl", ob ++ "_next_blk_bot.stl"]
+      besideClean <- doesFileExist (dir </> "clean_manifest.json")
+      removeFile (dir </> "clean_manifest.json")
+      (co2, _, _) <- readProcessWithExitCode bin ["next", "-o", ob ++ "2", dir </> "clean.assemble"] ""
+      notBeside <- not <$> doesFileExist (dir </> "clean_manifest.json")
+      mo <- decode <$> readFile (ob ++ "_manifest.json")
+      let srcO = either (const Nothing) (\v -> asString =<< lookupKey "source" v) mo
+          meshesO = either (const []) (\v -> [m | Just vs <- [asArray =<< lookupKey "variants" v], x <- vs, Just m <- [asString =<< lookupKey "mesh" x]]) mo
+      assertT t "next -o BASE writes BASE_manifest.json, BASE_bed1.stl and BASE_next_*.stl (making BASE's folder), in either argument order, and nothing beside the assembly"
+        (co == ExitSuccess && and oWritten && besideClean && co2 == ExitSuccess && notBeside
+          && srcO == Just (dir </> "clean.assemble") && not (null meshesO) && all ((ob ++ "_next_") `isPrefixOf`) meshesO)
+        (show (co, eo, oWritten, co2, notBeside, srcO, meshesO))
+      -- the manifest the print driver reads: a repeated part shares one variant (one mesh, two
+      -- placements) and a ×0 reference is listed as assembly-only, with no variant or placement
+      writeFile (dir </> "refs.assemble") "blk ← cube.coscad ×2 ▽bot\nref ← cup.coscad ×0\n"
+      (cr, _, er) <- readProcessWithExitCode bin ["next", dir </> "refs.assemble"] ""
+      mr <- decode <$> readFile (dir </> "refs_manifest.json")
+      let strs k = either (const []) (\v -> [x | Just xs <- [asArray =<< lookupKey k v], o <- xs, Just x <- [asString =<< lookupKey "id" o]]) mr
+          placedR = either (const []) (\v -> [(i, vid) | Just bs <- [asArray =<< lookupKey "beds" v], b <- bs, Just ps <- [asArray =<< lookupKey "placements" b], pl <- ps,
+                                                   Just i <- [asString =<< lookupKey "instance" pl], Just vid <- [asString =<< lookupKey "variant" pl]]) mr
+          onlyR = either (const []) (\v -> [x | Just xs <- [asArray =<< lookupKey "assembly_only" v], o <- xs, Just x <- [asString =<< lookupKey "part" o]]) mr
+      assertT t "next manifest: ×2 is two placements of one variant, a ×0 reference is assembly-only with no variant or placement"
+        (cr == ExitSuccess && strs "variants" == ["blk_bot"] && placedR == [("blk_1", "blk_bot"), ("blk_2", "blk_bot")] && onlyR == ["ref"])
+        (show (cr, er, strs "variants", placedR, onlyR))
       -- plate brim=8 reserves a brim for the tall pillar only; brim=0 on one instance opts out
       writeFile (dir </> "brim.assemble") "plate 256 256 6 brim=8\nblk ← cube.coscad ×1 ▽bot\npost ← post.coscad ×2 ▽bot\nbare ← post.coscad ×1 ▽bot brim=0\n"
       (cb, _, eb) <- readProcessWithExitCode bin ["next", dir </> "brim.assemble"] ""

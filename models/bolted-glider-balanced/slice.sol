@@ -9,21 +9,21 @@ sliceOne root slicer job =
   receipts = List.map (G.row root) ["meshes.json","{job}/prepared-inputs.json"];
   geometry = G.entries "{root}/meshes.json";
   sources = G.sourceFiles root;
-  _ = G.requireKeys (["design.py","design.json"] + G.geometryFiles sources) geometry;
-  _ = G.require root geometry;
+  _ = G.requireKeys (["design.sol","design.json"] + G.geometryFiles sources) geometry;
+  _ = G.requireFresh root geometry;
   prepared = G.entries "{folder}/prepared-inputs.json";
-  extra = case job of "p1s-tail" -> ["prepare_tail_p1s.py"] | "p1s-wing-right" -> ["prepare_right_p1s.py"] | _ -> [];
-  _ = G.requireKeys (extra + ["meshes.json","prepare_slice.py","{job}/glider-project.3mf","{job}/layout.json"] +
+  # The receipt names the preparation scripts too; every row it lists must still hash fresh.
+  _ = G.requireKeys (["meshes.json","{job}/glider-project.3mf","{job}/layout.json"] +
       List.map (fn name -> "{job}/presets/{name}.json") ["machine","process","filament","project"]) prepared;
-  _ = G.require root prepared;
+  _ = G.requireFresh root prepared;
   drivers = List.map (G.row root) ["slice.sol","provenance.sol"];
   recheck = fn u ->
-    _ = G.require root (receipts + geometry + prepared + drivers);
+    _ = G.requireFresh root (receipts + geometry + prepared + drivers);
     if sources == G.sourceFiles root then Unit else error "source list changed during slice";
   G.sliceProject root job slicer prepared drivers recheck.
-> argv = args Unit;
-  if List.has "--help" argv or List.has "-h" argv then print "usage: slice.sol [--slicer PATH] [JOB ...]" else
-    options = unwrap (C.parse [C.Option "slicer" "" C.One] argv);
-    jobs = case C.operands options of [] -> defaults | selected -> selected;
-    _ = List.map (sliceOne (G.modelRoot Unit) (C.valueOr tool "slicer" options)) jobs;
-    Unit.
+>! argv = args Unit;
+   if List.has "--help" argv or List.has "-h" argv then print "usage: slice.sol [--slicer PATH] [JOB ...]" else
+     options = unwrap (C.parse [C.Option "slicer" "" C.One] argv);
+     jobs = case C.operands options of [] -> defaults | selected -> selected;
+     _ = List.map (sliceOne (G.modelRoot Unit) (C.valueOr tool "slicer" options)) jobs;
+     Unit.

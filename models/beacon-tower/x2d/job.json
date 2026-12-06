@@ -1,0 +1,70 @@
+{
+  "name": "beacon-tower",
+  "printer": "x2d",
+  "job": "x2d",
+  "cooldown_min": 10,
+  "package": "slice/beacon-tower-x2d.gcode.3mf",
+  "bed": "textured_plate",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#0ACC38",
+      "idx": "GFA00",
+      "preset": "pla-basic"
+    },
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "#000000",
+      "idx": "GFG00",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "15%",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "brim_type": "no_brim",
+    "enable_support": "1",
+    "support_type": "normal(auto)",
+    "support_style": "snug",
+    "support_on_build_plate_only": "0",
+    "support_threshold_angle": "35",
+    "support_top_z_distance": "0",
+    "support_bottom_z_distance": "0",
+    "support_interface_top_layers": "3",
+    "support_interface_bottom_layers": "2",
+    "support_interface_spacing": "0",
+    "support_object_xy_distance": "0.35",
+    "enable_prime_tower": "1",
+    "prime_tower_rib_wall": "1",
+    "prime_tower_enable_framework": "1"
+  },
+  "sources": {
+    "print.json": "34edadabfb3d2823b1d15282226fd394f5d32a0a699a6c071bc12758bb3b03d8",
+    "tower.coscad": "e867e00f6f3fe965a5639348226ce099513553241e9878b877edf79b71f769cd"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-06T15:01:40+1100",
+  "result": {
+    "hours": 5.86,
+    "grams": [
+      108.5,
+      5.9
+    ],
+    "warning": "",
+    "filament_map": "2,1",
+    "tool_changes": 60,
+    "support_paths": 60,
+    "prime_tower_paths": 1168,
+    "cooldown": true
+  }
+}

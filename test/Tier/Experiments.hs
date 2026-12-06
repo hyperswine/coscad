@@ -84,9 +84,9 @@ experimentsTier t = do
     Right tris -> assertT t "reflection parity survives determinant underflow" (abs (signedVolume tris-1)<1e-9) (show (signedVolume tris))
     Left err -> failT t "extreme reflected scale" err
   expectErr t "unknown backend refused" (parseBackend "magic") ["unknown backend"] []
-  assertT t "the only backend is native" (defaultBackend == Native && backendName defaultBackend == "native") (show defaultBackend)
+  assertT t "the only backend is native" (backendName == "native") backendName
   assertT t "--backend=native and the earlier native-experimental are accepted"
-    (parseBackend "native" == Right Native && parseBackend "native-experimental" == Right Native) ""
+    (parseBackend "native" == Right () && parseBackend "native-experimental" == Right ()) ""
   expectErr t "--backend=openscad names the retirement and the .scad export" (parseBackend "openscad") ["retired", "coscad part.coscad -o part.scad"] []
   loftChecks t
   let axial = defaultBeam {beamCells=(4,2,2),poisson=0,tipForceN=(1,0,0)}
@@ -569,7 +569,7 @@ nativePipelineTier t = do
       assertT t "default next renders natively without OpenSCAD" (defaultCode==ExitSuccess) (defaultOut++defaultErr)
       if defaultCode==ExitSuccess then do
         manifest<-readJson (dir </> "pair_manifest.json")
-        assertT t "default next records the native backend in its manifest" (either (const False) (\m -> lookupKey "geometry_backend" m==Just (JString (backendName defaultBackend))) manifest && defaultBackend==Native) (show manifest)
+        assertT t "default next records the native backend in its manifest" (either (const False) (\m -> lookupKey "geometry_backend" m==Just (JString backendName)) manifest) (show manifest)
       else return ()
       (defaultCheck,defaultCheckOut,_)<-run ["check",source]
       assertT t "default check runs natively without OpenSCAD" (defaultCheck==ExitSuccess && "geometry backend: native" `isInfixOf` defaultCheckOut) defaultCheckOut
@@ -612,6 +612,19 @@ loftChecks t = do
     (profilePath (Poly (PD [(0,0),(0,1),(1,1),(1,0)] [])) == Right [(0,0),(1,0),(1,1),(0,1)]) (show (profilePath (Poly (PD [(0,0),(0,1),(1,1),(1,0)] []))))
   expectErr t "offset inside a loft profile is refused" (profilePath (Offset 1 (Shape2D 8 2))) ["offset inside a loft profile"] []
   expectErr t "loft profile must be 2D" (profilePath (Rectangle 1 2 3)) ["2D outline"] []
+  -- one contour evaluation (Coscad.Profile) for lofts, offsets and revolves: the same exact
+  -- quarter turns and the same idea of what stays in the plane
+  let tri3 = Poly (PD [(1,0),(2,0),(2,1)] [])
+  assertT t "a loft profile turned 90 degrees lands exactly on the axes"
+    (profilePath (Rz 90 tri3) == Right [(0,1),(0,2),(-1,2)]) (show (profilePath (Rz 90 tri3)))
+  turnedOffset <- nativeCSGMesh (Extrude 5 (Offset 1 (Rz 90 (Poly (PD [(1,0),(3,0),(3,2),(1,2)] [])))))
+  givenOffset <- nativeCSGMesh (Extrude 5 (Offset 1 (Poly (PD [(0,1),(0,3),(-2,3),(-2,1)] []))))
+  assertT t "an offset outline turned 90 degrees is that outline given turned (exact quarter turns, as in a loft)"
+    (turnedOffset == givenOffset && either (const False) (not . null) givenOffset) (either id (show . length) turnedOffset)
+  mirroredRevolve <- nativeCSGMesh (Revolve 360 (Translate (12,0,0) (Mirror (0,0,1) (Shape2D 8 2))))
+  plainRevolve <- nativeCSGMesh (Revolve 360 (Translate (12,0,0) (Shape2D 8 2)))
+  assertT t "a revolve profile mirrored along Z under a move is the profile itself, as in a loft"
+    (mirroredRevolve == plainRevolve && either (const False) (not . null) plainRevolve) (either id (show . length) mirroredRevolve)
   expectErr t "mismatched counts refused under reindex" (layers [(0,Shape2D 4 1),(1,Shape2D 5 1)] >>= loftTriangles "reindex") ["equal vertex counts"] []
   let lShape = [(0,0),(4,0),(4,1),(1,1),(1,3),(0,3)]
       area tris = sum [abs ((bx-ax)*(cy-ay)-(by-ay)*(cx-ax))/2 | ((ax,ay),(bx,by),(cx,cy)) <- tris]

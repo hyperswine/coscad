@@ -8,7 +8,7 @@ import qualified Data.ByteString as BS
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as Text
 import Numeric (showHex)
-import Coscad.Backend (Backend, backendName, renderShape)
+import Coscad.Backend (backendName, renderShape)
 import Coscad.Geometry (anchorWarnings, formatAnchorWarning)
 import Coscad.IO (writeFileUtf8)
 import Coscad.Json (JValue (..), encodePretty)
@@ -20,8 +20,8 @@ import System.Directory (createDirectory, createDirectoryIfMissing, doesFileExis
 import System.FilePath (dropExtension, takeDirectory, takeExtension, takeFileName, (</>))
 import System.IO.Error (isAlreadyExistsError)
 
-processStress :: Backend -> Emit -> Bool -> FilePath -> Maybe FilePath -> IO (Either Failure ())
-processStress backend emit full input out = runCommand $ do
+processStress :: Emit -> Bool -> FilePath -> Maybe FilePath -> IO (Either Failure ())
+processStress emit full input out = runCommand $ do
   exists <- doesFileExist input
   if exists then return () else die ("file not found: " ++ input)
   if takeExtension input == ".coscad" then return () else die ("expected a .coscad file, got " ++ input)
@@ -51,7 +51,7 @@ processStress backend emit full input out = runCommand $ do
         relative path = takeFileName dir </> takeFileName path
         artifact path bytes = JObject [("path",JString (relative path)),("sha256",JString (digest bytes))]
     reports <- restore (do
-      tris <- renderShape backend scadF stlF shape >>= either die return
+      tris <- renderShape scadF stlF shape >>= either die return
       reports <- either die return (analyseCases analysis setup shape tris)
       BS.writeFile sourceF sourceBytes
       meshBytes <- BS.readFile stlF
@@ -60,8 +60,8 @@ processStress backend emit full input out = runCommand $ do
                                 ("mesh",artifact stlF meshBytes),("scad",artifact scadF scadBytes)]
           -- A part without `case` lines keeps the single-report schema.
           body = case reports of
-            [(Nothing, report)] -> reportJson full input (backendName backend) report
-            _ -> casesJson full input (backendName backend) [ (maybe "" id name, report) | (name, report) <- reports ]
+            [(Nothing, report)] -> reportJson full input backendName report
+            _ -> casesJson full input backendName [ (maybe "" id name, report) | (name, report) <- reports ]
           result = case body of
             JObject fields -> JObject (fields ++ [("artifacts",provenance)])
             other -> other

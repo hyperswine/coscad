@@ -23,63 +23,39 @@ import Data.List (foldl')
 import Coscad.Geometry (resolve)
 import Coscad.Linalg (V3, cross, dot3, vlen, vsub)
 import Coscad.Mesh (Tri)
+import Coscad.Profile (Path2, Primitive (..), Refusal (..), contour, cosD, sinD)
 import Coscad.Shape
 import Coscad.Validate (finite)
-
-type Path2 = [(Double, Double)]
 
 -- | A loft profile as the list of 2D points BOSL2's path expression for it
 -- evaluates to (see 'Coscad.Codegen.pathOf', which emits that expression).
 -- Circles are BOSL2's @circle()@ *function*: clockwise from angle 0.
 -- Polygons are @ccw_polygon@ of the given points. In-plane transforms map
--- the points; nothing is reordered, as in BOSL2.
+-- the points ('Coscad.Profile.contour', shared with offsets and revolves);
+-- nothing is reordered, as in BOSL2.
 profilePath :: Shape -> Either String Path2
-profilePath s = case s of
-  Shape2D n r
-    | n < 3 -> Left "a loft profile needs at least three sides"
-    | otherwise -> Right [(r * cosD a, r * sinD a) | i <- [0 .. n - 1], let a = 360 - fromIntegral i * 360 / fromIntegral n]
-  Poly (PD pts [])
-    | length pts < 3 -> Left "a loft profile polygon needs at least three points"
-    | otherwise -> Right (ccwPolygon pts)
-  Poly _ -> Left "a polygon with holes cannot be a loft profile"
-  Tx d p -> map (\(x, y) -> (x + d, y)) <$> profilePath p
-  Ty d p -> map (\(x, y) -> (x, y + d)) <$> profilePath p
-  Translate (_, _, z) _ | z /= 0 -> Left "a loft profile cannot be moved in Z; give the loft its z value instead"
-  Translate (dx, dy, _) p -> map (\(x, y) -> (x + dx, y + dy)) <$> profilePath p
-  Rz a p -> map (rotD a) <$> profilePath p
-  RotAxis a (0, 0, az) p | az /= 0 -> map (rotD (if az > 0 then a else -a)) <$> profilePath p
-  Scale (sx, sy, _) p -> map (\(x, y) -> (x * sx, y * sy)) <$> profilePath p
-  Mirror (0, 0, nz) p | nz /= 0 -> profilePath p
-  Mirror (_, _, nz) _ | nz /= 0 -> Left "a loft profile must stay in the XY plane (mirror normal must be in XY or along Z)"
-  Mirror (0, 0, 0) _ -> Left "a loft profile mirror needs a nonzero normal"
-  Mirror (nx, ny, _) p -> map (mirror2 nx ny) <$> profilePath p
-  Offset _ _ -> Left "an offset inside a loft profile is not supported yet (BOSL2's round path offset); offset the solid or the profile outside the loft instead"
-  Tz _ _ -> Left "a loft profile cannot be moved in Z (ζ); give the loft its z value instead"
-  Rx _ _ -> Left "a loft profile must stay in the XY plane (no θ rotation)"
-  Ry _ _ -> Left "a loft profile must stay in the XY plane (no ϕ rotation)"
-  RotAxis {} -> Left "a loft profile must stay in the XY plane (rotate only about Z)"
-  Tag _ p -> profilePath p
-  Datum _ _ p -> profilePath p
-  Frame _ _ _ p -> profilePath p
-  Anchor {} -> profilePath (resolve s)
-  Position {} -> profilePath (resolve s)
-  AttachTo {} -> profilePath (resolve s)
-  CutAt {} -> profilePath (resolve s)
-  Union _ -> boolErr
-  Diff _ _ -> boolErr
-  Intersection _ -> boolErr
-  Hull _ -> boolErr
-  Minkowski _ -> boolErr
-  Empty -> Left "an empty shape cannot be a loft profile"
-  _ -> Left "a loft profile must be a 2D outline (△ ⬠ ⭘ ✎, Circle/Triangle/Pentagon/Bezier), not a 3D solid"
+profilePath = contour primitive refusal
   where
-    boolErr = Left "a loft profile must be a single closed outline: booleans (⊕ ⊖ ∩ ⇓ ⊞) between profiles are not supported"
-    rotD a (x, y) = let c = cosD a; sn = sinD a in (x * c - y * sn, x * sn + y * c)
-    mirror2 nx ny (x, y) =
-      let l = sqrt (nx * nx + ny * ny)
-          ux = nx / l; uy = ny / l
-          d = 2 * (x * ux + y * uy)
-       in (x - d * ux, y - d * uy)
+    primitive pr = case pr of
+      PrimCircle n r
+        | n < 3 -> Left "a loft profile needs at least three sides"
+        | otherwise -> Right [(r * cosD a, r * sinD a) | i <- [0 .. n - 1], let a = 360 - fromIntegral i * 360 / fromIntegral n]
+      PrimPolygon pts []
+        | length pts < 3 -> Left "a loft profile polygon needs at least three points"
+        | otherwise -> Right (ccwPolygon pts)
+      PrimPolygon _ _ -> Left "a polygon with holes cannot be a loft profile"
+    refusal r = case r of
+      MovedInZ "Tz" -> "a loft profile cannot be moved in Z (ζ); give the loft its z value instead"
+      MovedInZ _ -> "a loft profile cannot be moved in Z; give the loft its z value instead"
+      LeavesPlane "Rx" -> "a loft profile must stay in the XY plane (no θ rotation)"
+      LeavesPlane "Ry" -> "a loft profile must stay in the XY plane (no ϕ rotation)"
+      LeavesPlane "Mirror" -> "a loft profile must stay in the XY plane (mirror normal must be in XY or along Z)"
+      LeavesPlane _ -> "a loft profile must stay in the XY plane (rotate only about Z)"
+      ZeroNormal -> "a loft profile mirror needs a nonzero normal"
+      NestedOffset -> "an offset inside a loft profile is not supported yet (BOSL2's round path offset); offset the solid or the profile outside the loft instead"
+      Boolean _ -> "a loft profile must be a single closed outline: booleans (⊕ ⊖ ∩ ⇓ ⊞) between profiles are not supported"
+      EmptyContour -> "an empty shape cannot be a loft profile"
+      NotContour _ -> "a loft profile must be a 2D outline (△ ⬠ ⭘ ✎, Circle/Triangle/Pentagon/Bezier), not a 3D solid"
 
 -- | Vertex count of a profile path when it is known at compile time
 -- (offset may add vertices, so it is unknown).
@@ -145,25 +121,6 @@ loftErrors s = case s of
   Hull xs -> mapM_ loftErrors xs
   Minkowski xs -> mapM_ loftErrors xs
   _ -> Right ()
-
--- | Degree trigonometry with OpenSCAD's exact quarter-turn values, so a
--- vertex at 90 degrees lands on the axis exactly, as it does in OpenSCAD.
-sinD, cosD :: Double -> Double
-sinD a = case reduce a of
-  0 -> 0
-  90 -> 1
-  180 -> 0
-  270 -> -1
-  r -> sin (r * pi / 180)
-cosD a = case reduce a of
-  0 -> 1
-  90 -> 0
-  180 -> -1
-  270 -> 0
-  r -> cos (r * pi / 180)
-
-reduce :: Double -> Double
-reduce a = let r = a - 360 * fromIntegral (floor (a / 360) :: Integer) in if r < 0 then r + 360 else r
 
 -- | BOSL2 @ccw_polygon@: reverse a clockwise polygon keeping its first point.
 ccwPolygon :: Path2 -> Path2

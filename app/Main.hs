@@ -4,19 +4,19 @@
 module Main (main) where
 
 import Coscad.Assemble (processAssembleLayout)
-import Coscad.Backend (Backend, backendName, defaultBackend, parseBackend)
-import Coscad.Check (processCheckWithBackend)
+import Coscad.Backend (backendName, parseBackend)
+import Coscad.Check (processCheckWith)
 import Coscad.Doctor (runDoctor)
-import Coscad.Next (processNextLayout)
+import Coscad.Next (processNextTo)
 import Coscad.Variants (Layout, layoutNames, parseLayout)
-import Coscad.Part (compilePart, renderPartWith)
-import Coscad.Plan (processPlanWithBackend)
+import Coscad.Part (compilePart, renderPart)
+import Coscad.Plan (processPlan)
 import Coscad.Plan.Calibrate (runCalibrate)
 import Coscad.Diagnose (validateProjectJson, validateProject, projectSources)
 import Coscad.Json
 import Coscad.Stress.Material (Material (..), materialTable)
 import Coscad.Report (Failure (..), runCommand, collecting, stderrEmit)
-import Coscad.Site (processSiteIndex, processSiteWithBackend)
+import Coscad.Site (processSite, processSiteIndex)
 import Coscad.Stress.Command (processStress)
 import Coscad.Stress.Timing (enableTimings)
 import Coscad.Assembly.Instances
@@ -64,8 +64,8 @@ runCLI = do
     (a : _) | a `elem` ["--version", "-V", "version"] -> putStrLn ("coscad " ++ showVersion version)
     ["capabilities", "--json"] -> putStrLn (encode (jobj
       [("schema",JString "coscad.capabilities/1"), ("version",JString (showVersion version))
-      ,("default_backend",JString (backendName defaultBackend))
-      ,("backends",JArray [JString (backendName defaultBackend)])
+      ,("default_backend",JString backendName)
+      ,("backends",JArray [JString backendName])
       ,("features",JArray (map JString ["validate-json", "project-buffers", "stress", "assembly-bonded-stress", "instances", "mass", "gears", "float", "flight", "stl", "check", "next", "plan", "image-backends", "native-images", "openscad-retired", "plan-geometry", "plan-joints", "calibrate", "functions", "repeat", "let"]))
       ,("materials",JArray [jobj [("name",JString (matName m)),("young_mpa",JNumber (matYoungMPa m))]
           | m <- materialTable])]))
@@ -92,9 +92,9 @@ runCLI = do
       Right _ -> bad "validate needs one .coscad or .assemble file. Usage: coscad validate [--json] [--stdin] file"
       Left flag -> bad ("validate: unknown option " ++ flag ++ " (use --json, --stdin, --project-stdin)")
     ("stl" : rest) -> do
-      (backend,remaining) <- backendArgs "stl" rest
+      remaining <- backendArgs "stl" rest
       withInOut "stl" remaining
-        (\f o -> renderPartWith backend stderrEmit f o >>= finish)
+        (\f o -> renderPart stderrEmit f o >>= finish)
     ("words" : rest) -> withInOut "words" rest $ \f o -> do
       src <- readFileUtf8 f
       case renderWords f src of
@@ -103,24 +103,27 @@ runCLI = do
           Just out -> writeFileUtf8 out txt
           Nothing -> putStr txt
     ("next" : rest) -> do
-      (backend,remaining0) <- backendArgs "next" rest
+      remaining0 <- backendArgs "next" rest
       (layout,remaining) <- layoutArgs "next" remaining0
       let strict = "--strict" `elem` remaining
+          nextUsage = "next needs one .assemble file. Usage: coscad next [--strict] [--layout=NAME] [-o BASE] model.assemble"
       case filter (/= "--strict") remaining of
-        [f] -> needExt ".assemble" f >> processNextLayout backend stderrEmit layout strict f >>= finish
-        _ -> bad "next needs one .assemble file. Usage: coscad next [--strict] [--layout=NAME] model.assemble"
+        [f] -> needExt ".assemble" f >> processNextTo stderrEmit layout strict Nothing f >>= finish
+        [f, "-o", o] -> needExt ".assemble" f >> processNextTo stderrEmit layout strict (Just o) f >>= finish
+        ["-o", o, f] -> needExt ".assemble" f >> processNextTo stderrEmit layout strict (Just o) f >>= finish
+        _ -> bad nextUsage
     ("site" : rest) -> do
-      (backend,remaining) <- backendArgs "site" rest
+      remaining <- backendArgs "site" rest
       case remaining of
         ("--index" : dir : names) | not (null names) -> processSiteIndex dir names >>= finish
         ("--index" : _) -> bad "site --index takes an output directory and one or more build names"
-        (dir : specs) | not (null specs) -> mapM_ (needExt ".assemble") specs >> processSiteWithBackend backend stderrEmit dir specs >>= finish
+        (dir : specs) | not (null specs) -> mapM_ (needExt ".assemble") specs >> processSite stderrEmit dir specs >>= finish
         _ -> bad "site takes an output directory and one or more .assemble files"
     ("plan" : rest) -> do
-      (backend,remaining) <- backendArgs "plan" rest
+      remaining <- backendArgs "plan" rest
       let png = "--png" `elem` remaining
       case filter (/= "--png") remaining of
-        [f] -> needExt ".assemble" f >> processPlanWithBackend backend stderrEmit png f >>= finish
+        [f] -> needExt ".assemble" f >> processPlan stderrEmit png f >>= finish
         _ -> bad "plan takes one .assemble file (and optionally --png)"
     ["calibrate", f] -> needExt ".json" f >> runCalibrate f >>= finish
     ("calibrate" : _) -> bad "calibrate takes one JSON file of timed builds (see docs/2026-10-29-PLAN-EASE.md)"
@@ -164,28 +167,17 @@ runCLI = do
           v -> hPutStrLn stderr ("Error: flight: " ++ fromMaybe "no verdict" v) >> exitWith (ExitFailure 2)
     ("mass" : rest) -> do
       (f,density,out) <- either (\e -> bad e >> exitFailure) pure (massArgs rest)
-      case out of
-        Just target -> do
-          src <- canonicalizePath f
-          dest <- canonicalizePath target
-          unless (src /= dest) (bad "mass: output must not overwrite the input")
-        Nothing -> pure ()
-      result <- processMass f density
-      case result of
-        Left err -> finish (Left err)
-        Right report -> case out of
-          Nothing -> putStrLn (encodePretty report)
-          Just target -> writeFileUtf8Atomic target (encodePretty report ++ "\n")
+      reportCommand f out (processMass f density) (const (pure ()))
     ("stress" : rest) -> do
-      (backend,remaining) <- backendArgs "stress" rest
+      remaining <- backendArgs "stress" rest
       let full = "--full" `elem` remaining
       withInOut "stress" (filter (/= "--full") remaining)
-        (\f o -> processStress backend stderrEmit full f o >>= finish)
+        (\f o -> processStress stderrEmit full f o >>= finish)
     ("check" : rest) -> do
-      (backend,remaining) <- backendArgs "check" rest
+      remaining <- backendArgs "check" rest
       let keep = "--keep-temp" `elem` remaining
       case filter (/= "--keep-temp") remaining of
-        [f] -> needExt ".assemble" f >> processCheckWithBackend backend stderrEmit keep f >>= finish
+        [f] -> needExt ".assemble" f >> processCheckWith stderrEmit keep f >>= finish
         _ -> bad "check takes one .assemble file (and optionally --keep-temp)"
     _ | [f] <- filter (not . isPrefixOf "--layout=") args, takeExtension f == ".assemble" -> do
       (layout,_) <- layoutArgs "design stage" args
@@ -213,15 +205,17 @@ layoutArgs command args = do
 -- | `--backend=` is still parsed so scripts that pass `--backend=native` (or
 -- the earlier `native-experimental`) keep working; `--backend=openscad`
 -- names the retired backend and is an error that says what to do instead.
-backendArgs :: String -> [String] -> IO (Backend,[String])
+-- There is only one backend, so the flag is checked and stripped; the
+-- remaining arguments are returned.
+backendArgs :: String -> [String] -> IO [String]
 backendArgs command args = do
   let prefix="--backend="
       choices=[drop (length prefix) a | a<-args, prefix `isPrefixOf` a]
-  backend <- case choices of
-    [] -> return defaultBackend
-    [name] -> either (\err -> bad (command ++ ": " ++ err) >> return defaultBackend) return (parseBackend name)
-    _ -> bad (command ++ ": specify --backend only once") >> return defaultBackend
-  return (backend,filter (not . isPrefixOf prefix) args)
+  case choices of
+    [] -> return ()
+    [name] -> either (\err -> bad (command ++ ": " ++ err)) return (parseBackend name)
+    _ -> bad (command ++ ": specify --backend only once")
+  return (filter (not . isPrefixOf prefix) args)
 
 -- | A command's outcome: nothing to do on success; on failure print its
 -- lines to stderr and exit with its status (1 could not run, 2 design).
@@ -272,10 +266,11 @@ usage h =
     , "  coscad stl <part.coscad> [-o part.stl]  compile and render to STL (prints volume + bounds)"
     , "  coscad words <part.coscad> [-o out.coscad]  render the file back as the word (!simple) vocabulary"
     , "  coscad [--layout=NAME] <spec.assemble>  design stage: assembled view, packed plate(s), spec_design.json"
-    , "  coscad next [--strict] [--layout=NAME] <spec.assemble>  manufacturing: orient, pack beds, bedN.stl + spec_manifest.json;"
+    , "  coscad next [--strict] [--layout=NAME] [-o BASE] <spec.assemble>  manufacturing: orient, pack beds, bedN.stl + spec_manifest.json;"
     , "                                          --strict exits 2 when any part has a printability warning;"
     , "                                          --layout=shelf|compact|removable|elegant arranges the beds (default shelf,"
-    , "                                          or the file's `plate ... layout=NAME`)"
+    , "                                          or the file's `plate ... layout=NAME`); -o BASE writes BASE_manifest.json,"
+    , "                                          BASE_bedN.stl and BASE_next_*.stl instead of beside the assembly"
     , "  coscad plan <spec.assemble> [--png]     build instructions: ordered steps, preload sheet, BOM"
     , "  coscad calibrate <times.json>           fit the plan cost weights to timed builds (seconds)"
     , "  coscad site <dir> <spec.assemble>...    static phone-friendly site: step images, search across builds"

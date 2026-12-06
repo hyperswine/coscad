@@ -243,8 +243,8 @@ Run in this order; each reads the `.assemble` afresh.
 |---|---|---|
 | `coscad validate F.assemble` | nothing | sources, constraint solve, screw reach |
 | `coscad check F.assemble` | nothing | `OVERLAP` (exit 2), `contact`, `WARN` gap below `clearance` (exit 0) |
-| `coscad F.assemble` (design) | `F_asm.png`, `F_plate.png`, `F_design.json`, `.scad` exports | look at the PNGs; plates are approximate |
-| `coscad next [--strict] F.assemble` | `F_bedN.stl`, per-part STLs, `F_manifest.json` (`coscad.next/1`) | orientation, packing, printability warnings |
+| `coscad F.assemble` (design) | `F_asm.png`, `F_plate.png`, `F_design.json`, `.scad` exports | look at the PNGs; plates are provisional (bounding boxes): the printed bed is `next`'s |
+| `coscad next [--strict] [-o BASE] F.assemble` | `F_bedN.stl`, per-part STLs, `F_manifest.json` (`coscad.next/1`); with `-o`, `BASE_…` instead | orientation, packing, printability warnings |
 | `coscad plan [--png] F.assemble` | `F_plan.md`, `F_plan.json`, `F_stepN.scad`/`.png` | ordered steps, preload sheet, BOM, torque |
 | `coscad site DIR F.assemble...` | static site in `DIR` | `site --index DIR name...` reorders without replanning |
 | `coscad calibrate times.json` | stdout | fits plan weights to `{"builds": [{"plan": "F_plan.json", "step_seconds": [40, null]}]}` |
@@ -255,8 +255,10 @@ file; see [BED-LAYOUTS](2026-11-30-BED-LAYOUTS.md). `next --strict` still writes
 its beds, then exits 2 on any warning. Details: [MANUFACTURING](2026-07-24-MANUFACTURING.md)
 (its Python slicer/printer sections are historical). Slicing and sending are
 outside the compiler: `sol models/print.sol` with a `print.json`
-([PRINT-DRIVER](2026-11-30-PRINT-DRIVER.md)). Never send a print unless the user
-asked for that print.
+([PRINT-DRIVER](2026-11-30-PRINT-DRIVER.md)). A `print.json` with `"assembly"` instead of
+`"model"` slices `next`'s bed as packed, one slicer object per placement, and checks the
+package against the manifest ([ASSEMBLY-PRINT-JOBS](2026-12-06-ASSEMBLY-PRINT-JOBS.md)).
+Never send a print unless the user asked for that print.
 
 ## 7. Analysis
 

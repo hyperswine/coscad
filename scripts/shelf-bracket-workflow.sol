@@ -1,4 +1,5 @@
-# Reproduce the shelf bracket stress, manufacturing and instruction workflow.
+# Reproduce the shelf bracket stress, manufacturing and instruction workflow. Never prints.
+# --slice prepares A1 G-code through models/print.sol after checking the slice pins.
 Git = use "sol/lib/git".
 C = use "sol/lib/cli".
 D = use "sol/lib/digest".
@@ -9,8 +10,8 @@ L = use "std/list".
 O = use "std/order".
 
 sources = ["shelf-bracket.coscad","shelf-bracket.assemble","shelf-bracket-process.json"].
-tools = ["scripts/shelf-bracket-workflow.sol","scripts/bambu-slice.py","scripts/pipeline-lock.py",
-         "scripts/pipeline-lock.sol","scripts/pipeline_lock_host.py","pipeline.lock.json"].
+tools = ["scripts/shelf-bracket-workflow.sol","scripts/pipeline-lock.sol","models/print.sol","models/lib/bambu.sol"].
+env key fallback = case unwrap (Env.get key) of EnvMissing -> fallback | EnvText s -> if s == "" then fallback else s.
 native value = List.has value [J.JStr "native",J.JStr "native-experimental"].
 query argv = P.output (Proc.query (P.spec argv)).
 jsonFile path = Try.readPath path |>? J.parse.
@@ -76,6 +77,13 @@ inspectManufacturing out =
            else Err "manufacturing orientation/material differs from this analysis workflow"
   | _ -> Err "manufacturing orientation/material differs from this analysis workflow"))).
 
+# The job models/print.sol slices: the copied part as it stands, PLA on the A1, the
+# workflow's process settings and the 5 mm outer brim the assembly reserves.
+printJob process = J.JObj [("name",J.JStr "shelf-bracket"),("model",J.JStr "shelf-bracket.coscad"),
+  ("filaments",J.JArr [J.JObj [("key",J.JStr "pla"),("material",J.JStr "PLA"),("colour",J.JStr ""),("idx",J.JStr ""),("preset",J.JStr "pla")]]),
+  ("parts",J.JArr [J.JObj [("name",J.JStr "main"),("filament",J.JStr "pla")]]),
+  ("process",process |> J.set "brim_type" (J.JStr "outer_only") |> J.set "brim_width" (J.JStr "5"))].
+
 verifyPackage archive process scratch =
   jsonFile process |>? (fn settings ->
   expected = settings |> J.set "brim_type" (J.JStr "outer_only") |> J.set "brim_width" (J.JStr "5")
@@ -106,16 +114,19 @@ summary status = Str.join "\n" [
 
 shelfWorkflow root out bin opts =
   scratch = tempDir "coscad-shelf";
+  slicing = C.flag "slice" opts;
+  # --slice checks the slice pins, so it needs the committed pin file.
+  pinned = case snapshot root (tools + (if slicing then ["pipeline.lock.json"] else [])) of
+    Ok hashes -> hashes | Err why -> error "cannot hash the workflow's tools ({why}); --slice needs pipeline.lock.json (sol scripts/pipeline-lock.sol --pin)";
+  sol = env "SOL" "sol";
   _ = List.map (fn name -> case Fs.copyPublishNow "{root}/examples/stress/{name}" "{out}/{name}" 65536 False of
        Ok bytes -> Unit | Err why -> error (str why)) sources;
   seed = J.JObj [("schema",J.JStr "coscad.workflow/1"),("example",J.JStr "shelf-bracket"),("backend",J.JStr "native"),
     ("compiler",J.JObj [("path",J.JStr bin),("sha256",J.JStr (unwrap (D.sha256File bin)))]),
-    ("sources",unwrap (snapshot out sources)),("tools",unwrap (snapshot root tools)),
+    ("sources",unwrap (snapshot out sources)),("tools",pinned),
     ("status",J.JStr "running"),("dispatched",J.JBool False),("stages",J.JArr [])];
   step = stage out scratch;
-  slicing = C.flag "slice" opts;
-  python = C.valueOr "python3" "python" opts;
-  initial = if slicing then step seed "slice-pins" [python,"{root}/scripts/pipeline-lock.py","--scope","slice","--check"] 300 else seed;
+  initial = if slicing then step seed "slice-pins" ["env","COSCAD_PIN_ROOT={root}",sol,"{root}/scripts/pipeline-lock.sol","--scope","slice","--check"] 300 else seed;
   cap = step initial "capabilities" [bin,"capabilities","--json"] 300;
   features = requireResult out cap (jsonFile "{scratch}/capabilities.stdout");
   capable = J.set "capabilities" features cap;
@@ -132,9 +143,10 @@ shelfWorkflow root out bin opts =
   plan = step analyzed "plan" ([bin,"plan",asm] + (if C.flag "images" opts then ["--png"] else [])) 300;
   process = "{out}/shelf-bracket-process.json";
   result = if slicing then
-      sliced = step plan "slice" [python,"{root}/scripts/bambu-slice.py","{out}/shelf-bracket_manifest.json",
-                    "--printer","Bambu Lab A1 0.4 nozzle","--process-overrides",process] 600;
-      J.set "verified_slice_settings" (requireResult out sliced (verifyPackage "{out}/shelf-bracket_bed1.gcode.3mf" process scratch)) sliced
+      settings = requireResult out plan (jsonFile process);
+      _ = publish "{out}/print.json" (J.pretty (printJob settings) + "\n");
+      sliced = step plan "slice" ["env","COSCAD={bin}",sol,"{root}/models/print.sol","slice",out,"--printer","a1"] 600;
+      J.set "verified_slice_settings" (requireResult out sliced (verifyPackage "{out}/a1/slice/shelf-bracket-a1.gcode.3mf" process scratch)) sliced
     else plan;
   files = requireResult out result (query ["find",out,"-maxdepth","1","-type","f","!","-name","workflow.json","-print0"]);
   names = Str.split 0 files |> List.filter (fn path -> path != "") |> List.map B.baseName |> L.sortWith O.string;
@@ -145,9 +157,9 @@ shelfWorkflow root out bin opts =
   print "Completed: {out}/README.md".
 
 >! opts = unwrap (C.parse [C.Option "coscad" "" C.One,C.Option "output" "" C.One,C.Option "slice" "" C.Switch,
-                          C.Option "images" "" C.Switch,C.Option "python" "" C.One] (args Unit));
+                          C.Option "images" "" C.Switch] (args Unit));
   requested = C.valueOr "" "output" opts;
-  _ = if or (requested == "") (C.operands opts != []) then error "usage: shelf-bracket-workflow.sol --output NEW-DIR [--coscad PATH] [--images] [--slice] [--python PATH]" else Unit;
+  _ = if or (requested == "") (C.operands opts != []) then error "usage: shelf-bracket-workflow.sol --output NEW-DIR [--coscad PATH] [--images] [--slice]" else Unit;
   root = unwrap (Git.worktreeRoot (Git.repo "."));
   which = Str.trim (unwrap (query ["which",C.valueOr "coscad" "coscad" opts]));
   bin = Str.trim (unwrap (query ["realpath",which]));

@@ -25,11 +25,11 @@ serving it on port 6210 (`manual-nginx-mini.conf`), and a launchd job
 Logs: `~/srv/logs/manual-update.log`.
 
 **Host prerequisites** (Homebrew on the mini): `git-lfs` (print photos are LFS
-objects; without it the checkout fails and the job never updates), `cmake` and
-`pkg-config` (the pinned geometry kernel that every coscad build links), pandoc,
-GHC 9.8 with cabal from ghcup, and the FP-RISC 0.13.1 toolchain at
-`~/.fpr/0.13.1` for `sol`. The toolchain is self-contained, so a copy of
-another Mac's `~/.fpr/0.13.1` works. Run `git lfs install` once. After changing
+objects; without it the checkout fails and the job never updates), pandoc,
+GHC 9.8 with cabal from ghcup, and the FP-RISC 0.18.0 toolchain at
+`~/.fpr/0.18.0` for `sol`. The geometry kernel is vendored and compiled by
+`cabal build`, so it needs no CMake or pkg-config. The toolchain is
+self-contained, so a copy of another Mac's `~/.fpr/0.18.0` works. Run `git lfs install` once. After changing
 `cloud.cswine.manual-update.plist`, copy it to `~/Library/LaunchAgents/` and
 reload it (`launchctl unload` then `launchctl load` on that path).
 

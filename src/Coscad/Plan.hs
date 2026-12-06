@@ -10,7 +10,7 @@
 -- driver accessible, nut can enter); a cost table picks among the
 -- remaining linear extensions via beam search; consecutive moves on
 -- one rest face merge into numbered steps.
-module Coscad.Plan (processPlan, processPlanSummary, processPlanWithBackend, processPlanSummaryWithBackend, planSummary, validateHardware, PlanSummary (..), StepSummary (..), FastenerSummary (..)) where
+module Coscad.Plan (processPlan, processPlanSummary, planSummary, validateHardware, PlanSummary (..), StepSummary (..), FastenerSummary (..)) where
 
 import Coscad.Plan.Model
 import Coscad.Plan.Geometry (prepareGeometry)
@@ -19,7 +19,6 @@ import Coscad.Plan.Search
 
 import Control.Monad (forM_, unless, when)
 import Coscad.Assemble
-import Coscad.Backend (Backend (..), defaultBackend)
 import Coscad.Image (renderScenes)
 import Coscad.Codegen (showD)
 import Coscad.Geometry
@@ -98,18 +97,12 @@ summarise model errs st =
 processPlan :: Emit -> Bool -> FilePath -> IO (Either Failure ())
 processPlan emit png path = fmap (const ()) <$> processPlanSummary emit png path
 
-processPlanWithBackend :: Backend -> Emit -> Bool -> FilePath -> IO (Either Failure ())
-processPlanWithBackend backend emit png path = fmap (const ()) <$> processPlanSummaryWithBackend backend emit png path
-
 -- Also return the plan metadata so site counts use physical instances and
 -- actual steps, rather than declarations or stale image files.
 -- Design errors (colliding screws, too little reach, an unsolvable
 -- order) still write what can be written, then fail with exit 2.
 processPlanSummary :: Emit -> Bool -> FilePath -> IO (Either Failure PlanSummary)
-processPlanSummary = processPlanSummaryWithBackend defaultBackend
-
-processPlanSummaryWithBackend :: Backend -> Emit -> Bool -> FilePath -> IO (Either Failure PlanSummary)
-processPlanSummaryWithBackend _backend emit png path = runCommand $ do
+processPlanSummary emit png path = runCommand $ do
   res <- loadAssembly emit [] path
   ar <- either (abort . asmFailure) return res
   (model0, errs) <- either (abort . inputFailure) return (buildModel ar)

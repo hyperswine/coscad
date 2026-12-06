@@ -72,6 +72,7 @@ at the first three.
 | 2026-11-10 | [MASS-ANALYSIS](2026-11-10-MASS-ANALYSIS.md) | shared mesh moments, solid/component mass reports and sliced filament balance |
 | 2026-11-10 | [ASSEMBLY-ANALYSIS-INTEGRATION](2026-11-10-ASSEMBLY-ANALYSIS-INTEGRATION.md) | shared physical instances, transforms and explicit bonded FEA regions |
 | 2026-11-12 | [FEA-ENHANCEMENT-PROPOSAL](2026-11-12-FEA-ENHANCEMENT-PROPOSAL.md) | proposed next steps for assembly FEA after the glider rejection: bench calibration, curved bodies with flat interfaces, size and speed, printed-material model, joints, declarations |
+| 2026-11-13 | [SOL-ONLY](2026-11-13-SOL-ONLY.md) | main becomes Sol-only: all tracked Python and shell files removed, the legacy source release that preserves them, and what replaced each |
 | 2026-11-21 | [GEARS-AND-FLOAT](2026-11-21-GEARS-AND-FLOAT.md) | `coscad gears` mesh sweep (interference, backlash, contact pairs, Lewis) and `coscad float` hydrostatics restored from the deleted Python verifiers |
 | 2026-11-22 | [FLIGHT-MODEL](2026-11-22-FLIGHT-MODEL.md) | `coscad flight` vortex lattice: neutral point, trim, glide and stall check; AR 6 wing checks and the balanced glider |
 | 2026-11-24 | [ASSEMBLY-PLANNER-PROPOSAL](2026-11-24-ASSEMBLY-PLANNER-PROPOSAL.md) | temporary bench supports, one-person handling, gearbox replay and generalization tests |
@@ -82,7 +83,11 @@ at the first three.
 | 2026-11-30 | [PRINT-DRIVER](2026-11-30-PRINT-DRIVER.md) | one `models/print.sol` for slicing and sending any model from its `print.json`; shared presets in `models/presets/` |
 | 2026-11-30 | [ASSEMBLY-FEA-STEPS](2026-11-30-ASSEMBLY-FEA-STEPS.md) | assembly FEA after multigrid: caps raised to 100,000 cells on a measured basis, `water` and `gravity` loads for parts and assemblies, what items 3 to 7 need |
 | 2026-11-30 | [BED-LAYOUTS](2026-11-30-BED-LAYOUTS.md) | bed layout presets for the design stage and `coscad next`: `shelf`, `compact`, `removable`, `elegant`; `plate … layout=` and `--layout=` |
+| 2026-12-01 | [RELEASE-JOURNEY](RELEASE-JOURNEY.md) | installed editor-to-slicer release test: VSIX and CLI archive from one candidate, fresh sources, slicer import; the M1 Mac mini result |
 | 2026-12-02 | [FUNCTIONS-AND-REPEAT](2026-12-02-FUNCTIONS-AND-REPEAT.md) | numeric functions (`sqrt`, `sin`, `cos`, ... in degrees, `pi`), `repeat i n SHAPE`, `each i n { ... }` in `poly` and `let NAME VALUE`; in-language versions of four models; what is not done |
 | 2026-12-02 | [SHAPE-DEFS-AND-IMPORTS](2026-12-02-SHAPE-DEFS-AND-IMPORTS.md) | proposal for numeric-parameter shape definitions, local libraries and a Tesseract III fit regression |
 | 2026-12-04 | [FEATURE-ACCRETION-REVIEW](2026-12-04-FEATURE-ACCRETION-REVIEW.md) | review of feature accretion: one description per object and per print layout; four proposals with acceptance gates |
 | 2026-12-05 | [CLEANUP-SURVEY](2026-12-05-CLEANUP-SURVEY.md) | what the accretion review leaves out: unrunnable scripts, a one-value type, tracked generated files, three Sol versions |
+| 2026-12-05 | [MANIFOLD-ONLY](2026-12-05-MANIFOLD-ONLY.md) | decision: no OCCT backend; the pinned Manifold kernel is the only geometry backend for good; the one-value `Backend` type is removed, `--backend=native` still accepted |
+| 2026-12-06 | [ASSEMBLY-PRINT-JOBS](2026-12-06-ASSEMBLY-PRINT-JOBS.md) | review step 2: print.json `"assembly"` slices `next`'s bed as packed, one object per placement, checked against the package; Orbit Tower pilot (20 objects within 0.0011 mm, no dispatch); the saved-project round trip keeps geometry and identity but loses one setting |
+| 2026-12-06 | [SHARED-PROFILES](2026-12-06-SHARED-PROFILES.md) | review step 3, first part: one contour evaluator (`Coscad.Profile`) for lofts, offsets and revolves; 216 renders + 65 refusals compared with the old binary: lofts and offsets byte-identical, revolves within 3.6e-15 mm, Z-mirrored profiles now accepted |

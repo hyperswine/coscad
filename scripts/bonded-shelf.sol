@@ -1,15 +1,19 @@
 # Generate the two explicit-grid shelf fixtures.
-J = use "sol/lib/json".
+J = use "std/jsondoc".
+N = use "../models/lib/num".
+# A whole cell size is written as an integer, any other as its shortest exact text.
+real : F64 -> J.Json .
+real x = n = Num.floor x; if F64.ofInt n == x then J.JNum n else J.JReal (N.repr x).
 numbers xs = J.JArr (List.map J.JNum xs).
 body name origin counts h modulus = J.JObj [
-  ("name", J.JStr name), ("origin_mm", numbers origin), ("cell_mm", J.JNum h),
-  ("counts", numbers counts), ("young_mpa", J.JNum modulus), ("poisson", J.JNum 0.3)].
+  ("name", J.JStr name), ("origin_mm", numbers origin), ("cell_mm", real h),
+  ("counts", numbers counts), ("young_mpa", J.JNum modulus), ("poisson", J.JReal "0.3")].
 patch name faces = J.JObj [("body", J.JStr name), ("faces", J.JArr faces)].
 grid width height face = List.concat (List.map (fn i ->
   List.map (fn j -> numbers (face i j)) (List.range 0 (height - 1))) (List.range 0 (width - 1))).
 
 problem n modulus =
-  h = Numeric.div 2 n;
+  h = 2.0 / F64.ofInt n;
   arm name = body name [(if name == "left" then 0 else 10), -2, 0] [n,4*n,n] h (if name == "left" then 2000 else modulus);
   bond name start = J.JObj [
     ("name", J.JStr (name + "_bond")),
@@ -23,7 +27,7 @@ problem n modulus =
     ("bonds", J.JArr [bond "left" 0, bond "right" (5*n)]),
     ("supports", J.JArr [clamp "left", clamp "right"]),
     ("loads", J.JArr [J.JObj [("patch", load), ("force_n", numbers [0,0,-1])]]),
-    ("tolerance", J.JNum 0.0000000001), ("iterations", J.JNum 20000)].
+    ("tolerance", J.JReal "1.0e-10"), ("iterations", J.JNum 20000)].
 generate dir n =
   _ = mkdirp dir;
   writePath "{dir}/shelf-symmetric.json" (J.pretty (problem n 2000) + "\n") >>

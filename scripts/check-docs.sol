@@ -1,4 +1,4 @@
-# Check the CLI usage, manual, README and source module map for drift.
+# Check the CLI usage, manual, README, source module map and dated-docs index for drift.
 P = use "sol/lib/proc".
 L = use "std/list".
 O = use "std/order".
@@ -62,7 +62,11 @@ check u =
   moduleMap = section readme "## Module map" "\n## ";
   modules = files ["find","src/Coscad","-name","*.hs","-print0"];
   absent = List.filter (fn path -> not (Str.contains (Str.slice path 11 (Str.len path)) moduleMap)) modules;
-  errors = usageErrors + exits + stale + List.map (fn path -> "README.md: module map does not list {path}") absent;
-  if errors == [] then print "docs agree: {List.len cmds} commands, exit status in 3 places, module map complete"
+  index = readPath "docs/README.md";
+  dated = files ["find","docs","-maxdepth","1","-name","20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]-*.md","-print0"];
+  unindexed = List.filter (fn path -> not (Str.contains "({Str.slice path 5 (Str.len path)})" index)) dated;
+  errors = usageErrors + exits + stale + List.map (fn path -> "README.md: module map does not list {path}") absent +
+           List.map (fn path -> "docs/README.md: index does not link {path}") unindexed;
+  if errors == [] then print "docs agree: {List.len cmds} commands, exit status in 3 places, module map complete, {List.len dated} dated docs indexed"
   else _ = unwrap (IO.stderr (unwrap (Utf8.encode (Str.join "\n" (List.map (fn err -> "docs: {err}") errors) + "\n")))); Script.exit 1.
 > check Unit.

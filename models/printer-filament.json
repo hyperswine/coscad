@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-05T20:09:27+1100",
+  "updated": "2026-12-06T15:21:17+1100",
   "printers": [
     {
       "id": "x1c",
@@ -13,12 +13,12 @@
           "material": "PLA",
           "colour": "FFFFFFFF",
           "idx": "GFA00",
-          "remaining_g": 792,
-          "used_g": 0,
+          "remaining_g": 629.8,
+          "used_g": 162.2,
           "since": "2026-12-05T20:09:27+1100",
-          "last_job": "",
-          "last_g": 0,
-          "updated": "2026-12-05T20:09:27+1100"
+          "last_job": "gt2-screw-lift-parts-x1c-20261206-144900",
+          "last_g": 162.2,
+          "updated": "2026-12-06T14:50:25+1100"
         }
       ]
     },
@@ -39,6 +39,41 @@
           "last_job": "rail-clamp-pla-a1-20261204-161716",
           "last_g": 42,
           "updated": "2026-12-04T21:06:00+1100"
+        }
+      ]
+    },
+    {
+      "id": "x2d",
+      "spools": [
+        {
+          "feed": "External spool 255",
+          "unit": 255,
+          "slot": 0,
+          "external": true,
+          "material": "PLA",
+          "colour": "0ACC38FF",
+          "idx": "GFA00",
+          "remaining_g": null,
+          "used_g": 108.5,
+          "since": "2026-12-06T15:21:17+1100",
+          "last_job": "beacon-tower-x2d-cool10-20261206-152049",
+          "last_g": 108.5,
+          "updated": "2026-12-06T15:21:17+1100"
+        },
+        {
+          "feed": "AMS 1 slot 3",
+          "unit": 0,
+          "slot": 2,
+          "external": false,
+          "material": "PETG",
+          "colour": "000000FF",
+          "idx": "GFG00",
+          "remaining_g": null,
+          "used_g": 5.9,
+          "since": "2026-12-06T15:21:17+1100",
+          "last_job": "beacon-tower-x2d-cool10-20261206-152049",
+          "last_g": 5.9,
+          "updated": "2026-12-06T15:21:17+1100"
         }
       ]
     }

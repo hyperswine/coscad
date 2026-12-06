@@ -1,6 +1,6 @@
 # Generate the box grid in row order. Geometry is expressed in millimetres.
 C = use "sol/lib/cli".
-J = use "sol/lib/json".
+J = use "std/jsondoc".
 header columns rows = [
   "// Open egg box: {columns} columns by {rows} rows.",
   "// Regenerate grid using generate.sol; geometry is entirely CoScad.",

@@ -6,7 +6,7 @@
 #   sol dispatch.sol --job tree-two-nozzles-notower-cool10 --dry-run
 #   sol dispatch.sol --job tree-two-nozzles-notower-cool10 --confirm-bed-clear --note "owner confirmed ..."
 Bambu = use "../../../../lib/bambu".
-> argv = args Unit;
+>! argv = args Unit;
   name = Bambu.argAfter "--job" argv;
   root = Bambu.repoRoot Unit;
   sail = "{root}/models/twin-boat-trials/agvn/sail";

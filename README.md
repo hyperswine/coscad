@@ -220,7 +220,7 @@ for editor diagnostics, backend selection and a reproducible stress-to-slice exa
 
 ## Sol batch scripts
 
-Use FP-RISC 0.17.0's Sol runner, or set `SOL` to its executable. From this checkout:
+Use FP-RISC 0.18.0's Sol runner, or set `SOL` to its executable. From this checkout:
 
 ```sh
 sol scripts/sol-only-check.sol
@@ -280,6 +280,7 @@ src/Coscad/Mesh/Distance.hs triangle/edge surface distance with bounding-volume 
 src/Coscad/Mesh/Indexed.hs  validated indexed mesh contract; connectivity independent of position
 src/Coscad/Backend.hs   STL/check/next backend boundary: build-time default, native meshing and CSG
 src/Coscad/Loft.hs      lofts tessellated as BOSL2 skin() builds them (reindex/distance, min_edge, caps)
+src/Coscad/Profile.hs   2D contours under in-plane transforms, shared by lofts, offsets and revolves
 src/Coscad/Manifold.hs  optional pinned C++ geometry kernel bridge
 src/Coscad/Stress/Experiment.hs  bounded isotropic Hex8 solver and beam validation
 src/Coscad/Stress/Cad.hs  exact rectilinear CAD grid, supports and surface loads

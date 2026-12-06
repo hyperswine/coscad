@@ -1,7 +1,8 @@
 # Generate hulls, hydrostatic-envelope views and the saved process intent.
 C = use "sol/lib/cli".
-J = use "sol/lib/json".
+J = use "std/jsondoc".
 P = use "sol/lib/proc".
+N = use "../lib/num".
 # Stations are in hundredths of a millimeter. The outline is in percent
 # of length/width. Integer products keep the decimal CoScad source stable.
 monoOuter = [(0,9200,1800),(300,9600,2200),(1500,10800,4600),(2800,11600,5400)].
@@ -45,13 +46,16 @@ views =
    ("monohull-envelope","",outer),("monohull-opening","",hull [(2800,11000,4800),(2802,11000,4800)]),
    ("outrigger",center + "\n" + pontoon,"center_hull ⊕ (ψ -38 pontoon) ⊕ (ψ 38 pontoon) ⊕ " + Str.join " ⊕ " arms),
    ("outrigger-envelope","",envelope),("outrigger-opening","",hull [(2000,9400,3200),(2002,9400,3200)])].
-stations rows = J.JArr (List.map (fn row -> (z,l,w) = row; J.nums (List.map (fn n -> Numeric.div n 100) [z,l,w])) rows).
+# Hundredths of a millimetre as a JSON number: whole values stay integers.
+hundredths : Int -> J.Json .
+hundredths n = if n % 100 == 0 then J.JNum (n / 100) else J.JReal (N.repr (Num.div n 100)).
+stations rows = J.JArr (List.map (fn row -> (z,l,w) = row; J.JArr (List.map hundredths [z,l,w])) rows).
 design =
   mono = J.JObj [("printer",J.JStr "P1S"),("outer_stations",stations monoOuter),("inner_stations",stations monoInner),
     ("aim",J.JStr "Open hull with thick low keel and flared sides, restoring buoyancy at moderate heel, not guaranteed recovery from full capsize")];
   out = J.JObj [("printer",J.JStr "A1"),("center_stations",stations centerOuter),("pontoon_stations",stations pontoonOuter),
     ("pontoon_centerlines_y",J.nums [-38,38]),("aim",J.JStr "Low, wide central hull with two side outriggers and arched support-free connecting arms")];
-  process = J.JObj [("material",J.JStr "PLA"),("nozzle_mm",J.JNum 0.4),("layer_mm",J.JNum 0.16),("wall_loops",J.JNum 6),
+  process = J.JObj [("material",J.JStr "PLA"),("nozzle_mm",J.JReal "0.4"),("layer_mm",J.JReal "0.16"),("wall_loops",J.JNum 6),
     ("infill",J.JStr "100%"),("supports",J.JBool False),
     ("reason",J.JStr "Solid low-keel geometry and multiple continuous wall paths; open hulls avoid internal supports. Water tightness still requires a physical leak test.")];
   J.pretty (J.JObj [("units",J.JStr "mm"),("conventional",mono),("outrigger",out),("process_intent",process)]) + "\n".
@@ -67,7 +71,7 @@ publish dir row =
   (name,source,scad) = row;
   _ = writePath "{dir}/{name}.coscad" source;
   writePath "{dir}/{name}.scad" scad.
-> usage = "usage: design.sol [--coscad PATH] [--out DIR]";
+>! usage = "usage: design.sol [--coscad PATH] [--out DIR]";
   argv = args Unit;
   if List.has "--help" argv or List.has "-h" argv then print usage else
     opts = unwrap (C.parse [C.Option "coscad" "" C.One,C.Option "out" "" C.One] argv);

@@ -95,11 +95,13 @@ assemblies site scratch sol cache =
   gearPage = "{site}/builds/tt-m5-gearbox/index.html";
   notes = output ["pandoc","-f","gfm","-t","html5","{gearbox}/README.md"];
   intro = "<section><p>The illustrated steps cover the housing and five gears. See the assembly notes for the motor mount, propeller collar, spacers and eight M5 fasteners.</p><details><summary>Full assembly notes and hardware</summary>{notes}</details></section>";
-  _ = put gearPage (readPath gearPage |> Str.replace "<main>" ("<main>" + intro));
+  # Read through a process: a transactional read of a page this statement then republishes
+  # immediately is a conflict at commit.
+  _ = put gearPage (output ["cat",gearPage] |> Str.replace "<main>" ("<main>" + intro));
   crankPage = "{site}/builds/hand-crank/index.html";
   crankNotes = output ["pandoc","-f","gfm","-t","html5","models/tt-propeller-gearbox/m5/hand-crank/README.md"];
   crankIntro = "<section><p>Converts the M5 gearbox to a hand crank. The base and input gear are the existing gearbox parts; the stand, cover, crank, sleeve and knob are new.</p><details><summary>Full notes, checks and print record</summary>{crankNotes}</details></section>";
-  _ = put crankPage (readPath crankPage |> Str.replace "<main>" ("<main>" + crankIntro));
+  _ = put crankPage (output ["cat",crankPage] |> Str.replace "<main>" ("<main>" + crankIntro));
   _ = List.map (fn part -> name = B.baseName part;
     command ["test","-s","{site}/builds/{name}/{name}_plan.json"]) plans;
   _ = command (["coscad","site","--index","{site}/builds"] + List.map B.baseName plans);

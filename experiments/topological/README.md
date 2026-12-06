@@ -25,12 +25,10 @@ stack exec coscad -- experiments/topological/bow-center.coscad -o /tmp/bow-topol
 stack exec coscad -- plan experiments/topological/orbit-tower.assemble
 ```
 
-Run the comparisons from the repository root, with a Python that has numpy
-and manifold3d:
-
-```sh
-python3 experiments/topological/verify.py --coscad "$(cabal list-bin exe:coscad)"
-```
+The comparisons were run from the repository root with a Python runner,
+`verify.py`, which main no longer has: it was removed with every other Python
+file when main became Sol-only ([SOL-ONLY](../../docs/2026-11-13-SOL-ONLY.md)) and
+is kept in the legacy source release. The results files below are the record.
 
 The runner renders originals and pilots with `coscad stl` in scratch
 directories, checks closed meshes, connected components and bounds, and
@@ -91,8 +89,10 @@ planned screw coordinates, run from the repository root:
 ```sh
 coscad check examples/assemble/plan/cube.assemble --keep-temp > /tmp/cube-check.log
 coscad plan examples/assemble/plan/cube.assemble
-python3 experiments/topological/verify-cube.py --check-log /tmp/cube-check.log
 ```
+
+The audit itself was `verify-cube.py --check-log /tmp/cube-check.log`, also
+removed in the Sol-only cut and kept in the legacy source release.
 
 [cube-results.json](cube-results.json) records that audit. World bounds and
 screw positions are specified independently of the mating declarations.

@@ -1,7 +1,7 @@
 # Shared balanced-glider provenance. Keys are model-relative POSIX paths.
 D = use "sol/lib/digest".
 B = use "sol/lib/base".
-J = use "sol/lib/json".
+J = use "std/jsondoc".
 P = use "sol/lib/proc".
 L = use "std/list".
 O = use "std/order".
@@ -15,7 +15,7 @@ modelRoot u =
   cwd = line (output ["pwd","-P"]);
   root = if exists "{cwd}/models/bolted-glider-balanced/build.sol"
          then "{cwd}/models/bolted-glider-balanced" else cwd;
-  if and (exists "{root}/provenance.sol") (exists "{root}/design.py") then root
+  if and (exists "{root}/provenance.sol") (exists "{root}/design.sol") then root
   else error "run from the CoScad root or the balanced-glider model directory".
 # The generator and compiler add files to this directory during a build.
 # Read its live listing so those expected writes do not invalidate a Sol snapshot.
@@ -31,13 +31,16 @@ entries path =
   names = List.map (fn item -> (name,value) = item; name) rows;
   if List.len (L.unique names) == List.len names then rows else error "duplicate input in {path}".
 safeKey key = List.all (fn part -> not (List.has part ["",".",".."])) (Str.split 47 key).
+# Repository scripts that prepared a job sit two levels up, in scripts/.
+scriptKey key = Str.startsWith "../../scripts/" key and safeKey (Str.slice key 14 (Str.len key)) and not (Str.contains "/" (Str.slice key 14 (Str.len key))).
 requireWith allowed root rows =
   _ = List.map (fn pair -> (path,value) = pair;
-    if not (safeKey path or List.has path allowed) then error "invalid input path: {path}"
+    if not (safeKey path or List.has path allowed or scriptKey path) then error "invalid input path: {path}"
     else if hash root path == unwrap (J.text value) then Unit
     else error "Stale input: {path}; rebuild before using the report/package") rows;
   Unit.
-require root rows = requireWith ["../../scripts/prepare-projects.sol","../../scripts/prepare_project_host.py"] root rows.
+# Named requireFresh because `require` is the precondition builtin since Sol 0.17.
+requireFresh root rows = requireWith ["../../scripts/prepare-projects.sol","../../scripts/prepare_project_host.py"] root rows.
 requireKeys keys rows =
   names = List.map (fn item -> (name,value) = item; name) rows;
   _ = List.map (fn key ->

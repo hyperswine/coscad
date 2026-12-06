@@ -3,9 +3,7 @@
 -- OpenSCAD backend was retired (`.scad` remains an export format). Unsupported
 -- operations are explicit errors, never a fallback.
 module Coscad.Backend
-  ( Backend (..)
-  , defaultBackend
-  , parseBackend
+  ( parseBackend
   , backendName
   , renderShape
   , nativeMesh
@@ -21,34 +19,35 @@ import Coscad.Geometry (resolve)
 import Coscad.IO (writeFileUtf8)
 import Coscad.Linalg
 import Coscad.Loft (loftMethod, loftTriangles, profilePath)
+import Coscad.Profile (Primitive (..), Refusal (..), contour, refusalName)
 import Coscad.Mesh (Tri, meshMap, stlAscii, triArea)
 import Coscad.Manifold
 import Coscad.Mesh.Indexed
 import Coscad.Shape
 import Coscad.Validate (finite, validateShape)
 
--- | The single geometry backend. The type is kept so command-line and
--- library signatures stay stable and a future backend has a place to go.
-data Backend = Native deriving (Eq, Show)
-
-defaultBackend :: Backend
-defaultBackend = Native
-
--- | @native@ and its earlier spelling @native-experimental@ are accepted;
+-- | There is one geometry backend, for good: CoScad's tessellation on the
+-- pinned Manifold kernel (docs/2026-12-05-MANIFOLD-ONLY.md). There is no
+-- backend type to thread through the library. The name is still reported
+-- (capabilities, doctor, manifests, stress reports) and @--backend=@ is
+-- still parsed so older scripts keep working.
+--
+-- @native@ and its earlier spelling @native-experimental@ are accepted;
 -- @openscad@ names the retired backend and says what to do instead.
-parseBackend :: String -> Either String Backend
-parseBackend "native" = Right Native
-parseBackend "native-experimental" = Right Native
+parseBackend :: String -> Either String ()
+parseBackend "native" = Right ()
+parseBackend "native-experimental" = Right ()
 parseBackend "openscad" = Left "the OpenSCAD backend was retired in coscad 1.6.0.0; geometry is always native. To work in OpenSCAD, export the part with `coscad part.coscad -o part.scad`"
 parseBackend name = Left ("unknown backend '" ++ name ++ "'; the only backend is native")
 
-backendName :: Backend -> String
-backendName Native = "native"
+-- | The name of the only geometry backend, as reported in output.
+backendName :: String
+backendName = "native"
 
 -- | Render natively, writing the STL and, as an export beside it, the part's
 -- OpenSCAD source. The caller owns the output paths.
-renderShape :: Backend -> FilePath -> FilePath -> Shape -> IO (Either String [Tri])
-renderShape Native scadF stlF shape = do
+renderShape :: FilePath -> FilePath -> Shape -> IO (Either String [Tri])
+renderShape scadF stlF shape = do
   result <- nativeCSGMesh shape
   case result of
     Left err -> return (Left err)
@@ -244,8 +243,9 @@ circleOutline :: Int -> Double -> [(Double,Double)]
 circleOutline n r = [(r*cos a,r*sin a) | j<-[0..n-1],let a=2*pi*fromIntegral j/fromIntegral n]
 
 -- | A single simple outline for an extruded offset: the 2D primitives and
--- their in-plane transforms, as points. Composite 2D shapes under an offset
--- would need 2D booleans and are refused explicitly.
+-- their in-plane transforms, as points ('Coscad.Profile.contour', shared
+-- with lofts). Composite 2D shapes under an offset would need 2D booleans
+-- and are refused explicitly.
 outline2D :: Shape -> Either String [(Double,Double)]
 outline2D = outlineFor ForOffset
 
@@ -254,27 +254,19 @@ outline2D = outlineFor ForOffset
 data OutlineFor = ForOffset | ForRevolve
 
 outlineFor :: OutlineFor -> Shape -> Either String [(Double,Double)]
-outlineFor ctx s = case s of
-  Shape2D n r | n<=4096 -> Right (circleOutline n r)
-  Shape2D _ _ -> Left "native: a 2D profile may have at most 4096 sides"
-  Poly (PD points []) -> Right (unclosePoints points)
-  Poly _ -> Left ("native: explicit polygon paths/holes are unsupported under " ++ under)
-  Tx d p -> map (\(x,y) -> (x+d,y)) <$> outlineFor ctx p
-  Ty d p -> map (\(x,y) -> (x,y+d)) <$> outlineFor ctx p
-  Translate (dx,dy,0) p -> map (\(x,y) -> (x+dx,y+dy)) <$> outlineFor ctx p
-  Rz a p -> map (mApply2 (rodMat a (0,0,1))) <$> outlineFor ctx p
-  Scale (sx,sy,_) p -> map (\(x,y) -> (x*sx,y*sy)) <$> outlineFor ctx p
-  Mirror (nx,ny,0) p -> map (mApply2 (mirrorMat (nx,ny,0))) <$> outlineFor ctx p
-  Tag _ p -> outlineFor ctx p
-  Datum _ _ p -> outlineFor ctx p
-  Frame _ _ _ p -> outlineFor ctx p
-  Offset _ _ -> Left nested
-  _ -> Left ("native: " ++ op ++ " of a composite or non-2D shape ("++takeWhile (/=' ') (show s)++") is unsupported")
+outlineFor ctx = contour primitive refusal
   where
+    primitive pr = case pr of
+      PrimCircle n r | n<=4096 -> Right (circleOutline n r)
+      PrimCircle _ _ -> Left "native: a 2D profile may have at most 4096 sides"
+      PrimPolygon points [] -> Right (unclosePoints points)
+      PrimPolygon _ _ -> Left ("native: explicit polygon paths/holes are unsupported under " ++ under)
+    refusal r = case r of
+      NestedOffset -> nested
+      _ -> "native: " ++ op ++ " of a composite or non-2D shape (" ++ refusalName r ++ ") is unsupported"
     (under, op, nested) = case ctx of
       ForOffset -> ("an offset", "offset", "native: nested 2D offsets are unsupported")
       ForRevolve -> ("a revolve", "revolve", "native: a 2D offset (↯) under transforms cannot be revolved; make the offset the direct child of the revolve")
-    mApply2 m (x,y) = let (x',y',_) = mApply m (x,y,0) in (x',y')
     unclosePoints []=[]
     unclosePoints points@(x:_)=case reverse points of
       y:rest | x==y && not (null rest) -> reverse rest

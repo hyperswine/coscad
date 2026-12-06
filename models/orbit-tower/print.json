@@ -1,0 +1,11 @@
+{
+  "name": "orbit-tower",
+  "assembly": "orbit-tower.assemble",
+  "layout": "shelf",
+  "filaments": [
+    {"key": "pla", "material": "PLA", "colour": "", "idx": "GFA00", "preset": "pla"}
+  ],
+  "printers": {
+    "a1": {"bed": "textured_plate"}
+  }
+}

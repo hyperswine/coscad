@@ -1,0 +1,390 @@
+{
+  "printer": "x1c",
+  "serial": "00M09D550701167",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad/models/gt2-screw-lift/parts/x1c/slice/gt2-screw-lift-parts-x1c.gcode.3mf",
+  "package_sha256": "fc4daff0e8318b4b8af82bc5d039a4fa8550d967a3d0d21abf4e65ad5f77b413",
+  "package_md5": "512e5f75c0ab7c1905ed61bdd8f9868d",
+  "remote_name": "gt2-screw-lift-parts-x1c-20261206-144900.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "owner 2026-12-06: X1C plate 1 for the new lift was printed and bed is clear, can you send the next plate in",
+  "before": {
+    "gcode_state": "FINISH",
+    "mc_percent": 100,
+    "layer_num": 440,
+    "total_layer_num": 440,
+    "mc_remaining_time": 0,
+    "subtask_name": "gt2-screw-lift-base-x1c-20261205-195914",
+    "print_error": 0,
+    "fail_reason": "0",
+    "stg_cur": -1,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": false,
+    "ams_mapping": [],
+    "spools": [
+      {
+        "filament": "pla",
+        "feed": "external spool (255): PLA FFFFFFFF GFA00",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "attention",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-06T14:50:53+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 260,
+        "mc_remaining_time": 286,
+        "subtask_name": "gt2-screw-lift-parts-x1c-20261206-144900",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T14:51:18+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 260,
+        "mc_remaining_time": 286,
+        "subtask_name": "gt2-screw-lift-parts-x1c-20261206-144900",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T14:51:42+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 260,
+        "mc_remaining_time": 286,
+        "subtask_name": "gt2-screw-lift-parts-x1c-20261206-144900",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T14:52:07+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 260,
+        "mc_remaining_time": 281,
+        "subtask_name": "gt2-screw-lift-parts-x1c-20261206-144900",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T14:52:31+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 260,
+        "mc_remaining_time": 280,
+        "subtask_name": "gt2-screw-lift-parts-x1c-20261206-144900",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T14:52:57+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 260,
+        "mc_remaining_time": 280,
+        "subtask_name": "gt2-screw-lift-parts-x1c-20261206-144900",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T14:53:20+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 260,
+        "mc_remaining_time": 280,
+        "subtask_name": "gt2-screw-lift-parts-x1c-20261206-144900",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T14:53:46+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 260,
+        "mc_remaining_time": 280,
+        "subtask_name": "gt2-screw-lift-parts-x1c-20261206-144900",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T14:54:11+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 260,
+        "mc_remaining_time": 280,
+        "subtask_name": "gt2-screw-lift-parts-x1c-20261206-144900",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T14:54:34+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 260,
+        "mc_remaining_time": 280,
+        "subtask_name": "gt2-screw-lift-parts-x1c-20261206-144900",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T14:54:56+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 260,
+        "mc_remaining_time": 280,
+        "subtask_name": "gt2-screw-lift-parts-x1c-20261206-144900",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T14:55:23+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 260,
+        "mc_remaining_time": 280,
+        "subtask_name": "gt2-screw-lift-parts-x1c-20261206-144900",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T14:55:48+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 260,
+        "mc_remaining_time": 280,
+        "subtask_name": "gt2-screw-lift-parts-x1c-20261206-144900",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T14:56:14+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 260,
+        "mc_remaining_time": 280,
+        "subtask_name": "gt2-screw-lift-parts-x1c-20261206-144900",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T14:56:39+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 260,
+        "mc_remaining_time": 280,
+        "subtask_name": "gt2-screw-lift-parts-x1c-20261206-144900",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T14:57:05+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 260,
+        "mc_remaining_time": 280,
+        "subtask_name": "gt2-screw-lift-parts-x1c-20261206-144900",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T14:57:30+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 260,
+        "mc_remaining_time": 280,
+        "subtask_name": "gt2-screw-lift-parts-x1c-20261206-144900",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T14:57:54+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 260,
+        "mc_remaining_time": 280,
+        "subtask_name": "gt2-screw-lift-parts-x1c-20261206-144900",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T14:58:18+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 260,
+        "mc_remaining_time": 280,
+        "subtask_name": "gt2-screw-lift-parts-x1c-20261206-144900",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": [
+          {
+            "attr": 201326848,
+            "code": 131074
+          }
+        ]
+      }
+    }
+  ],
+  "created_at": "2026-12-06T14:49:11+1100",
+  "remote_content_sha256": "fc4daff0e8318b4b8af82bc5d039a4fa8550d967a3d0d21abf4e65ad5f77b413",
+  "command": {
+    "sequence_id": "1796528995",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/gt2-screw-lift-parts-x1c-20261206-144900.gcode.3mf",
+    "subtask_name": "gt2-screw-lift-parts-x1c-20261206-144900",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "512e5f75c0ab7c1905ed61bdd8f9868d",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": []
+  },
+  "reply": {
+    "ams_mapping": [],
+    "bed_levelling": true,
+    "bed_type": "auto",
+    "command": "project_file",
+    "err_code": 0,
+    "flow_cali": true,
+    "layer_inspect": true,
+    "md5": "512e5f75c0ab7c1905ed61bdd8f9868d",
+    "param": "Metadata/plate_1.gcode",
+    "profile_id": "0",
+    "project_id": "0",
+    "reason": "SUCCESS",
+    "result": "SUCCESS",
+    "sequence_id": "1796528995",
+    "subtask_id": "0",
+    "subtask_name": "gt2-screw-lift-parts-x1c-20261206-144900",
+    "task_id": "0",
+    "timelapse": false,
+    "url": "file:///sdcard/gt2-screw-lift-parts-x1c-20261206-144900.gcode.3mf",
+    "use_ams": false,
+    "vibration_cali": true
+  },
+  "filament": [
+    {
+      "feed": "External spool",
+      "unit": 255,
+      "slot": 0,
+      "external": true,
+      "material": "PLA",
+      "colour": "FFFFFFFF",
+      "idx": "GFA00",
+      "remaining_g": 629.8,
+      "used_g": 162.2,
+      "since": "2026-12-05T20:09:27+1100",
+      "last_job": "gt2-screw-lift-parts-x1c-20261206-144900",
+      "last_g": 162.2,
+      "updated": "2026-12-06T14:50:25+1100"
+    }
+  ]
+}

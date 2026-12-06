@@ -2,13 +2,14 @@
 # tube-reinforced). Each part is centred and turned axis-aligned, swapped into
 # the balanced glider's X1C fuselage project and sliced with Bambu Studio; the
 # object extrusion is then integrated into a mass and a fore-aft centroid.
-J = use "sol/lib/json".
+J = use "std/jsondoc".
 P = use "sol/lib/proc".
 C = use "sol/lib/cli".
 N = use "../lib/num".
 R = use "../lib/root".
 Map = use "std/map".
 O = use "std/option".
+Order = use "std/order".
 
 defaultSlicer = "/Applications/BambuStudio.app/Contents/MacOS/BambuStudio".
 allParts = ["wing-right","wing-left","nose","fuselage"].
@@ -16,21 +17,25 @@ allParts = ["wing-right","wing-left","nose","fuselage"].
 # math.cos/math.sin(math.radians(a)) from the platform libm, written out so the
 # vertex text and sums match the Python study bit for bit (num.sol's series can
 # differ by 1 ulp at these angles); `turn` checks them against num.sol.
+turnDegrees : String -> F64 .
 turnDegrees name = case name of
-    "wing-right" -> 1.5 | "wing-left" -> 88.5 | "nose" -> 0 | "fuselage" -> 45
+    "wing-right" -> 1.5 | "wing-left" -> 88.5 | "nose" -> 0.0 | "fuselage" -> 45.0
   | _ -> error "unknown part: {name}".
+libmCosSin : F64 -> (F64, F64) .
 libmCosSin d =
   if d == 1.5 then (0.9996573249755573, 0.026176948307873153)
   else if d == 88.5 then (0.02617694830787314, 0.9996573249755573)
-  else if d == 45 then (0.7071067811865476, 0.7071067811865475)
+  else if d == 45.0 then (0.7071067811865476, 0.7071067811865475)
   else if d == 2.5 then (0.9990482215818578, 0.043619387365336)
-  else if d == 0 then (1.0, 0.0)
-  else error "no libm cos/sin recorded for {d} degrees".
-close a b = Numeric.abs (a - b) <= 0.000000000000001.
+  else if d == 0.0 then (1.0, 0.0)
+  else error "no libm cos/sin recorded for {N.repr d} degrees".
+near : F64 -> F64 -> Bool .
+near a b = N.abs (a - b) <= 0.000000000000001.
+turn : F64 -> (F64, F64) .
 turn d =
   (c, s) = libmCosSin d;
-  a = d * Num.div N.pi 180;
-  if and (close c (N.cos a)) (close s (N.sin a)) then (c, s) else error "no cos/sin for {d} degrees".
+  a = d * (N.pi / 180.0);
+  if and (near c (N.cos a)) (near s (N.sin a)) then (c, s) else error "no cos/sin for {N.repr d} degrees".
 
 # ---- small helpers ----------------------------------------------------------
 checked argv = case Proc.streamNow (P.spec argv) of
@@ -42,15 +47,20 @@ put path contents =
   pipe = PipelineSpec [P.spec ["cat"]] (PipeBytes (unwrap (Utf8.encode contents))) (PipePublish path True) PipeOutputInherit 0 PipeFail;
   case Proc.pipeline pipe of Ok (PipelineResult 0 _ _ _) -> Unit | other -> error "cannot write {path}: {other}".
 parent path = Str.join "/" (List.take (List.len (Str.split 47 path) - 1) (Str.split 47 path)).
-float x = x * 1.0.
 # Python float() of -?[0-9.]+ and of STL tokens ("1.", ".5" and "-.5" included).
+pyFloat : String -> F64 .
 pyFloat s =
   (sign, body) = if Str.startsWith "-" s then ("-", N.drop 1 s) else ("", s);
   b1 = if Str.startsWith "." body then "0" + body else body;
   b2 = if Str.endsWith "." b1 then b1 + "0" else b1;
-  case Try.parseNum (sign + b2) of
-    Ok v -> if body == "." then error "could not convert string to float: {s}" else float v
+  case Try.parseF64 (sign + b2) of
+    Ok v -> if body == "." then error "could not convert string to float: {s}" else v
   | Err e -> error "could not convert string to float: {s}".
+realOf : J.Json -> Result F64 String .
+realOf j = case j of J.JNum n -> Ok (F64.ofInt n) | J.JReal t -> Try.parseF64 t | _ -> Err "json: not a number".
+# Python floats, written with repr ("46.0" for a whole value).
+jfloat : F64 -> J.Json .
+jfloat x = J.JReal (N.repr x).
 
 # ---- Python json.dumps (ensure_ascii, ", " / ": " separators, indent) ---------
 hex4 n = N.padLeft 4 "0" (Str.join "" (List.map (fn k -> Str.sub "0123456789abcdef" ((n / k) % 16) 1) [4096,256,16,1])).
@@ -65,7 +75,8 @@ plain c = and (and (c >= 32) (c <= 126)) (and (c != 34) (c != 92)).
 pyQuote t = if List.all plain (Str.codes t) then "\"{t}\"" else "\"{Str.join "" (List.map pyCode (Str.codes t))}\"".
 pyScalar j = case j of
     J.JNull -> "null" | J.JBool True -> "true" | J.JBool False -> "false"
-  | J.JNum n -> N.repr n | J.JStr t -> pyQuote t | _ -> error "not a scalar".
+  | J.JNum n -> str n | J.JReal t -> N.repr (unwrap (Try.parseF64 t))
+  | J.JStr t -> pyQuote t | _ -> error "not a scalar".
 dumps : unsafe J.Json -> String.
 dumps j = case j of
     J.JArr xs -> "[{Str.join ", " (List.map dumps xs)}]"
@@ -77,24 +88,38 @@ dumpsIndent ind j = case j of
   | J.JObj (p :: ps) -> "\{\n{Str.join ",\n" (List.map (fn q -> (k, v) = q; "{ind}  {pyQuote k}: {dumpsIndent "{ind}  " v}") (p :: ps))}\n{ind}\}"
   | J.JArr [] -> "[]" | J.JObj [] -> "\{\}"
   | _ -> pyScalar j.
-numAt key j = unwrap (J.get key j |>? J.num).
+numAt : String -> J.Json -> F64 .
+numAt key j = unwrap (J.get key j |>? realOf).
 
 # ---- mesh -------------------------------------------------------------------
+stlPoints : String -> List (F64, F64, F64) .
 stlPoints path =
   rows = List.filter (fn line -> Str.startsWith "vertex " (Str.trim line)) (Str.lines (readPath path));
   List.map (fn line -> case List.map pyFloat (List.drop 1 (Str.words (Str.trim line))) of
       [x, y, z] -> (x, y, z)
     | _ -> error "bad vertex line in {path}: {line}") rows.
-key p = (x, y, z) = p; "{x} {y} {z}".
+# Vertices are keyed by float comparison, as Python's tuple keys are (so 0.0
+# and -0.0 are one key).
+fcmp : F64 -> F64 -> Order.Ordering .
+fcmp a b = if a < b then Order.Less else if a > b then Order.Greater else Order.Equal.
+pointOrder : (F64, F64, F64) -> (F64, F64, F64) -> Order.Ordering .
+pointOrder p q =
+  (x, y, z) = p;
+  (a, b, c) = q;
+  case fcmp x a of
+    Order.Equal -> (case fcmp y b of Order.Equal -> fcmp z c | o -> o)
+  | o -> o.
 # dict.fromkeys order: vertices by first appearance, ids in that order.
+dedupe : List (F64, F64, F64) -> (List (F64, F64, F64), Map.Map (F64, F64, F64) Int) .
 dedupe points =
   (m, n, rev) = List.fold (fn st p -> (m, n, rev) = st;
-      case Map.get (key p) m of
+      case Map.get p m of
         O.Some i -> (m, n, rev)
-      | O.None -> (Map.insert (key p) n m, n + 1, p :: rev)) (Map.strings, 0, []) points;
+      | O.None -> (Map.insert p n m, n + 1, p :: rev)) (Map.empty pointOrder, 0, []) points;
   (List.rev rev, m).
-idOf m p = case Map.get (key p) m of O.Some i -> i | O.None -> error "vertex lost".
-triangles : unsafe Map.Map String Int -> List (Int, Int, Int) -> List String.
+idOf : Map.Map (F64, F64, F64) Int -> (F64, F64, F64) -> Int .
+idOf m p = case Map.get p m of O.Some i -> i | O.None -> error "vertex lost".
+triangles : unsafe Map.Map (F64, F64, F64) Int -> List (F64, F64, F64) -> List String.
 triangles m ps = case ps of
     a :: b :: c :: rest -> "<triangle v1=\"{idOf m a}\" v2=\"{idOf m b}\" v3=\"{idOf m c}\"/>" :: triangles m rest
   | _ -> [].
@@ -113,7 +138,7 @@ spanEnd : unsafe String -> Int -> Int.
 # `and` evaluates both operands, so bounds are tested before indexing.
 spanEnd s i = if i >= Str.len s then i else if isDigitDot (Str.at s i) then spanEnd s (i + 1) else i.
 # re.findall(r'([XYZE])(-?[\d.]+)', s), later keys winning as in the dict.
-scan : unsafe String -> Int -> (Int, Int, Int, Int) -> (Int, Int, Int, Int).
+scan : unsafe String -> Int -> (F64, F64, F64, F64) -> (F64, F64, F64, F64).
 scan s i acc = if i >= Str.len s then acc else
   c = Str.at s i;
   if not (List.has c [88,89,90,69]) then scan s (i + 1) acc else
@@ -133,8 +158,9 @@ edge c = c >= 45 and c <= 57 and c != 47.
 plainNumber r =
   n = Str.len r;
   if n == 0 then False else edge (Str.at r 0) and edge (Str.at r (n - 1)) and Str.lower r == Str.upper r.
-# Python float() also takes ".5", "-.5" and "5."; Try.parseNum wants a digit
+# Python float() also takes ".5", "-.5" and "5."; Try.parseF64 wants a digit
 # on both sides of the point.
+decode : String -> (Bool, F64) .
 decode r =
   n = Str.len r;
   c0 = Str.at r 0;
@@ -142,10 +168,11 @@ decode r =
        else if c0 != 45 then r
        else if n < 2 then r
        else if Str.at r 1 == 46 then "-0" + Str.slice r 1 n else r;
-  if or (r == ".") (r == "-.") then (False, 0) else case Try.parseNum r1 of
-    Ok v -> (True, v * 1.0)
-  | Err e -> if Str.endsWith "." r1 then (case Try.parseNum (r1 + "0") of Ok v -> (True, v * 1.0) | Err e2 -> (False, 0)) else (False, 0).
+  if or (r == ".") (r == "-.") then (False, 0.0) else case Try.parseF64 r1 of
+    Ok v -> (True, v)
+  | Err e -> if Str.endsWith "." r1 then (case Try.parseF64 (r1 + "0") of Ok v -> (True, v) | Err e2 -> (False, 0.0)) else (False, 0.0).
 hasLetter t = Str.contains "X" t or Str.contains "Y" t or Str.contains "Z" t or Str.contains "E" t.
+token : (Bool, F64, F64, F64, F64) -> String -> (Bool, F64, F64, F64, F64) .
 token st t =
   (ok, x, y, z, e) = st;
   if not ok then st else
@@ -160,14 +187,14 @@ token st t =
         else if c == 88 then (True, v, y, z, e) else if c == 89 then (True, x, v, z, e)
         else if c == 90 then (True, x, y, v, e) else (True, x, y, z, v)
     else if hasLetter t then (False, x, y, z, e) else st.
-fields : unsafe String -> (Int, Int, Int) -> (Int, Int, Int, Int).
+fields : unsafe String -> (F64, F64, F64) -> (F64, F64, F64, F64).
 fields code pos =
   (x, y, z) = pos;
   # The first token is the "G0".."G3" that isMove matched.
-  (ok, fx, fy, fz, fe) = List.fold token (True, x, y, z, 0) (List.drop 1 (Str.split 32 code));
-  if ok then (fx, fy, fz, fe) else scan code 0 (x, y, z, 0).
+  (ok, fx, fy, fz, fe) = List.fold token (True, x, y, z, 0.0) (List.drop 1 (Str.split 32 code));
+  if ok then (fx, fy, fz, fe) else scan code 0 (x, y, z, 0.0).
 isMove line = List.any (fn p -> Str.startsWith p line) ["G0 ","G1 ","G2 ","G3 "].
-integrate : unsafe Bool -> Int -> Int -> (Int, Int) -> List String -> (Int, Int).
+integrate : unsafe Bool -> F64 -> F64 -> (F64, F64) -> List String -> (F64, F64).
 integrate wing cs sn offsets lines =
   (o0, o1) = offsets;
   (pc, ps) = turn 2.5;
@@ -179,20 +206,25 @@ integrate wing cs sn offsets lines =
       semi = Str.indexOf ";" line;
       code = if semi < 0 then line else Str.slice line 0 semi;
       (xx, yy, zz, e) = fields code (x, y, z);
-      if and active (and (or (xx != x) (yy != y)) (e > 0)) then
+      if and active (and (or (xx != x) (yy != y)) (e > 0.0)) then
         aft = if wing then
-                chord = cs * (Num.div (x + xx) 2 - 128 + o0) + sn * (Num.div (y + yy) 2 - 128 + o1);
-                chord * pc + Num.div (z + zz) 2 * ps
-              else (0 - sn) * (Num.div (x + xx) 2 - 128 + o0) + cs * (Num.div (y + yy) 2 - 128 + o1);
+                chord = cs * ((x + xx) / 2.0 - 128.0 + o0) + sn * ((y + yy) / 2.0 - 128.0 + o1);
+                chord * pc + (z + zz) / 2.0 * ps
+              else (0.0 - sn) * ((x + xx) / 2.0 - 128.0 + o0) + cs * ((y + yy) / 2.0 - 128.0 + o1);
         (active, xx, yy, zz, w + e, m + aft * e)
       else (active, xx, yy, zz, w, m);
   (a, x, y, z, weight, moment) = List.fold step (False, 0.0, 0.0, 0.0, 0.0, 0.0) lines;
   (weight, moment).
+reportedTotal : List String -> F64 .
 reportedTotal lines = case List.filter (Str.startsWith "; total filament weight") lines of
     l :: _ -> pyFloat (Str.trim (List.fold (fn acc part -> part) "" (Str.split 58 l)))
   | [] -> error "no total filament weight in G-code".
 
 # ---- one part ---------------------------------------------------------------
+fmin : F64 -> F64 -> F64 .
+fmin a b = if b < a then b else a.
+fmax : F64 -> F64 -> F64 .
+fmax a b = if b > a then b else a.
 tail n s = if Str.len s > n then N.drop (Str.len s - n) s else s.
 slicePart : unsafe String -> String -> String -> String -> String -> J.Json.
 slicePart slicer root variant base name =
@@ -202,9 +234,9 @@ slicePart slicer root variant base name =
   points = List.map (fn p -> (x, y, z) = p; (cs * x - sn * y, sn * x + cs * y, z)) (stlPoints "{root}/{name}.stl");
   (x0, y0, z0) = points ! 0;
   (lo0, hi0, lo1, hi1) = List.fold (fn b p -> (a0, b0, a1, b1) = b; (x, y, z) = p;
-      (Numeric.min a0 x, Numeric.max b0 x, Numeric.min a1 y, Numeric.max b1 y)) (x0, x0, y0, y0) points;
-  o0 = Num.div (lo0 + hi0) 2;
-  o1 = Num.div (lo1 + hi1) 2;
+      (fmin a0 x, fmax b0 x, fmin a1 y, fmax b1 y)) (x0, x0, y0, y0) points;
+  o0 = (lo0 + hi0) / 2.0;
+  o1 = (lo1 + hi1) / 2.0;
   (vertices, ids) = dedupe points;
   vs = Str.join "" (List.map (fn p -> (x, y, z) = p;
       "<vertex x=\"{N.fixed 6 (x - o0)}\" y=\"{N.fixed 6 (y - o1)}\" z=\"{N.fixed 6 z}\"/>") vertices);
@@ -235,13 +267,13 @@ slicePart slicer root variant base name =
   _ = put modelPath model;
   _ = case Proc.query (ProcessSpec (["zip","-q","-X","-0","-D","-nw","{out}/part.3mf"] + entries) pkg [] "" 0) of
       Ok (ProcessResult 0 _ _) -> Unit | other -> error "cannot pack {out}/part.3mf: {other}";
-  log = "{out}/slicer.log";
-  code = case Proc.streamNow (P.spec ["sh","-c","log=$1; shift; exec \"$@\" >\"$log\" 2>&1","slice-study",log,slicer,
+  logPath = "{out}/slicer.log";
+  code = case Proc.streamNow (P.spec ["sh","-c","log=$1; shift; exec \"$@\" >\"$log\" 2>&1","slice-study",logPath,slicer,
       "--load-settings","{presets}/machine.json;{processPath}","--load-filaments","{presets}/filament.json",
       "--arrange","0","--orient","0","--slice","1","--outputdir",out,"{out}/part.3mf"]) of
       Ok c -> c | Err why -> error (str why);
   _ = if List.has "plate_1.gcode" (case Try.ls out of Ok names -> names | Err e -> []) then Unit
-      else error "{name}: slicer exited {code} without plate_1.gcode\n{tail 2000 (readPath log)}";
+      else error "{name}: slicer exited {code} without plate_1.gcode\n{tail 2000 (readPath logPath)}";
   lines = Str.lines (readPath "{out}/plate_1.gcode");
   fea = case unwrap (Env.get "GLIDER_FEA_DIR") of EnvText d -> d | EnvMissing -> "";
   _ = if and shelled (and (name == "fuselage") (fea != "")) then
@@ -253,28 +285,30 @@ slicePart slicer root variant base name =
   (weight, moment) = integrate (Str.contains "wing" name) cs sn (o0, o1) lines;
   filament = unwrap (J.parse (readPath "{presets}/filament.json"));
   density = pyFloat (unwrap (J.path ["filament_density"] filament |>? J.at 0 |>? J.text));
-  mass = Num.div (weight * N.pi * 0.765625 * density) 1000;
-  _ = if Numeric.abs (mass - reported) < 1 then Unit else error "('{name}', {N.repr mass}, {N.repr reported})";
-  J.JObj [("mass_g",J.JNum mass),("aft_mm",J.JNum (Num.div moment weight)),("slicer_total_g",J.JNum reported)].
+  mass = (weight * N.pi * 0.765625 * density) / 1000.0;
+  _ = if N.abs (mass - reported) < 1.0 then Unit else error "('{name}', {N.repr mass}, {N.repr reported})";
+  J.JObj [("mass_g",jfloat mass),("aft_mm",jfloat (moment / weight)),("slicer_total_g",jfloat reported)].
 
 # Python's sum() over floats (CPython 3.12+, ints included since 3.14):
 # Neumaier-compensated addition, the compensation added once at the end.
+neumaier : (F64, F64) -> F64 -> (F64, F64) .
 neumaier st x =
   (f, c) = st;
   t = f + x;
-  if Numeric.abs f >= Numeric.abs x then (t, c + ((f - t) + x)) else (t, c + ((x - t) + f)).
+  if N.abs f >= N.abs x then (t, c + ((f - t) + x)) else (t, c + ((x - t) + f)).
+pySum : List F64 -> F64 .
 pySum xs = case xs of
-    [] -> 0
+    [] -> 0.0
   | x :: rest ->
     (f, c) = List.fold neumaier (x, 0.0) rest;
-    if c != 0 then f + c else f.
+    if c != 0.0 then f + c else f.
 
 # ---- study ------------------------------------------------------------------
 # rel: the study folder from the repository root; variant: "" for the top-level
 # study, else the folder name (process override + FEA export); parts: what to
 # slice; seeded: start from shell/wing-study-slices.json; extras: (mass, y)
 # for the fixed items the study adds.
-main : unsafe String -> String -> List String -> Bool -> List (Int, Int) -> Unit.
+main : unsafe String -> String -> List String -> Bool -> List (F64, F64) -> Unit.
 main rel variant parts seeded extras =
   argv = args Unit;
   if or (List.has "--help" argv) (List.has "-h" argv) then print "usage: slice-study.sol [--slicer PATH]" else
@@ -293,11 +327,11 @@ main rel variant parts seeded extras =
     studied = List.map (fn kv -> (k, v) = kv; (numAt "mass_g" v, numAt "aft_mm" v)) (unwrap (J.fields result));
     fixed = List.filter (fn v -> not (List.has (unwrap (J.get "name" v |>? J.text)) ["wing-left","wing-right","fuselage"]))
       (unwrap (J.get "items" baseline |>? J.items));
-    hardware = List.map (fn v -> (numAt "mass_g" v, unwrap (J.get "cg_mm" v |>? J.at 1 |>? J.num))) fixed;
+    hardware = List.map (fn v -> (numAt "mass_g" v, unwrap (J.get "cg_mm" v |>? J.at 1 |>? realOf))) fixed;
     items = studied + hardware + extras;
     total = pySum (List.map (fn it -> (m, y) = it; m) items);
-    cg = Num.div (pySum (List.map (fn it -> (m, y) = it; m * y) items)) total;
+    cg = pySum (List.map (fn it -> (m, y) = it; m * y) items) / total;
     np = numAt "neutral_point_y_mm" baseline;
     mac = numAt "mac_mm" baseline;
     limit = np - 0.15 * mac;
-    print "{N.repr total} {N.repr cg} {N.repr (Num.div (np - cg) mac)} aft ballast at 194: {N.repr (Num.div (total * (limit - cg)) (194 - limit))}".
+    print "{N.repr total} {N.repr cg} {N.repr ((np - cg) / mac)} aft ballast at 194: {N.repr ((total * (limit - cg)) / (194.0 - limit))}".

@@ -32,14 +32,16 @@ pyStr v = case v of
   | S.VS s -> s
   | S.VL items -> "[...]".
 field name fields = List.fold (fn acc kv -> (k, v) = kv; if k == name then v else acc) S.VNaN fields.
-num v = case v of S.VF x -> x | S.VI i -> i | _ -> 0 - 1.
+num : S.Val -> F64 .
+num v = case v of S.VF x -> x | S.VI i -> F64.ofInt i | _ -> 0.0 - 1.0.
 isNaN v = case v of S.VNaN -> True | _ -> False.
 
 # One design: (index, ok, rendered row object, column strings, v90, limb mass)
+one : F64 -> Int -> (Int, F64, Int, F64, Int) -> (Int, Bool, List (String, S.Val)) .
 one sigma i row =
   (l, t, b, k, sl) = row;
   head = params row;
-  case S.simulate l t b 8.0 (20 + l - sl) k sigma 10.0 8.0 20.0 False of
+  case S.simulate (F64.ofInt l) t (F64.ofInt b) 8.0 (F64.ofInt (20 + l - sl)) k sigma 10.0 8.0 20.0 False of
     Err why -> (i, False, [("L", S.VI l), ("t", S.VF t), ("b0", S.VI b), ("kappa0", S.VF k), ("S", S.VI (20 + l - sl)), ("error", S.VS why)])
   | Ok res -> (fields, curve) = res;
       all = head + fields;
@@ -49,7 +51,7 @@ one sigma i row =
       (i, ok, kept).
 
 # ---- worker: print its share of the grid, one block per design ----------------
-worker : unsafe Int -> Int -> Int -> Unit.
+worker : unsafe F64 -> Int -> Int -> Unit.
 worker sigma kth total =
   mine = List.filter (fn q -> (i, row) = q; i % total == kth) (List.zip (List.range 0 (List.len grid - 1)) grid);
   _ = List.map (fn q -> (i, row) = q; (j, ok, fields) = one sigma i row;
@@ -76,10 +78,13 @@ blocks text =
       else if line == "@@END" then (List.rev open :: acc, [])
       else if open == [] then st else (acc, line :: open)) ([], []) (Str.lines text);
   List.map (fn b -> hdr = Str.split 9 (b ! 0);
-      (unwrap (Try.parseInt (hdr ! 1)), (hdr ! 2) == "1", unwrap (Try.parseNum (hdr ! 3)), unwrap (Try.parseNum (hdr ! 4)),
+      (unwrap (Try.parseInt (hdr ! 1)), (hdr ! 2) == "1", unwrap (Try.parseF64 (hdr ! 3)), unwrap (Try.parseF64 (hdr ! 4)),
        Str.join " " (List.drop 5 hdr), Str.join "\n" (List.drop 1 b))) rows.
-# stable insertion: equal keys keep their order
+# stable insertion: equal keys keep their order (keys are floats; an index key
+# goes through F64.ofInt, exact for any list length)
+insertBy : (a -> F64) -> a -> List a -> List a .
 insertBy key x acc = List.filter (fn e -> key e <= key x) acc + [x] + List.filter (fn e -> key e > key x) acc.
+sortBy : (a -> F64) -> List a -> List a .
 sortBy key xs = List.fold (fn acc x -> insertBy key x acc) [] xs.
 
 main : unsafe Unit -> Unit.
@@ -87,23 +92,23 @@ main u =
   argv = args Unit;
   case argv of
     ["--worker", spec, sig] -> parts = Str.split 47 spec;
-      worker (unwrap (Try.parseNum sig)) (unwrap (Try.parseInt (parts ! 0))) (unwrap (Try.parseInt (parts ! 1)))
+      worker (unwrap (Try.parseF64 sig)) (unwrap (Try.parseInt (parts ! 0))) (unwrap (Try.parseInt (parts ! 1)))
   | _ ->
-    sigma = case argv of [s] -> unwrap (Try.parseNum s) | [] -> 30.0 | _ -> error "usage: search.sol [SIGMA_MPa]";
+    sigma = case argv of [s] -> unwrap (Try.parseF64 s) | [] -> 30.0 | _ -> error "usage: search.sol [SIGMA_MPa]";
     dir = R.modelDir "models/pla-bow-launcher" "search.sol";
     sol = case unwrap (Env.get "SOL") of EnvText p -> p | EnvMissing -> "sol";
     jobs = List.map (startWorker sol "{dir}/search.sol" sigma) (List.range 0 (workers - 1));
-    rows = List.concat (List.map (fn j -> blocks (collectJob j)) jobs) |> sortBy (fn r -> (i, ok, v, m, sm, js) = r; i);
+    rows = List.concat (List.map (fn j -> blocks (collectJob j)) jobs) |> sortBy (fn r -> (i, ok, v, m, sm, js) = r; F64.ofInt i);
     _ = if List.len rows == List.len grid then Unit else error "workers returned {List.len rows} of {List.len grid} designs";
     json = "[\n" + Str.join ",\n" (List.map (fn r -> (i, ok, v, m, sm, js) = r; js) rows) + "\n]";
     ok = List.filter (fn r -> (i, okr, v, m, sm, js) = r; okr) rows;
     _ = writePath "{dir}/search-{Num.floor sigma}.json" json;
     _ = print "{List.len ok}/{List.len rows} solved at {N.repr sigma} MPa";
     _ = print (Str.join " " cols);
-    best = sortBy (fn r -> (i, okr, v, m, sm, js) = r; 0 - v) ok;
+    best = sortBy (fn r -> (i, okr, v, m, sm, js) = r; 0.0 - v) ok;
     _ = List.map (fn r -> (i, okr, v, m, sm, js) = r; print sm) (List.take 12 best);
     hit = sortBy (fn r -> (i, okr, v, m, sm, js) = r; m) (List.filter (fn r -> (i, okr, v, m, sm, js) = r; v >= 8.0) best);
     _ = print "\n{List.len hit} designs reach 8 m/s (90% energy); lightest:";
     _ = List.map (fn r -> (i, okr, v, m, sm, js) = r; print sm) (List.take 8 hit);
     Unit.
-> main Unit.
+>! main Unit.

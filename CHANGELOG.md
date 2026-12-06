@@ -8,6 +8,33 @@ and this project adheres to the
 
 ## Unreleased
 
+- **One profile evaluator.** Lofts, 2D offsets and revolves now evaluate
+  their 2D profile through one shared walk (`Coscad.Profile.contour`), with
+  each keeping its own vertex order, limits and diagnostics
+  (docs/2026-12-06-SHARED-PROFILES.md). Offsets and revolves now accept a
+  profile mirrored along Z (the identity on an XY outline) and a `RotAxis`
+  turn about Z, as lofts already did; revolves of profiles turned by
+  multiples of 90 degrees use exact quarter turns (coordinates move by at
+  most 3.6e-15 mm). Loft and offset output is unchanged. `coscad mass -o`
+  shares the other reports' output path (same refusal to overwrite the
+  input).
+
+- **`coscad next -o BASE`** writes `BASE_manifest.json`, `BASE_bed<N>.stl` and
+  `BASE_next_*` instead of writing beside the assembly, creating BASE's folder
+  (`-o` before or after the file). `models/print.sol` uses it for assembly
+  print jobs, which slice `next`'s bed as packed
+  (docs/2026-12-06-ASSEMBLY-PRINT-JOBS.md). The design stage's
+  `_plate.png` line now says the plate is provisional (packed from bounding
+  boxes; the printed bed is `next`'s).
+
+- **Library: the one-value `Backend` type is removed.** Manifold with
+  CoScad's tessellation is the only geometry backend for good
+  (docs/2026-12-05-MANIFOLD-ONLY.md). `renderShape`, `processStress` and
+  `processNextLayout` lose the backend argument; the `...WithBackend` and
+  `...InBackend` functions and `renderPartWith` are gone in favour of the
+  shorter names. The command line is unchanged: `--backend=native` is still
+  accepted and `--backend=openscad` is still an error.
+
 - **Doubled surface warning:** `coscad stl`, the design stage and `coscad
   next` warn when part of a finished mesh lies exactly on a face pointing the
   other way (a zero-thickness sheet, or two bodies with no gap), with the

@@ -9,3 +9,6 @@
 {"date":"2026-12-05T20:00:23+1100","printer":"x1c","event":"job_sent","job":"gt2-screw-lift-base-x1c-20261205-195914","feed":"External spool","material":"PLA","colour":"FFFFFFFF","idx":"GFA00","grams":107.8,"remaining_g":null,"used_g":408.6}
 {"date":"2026-12-05T20:04:40+1100","printer":"x1c","event":"mass_set","feed":"External spool","material":"PLA","colour":"FFFFFFFF","idx":"GFA00","remaining_g":900}
 {"date":"2026-12-05T20:09:27+1100","printer":"x1c","event":"mass_set","feed":"External spool","material":"PLA","colour":"FFFFFFFF","idx":"GFA00","remaining_g":792}
+{"date":"2026-12-06T14:50:25+1100","printer":"x1c","event":"job_sent","job":"gt2-screw-lift-parts-x1c-20261206-144900","feed":"External spool","material":"PLA","colour":"FFFFFFFF","idx":"GFA00","grams":162.2,"remaining_g":629.8,"used_g":162.2}
+{"date":"2026-12-06T15:21:17+1100","printer":"x2d","event":"job_sent","job":"beacon-tower-x2d-cool10-20261206-152049","feed":"External spool 255","material":"PLA","colour":"0ACC38FF","idx":"GFA00","grams":108.5,"remaining_g":null,"used_g":108.5}
+{"date":"2026-12-06T15:21:17+1100","printer":"x2d","event":"job_sent","job":"beacon-tower-x2d-cool10-20261206-152049","feed":"AMS 1 slot 3","material":"PETG","colour":"000000FF","idx":"GFG00","grams":5.9,"remaining_g":null,"used_g":5.9}

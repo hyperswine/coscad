@@ -15,9 +15,9 @@ data MeshOp = MeshUnion | MeshDifference | MeshIntersection | MeshHull | MeshMin
 -- | Always True: the kernel is a required part of every build since 1.6.0.0.
 -- Kept so library callers written against earlier versions still compile.
 manifoldAvailable :: Bool
--- | The linked kernel's version. It is a constant, not a probe: the Cabal
--- pkg-config constraint and the static_assert in cbits/coscad_manifold.cpp
--- both refuse any other version than the one native-kernel.lock.json pins.
+-- | The linked kernel's version. It is a constant, not a probe: the kernel is
+-- vendored under third-party/ at the version native-kernel.lock.json pins, and
+-- the static_assert in cbits/coscad_manifold.cpp refuses any other.
 manifoldKernelVersion :: Maybe String
 manifoldAvailable = True
 manifoldKernelVersion = Just "3.5.2"

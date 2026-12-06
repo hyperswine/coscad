@@ -4,7 +4,7 @@
 -- no OpenSCAD, no BOSL2, no display. Exit 1 if a round trip disagrees.
 module Coscad.Doctor (runDoctor) where
 
-import Coscad.Backend (backendName, defaultBackend, nativeCSGMesh)
+import Coscad.Backend (backendName, nativeCSGMesh)
 import Coscad.Manifold (manifoldKernelVersion)
 import Coscad.Mesh (Tri, meshVolume)
 import Coscad.Parser (parseProgramNamed)
@@ -16,7 +16,7 @@ import Text.Printf (printf)
 runDoctor :: IO (Either Failure ())
 runDoctor = do
   putStrLn ("coscad " ++ showVersion version)
-  putStrLn ("geometry    " ++ backendName defaultBackend ++ "   CoScad tessellation + Manifold " ++ maybe "?" id manifoldKernelVersion
+  putStrLn ("geometry    " ++ backendName ++ "   CoScad tessellation + Manifold " ++ maybe "?" id manifoldKernelVersion
             ++ " kernel, linked statically (pinned by native-kernel.lock.json, with CrossSection)")
   putStrLn "images      native   built-in CPU renderer for plan --png and site (no display or GPU needed)"
   putStrLn "external    none     OpenSCAD and BOSL2 are not used; `coscad part.coscad` still exports .scad for OpenSCAD users"

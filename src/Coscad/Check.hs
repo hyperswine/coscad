@@ -19,8 +19,6 @@
 module Coscad.Check
   ( processCheck
   , processCheckIn
-  , processCheckInBackend
-  , processCheckWithBackend
   , processCheckWith
   , splitBodies
   , splitSolidBodies
@@ -29,7 +27,7 @@ module Coscad.Check
 where
 
 import Coscad.Assemble
-import Coscad.Backend (Backend (..), backendName, nativeIndexedCSGMesh)
+import Coscad.Backend (backendName, nativeIndexedCSGMesh)
 import Coscad.Mesh.Distance (meshDistance)
 import Coscad.Mesh.Indexed
 import Coscad.Manifold (MeshOp (MeshIntersection), indexedOperation)
@@ -137,18 +135,12 @@ processCheck emit = processCheckWith emit False
 -- (never shared with another running check) and are deleted afterwards
 -- unless `keepTemp` (--keep-temp), which names the folder.
 processCheckWith :: Emit -> Bool -> FilePath -> IO (Either Failure ())
-processCheckWith = processCheckWithBackend Native
-
-processCheckWithBackend :: Backend -> Emit -> Bool -> FilePath -> IO (Either Failure ())
-processCheckWithBackend backend emit keepTemp = processCheckInBackend backend emit keepTemp Nothing
+processCheckWith emit keepTemp = processCheckIn emit keepTemp Nothing
 
 -- | As 'processCheckWith', with an explicit scratch directory (tests).
 -- Overlaps are listed on stdout and fail with exit 2 and no further text.
 processCheckIn :: Emit -> Bool -> Maybe FilePath -> FilePath -> IO (Either Failure ())
-processCheckIn = processCheckInBackend Native
-
-processCheckInBackend :: Backend -> Emit -> Bool -> Maybe FilePath -> FilePath -> IO (Either Failure ())
-processCheckInBackend backend emit keepTemp scratch path = runCommand $ do
+processCheckIn emit keepTemp scratch path = runCommand $ do
   dir <- maybe (scratchDir "check") return scratch
   createDirectoryIfMissing True dir
   res <- loadAssembly emit [] path
@@ -160,7 +152,7 @@ processCheckInBackend backend emit keepTemp scratch path = runCommand $ do
         let clr = arClearance ar
             names = map fst (arParts ar)
         putStrLn ("check: " ++ show (length names) ++ " parts, clearance = " ++ show clr ++ "mm")
-        putStrLn ("       geometry backend: " ++ backendName backend)
+        putStrLn ("       geometry backend: " ++ backendName)
         -- 1. isolate each part inside the asm expression
         bodiesPer <- forM (arParts ar) $ \(pn, _) -> do
           let table0 = Map.fromList [(n, if n == pn then s else Hidden s) | (n, s) <- arParts ar]

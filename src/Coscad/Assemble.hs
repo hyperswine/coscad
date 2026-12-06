@@ -65,7 +65,10 @@ import qualified Text.Megaparsec.Char.Lexer as L
 -- resolved HERE (upstream), so the slicer never searches for it.
 -- Outputs for foo.assemble:
 --   foo_asm.png          assembled view, rendered natively (if asm defined)
---   foo_plate.png        all printable instances packed on the bed, rendered natively
+--   foo_plate.png        all printable instances packed on the bed, rendered natively;
+--                        provisional: packed from bounding boxes. The bed that is printed
+--                        is `coscad next`'s (measured meshes), and models/print.sol's
+--                        assembly jobs slice that and keep the slicer's picture of it
 --   foo_asm.scad, foo_plate.scad, foo_part_<v>.scad
 --                        the same geometry as OpenSCAD source: an export for
 --                        people who continue in OpenSCAD; coscad never reads it
@@ -788,7 +791,7 @@ processAssembleLayout emit layoutArg inputFile = runCommand $ do
                 writeScad plateShape (plateFile i)
                 let png = dropExtension (plateFile i) ++ ".png"
                 viewImage png [("plate", Union [Translate (x, y, 0) (turned p (dvShape v)) | (p, v) <- placed, let (x, y) = plAt p], (190, 160, 120)), ("bed", slab, (70, 70, 78))] (0.15, -0.9, 1.6)
-                putStrLn ("Wrote " ++ png ++ " (" ++ show (length placed) ++ " parts; + .scad export)")
+                putStrLn ("Wrote " ++ png ++ " (" ++ show (length placed) ++ " parts; + .scad export; provisional: packed from bounding boxes, the print bed is `coscad next`'s)")
             )
             (zip [(1 :: Int) ..] plates)
           when (nPlates > 1) $

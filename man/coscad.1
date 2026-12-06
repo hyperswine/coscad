@@ -48,6 +48,7 @@
 .Nm
 .Cm next
 .Op Fl -strict
+.Op Fl o Ar base
 .Ar spec.assemble
 .Nm
 .Cm check
@@ -217,7 +218,9 @@ Renders the assembled view
 .Pq Pa spec_asm.png
 and the packed plate(s)
 .Pq Pa spec_plate.png , or Pa spec_plate1.png , Pa spec_plate2.png ...
-natively, writes the same geometry and one print-oriented
+natively (a provisional plate, packed from bounding boxes: the bed that is printed is the one
+.Cm next
+lays out from the measured meshes), writes the same geometry and one print-oriented
 .Pa spec_part_<variant>.scad
 per unique (part, orientation) as OpenSCAD source exports
 .Pq Pa spec_asm.scad , Pa spec_plate.scad ... ,
@@ -229,7 +232,7 @@ It never writes
 .Pa spec_manifest.json ;
 if it finds a design manifest left there by coscad 1.2 or earlier it prints a
 note to standard error and leaves the file in place.
-.It Nm Cm next Oo Fl -strict Oc Ar spec.assemble
+.It Nm Cm next Oo Fl -strict Oc Oo Fl o Ar base Oc Ar spec.assemble
 Manufacturing stage.
 Renders each variant once, chooses a print orientation where none was
 declared (scoring bed contact, overhang, height, and slenderness on the real
@@ -251,6 +254,15 @@ With
 any warning makes
 .Cm next
 exit 2 after the outputs are written.
+With
+.Fl o Ar base ,
+the outputs are
+.Pa base_next_*.stl ,
+.Pa base_bed<N>.stl
+and
+.Pa base_manifest.json
+instead of the paths beside the assembly; the manifest still names the
+assembly as its source.
 Instances with a brim (see
 .Sx ASSEMBLIES )
 are packed with the brim reserved around their footprint; each placement

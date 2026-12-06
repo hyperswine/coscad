@@ -1,8 +1,9 @@
 # Generate both screw profiles, preserve the globe relief, and export each view.
 C = use "sol/lib/cli".
-J = use "sol/lib/json".
+J = use "std/jsondoc".
 P = use "sol/lib/proc".
 W = use "../workflow".
+N = use "../../lib/num".
 pitch = 6.0.
 step = 7.5.
 perTurn = 48.
@@ -10,15 +11,17 @@ perTurn = 48.
 # signed zeros in this text are part of the existing source hashes.
 formatPoints points =
   awk = "\{ a=$2*(atan2(0,-1)/180); printf(\"χ %.6f (ψ %.6f (ζ %.6f (point)))\\n\", $1*cos(a), $1*sin(a), $3) \}";
-  text = Str.join "\n" (List.map (fn p -> (radius,angle,z) = p; "{radius} {angle} {z}") points);
+  text = Str.join "\n" (List.map (fn p -> (radius,angle,z) = p; "{N.repr radius} {N.repr angle} {N.repr z}") points);
   spec = P.spec ["awk",awk] |> P.withEnv "LC_ALL" "C" |> P.withStdin (text + "\n");
   Str.lines (unwrap (P.output (Proc.query spec))) |> List.filter (fn line -> line != "").
+pointRow : F64 -> (F64, F64) -> (F64, F64, F64) .
+pointRow a c = (radius,dz) = c; (radius,a,(pitch * a) / 360.0 + dz).
+helix : String -> F64 -> F64 -> List String .
 helix name clearance axial =
-  corners = [(9.95 + clearance,-2.2 - axial),(12 + clearance,-0.2 - axial),
-             (12 + clearance,0.2 + axial),(9.95 + clearance,2.2 + axial)];
+  corners = [(9.95 + clearance,0.0 - 2.2 - axial),(12.0 + clearance,0.0 - 0.2 - axial),
+             (12.0 + clearance,0.2 + axial),(9.95 + clearance,2.2 + axial)];
   stations = List.range (0 - perTurn) (3 * perTurn - 1);
-  pointRow = fn a -> fn c -> (radius,dz) = c; (radius,a,Numeric.div (pitch * a) 360 + dz);
-  segment i = List.map (fn a -> List.map (pointRow a) corners) [i * step,(i + 1) * step] |> List.concat;
+  segment i = List.map (fn a -> List.map (pointRow a) corners) [F64.ofInt i * step,F64.ofInt (i + 1) * step] |> List.concat;
   coords = List.map segment stations |> List.concat |> formatPoints;
   ids = List.range 0 (List.len stations - 1);
   names = List.map (fn i -> "{name}_{i}") ids;
@@ -70,35 +73,37 @@ views = [
 # Each view is compiled from the corresponding main expression. Only the
 # assembly source is part of the published set; the others are intermediates.
 number n = J.JNum n.
+# A float as Python's json module wrote it (repr: 6.0 keeps its point, as the
+# original design manifest's pitch and segments per turn did).
+real : F64 -> J.Json .
+real x = J.JReal (N.repr x).
 design digest =
   thread = J.JObj [("hand",J.JStr "right"),("major_diameter_mm",number 24),("nominal_core_diameter_mm",number 20),
-    ("pitch_mm",number pitch),("engagement_mm",number 12),("female_radial_enlargement_mm",number 0.4),
-    ("female_axial_flank_enlargement_mm",number 0.25),("segments_per_turn",number perTurn),("male_lead_in_mm",number 3)];
+    ("pitch_mm",real pitch),("engagement_mm",number 12),("female_radial_enlargement_mm",real 0.4),
+    ("female_axial_flank_enlargement_mm",real 0.25),("segments_per_turn",real (F64.ofInt perTurn)),("male_lead_in_mm",number 3)];
   centers = J.JObj [("gimbal",J.nums [78,128]),("base",J.nums [178,128])];
-  value = J.JObj [("revision",number 2),("sphere_diameter_mm",number 64),("relief_mm",number 0.8),
-    ("base_diameter_mm",number 90),("assembled_height_mm",number 112.5),("gimbal_ring_radial_thickness_mm",number 5.5),
+  value = J.JObj [("revision",number 2),("sphere_diameter_mm",number 64),("relief_mm",real 0.8),
+    ("base_diameter_mm",number 90),("assembled_height_mm",real 112.5),("gimbal_ring_radial_thickness_mm",real 5.5),
     ("gimbal_ring_depth_mm",number 10),("foot_diameter_mm",number 36),("thread",thread),("globe_center_z_print_mm",number 64),
-    ("assembly_seat_z_mm",number 7),("bearing_blocker_z_mm",J.nums [30.5,99.5]),("bearing_blocker_radius_mm",number 5.5),
+    ("assembly_seat_z_mm",number 7),("bearing_blocker_z_mm",J.JArr [real 30.5,real 99.5]),("bearing_blocker_radius_mm",real 5.5),
     ("rotor_translation_from_original_mm",number 10),("support",J.JStr "automatic tree; build plate only; socket and bearing blocked"),
     ("layout_centers_mm",centers),("original_source_sha256",J.JStr digest),
     ("physical_fit",J.JStr "Unprinted revision; printed thread coupon recommended first")];
-  # Preserve the two floating whole numbers used by the original design manifest.
-  J.pretty value |> Str.replace "\"pitch_mm\": 6," "\"pitch_mm\": 6.0,"
-                 |> Str.replace "\"segments_per_turn\": 48," "\"segments_per_turn\": 48.0,".
+  J.pretty value.
 generate dir compiler =
   original = readPath "{dir}/../globe.coscad" |> Str.replace "\r\n" "\n" |> Str.replace "\r" "\n";
   start = Str.indexOf "ocean =" original;
   end = Str.indexOf "// Support exclusion" original;
   _ = if start < 0 or end < start then error "missing source globe relief" else Unit;
   geography = Str.slice original start end |> Str.lines |> List.filter (fn line -> not (Str.startsWith "point =" line)) |> Str.join "\n";
-  lines = header + helix "male_rib" 0 0 + helix "female_rib" 0.4 0.25 + body geography;
+  lines = header + helix "male_rib" 0.0 0.0 + helix "female_rib" 0.4 0.25 + body geography;
   source = Str.join "\n" lines + "\n";
   tmp = tempDir "globe-exports";
   _ = List.map (W.exportView dir tmp compiler source "assembly") views;
   hash = Hex.encode (Sha256.bytes (unwrap (Utf8.encode original)));
   _ = writePath "{dir}/design.json" (design hash + "\n");
   print "Generated threaded base, captive assembly, support blockers and fit coupons".
-> argv = args Unit;
+>! argv = args Unit;
   usage = "usage: generate.sol [--coscad PATH]";
   if List.has "--help" argv or List.has "-h" argv then print usage else
     opts = unwrap (C.parse [C.Option "coscad" "" C.One] argv);

@@ -5,6 +5,6 @@
 #   sol dispatch.sol --dry-run
 #   sol dispatch.sol --confirm-bed-clear --note "owner confirmed ..."
 Bambu = use "../../../../lib/bambu".
-> dir = "{Bambu.repoRoot Unit}/models/tt-propeller-gearbox/m5/hand-crank/p1s";
+>! dir = "{Bambu.repoRoot Unit}/models/tt-propeller-gearbox/m5/hand-crank/p1s";
   Bambu.main {dir = dir, printer = "p1s", package = "{dir}/slice/hand-crank-p1s.gcode.3mf", remote = "hand-crank-{Bambu.stamp Unit}.gcode.3mf",
               filaments = [{key = "pla", material = "PLA", colour = "", idx = "", preset = ""}], bed = "auto", options = []}.

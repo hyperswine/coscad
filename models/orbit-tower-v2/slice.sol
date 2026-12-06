@@ -7,7 +7,11 @@ driver = "../bolted-glider-balanced/provenance.sol".
 parts = ["axle","base","cap","rotor","satellite"].
 geometryKeys = ["orbit-tower.assemble","prepare_print.py",shared] + List.map (fn p -> "{p}.coscad") parts +
   List.map (fn p -> suffix = if List.has p ["axle","rotor","satellite"] then "1" else ""; "orbit-tower_next_{p}{suffix}_bot.stl") parts.
-checkInputs root rows = G.requireWith [shared,driver] root rows.
+# The project was prepared by Python helpers that the Sol-only repository no longer has
+# (prepare_print.py here, the bolted glider's prepare_slice.py). Their rows stay in the
+# receipts as history; a missing .py file cannot change, so it is not hashed again.
+retired root row = (path,value) = row; Str.endsWith ".py" path and not (exists "{root}/{path}").
+checkInputs root rows = G.requireWith [driver] root (List.filter (fn row -> not (retired root row)) rows).
 sliceTower root slicer job =
   _ = if job == "x1c-tower" then Unit else error "unknown Orbit Tower bed: {job}";
   geometry = G.entries "{root}/meshes.json";
@@ -18,10 +22,12 @@ sliceTower root slicer job =
   controls = List.map (G.row root) ["meshes.json","{job}/prepared-inputs.json","{job}/layout.json"];
   scripts = List.map (G.row root) ["slice.sol",driver];
   inputs = geometry + prepared + controls + scripts;
+  _ = List.map (fn row -> (path,value) = row; print "historical receipt, not rehashed: {path} (retired Python helper)")
+    (List.filter (retired root) geometry);
   _ = checkInputs root inputs;
   recheck = fn u -> checkInputs root inputs;
   G.sliceProject root job slicer (prepared + controls) scripts recheck.
-> argv = args Unit;
+>! argv = args Unit;
   usage = "usage: slice.sol [--slicer PATH] [x1c-tower]";
   if List.has "--help" argv or List.has "-h" argv then print usage else
     opts = unwrap (C.parse [C.Option "slicer" "" C.One] argv);

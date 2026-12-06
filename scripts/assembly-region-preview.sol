@@ -1,32 +1,54 @@
 # Render an XY preview report from "coscad stress ... --bonded ... --preview".
-J = use "sol/lib/json".
+J = use "std/jsondoc".
+N = use "../models/lib/num".
 field key obj = unwrap (J.get key obj).
 array key obj = unwrap (J.items (field key obj)).
-number j = unwrap (J.num j).
+number : J.Json -> F64 .
+number j = case j of J.JNum n -> F64.ofInt n | J.JReal t -> unwrap (Try.parseF64 t) | _ -> error "expected a number".
+# Coordinates keep the text form of the earlier reports: a whole value as an integer,
+# 0.1 <= |x| < 1e7 in positional digits, anything else as d.ddde-n.
+show : F64 -> String .
+show x =
+  whole = Num.floor x;
+  (d0, e10) = if x == 0.0 then ("0", 1) else N.reprDigits (N.abs x);
+  d1 = N.dropTrailingZeros d0;
+  d = if d1 == "" then "0" else d1;
+  sign = if x < 0.0 then "-" else "";
+  if F64.ofInt whole == x then str whole
+  else if e10 >= 0 and e10 <= 7 then N.positional (x < 0.0) d e10
+  else sign + N.take 1 d + "." + (if Str.len d == 1 then "0" else N.drop 1 d) + "e" + str (e10 - 1).
+fmin : F64 -> F64 -> F64 .
+fmin a b = if a < b then a else b.
+fmax : F64 -> F64 -> F64 .
+fmax a b = if a > b then a else b.
 text key obj = unwrap (J.text (field key obj)).
 xml s = s |> Str.replace "&" "&amp;" |> Str.replace "<" "&lt;" |> Str.replace ">" "&gt;" |> Str.replace "\"" "&quot;" |> Str.replace "'" "&#x27;".
+cellXY : J.Json -> (F64, F64) .
 cellXY pair = case unwrap (J.items pair) of
     [x,y] -> (number x,number y)
   | _ -> error "expected an XY cell corner".
 bodyCells body = List.map cellXY (array "xy_footprint_mm" body).
+height : J.Json -> F64 .
 height body = number (field "xy_cell_mm" body).
+bounds : J.Json -> List (F64, F64, F64, F64) .
 bounds body = h = height body;
   List.map (fn point -> (x,y) = point; (x,y,x+h,y+h)) (bodyCells body).
+merge : (F64, F64, F64, F64) -> (F64, F64, F64, F64) -> (F64, F64, F64, F64) .
 merge first second =
   (x,y,r,t) = first; (a,b,c,d) = second;
-  (Numeric.min x a, Numeric.min y b, Numeric.max r c, Numeric.max t d).
+  (fmin x a, fmin y b, fmax r c, fmax t d).
 viewBox bodies = case List.concat (List.map bounds bodies) of
     first :: rest -> (l,b,r,t) = List.fold merge first rest;
-      "{l - 2} {0 - t - 2} {r - l + 4} {t - b + 4}"
+      "{show (l - 2.0)} {show (0.0 - t - 2.0)} {show (r - l + 4.0)} {show (t - b + 4.0)}"
   | [] -> error "empty geometry footprint".
 bodyPath index body =
   h = height body;
-  path = Str.join " " (List.map (fn point -> (x,y) = point; "M{x},{0 - y}h{h}v{0 - h}h{0 - h}z") (bodyCells body));
+  path = Str.join " " (List.map (fn point -> (x,y) = point; "M{show x},{show (0.0 - y)}h{show h}v{show (0.0 - h)}h{show (0.0 - h)}z") (bodyCells body));
   color = case (index - 3 * (index / 3)) of 0 -> "#9bc8d2" | 1 -> "#e4ba94" | _ -> "#b6c6a8";
   title = xml (text "instance" body);
   "<path d=\"{path}\" fill=\"{color}\" opacity=\".65\"><title>{title}</title></path>".
 corner j = case unwrap (J.items j) of
-    [x,y,z] -> "{number x},{0 - number y}"
+    [x,y,z] -> "{show (number x)},{show (0.0 - number y)}"
   | _ -> error "expected XYZ face corner".
 regionPolygons region =
   role = text "role" region;

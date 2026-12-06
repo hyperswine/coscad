@@ -1,0 +1,42 @@
+// Beacon tower: a tall PLA tower with a flat apex, printed on PETG supports
+// (X2D, two nozzles). An octagonal shaft tapers up from a chamfered plinth
+// to a corbelled gallery, then a narrow lantern carries a wide flat deck.
+//
+// Only the deck needs support: its flat underside overhangs the lantern by
+// 9 mm all round. The deck is 2 mm narrower than the gallery, so the PETG
+// supports stand on the gallery floor 12 mm below and never reach down the
+// shaft (print.json uses snug normal supports: tree supports and grid-style
+// normal supports both ran from the bed). Everything else is
+// self-supporting: the plinth chamfer and the shaft narrow going up, and the
+// corbel flares out at 48 degrees from horizontal at its corners, 50 on its
+// faces (the support threshold is 35).
+
+// a unit octagon, flats facing +-X and +-Y
+oct = poly each i 8 { (cos (i * 45 + 22.5)) (sin (i * 45 + 22.5)) }
+
+// circumradii (centre to corner), mm
+plinth_r = 30
+shaft_r0 = 22       // shaft at its foot
+shaft_r1 = 11       // shaft at its head
+gallery_r = 20
+lantern_r = 9
+deck_r = 18         // under gallery_r: deck supports land on the gallery
+
+// heights, mm
+plinth_h = 6
+chamfer_z = 10      // top of the plinth chamfer, foot of the shaft
+shaft_z = 170       // head of the shaft, foot of the corbel
+gallery_z = 180     // corbel top, gallery floor underside
+floor_z = 184       // gallery floor top
+deck_z = 196        // deck underside
+apex_z = 201        // the flat apex
+
+// plinth, chamfer, shaft, corbel and gallery floor as one octagonal loft
+body = loft 0 (oct |> scale plinth_r plinth_r 1) plinth_h (oct |> scale plinth_r plinth_r 1) chamfer_z (oct |> scale shaft_r0 shaft_r0 1) shaft_z (oct |> scale shaft_r1 shaft_r1 1) gallery_z (oct |> scale gallery_r gallery_r 1) floor_z (oct |> scale gallery_r gallery_r 1)
+
+// lantern: overlaps the floor and the deck by 0.5 mm so the union is solid
+lantern = (oct |> scale lantern_r lantern_r 1) |> extrude (deck_z - floor_z + 1) |> z (floor_z - 0.5)
+
+deck = (oct |> scale deck_r deck_r 1) |> extrude (apex_z - deck_z) |> z deck_z
+
+main = body ⊕ lantern ⊕ deck

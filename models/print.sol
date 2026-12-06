@@ -28,12 +28,18 @@
 #   --skip-analysis    do not check the stress reports print.json lists (recorded in job.json)
 #   --filament-map "1 2"   nozzle for each filament on a two-nozzle printer (default: read from
 #                          the printer's live spool report, read-only)
+#   --bed N            for an "assembly": which of next's beds to slice (default: the only one)
 # send options
 #   --printer P, --job NAME as above; --dry-run, or --confirm-bed-clear --note TEXT
+#   --accept-stale-hms ATTR:CODE   send past one HMS alert the printer keeps reporting, given as
+#                      the printer's decimal attr and code (e.g. 83886592:196618), only when the
+#                      owner has looked at the printer and chosen to; accepted only if raised at
+#                      least a day ago, recorded in print-run.json (see models/lib/bambu.sol)
 #
 # print.json
 #   {"name": "long-tweezers",            package and remote file names
-#    "model": "print.coscad",
+#    "model": "print.coscad",            or "assembly": "x.assemble" (see Assemblies below)
+#    "layout": "shelf",                  with "assembly": the bed layout to pin (default: the assembly's)
 #    "filaments": [{"key": "pla", "material": "PLA", "colour": "", "idx": "", "preset": "pla"}],
 #    "parts": [{"name": "main", "filament": "pla"}],
 #    "supports": "pla",                  filament for supports (matters with two or more filaments)
@@ -53,6 +59,18 @@
 # with its `main = ...` line replaced by the part's "main" (or its name), and the parts share one
 # plate position, so colours stay registered.
 #
+# Assemblies (2026-12-06). With "assembly" in place of "model", slice runs `coscad next -o
+# <job>/next/<name>` (with --layout= when print.json pins one) and slices the manifest's bed as it
+# stands: each placement is its own slicer object, its variant's STL turned as the placement says and
+# moved so its box is the placement's rectangle. A part's filament is its "parts" entry by part name
+# ("rotor3" for instance rotor3_1), else the first filament. Placements must lie on the printer's
+# bed, and one that reserves a brim is refused (per-object brims are not passed on yet). After
+# slicing, the package's own plate (Metadata/plate_1.json) must hold one object per placement, each
+# from its placement's STL and within 0.01 mm of its rectangle; the slicer's plate picture becomes
+# <job>/bed.png, the final bed preview. job.json records the assembly, layout, bed, objects and that
+# check, and its sources hold the assembly and every part source, so send refuses when any changed.
+# Multi-material objects are not part of the manifest yet: use "model" for those.
+#
 # Analysis. When print.json has "analysis", slice refuses unless every listed `coscad stress` report
 #   - exists, and was made from the source file as it is now (the report holds its source's SHA-256);
 #   - passes its requested safety factor in every load case;
@@ -68,7 +86,7 @@
 # slice writes <job>/job.json: what was sliced, for which spools, and the SHA-256 of the model and
 # print.json (and of each analysed source). send reads it and refuses when any of them has changed since. The printer checks,
 # upload, start and the once-only print-run.json are models/lib/bambu.sol.
-J = use "sol/lib/json".
+J = use "std/jsondoc".
 Bambu = use "lib/bambu".
 Filament = use "lib/filament".
 
@@ -100,11 +118,11 @@ coscadBin root = case unwrap (Env.get "COSCAD") of
 modelDir root target =
   cwd = unwrap (IO.cwd Unit);
   tries = if Str.startsWith "/" target then [target] else ["{cwd}/{target}", "{root}/{target}", "{root}/models/{target}"];
-  found = List.filter (fn d -> Bambu.exists "{d}/print.json") tries;
+  found = List.filter (fn d -> Bambu.pathExists "{d}/print.json") tries;
   case found of
     d :: _ -> Bambu.out ["sh", "-c", "cd \"$1\" && pwd", "print-dir", d]
   | [] -> error "no print.json for '{target}' (looked in {Str.join ", " tries})".
-readJob dir = unwrap (J.parse (Bambu.readNow "{dir}/print.json")).
+readJob dir = unwrap (J.parse (Bambu.readText "{dir}/print.json")).
 common argv = printer = Bambu.argAfter "--printer" argv;
   named = Bambu.argAfter "--job" argv;
   if not (List.has printer printers) then error usage else
@@ -123,17 +141,22 @@ filamentsFor root dir printer colour job = J.JArr (List.map (fn f ->
       ("colour", J.JStr (if own == "" then colour else own)), ("idx", J.JStr (Bambu.text "idx" f)),
       ("preset", J.JStr (filamentPreset root dir printer (Bambu.text "preset" f)))]) (Bambu.items "filaments" job)).
 # Usable bed from the machine preset's printable_area ("0x0", "256x0", ...).
+fmax : F64 -> F64 -> F64 .
+fmax a b = if a > b then a else b.
+fmin : F64 -> F64 -> F64 .
+fmin a b = if a < b then a else b.
+bedSize : J.Json -> (F64, F64) .
 bedSize machine =
-  points = List.map (fn j -> List.map (fn w -> unwrap (Try.parseNum (Str.trim w))) (Str.split 120 (textOf j))) (Bambu.items "printable_area" machine);
-  if points == [] then error "the machine preset has no printable_area" else
-  List.fold (fn acc pt -> (w, h) = acc; (Numeric.max w (pt ! 0), Numeric.max h (pt ! 1))) (0, 0) points.
+  points = List.map (fn j -> List.map (fn w -> unwrap (Try.parseF64 (Str.trim w))) (Str.split 120 (textOf j))) (Bambu.items "printable_area" machine);
+  if List.len points == 0 then error "the machine preset has no printable_area" else
+  List.fold (fn acc pt -> (w, h) = acc; (fmax w (pt ! 0), fmax h (pt ! 1))) (0.0, 0.0) points.
 
 # ---------------------------------------------------------------- parts
 # "... bounds [x0 y0 z0] .. [x1 y1 z1]" from coscad stl.
 bounds line = i = Str.indexOf "bounds [" line;
   t = if i < 0 then error "coscad stl printed no bounds: {line}" else Str.slice line (i + 8) (Str.len line);
   ws = Str.words (Str.replace "]" " " (Str.replace "[" " " (Str.replace ".." " " t)));
-  List.map (fn w -> unwrap (Try.parseNum w)) (List.take 6 ws).
+  List.map (fn w -> unwrap (Try.parseF64 w)) (List.take 6 ws).
 withMain source expr = Str.join Bambu.nl (List.map (fn l -> if Str.startsWith "main = " l then "main = {expr}" else l) (Str.lines source)).
 # Render one part into the job folder: {name, stl, box}.
 render bin dir job model alone q =
@@ -141,16 +164,17 @@ render bin dir job model alone q =
   given = Bambu.text "main" q;
   expr = if given != "" then given else if alone then "" else name;
   src = if expr == "" then "{dir}/{model}" else "{job}/{name}.coscad";
-  u = if expr == "" then Unit else Bambu.putNow src (withMain (Bambu.readNow "{dir}/{model}") expr + Bambu.nl);
+  u = if expr == "" then Unit else Bambu.putNow src (withMain (Bambu.readText "{dir}/{model}") expr + Bambu.nl);
   stl = "{job}/{name}.stl";
-  ProcessResult code stdout err = Bambu.run [bin, "stl", src, "-o", stl];
+  ProcessResult code stdout err = Bambu.runCmd [bin, "stl", src, "-o", stl];
   if code != 0 then error "coscad failed on {name}: {err}{stdout}" else
-  v = Bambu.run ["rm", "-f", "{job}/{name}.scad"];
+  v = Bambu.runCmd ["rm", "-f", "{job}/{name}.scad"];
   {name = name, stl = stl, box = bounds stdout}.
 # The box around every part: [x0, y0, x1, y1].
+footprint : List {name : String, stl : String, box : List F64} -> List F64 .
 footprint rendered = head = rendered ! 0; b0 = head.box;
   List.fold (fn acc r -> b = r.box;
-    [Numeric.min (acc ! 0) (b ! 0), Numeric.min (acc ! 1) (b ! 1), Numeric.max (acc ! 2) (b ! 3), Numeric.max (acc ! 3) (b ! 4)])
+    [fmin (acc ! 0) (b ! 0), fmin (acc ! 1) (b ! 1), fmax (acc ! 2) (b ! 3), fmax (acc ! 3) (b ! 4)])
   [b0 ! 0, b0 ! 1, b0 ! 3, b0 ! 4] rendered.
 
 # Two-nozzle printers: which nozzle holds each tagged spool now (read-only status).
@@ -170,8 +194,8 @@ checkReport dir materials entry =
   report = Bambu.text "report" entry;
   u0 = if source == "" or report == "" then error "an analysis entry in print.json needs \"source\" and \"report\"" else Unit;
   rerun = "coscad stress {source} -o {report}";
-  u1 = if Bambu.exists "{dir}/{report}" then Unit else error "no stress report {report}: run `{rerun}` in {dir}";
-  ProcessResult code stdout err = Bambu.run ["jq", "-c", reportQuery, "{dir}/{report}"];
+  u1 = if Bambu.pathExists "{dir}/{report}" then Unit else error "no stress report {report}: run `{rerun}` in {dir}";
+  ProcessResult code stdout err = Bambu.runCmd ["jq", "-c", reportQuery, "{dir}/{report}"];
   facts = if code != 0 then error "cannot read {report}: {err}" else unwrap (J.parse stdout);
   now = sha "{dir}/{source}";
   failing = List.map textOf (Bambu.items "failing" facts);
@@ -203,15 +227,167 @@ checkAnalysis dir spec filaments process skip =
 # grows with the purge volume and is not known before slicing. `towerMargin` covers brim and
 # supports around the part. `box` is the parts' [x0, y0, x1, y1] on the bed.
 towerMargin = 8.0.
-setting key process = case Try.parseNum (Bambu.text key process) of Ok n -> n | Err _ -> 0.0 - 1.0.
+setting : String -> J.Json -> F64 .
+setting key process = case Try.parseF64 (Bambu.text key process) of Ok n -> n | Err _ -> 0.0 - 1.0.
+mm : F64 -> String .
+mm x = Bambu.show x.
+towerClear : String -> J.Json -> Int -> List F64 -> Unit .
 towerClear printer process filaments box =
   tx = setting "wipe_tower_x" process;
   ty = setting "wipe_tower_y" process;
   tw = setting "prime_tower_width" process;
   if filaments < 2 or Bambu.text "enable_prime_tower" process != "1" or tx < 0.0 or ty < 0.0 or tw < 0.0 then Unit
   else if (box ! 2) + towerMargin > tx and (box ! 0) - towerMargin < tx + tw and (box ! 3) + towerMargin > ty and (box ! 1) - towerMargin < ty + tw then
-    error "the parts (x {box ! 0}..{box ! 2}, y {box ! 1}..{box ! 3}) come within {towerMargin} mm of the prime tower at x {tx}, y {ty} ({tw} mm wide): move the tower with \"wipe_tower_x\"/\"wipe_tower_y\" in print.json's process, or the parts with \"position\""
-  else print "prime tower at x {tx}, y {ty}, clear of the parts".
+    error "the parts (x {mm (box ! 0)}..{mm (box ! 2)}, y {mm (box ! 1)}..{mm (box ! 3)}) come within {mm towerMargin} mm of the prime tower at x {mm tx}, y {mm ty} ({mm tw} mm wide): move the tower with \"wipe_tower_x\"/\"wipe_tower_y\" in print.json's process, or the parts with \"position\""
+  else print "prime tower at x {mm tx}, y {mm ty}, clear of the parts".
+
+# ---------------------------------------------------------------- assemblies
+# print.json "assembly" (2026-12-06): `coscad next -o <job>/next/<name>` lays the bed out and its
+# manifest is the plan. Each placement becomes its own slicer object whose box is the placement's
+# rectangle, so the slicer's bed is the bed next packed. next turns a variant (rot_z 90) a quarter
+# turn counter-clockwise, x, y -> -y, x, before shifting it into its w x d rectangle; the variant
+# STLs next writes keep their own origin, so each object is moved by the rectangle's corner less
+# its own box's.
+fadd : F64 -> F64 -> F64 .
+fadd a b = a + b.
+fnear : F64 -> F64 -> Bool .
+fnear a b = a - b < 0.01 and b - a < 0.01.
+runNext bin dir job spec =
+  layout = Bambu.text "layout" spec;
+  base = "{job}/next/{Bambu.text "name" spec}";
+  ProcessResult code stdout err = Bambu.runCmd ([bin, "next"] + (if layout == "" then [] else ["--layout={layout}"]) +
+    ["-o", base, "{dir}/{Bambu.text "assembly" spec}"]);
+  if code != 0 then error "coscad next failed ({code}): {err}{stdout}" else
+  unwrap (J.parse (Bambu.readText "{base}_manifest.json")).
+# --bed N, or the only bed.
+chooseBed manifest argv =
+  beds = Bambu.items "beds" manifest;
+  given = Bambu.argAfter "--bed" argv;
+  n = if given != "" then Bambu.toInt given else if List.len beds == 1 then 1
+    else error "the assembly packs {List.len beds} beds: choose one with --bed N";
+  case List.filter (fn b -> Bambu.num "index" b == n) beds of
+    b :: _ -> b
+  | [] -> error "the manifest has no bed {n} (it has {List.len beds})".
+# "rotor3_1" -> "rotor3": next names an instance after its part and copy.
+partOf instance = ws = Str.split 95 instance; Str.join "_" (List.take (List.len ws - 1) ws).
+# The filament of a part: its entry in print.json "parts", else the first filament.
+filamentKeyOf spec part = case List.filter (fn q -> Bambu.text "name" q == part) (Bambu.items "parts" spec) of
+    q :: _ -> Bambu.text "filament" q
+  | [] -> Bambu.text "key" (Bambu.items "filaments" spec ! 0).
+# A quarter turn of an ASCII STL: x, y -> -y, x for vertices and normals, by flipping the sign
+# token so every digit is kept.
+turnScript = "function neg(s) \{ return substr(s, 1, 1) == \"-\" ? substr(s, 2) : \"-\" s \} $1 == \"vertex\" \{ print \"vertex \" neg($3) \" \" $2 \" \" $4; next \} $1 == \"facet\" \{ print \"facet normal \" neg($4) \" \" $3 \" \" $5; next \} \{ print \}".
+# The box of an ASCII STL: [x0, x1, y0, y1, z0, z1].
+boundsScript = "$1 == \"vertex\" \{ if (!n) \{ x0 = x1 = $2; y0 = y1 = $3; z0 = z1 = $4; n = 1 \} if ($2 < x0) x0 = $2; if ($2 > x1) x1 = $2; if ($3 < y0) y0 = $3; if ($3 > y1) y1 = $3; if ($4 < z0) z0 = $4; if ($4 > z1) z1 = $4 \} END \{ printf \"%.17g %.17g %.17g %.17g %.17g %.17g\", x0, x1, y0, y1, z0, z1 \}".
+meshBox : String -> List F64 .
+meshBox path = ws = Str.words (Bambu.out ["awk", boundsScript, path]);
+  if List.len ws != 6 then error "{path} has no vertices" else List.map (fn w -> unwrap (Try.parseF64 w)) ws.
+# One placement as a slicer object, its STL written to <job>/next/objects/<instance>.stl.
+placedObject job variants tags spec ip = (index, pl) = ip;
+  instance = Bambu.text "instance" pl;
+  vid = Bambu.text "variant" pl;
+  v = case List.filter (fn v -> Bambu.text "id" v == vid) variants of
+      x :: _ -> x
+    | [] -> error "placement {instance} names variant {vid}, which the manifest does not have";
+  rot = if Bambu.has "rot_z" pl then Bambu.num "rot_z" pl else 0;
+  brim = Bambu.real "brim_mm" pl;
+  u0 = if brim > 0.0 then error "placement {instance} reserves a {mm brim} mm brim, and the driver does not pass per-object brims to the slicer yet" else Unit;
+  x = Bambu.real "x" pl;
+  y = Bambu.real "y" pl;
+  w = Bambu.real "w" pl;
+  d = Bambu.real "d" pl;
+  height = unwrap (Bambu.realOf (Bambu.items "footprint" v ! 2));
+  src = Bambu.text "mesh" v;
+  dst = "{job}/next/objects/{instance}.stl";
+  ProcessResult code _ err = if rot == 0 then Bambu.runCmd ["cp", src, dst]
+    else if rot == 90 then Bambu.runCmd ["sh", "-c", "awk \"$1\" \"$2\" > \"$3\"", "print-turn", turnScript, src, dst]
+    else error "placement {instance} turns {rot} degrees; the driver knows 0 and 90";
+  if code != 0 then error "cannot write {dst}: {err}" else
+  b = meshBox dst;
+  u1 = if fnear ((b ! 1) - (b ! 0)) w and fnear ((b ! 3) - (b ! 2)) d and fnear ((b ! 5) - (b ! 4)) height then Unit
+    else error "{instance} ({vid}, turned {rot}) measures {mm ((b ! 1) - (b ! 0))} x {mm ((b ! 3) - (b ! 2))} x {mm ((b ! 5) - (b ! 4))} mm, but its placement is {mm w} x {mm d} x {mm height} mm";
+  part = partOf instance;
+  key = filamentKeyOf spec part;
+  {instance = instance, variant = vid, part = part, source = Bambu.text "source" v, rot = rot, filamentKey = key,
+   path = dst, filament = Bambu.filamentIndex tags key, x = x - (b ! 0), y = y - (b ! 2), index = index,
+   rect = [x, y, fadd x w, fadd y d], centre = [fadd x (w / 2.0), fadd y (d / 2.0), height / 2.0]}.
+# A path under the model folder as the record keeps it: relative to that folder.
+relative dir path = if Str.startsWith "{dir}/" path then Str.slice path (Str.len dir + 1) (Str.len path) else path.
+unique xs = List.fold (fn acc x -> if List.has x acc then acc else acc + [x]) [] xs.
+assemblyPlan bin dir job spec argv bedW bedH tags =
+  assembly = Bambu.text "assembly" spec;
+  manifest = runNext bin dir job spec;
+  bed = chooseBed manifest argv;
+  u0 = Bambu.runCmd ["mkdir", "-p", "{job}/next/objects"];
+  placements = Bambu.items "placements" bed;
+  u1 = if List.len placements == 0 then error "bed {Bambu.num "index" bed} of the manifest has no placements" else Unit;
+  objects = List.map (placedObject job (Bambu.items "variants" manifest) tags spec) (List.zip (List.range 1 (List.len placements)) placements);
+  outside = List.filter (fn o -> r = o.rect; (r ! 0) < 0.0 or (r ! 1) < 0.0 or (r ! 2) > bedW or (r ! 3) > bedH) objects;
+  u2 = if List.len outside == 0 then Unit
+    else error "{Str.join ", " (List.map (fn o -> o.instance) outside)} reach past the {mm bedW} x {mm bedH} mm bed: give the assembly's plate this printer's bed";
+  first = objects ! 0;
+  box = List.fold (fn acc o -> r = o.rect; [fmin (acc ! 0) (r ! 0), fmin (acc ! 1) (r ! 1), fmax (acc ! 2) (r ! 2), fmax (acc ! 3) (r ! 3)]) first.rect objects;
+  u3 = print "assembly {assembly}: bed {Bambu.num "index" bed} of {List.len (Bambu.items "beds" manifest)}, {List.len objects} objects in x {mm (box ! 0)}..{mm (box ! 2)}, y {mm (box ! 1)}..{mm (box ! 3)}";
+  parts = unique (List.map (fn o -> o.source) objects);
+  layout = Bambu.text "layout" spec;
+  # next names the layout in the manifest unless it is the default, shelf.
+  used = Bambu.text "layout" (Bambu.get "bed" manifest);
+  {rendered = [], center = (0.0, 0.0), objects = objects, box = box,
+   sources = [(assembly, J.JStr (sha "{dir}/{assembly}"))] + List.map (fn src -> (relative dir src, J.JStr (sha src))) parts,
+   extra = [("assembly", J.JStr assembly), ("layout", J.JStr (if used == "" then "shelf" else used)), ("layout_pinned", J.JBool (layout != "")),
+     ("bed_index", Bambu.get "index" bed), ("beds", J.JNum (List.len (Bambu.items "beds" manifest))),
+     ("assembly_only", Bambu.get "assembly_only" manifest),
+     ("objects", J.JArr (List.map (fn o -> J.JObj [("instance", J.JStr o.instance), ("variant", J.JStr o.variant), ("filament", J.JStr o.filamentKey),
+       ("x", Bambu.jreal (o.rect ! 0)), ("y", Bambu.jreal (o.rect ! 1)), ("rot_z", J.JNum o.rot)]) objects))]}.
+
+# After slicing, the package's own account of the plate against the plan: one slicer object per
+# placement (Metadata/plate_1.json "bbox_objects", named assemble_<index>), each made from its
+# placement's STL (model_settings.config) and covering its placement's rectangle to 0.01 mm. The
+# slicer's picture of the plate becomes the job's bed preview, bed.png.
+sourceFiles package = lines = Str.lines (Bambu.out ["sh", "-c",
+    "unzip -p \"$1\" Metadata/model_settings.config | grep -o -E 'value=\"assemble_[0-9]+\"|key=\"source_file\" value=\"[^\"]*\"' | sed -E 's/.*value=\"([^\"]*)\"/\\1/'",
+    "print-pkg", package]);
+  (pairs, _) = List.fold (fn acc l -> (ps, cur) = acc; if Str.startsWith "assemble_" l then (ps, l) else (ps + [(cur, l)], cur)) ([], "") lines;
+  pairs.
+fabs : F64 -> F64 .
+fabs a = if a < 0.0 then 0.0 - a else a.
+checkPlacements job package objects =
+  plate = unwrap (J.parse (Bambu.out ["unzip", "-p", package, "Metadata/plate_1.json"]));
+  boxes = Bambu.items "bbox_objects" plate;
+  files = sourceFiles package;
+  u0 = if List.len boxes != List.len objects then error "the slicer has {List.len boxes} objects on the plate, the plan {List.len objects}" else Unit;
+  offsets = List.map (fn o ->
+      object = "assemble_{o.index}";
+      box = case List.filter (fn b -> Bambu.text "name" b == object) boxes of
+          b :: _ -> List.map (fn j -> unwrap (Bambu.realOf j)) (Bambu.items "bbox" b)
+        | [] -> error "the slicer has no object {object} ({o.instance})";
+      file = Bambu.lookup object files;
+      u = if file != "{o.instance}.stl" then error "slicer object {object} came from '{file}', not {o.instance}.stl" else Unit;
+      (o.instance, List.fold (fn acc i -> fmax acc (fabs ((box ! i) - (o.rect ! i)))) 0.0 (List.range 0 3))) objects;
+  (worstName, worst) = List.fold (fn acc ow -> (_, a) = acc; (_, w) = ow; if w > a then ow else acc) ("", 0.0) offsets;
+  u1 = if worst > 0.01 then error "the slicer put {worstName} {mm worst} mm away from its placement" else Unit;
+  ProcessResult code _ err = Bambu.runCmd ["sh", "-c", "unzip -p \"$1\" Metadata/plate_1.png > \"$2\"", "print-preview", package, "{job}/bed.png"];
+  u2 = if code != 0 then error "cannot extract the bed preview: {err}" else Unit;
+  u3 = print "placements: {List.len objects} slicer objects, each its placement's STL, the farthest ({worstName}) {mm (Bambu.rounded 10000 worst)} mm off; bed preview {job}/bed.png";
+  J.JObj [("objects", J.JNum (List.len objects)), ("farthest_mm", Bambu.jreal (Bambu.rounded 10000 worst)), ("farthest", J.JStr worstName),
+    ("bed_type", Bambu.get "bed_type" plate), ("preview", J.JStr "bed.png")].
+
+# The model as one object (or one registered group of parts) at print.json "position", or centred.
+directPlan bin dir job spec bedW bedH printer =
+  model = Bambu.text "model" spec;
+  parts = Bambu.items "parts" spec;
+  rendered = List.map (render bin dir job model (List.len parts == 1)) parts;
+  u3 = if List.len rendered == 0 then error "print.json names no parts" else Unit;
+  f = footprint rendered;
+  w = (f ! 2) - (f ! 0);
+  h = (f ! 3) - (f ! 1);
+  u4 = if w > bedW or h > bedH then error "footprint {mm w} x {mm h} mm does not fit the {printer} bed ({mm bedW} x {mm bedH} mm)" else Unit;
+  given = Bambu.items "position" spec;
+  cx = if given == [] then bedW / 2.0 - ((f ! 0) + (f ! 2)) / 2.0 else unwrap (Bambu.realOf (given ! 0));
+  cy = if given == [] then bedH / 2.0 - ((f ! 1) + (f ! 3)) / 2.0 else unwrap (Bambu.realOf (given ! 1));
+  u5 = print "footprint {mm w} x {mm h} mm, placed at {mm cx}, {mm cy}";
+  {rendered = rendered, center = (cx, cy), objects = [], box = [cx + (f ! 0), cy + (f ! 1), cx + (f ! 2), cy + (f ! 3)],
+   sources = [(model, J.JStr (sha "{dir}/{model}"))], extra = []}.
 
 # ---------------------------------------------------------------- slice
 sliceJob root dir argv =
@@ -220,30 +396,23 @@ sliceJob root dir argv =
   spec = readJob dir;
   name = Bambu.text "name" spec;
   model = Bambu.text "model" spec;
+  assembly = Bambu.text "assembly" spec;
   own = Bambu.get c.printer (Bambu.get "printers" spec);
-  u0 = if name == "" or model == "" then error "print.json needs \"name\" and \"model\"" else Unit;
+  u0 = if name == "" or (model == "") == (assembly == "") then error "print.json needs \"name\" and one of \"model\" or \"assembly\""
+    else if assembly != "" and Bambu.has "position" spec then error "\"position\" places a \"model\"; an assembly's placements come from coscad next"
+    else Unit;
   job = "{dir}/{c.jobName}";
   # A printed job's folder is its record: the package there is the one print-run.json names.
-  u1 = if Bambu.exists "{job}/print-run.json" then error "{job} was printed (print-run.json): slice into another folder with --job NAME"
-    else Bambu.run ["mkdir", "-p", job];
+  u1 = if Bambu.pathExists "{job}/print-run.json" then error "{job} was printed (print-run.json): slice into another folder with --job NAME"
+    else Bambu.runCmd ["mkdir", "-p", job];
   bin = coscadBin root;
   u2 = print "coscad: {bin} ({Bambu.out [bin, "--version"]})";
-  parts = Bambu.items "parts" spec;
-  rendered = List.map (render bin dir job model (List.len parts == 1)) parts;
-  u3 = if rendered == [] then error "print.json names no parts" else Unit;
   presets = presetDir root c.printer;
-  machine0 = unwrap (J.parse (Bambu.readNow "{presets}/machine.json"));
+  machine0 = unwrap (J.parse (Bambu.readText "{presets}/machine.json"));
   (bedW, bedH) = bedSize machine0;
-  f = footprint rendered;
-  w = (f ! 2) - (f ! 0);
-  h = (f ! 3) - (f ! 1);
-  u4 = if w > bedW or h > bedH then error "footprint {w} x {h} mm does not fit the {c.printer} bed ({bedW} x {bedH} mm)" else Unit;
-  given = Bambu.items "position" spec;
-  cx = if given == [] then bedW / 2.0 - ((f ! 0) + (f ! 2)) / 2.0 else unwrap (J.num (given ! 0));
-  cy = if given == [] then bedH / 2.0 - ((f ! 1) + (f ! 3)) / 2.0 else unwrap (J.num (given ! 1));
-  u5 = print "footprint {w} x {h} mm, placed at {cx}, {cy}";
   filaments = filamentsFor root dir c.printer (Bambu.argAfter "--colour" argv) spec;
-  tags = J.JObj [("dir", J.JStr dir), ("filaments", filaments), ("parts", J.JArr parts)];
+  tags = J.JObj [("dir", J.JStr dir), ("filaments", filaments), ("parts", J.JArr (Bambu.items "parts" spec))];
+  plan = if assembly == "" then directPlan bin dir job spec bedW bedH c.printer else assemblyPlan bin dir job spec argv bedW bedH tags;
   supports = Bambu.text "supports" spec;
   interfaces = Bambu.text "support_interface" spec;
   index key = J.JStr (str (Bambu.filamentIndex tags key));
@@ -252,8 +421,8 @@ sliceJob root dir argv =
     (if interfaces != "" then [("support_interface_filament", index interfaces)] else if supports != "" then [("support_interface_filament", index supports)] else []);
   sets = List.map keyValue (allAfter "--set" argv);
   process = layer sets (layer (fieldsOf (Bambu.get "process" own)) (layer (fieldsOf (Bambu.get "process" spec)) (layer support
-    (unwrap (J.parse (Bambu.readNow "{presets}/process.json"))))));
-  ut = towerClear c.printer process (List.len (Bambu.items "filaments" spec)) [cx + (f ! 0), cy + (f ! 1), cx + (f ! 2), cy + (f ! 3)];
+    (unwrap (J.parse (Bambu.readText "{presets}/process.json"))))));
+  ut = towerClear c.printer process (List.len (Bambu.items "filaments" spec)) plan.box;
   analysis = checkAnalysis dir spec filaments process (List.has "--skip-analysis" argv);
   ua = print "analysis: {J.render analysis}";
   analysed = List.map (fn e -> src = Bambu.text "source" e; (src, J.JStr (sha "{dir}/{src}"))) (if Bambu.get "checked" analysis == J.JBool True then Bambu.items "reports" (Bambu.get "analysis" spec) else []);
@@ -263,23 +432,26 @@ sliceJob root dir argv =
   mapGiven = Bambu.argAfter "--filament-map" argv;
   fmap = if List.len p.physical < 2 then "" else if mapGiven != "" then mapGiven else liveMap p tags;
   package = "{name}-{c.jobName}";
-  result = Bambu.slice {dir = job, tags = tags, stls = List.map (fn r -> (r.name, r.stl)) rendered, machine = "{job}/machine.json",
-    process = "{job}/process.json", center = (cx, cy), filamentMap = fmap, name = package};
+  result = if assembly == "" then Bambu.slice {dir = job, tags = tags, stls = List.map (fn r -> (r.name, r.stl)) plan.rendered, machine = "{job}/machine.json",
+      process = "{job}/process.json", center = plan.center, filamentMap = fmap, name = package}
+    else Bambu.sliceList {dir = job, tags = tags, machine = "{job}/machine.json", process = "{job}/process.json", name = package}
+      (Bambu.assembleListOf package fmap (List.map (fn o -> {path = o.path, filament = o.filament, x = o.x, y = o.y, index = o.index}) plan.objects));
+  checked = if assembly == "" then [] else [("placement_check", checkPlacements job (Bambu.text "package" result) plan.objects)];
   ownBed = Bambu.text "bed" own;
   jobBed = Bambu.text "bed" spec;
   # The record keeps print.json's own preset names, so it holds no path of this machine.
   recorded = J.JArr (List.map (fn pair -> (f, s) = pair; J.set "preset" (Bambu.get "preset" s) f) (List.zip (itemsOf filaments) (Bambu.items "filaments" spec)));
-  record = J.JObj [("name", J.JStr name), ("printer", J.JStr c.printer), ("job", J.JStr c.jobName),
+  record = J.JObj ([("name", J.JStr name), ("printer", J.JStr c.printer), ("job", J.JStr c.jobName),
     ("cooldown_min", J.JNum (cooldown argv)),
     ("package", J.JStr "slice/{package}.gcode.3mf"), ("bed", J.JStr (if ownBed != "" then ownBed else if jobBed != "" then jobBed else "auto")),
     ("filaments", recorded), ("options", J.JObj (fieldsOf (Bambu.get "options" spec))), ("settings", J.JObj (fieldsOf (Bambu.get "process" spec) + fieldsOf (Bambu.get "process" own) + sets)),
-    ("sources", J.JObj ([("print.json", J.JStr (sha "{dir}/print.json")), (model, J.JStr (sha "{dir}/{model}"))] + analysed)), ("analysis", analysis),
-    ("coscad", J.JStr (Bambu.out [bin, "--version"])), ("sliced_at", J.JStr (Bambu.now Unit)), ("result", J.without "package" result)];
+    ("sources", J.JObj ([("print.json", J.JStr (sha "{dir}/print.json"))] + plan.sources + analysed)), ("analysis", analysis)] + plan.extra + checked +
+    [("coscad", J.JStr (Bambu.out [bin, "--version"])), ("sliced_at", J.JStr (Bambu.now Unit)), ("result", J.without "package" result)]);
   u8 = Bambu.putNow "{job}/job.json" (J.pretty record + Bambu.nl);
   print (J.pretty result).
 
 # ---------------------------------------------------------------- send
-changed dir kv = (file, was) = kv; sha "{dir}/{file}" != textOf was.
+changed dir kv = (file, was) = kv; sha (Bambu.within dir file) != textOf was.
 # "-coolN" in the name the printer reports, so the dashboard at 3dprint.cswine.cloud can count
 # the cool-down's N minutes down (fprisc examples/printer-dashboard/printertelemetry.fpr reads it).
 coolTag record = case Bambu.get "cooldown_min" record of J.JNum n -> (if n > 0 then "-cool{n}" else "") | _ -> "".
@@ -294,14 +466,15 @@ recordFilament root p name grams pl =
 sendJob root dir argv =
   c = common argv;
   job = "{dir}/{c.jobName}";
-  u0 = if Bambu.exists "{job}/job.json" then Unit else error "no {job}/job.json: slice first (sol models/print.sol slice ... --printer {c.printer})";
-  record = unwrap (J.parse (Bambu.readNow "{job}/job.json"));
+  u0 = if Bambu.pathExists "{job}/job.json" then Unit else error "no {job}/job.json: slice first (sol models/print.sol slice ... --printer {c.printer})";
+  record = unwrap (J.parse (Bambu.readText "{job}/job.json"));
   stale = List.map (fn kv -> (file, was) = kv; file) (List.filter (changed dir) (fieldsOf (Bambu.get "sources" record)));
   u1 = if stale == [] then Unit else error "{Str.join ", " stale} changed since {job} was sliced: slice again";
   u2 = if Bambu.text "printer" record == c.printer then Unit else error "{job} was sliced for {Bambu.text "printer" record}, not {c.printer}";
-  grams = List.map (fn g -> case J.num g of Ok n -> n | Err _ -> 0) (Bambu.items "grams" (Bambu.get "result" record));
+  grams = List.map (fn g -> case Bambu.realOf g of Ok n -> n | Err _ -> 0.0) (Bambu.items "grams" (Bambu.get "result" record));
   remote = "{Bambu.text "name" record}-{c.jobName}{coolTag record}-{Bambu.stamp Unit}.gcode.3mf";
-  Bambu.dispatchThen (recordFilament root (Bambu.printer c.printer) (Str.replace ".gcode.3mf" "" remote) grams) {dir = job, printer = c.printer, package = "{job}/{Bambu.text "package" record}",
+  staleHms = Bambu.argAfter "--accept-stale-hms" argv;
+  Bambu.dispatchAccepting (if staleHms == "" then [] else [staleHms]) (recordFilament root (Bambu.printer c.printer) (Str.replace ".gcode.3mf" "" remote) grams) {dir = job, printer = c.printer, package = "{job}/{Bambu.text "package" record}",
       remote = remote,
       filaments = Bambu.filamentsOf (J.set "dir" (J.JStr dir) record), bed = Bambu.text "bed" record,
       options = fieldsOf (Bambu.get "options" record)}
@@ -325,16 +498,16 @@ mass root argv = target = Bambu.argAfter "--record" argv;
 recordSent root dir argv =
   c = common argv;
   job = "{dir}/{c.jobName}";
-  u0 = if Bambu.exists "{job}/print-run.json" then Unit else error "no {job}/print-run.json: this job was never sent";
-  ran = unwrap (J.parse (Bambu.readNow "{job}/print-run.json"));
+  u0 = if Bambu.pathExists "{job}/print-run.json" then Unit else error "no {job}/print-run.json: this job was never sent";
+  ran = unwrap (J.parse (Bambu.readText "{job}/print-run.json"));
   u1 = if Bambu.has "filament" ran then error "{job} already has its filament recorded" else Unit;
   u2 = if Bambu.has "reply" ran and Bambu.get "reply" ran != J.JNull then Unit else error "{job} was not acknowledged by the printer (phase {Bambu.text "phase" ran})";
-  record = unwrap (J.parse (Bambu.readNow "{job}/job.json"));
+  record = unwrap (J.parse (Bambu.readText "{job}/job.json"));
   p = Bambu.printer c.printer;
   code = Bambu.accessCode p;
   u3 = Bambu.identity p code;
   pl = Bambu.plan p (Bambu.status p code) (Bambu.filamentsOf (J.set "dir" (J.JStr dir) record));
-  grams = List.map (fn g -> case J.num g of Ok n -> n | Err _ -> 0) (Bambu.items "grams" (Bambu.get "result" record));
+  grams = List.map (fn g -> case Bambu.realOf g of Ok n -> n | Err _ -> 0.0) (Bambu.items "grams" (Bambu.get "result" record));
   noted = recordFilament root p (Str.replace ".gcode.3mf" "" (Bambu.text "remote_name" ran)) grams pl;
   if noted == J.JNull then Unit else Bambu.putNow "{job}/print-run.json" (J.pretty (J.set "filament" noted ran) + Bambu.nl).
 # The spool's mass now, in grams of filament (a full 1 kg spool is 1000), for one loaded feed.
@@ -356,7 +529,7 @@ setmass reload root argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
       [x] -> x
     | [] -> error "{p.name} reports no such spool; loaded: {Str.join "; " (List.map Bambu.describe loaded)}"
     | _ -> error "{p.name} has more than one {if only then "spool: add --slot N or --external" else "external spool: add --unit N"}; loaded: {Str.join "; " (List.map Bambu.describe loaded)}";
-  e = Filament.setMass root p f grams;
+  e = Filament.setMass root p f (F64.ofInt grams);
   u2 = print "{p.name}  {Filament.describe e}";
   print (Filament.push root).
 
@@ -399,7 +572,7 @@ photo argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
   out = Bambu.argAfter "--out" argv;
   code = if out == "" then error "photo needs --printer and --out FILE.jpg" else Bambu.accessCode p;
   msg = Bambu.photo p code out;
-  if Bambu.exists out then print "photo: {out}" else error "no frame from {p.name}: {msg}".
+  if Bambu.pathExists out then print "photo: {out}" else error "no frame from {p.name}: {msg}".
 # Stop (cancel) the printer's current job; it cannot be resumed:
 #   sol models/print.sol stop --printer x2d --confirm-stop
 stop argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
@@ -412,7 +585,7 @@ stop argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
   after = Bambu.status p code;
   print "after: {J.render (Bambu.summary after)}".
 
-> argv = args Unit;
+>! argv = args Unit;
   root = Bambu.repoRoot Unit;
   toSlice = Bambu.argAfter "slice" argv;
   toSend = Bambu.argAfter "send" argv;

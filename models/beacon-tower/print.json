@@ -1,0 +1,37 @@
+{
+  "name": "beacon-tower",
+  "model": "tower.coscad",
+  "filaments": [
+    {"key": "pla", "material": "PLA", "colour": "#0ACC38", "idx": "GFA00", "preset": "pla-basic", "note": "green Bambu PLA Basic, external spool: the tower"},
+    {"key": "petg", "material": "PETG", "colour": "#000000", "idx": "GFG00", "preset": "petg", "note": "black Bambu PETG Basic: tree supports under the deck and their contact layers"}
+  ],
+  "parts": [
+    {"name": "main", "filament": "pla"}
+  ],
+  "supports": "petg",
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "15%",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "brim_type": "no_brim",
+    "enable_support": "1",
+    "support_type": "normal(auto)",
+    "support_style": "snug",
+    "support_on_build_plate_only": "0",
+    "support_threshold_angle": "35",
+    "support_top_z_distance": "0",
+    "support_bottom_z_distance": "0",
+    "support_interface_top_layers": "3",
+    "support_interface_bottom_layers": "2",
+    "support_interface_spacing": "0",
+    "support_object_xy_distance": "0.35",
+    "enable_prime_tower": "1",
+    "prime_tower_rib_wall": "1",
+    "prime_tower_enable_framework": "1"
+  },
+  "printers": {
+    "x2d": {"bed": "textured_plate", "machine": {"bed_temperature_formula": "by_first_filament"}}
+  }
+}

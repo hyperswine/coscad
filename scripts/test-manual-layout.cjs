@@ -1,4 +1,4 @@
-// Run after build-manual.sh: node scripts/test-manual-layout.cjs OUTDIR
+// Run after build-manual.sol: node scripts/test-manual-layout.cjs OUTDIR
 // Requires Playwright; optionally set CHROMIUM_EXECUTABLE for an existing browser.
 const fs = require('fs'), path = require('path'), assert = require('assert/strict');
 const { pathToFileURL } = require('url');
