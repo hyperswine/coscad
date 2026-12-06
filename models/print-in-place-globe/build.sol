@@ -1,17 +1,19 @@
 # Rebuild the A1 globe using the same renderer and slicer as the threaded revision.
 #
-# Generation (generate.sol), the native renders, slicing and the package step
-# (finalize.sol) run in Sol. Three steps were Python helpers that the Sol-only
-# repository no longer has, and they have no Sol port yet: the mesh checks
-# (validation.json), the slicer project preparation and the toolpath checks. The
-# build stops with a message at the first of them, after the renders are written.
+# Every step runs in Sol: generation (generate.sol), the native renders, the mesh
+# checks (verify.sol: watertight parts and a rotation sweep of CoScad kernel
+# intersections, validation.json), the slicer project (prepare.sol: flattened presets
+# and globe-project.3mf), offline slicing, the toolpath checks (toolpaths.sol: support
+# and bearing-gap checks of the sliced G-code, toolpath-validation.json) and the
+# package step (finalize.sol). verify.sol also writes globe.stl (stand and rotor in one
+# file). toolpath-check.png was a matplotlib picture and is no longer drawn; the tracked
+# image stays as it was.
 C = use "sol/lib/cli".
 P = use "sol/lib/proc".
 W = use "workflow".
 parts = [[("stand","stand")],[("rotor","rotor")],[("bearing-blocker","bearing_blocker")]].
 views = [("globe","stand ⊕ rotor"),("stand","stand"),("rotor","rotor"),("bearing-blocker","bearing_blocker"),
          ("land","ζ center_z land"),("ocean","ζ center_z (ocean ⊖ bore)")].
-unported step what = error "build.sol: the {step} step was a Python helper ({what}) with no Sol port yet; it and the steps after it did not run".
 build : unsafe String -> C.Parsed -> Unit.
 build dir opts =
   sol = W.env "SOL" "sol";
@@ -23,12 +25,12 @@ build dir opts =
   _ = List.map (W.exportView dir tmp compiler source "") views;
   meshes = tempDir "coscad-globe-meshes";
   _ = W.renderParts dir meshes compiler source parts;
-  _ = unported "mesh verification" "watertight parts and a rotation sweep of mesh boolean intersections, written to validation.json";
+  _ = W.command (P.spec [sol,"{dir}/verify.sol",dir,"a1","--coscad",compiler]);
   if C.flag "render-only" opts then Unit else
-    _ = unported "slice preparation" "slicer preset composition and the project 3MF";
+    _ = W.command (P.spec [sol,"{dir}/prepare.sol",dir,"a1"]);
     slicer = C.valueOr "/Applications/BambuStudio.app/Contents/MacOS/BambuStudio" "slicer" opts;
     _ = W.sliceProject dir slicer ("slice","process.json","globe-project.3mf","globe-a1.gcode.3mf");
-    _ = unported "toolpath verification" "G-code support and bearing-gap checks, written to toolpath-validation.json";
+    _ = W.command (P.spec [sol,"{dir}/toolpaths.sol",dir,"a1"]);
     W.command (P.spec [sol,"{dir}/finalize.sol",dir,"a1"]).
 >! usage = "usage: build.sol [--coscad PATH] [--render-only] [--slicer PATH]";
   argv = args Unit;

@@ -8,6 +8,7 @@ L = use "std/list".
 M = use "std/map".
 O = use "std/order".
 N = use "../../models/lib/num".
+T = use "../../models/lib/tools".
 
 twoPi : F64 .
 twoPi = 2.0 * N.pi.
@@ -18,7 +19,7 @@ finite x = x - x == 0.0.
 
 # Errors are values: the first one stops the calculation and is reported as it is.
 realOf : J.Json -> Result F64 String .
-realOf j = case j of J.JNum n -> Ok (F64.ofInt n) | J.JReal t -> Try.parseF64 t | _ -> Err "not a number".
+realOf j = T.realOf j.
 positiveOf : String -> J.Json -> Result F64 String .
 positiveOf name j = case j of
     J.JBool b -> Err "{name} must be numeric, not boolean"

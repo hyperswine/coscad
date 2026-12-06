@@ -7,8 +7,9 @@ J = use "std/jsondoc".
 L = use "std/list".
 P = use "sol/lib/proc".
 Mass = use "lib/mass".
+T = use "../models/lib/tools".
 
-env key fallback = case unwrap (Env.get key) of EnvMissing -> fallback | EnvText s -> if s == "" then fallback else s.
+env key fallback = T.env key fallback.
 fail why = _ = unwrap (IO.stderrText ("error: {why}\n")); Script.exit 1.
 must result = case result of Ok value -> value | Err why -> _ = fail why; error why.
 usage = "usage: slice-mass.sol MANIFEST [-o REPORT] [--components-out COMPONENTS]".

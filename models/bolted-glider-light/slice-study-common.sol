@@ -10,6 +10,7 @@ R = use "../lib/root".
 Map = use "std/map".
 O = use "std/option".
 Order = use "std/order".
+T = use "../lib/tools".
 
 defaultSlicer = "/Applications/BambuStudio.app/Contents/MacOS/BambuStudio".
 allParts = ["wing-right","wing-left","nose","fuselage"].
@@ -57,7 +58,7 @@ pyFloat s =
     Ok v -> if body == "." then error "could not convert string to float: {s}" else v
   | Err e -> error "could not convert string to float: {s}".
 realOf : J.Json -> Result F64 String .
-realOf j = case j of J.JNum n -> Ok (F64.ofInt n) | J.JReal t -> Try.parseF64 t | _ -> Err "json: not a number".
+realOf j = T.realOf j.
 # Python floats, written with repr ("46.0" for a whole value).
 jfloat : F64 -> J.Json .
 jfloat x = J.JReal (N.repr x).

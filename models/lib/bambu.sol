@@ -34,6 +34,7 @@ J = use "std/jsondoc".
 N = use "num".
 P = use "sol/lib/proc".
 D = use "sol/lib/digest".
+T = use "tools".
 
 # ---------------------------------------------------------------- printers
 # physical: slicer extruder k (1-based) runs on physical extruder physical ! k.
@@ -83,7 +84,7 @@ text key j = case J.get key j |>? J.text of Ok t -> t | Err _ -> "".
 num key j = case J.get key j |>? J.num of Ok n -> n | Err _ -> 0 - 1.
 # JSON keeps whole numbers as JNum and the rest as JReal text; these read and write either as a float.
 realOf : J.Json -> Result F64 String .
-realOf j = case j of J.JNum n -> Ok (F64.ofInt n) | J.JReal t -> Try.parseF64 t | _ -> Err "json: not a number".
+realOf j = T.realOf j.
 real : String -> J.Json -> F64 .
 real key j = case J.get key j |>? realOf of Ok x -> x | Err _ -> 0.0 - 1.0.
 jreal : F64 -> J.Json .

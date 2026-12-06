@@ -272,3 +272,7 @@ repr x =
   if x == 0.0 then "0.0"
   else if or (e10 - 1 < 0 - 4) (e10 - 1 >= 16) then scientific neg d e10
   else positional neg d e10.
+# A number as CoScad source text, the generators' ps(): a whole number without a
+# point, anything else as repr (the shortest text that reads back as the same float).
+ps : F64 -> String .
+ps x = n = Num.floor x; if F64.ofInt n == x then str n else repr x.

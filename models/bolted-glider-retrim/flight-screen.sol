@@ -1,8 +1,9 @@
 J = use "std/jsondoc".
 R = use "../lib/root".
 N = use "../lib/num".
+T = use "../lib/tools".
 realOf : J.Json -> Result F64 String .
-realOf j = case j of J.JNum n -> Ok (F64.ofInt n) | J.JReal t -> Try.parseF64 t | _ -> Err "json: not a number".
+realOf j = T.realOf j.
 number : J.Json -> String -> F64 .
 number j key = unwrap (J.get key j |>? realOf).
 # A number as the earlier Sol JSON writer printed it, so the screen reads as before: a

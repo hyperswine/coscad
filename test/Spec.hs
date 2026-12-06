@@ -60,10 +60,17 @@ main = do
   t <- T <$> newIORef 0 <*> newIORef []
   update <- (== Just "1") <$> lookupEnv "COSCAD_UPDATE_GOLDEN"
   args <- getArgs
-  unless (null args || args `elem` [["--experiments-only"], ["--images-only"], ["--plan-only"], ["--stdlib-only"]]) $ do
-    hPutStrLn stderr "usage: coscad-test [--experiments-only|--images-only|--plan-only|--stdlib-only]"
+  unless (null args || args `elem` [["--experiments-only"], ["--images-only"], ["--plan-only"], ["--stdlib-only"], ["--oracle-only"]]) $ do
+    hPutStrLn stderr "usage: coscad-test [--experiments-only|--images-only|--plan-only|--stdlib-only|--oracle-only]"
     exitFailure
   let focused = args == ["--experiments-only"]
+  -- only the tiers that compare with OpenSCAD, for CI's second pass after the
+  -- full suite has run without it; an absent oracle is a failure here
+  when (args == ["--oracle-only"]) $ do
+    bin <- findOpenscad
+    case bin of
+      Nothing -> failT t "--oracle-only needs OpenSCAD" "none found; set COSCAD_OPENSCAD to its path"
+      Just _ -> geometry t update bin >> backendOracleTier t
   when (args == ["--stdlib-only"]) (stdlibTier t)
   when (args == ["--images-only"]) (imageTier t)
   -- the build planner's tiers alone, for working on the planner
@@ -72,7 +79,7 @@ main = do
     planTier t
     framedFastenerTier t
     planEaseTier t
-  unless (args == ["--images-only"] || args == ["--plan-only"] || args == ["--stdlib-only"]) $ do
+  unless (args `elem` [["--images-only"], ["--plan-only"], ["--stdlib-only"], ["--oracle-only"]]) $ do
     unless focused (coreTiers t update)
     experimentsTier t
     massTier t

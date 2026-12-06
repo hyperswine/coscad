@@ -1,8 +1,8 @@
 # Generate the single- and double-flange tank rail coupons from the wall profile.
 C = use "sol/lib/cli".
 P = use "sol/lib/proc".
-command argv = case Proc.streamNow (P.spec argv) of
-    Ok 0 -> Unit | Ok code -> error "{argv} exited {code}" | Err why -> error why.
+T = use "../lib/tools".
+command argv = T.command argv.
 binding name value source =
   prefix = "{name} = ";
   # A final sentinel retains trailing empty lines across the split/join.

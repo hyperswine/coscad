@@ -8,10 +8,11 @@ P = use "sol/lib/proc".
 B = use "sol/lib/base".
 L = use "std/list".
 O = use "std/order".
+T = use "../models/lib/tools".
 
 sources = ["shelf-bracket.coscad","shelf-bracket.assemble","shelf-bracket-process.json"].
 tools = ["scripts/shelf-bracket-workflow.sol","scripts/pipeline-lock.sol","models/print.sol","models/lib/bambu.sol"].
-env key fallback = case unwrap (Env.get key) of EnvMissing -> fallback | EnvText s -> if s == "" then fallback else s.
+env key fallback = T.env key fallback.
 native value = List.has value [J.JStr "native",J.JStr "native-experimental"].
 query argv = P.output (Proc.query (P.spec argv)).
 jsonFile path = Try.readPath path |>? J.parse.

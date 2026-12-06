@@ -1,7 +1,8 @@
 # Render an XY preview report from "coscad stress ... --bonded ... --preview".
 J = use "std/jsondoc".
 N = use "../models/lib/num".
-field key obj = unwrap (J.get key obj).
+T = use "../models/lib/tools".
+field key obj = T.field key obj.
 array key obj = unwrap (J.items (field key obj)).
 number : J.Json -> F64 .
 number j = case j of J.JNum n -> F64.ofInt n | J.JReal t -> unwrap (Try.parseF64 t) | _ -> error "expected a number".

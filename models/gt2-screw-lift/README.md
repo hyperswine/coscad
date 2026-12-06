@@ -4,7 +4,7 @@ A 145 mm platform raised by three printed lead screws. One GT2 belt keeps the sc
 SG90 servo drives it. The belt is the 540 mm loop of [the belt crank](../gt2-belt-crank/README.md),
 and the threads, posts, tensioner and tooth outline are that build's, as printed.
 
-**Not printed.** Both plates slice for the X1C; nothing has been sent.
+**Printed, not yet assembled.** Both plates printed on the X1C in white PLA: the base on 2026-12-05 (sent 19:59) and the parts on 2026-12-06 (sent 14:49, finished with no errors by 21:08). Those two plates hold every printed piece.
 
 ![assembled](preview.png)
 
@@ -67,7 +67,7 @@ screws lift. A little dry PTFE or silicone grease on the rods helps; PLA on PLA 
   stays in the drive track if the servo's boss is anywhere from 2.3 mm higher to 4.7 mm lower than
   the stand-in.
 
-## Parts (11 printed pieces, 8 different)
+## Parts (10 printed pieces, 8 different)
 
 | part | what it is |
 |---|---|
@@ -78,7 +78,7 @@ screws lift. A little dry PTFE or silicone grease on the rods helps; PLA on PLA 
 | carriage, tension screw, square nut | the belt crank's tensioner, taller, with 7 mm of travel either way |
 | platform | 145 x 145 mm, a 3 mm plate on 7 mm ribs, three threaded bosses, two 25 mm guide bushings |
 
-Bought: one SG90 with its horn screw, the belt.
+Bought: one SG90 with its horn screw, and the belt, which is the belt crank's, so it moves over from that build. Also needed: whatever drives the servo (5 V and a PWM signal: a servo tester or a microcontroller), and optionally a little dry PTFE or silicone grease for the rods.
 
 ## The belt path
 
@@ -149,8 +149,8 @@ sol models/print.sol slice gt2-screw-lift/parts --printer x1c --colour "#FFFFFF"
 
 | plate | footprint | time | PLA | note |
 |---|---|---|---|---|
-| `base/` ([picture](plate-base.png)) | 204 x 145 mm, 88 tall | 3.16 h | 108 g | sliced for the X1C, no slicer warning; not sent |
-| `parts/` ([picture](plate-parts.png)) | 219 x 192 mm | 4.77 h | 162 g | the same |
+| `base/` ([picture](plate-base.png)) | 204 x 145 mm, 88 tall | 3.16 h | 108 g | printed on the X1C 2026-12-05 (107.8 g used) |
+| `parts/` ([picture](plate-parts.png)) | 219 x 192 mm | 4.77 h | 162 g | printed on the X1C 2026-12-06 (162.2 g used) |
 
 The platform prints top face down, so its top gets the bed's finish. Screws print pulley down,
 the tension screw knob down, the nut flat. Corners have modelled 0.2 mm mouse ears; the slicer's
@@ -174,8 +174,8 @@ With the kernel, as intersections of the placed parts:
 
 ## Not checked
 
-- **Nothing is printed.** In particular the four-start thread (the section is proven; the 28.6
-  degree helix is not), the 30-tooth pulleys, and five teeth in mesh at one screw.
+- **Nothing is assembled or tried yet** (both plates are printed). In particular the four-start thread
+  (the section is proven; the 28.6 degree helix is not), the 30-tooth pulleys, and five teeth in mesh at one screw.
 - **The guide rods.** 88 mm rods printed upright are new here. Their layer lines run across the
   slide, the rods may lean a little, and a 12 mm rod snaps across its layers if knocked sideways.
   Whether 0.15 mm on six lands slides freely or sticks is not known until printed; if it sticks,

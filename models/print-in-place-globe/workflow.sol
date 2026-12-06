@@ -1,6 +1,7 @@
 # Shared source selection, native rendering and offline slicing for both globe builds.
 P = use "sol/lib/proc".
-env key fallback = case unwrap (Env.get key) of EnvMissing -> fallback | EnvText s -> if s == "" then fallback else s.
+T = use "../lib/tools".
+env key fallback = T.env key fallback.
 command spec = case Proc.streamNow spec of Ok 0 -> Unit | Ok code -> error "command exited {code}" | Err why -> error why.
 query spec = Str.trim (unwrap (P.output (Proc.query spec))).
 logged log argv = P.spec (["sh","-c","log=$1; shift; exec \"$@\" >\"$log\" 2>&1","globe-build",log] + argv).

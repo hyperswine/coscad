@@ -37,7 +37,9 @@ base screws into the bottom of the gimbal foot after support removal.
   the multipart project already does this correctly.
 - `assembly.coscad`: generated CoScad source, including the helical threads.
 - `preview.png`: assembled/exploded illustration; colours distinguish geometry
-  and do not imply a multicolour slice.
+  and do not imply a multicolour slice. It and `toolpath-check.png` were drawn
+  by the deleted Python checks (matplotlib); the Sol build does not redraw
+  them, so both show the recorded build.
 
 The owner approved the thread-fit coupon on 2026-10-23 and confirmed a clear
 P1S bed. The LAN API accepted one dispatch; `coupon-print-run.json` records its
@@ -89,29 +91,30 @@ Stop finger-tight when the broad foot seats against the base.
 
 ## Rebuild locally
 
-Use the Python environment from the parent project's README (trimesh, manifold3d,
-numpy, scipy, matplotlib). OpenSCAD 2025.05.16 with Manifold and Bambu Studio
-02.08.02.61 were used for the recorded meshes and packages. Installed Bambu vendor machine/templates are refreshed;
+Since 2026-12-06 the whole rebuild runs in Sol 0.18 (`~/.fpr/0.18.0/bin/sol`)
+with the native CoScad compiler and Bambu Studio; no Python is needed. OpenSCAD
+2025.05.16 with Manifold and Bambu Studio 02.08.02.61 were used for the recorded
+meshes and packages. Installed Bambu vendor machine/templates are refreshed;
 the saved successful P1S project supplies the baseline print settings.
 
 From the CoScad repository root:
 
 ```sh
 cabal build exe:coscad
-MPLCONFIGDIR=/private/tmp/globe-matplotlib /private/tmp/coscad-globe-venv/bin/python models/print-in-place-globe/v2-threaded/build.py
+sol models/print-in-place-globe/v2-threaded/build.sol --coscad "$(cabal list-bin exe:coscad)"
 ```
 
-Set `SOL="$HOME/.fpr/0.13.1/bin/sol"` in the environment of the command above
-to use the Sol generator and build driver. The selected Python environment
-still supplies the mesh and toolpath verifiers. Pass `--render-only` for the
-geometry checks or `--slicer /path/to/BambuStudio` to select the offline slicer.
-The build selects CoScad from `--coscad`, `COSCAD` or `cabal list-bin exe:coscad`
-for both SCAD exports and native meshes. The generator emits the threads and
-retains the geography from the original `../globe.coscad`.
-`build.py` renders, verifies, prepares both multipart projects, slices both jobs
-and verifies the packages. Native macOS apps may need host access outside a
-sandbox. This build never dispatches a print. Saved presets, logs and checks
-remain alongside their respective artifacts.
+Pass `--render-only` for the geometry checks or `--slicer /path/to/BambuStudio`
+to select the offline slicer. Without `--coscad` the build uses `COSCAD`, then
+`cabal list-bin exe:coscad`, for both SCAD exports and native meshes;
+`COSCAD_GLOBE_DIR` builds another copy of this directory. The generator emits
+the threads and retains the geography from the original `../globe.coscad`.
+`build.sol` generates and renders the parts, verifies them (`../verify.sol`),
+prepares both multipart projects (`../prepare.sol`), slices both jobs, checks
+the globe's toolpaths (`../toolpaths.sol`) and verifies the packages
+(`../finalize.sol`). Native macOS apps may need host access outside a sandbox.
+This build never dispatches a print. Saved presets, logs and checks remain
+alongside their respective artifacts.
 
 2026-10-29: `build.py` no longer uses OpenSCAD. It renders each part from
 `assembly.coscad` with the native compiler (`coscad stl`; `--coscad PATH`,
@@ -126,10 +129,26 @@ wrong-phase thread probe intersects 225.85 mm³ (224.83 at 96). The physically
 tested thread fit was printed from the 96-segment meshes; print a coupon again
 before relying on a native rebuild.
 
-The build also renders an independent reference rotor from the original globe
-source with that same compiler. The translated rotor must agree with the
-reference to within 0.1 mm³ of symmetric difference. To check archived meshes,
-standalone `verify.py` uses the archived parent rotor by default.
+The rotor check builds the A1 globe's rotor from the original `../globe.coscad`
+source with that same compiler; the rotor and that original raised 10 mm must
+agree to within 0.1 mm³ of symmetric difference, measured in the CoScad kernel.
+
+2026-12-06: `../verify.sol`, `../prepare.sol` and `../toolpaths.sol` replace
+`verify.py`, `prepare_slice.py`, `prepare_coupon.py`, `verify_toolpaths.py` and
+`support_roots.py`. The sweeps and the two controls intersect the parts in the
+CoScad kernel (`coscad mass` of `a ∩ b` with the pose applied); the first screw
+pose (7 mm, 0 degrees) leaves only a zero-volume contact sheet, which counts as
+no interference and is named in the output. Run on the recorded meshes and
+G-code, the scripts reproduce `toolpath-validation.json` (606 support layers,
+3,320 components, six at the bed), the presets, the override file and every
+entry of both project 3MFs byte for byte, and `validation.json` except three
+probe values that now come from the native 50-segment geometry instead of the
+96-segment STL files: wrong phase 225.85 mm³ (224.83 recorded), lateral offset
+148.76 (149.06) and rotor symmetric difference 0.000000002 (0.0024). A full
+native rebuild on 2026-12-06 passed every check through both packages: the
+native volumes above, zero interference in all sweeps, and a new slice with
+605 support layers, 3,510 components (six at the bed), no socket, male-thread
+or bearing support and the first rotor layer at Z 33.32.
 
 ## Thread coupon dispatch, 2026-10-23
 

@@ -18,7 +18,7 @@ R = use "../../../lib/root".
 
 # Whole numbers print bare, other floats in their shortest exact form.
 ps : F64 -> String .
-ps x = if x == F64.ofInt (Num.floor x) then str (Num.floor x) else N.repr x.
+ps x = N.ps x.
 
 # Assembled heights, from gearbox.coscad: corners and rim end at 8.5, so the
 # cover spans 8.5..11.5; the flipped driver gear spans 3.2..8.0 with its

@@ -13,10 +13,11 @@ D = use "sol/lib/digest".
 J = use "std/jsondoc".
 P = use "sol/lib/proc".
 N = use "../lib/num".
-field name obj = unwrap (J.get name obj).
+T = use "../lib/tools".
+field name obj = T.field name obj.
 num name obj = unwrap (J.num (field name obj)).
 realOf : J.Json -> Result F64 String .
-realOf j = case j of J.JNum n -> Ok (F64.ofInt n) | J.JReal t -> Try.parseF64 t | _ -> Err "json: not a number".
+realOf j = T.realOf j.
 real : String -> J.Json -> F64 .
 real name obj = unwrap (realOf (field name obj)).
 check ok message = if ok then Unit else error message.
@@ -46,7 +47,7 @@ checkSlice folder coupon =
   if coupon then check (List.len (unwrap (J.items (field "objects" plate))) == 2) "expected both coupon parts" else Unit.
 
 # ---------------------------------------------------------------- the 3MF package
-query argv = unwrap (P.output (Proc.query (P.spec argv))).
+query argv = T.query argv.
 ran argv = case Proc.streamNow (P.spec argv) of Ok 0 -> Unit | Ok n -> error "{Str.join " " argv} exited {n}" | Err why -> error why.
 entry archive name = query ["unzip","-p",archive,name].
 entryHash archive name = Str.trim (query ["sh","-c","unzip -p \"$1\" \"$2\" | shasum -a 256 | cut -d ' ' -f 1","globe-entry",archive,name]).

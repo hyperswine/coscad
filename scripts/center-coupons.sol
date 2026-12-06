@@ -7,10 +7,11 @@ P = use "sol/lib/proc".
 J = use "std/jsondoc".
 N = use "../models/lib/num".
 Stl = use "lib/stl".
-field name obj = unwrap (J.get name obj).
+T = use "../models/lib/tools".
+field name obj = T.field name obj.
 items name obj = unwrap (J.items (field name obj)).
 realOf : J.Json -> F64 .
-realOf j = case j of J.JNum n -> F64.ofInt n | J.JReal t -> unwrap (Try.parseF64 t) | _ -> error "expected a number".
+realOf j = T.real j.
 number : String -> J.Json -> F64 .
 number name obj = realOf (field name obj).
 check value message = if value then Unit else error message.

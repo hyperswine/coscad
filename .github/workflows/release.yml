@@ -46,21 +46,9 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ env.TAG }}
-      - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2
-        id: hs
+      - uses: ./.github/actions/setup-haskell
         with:
-          ghc-version: "9.8.2"
-          cabal-version: "3.16.1.0"
-      - name: Cache cabal
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: |
-            ${{ steps.hs.outputs.cabal-store }}
-            dist-newstyle
-          key: ${{ matrix.os }}-cabal-${{ hashFiles('cabal.project.freeze', 'coscad.cabal',
-                'third-party/manifold/include/**', 'third-party/manifold/src/**',
-                'third-party/clipper2/CPP/**') }}
-          restore-keys: ${{ matrix.os }}-cabal-
+          cache-prefix: ${{ matrix.os }}
       # The pinned native kernel (native-kernel.lock.json) is vendored under
       # third-party/ and linked statically into the released binary by cabal.
       - uses: ./.github/actions/setup-sol
