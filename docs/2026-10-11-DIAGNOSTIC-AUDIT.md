@@ -1,5 +1,10 @@
 # CoScad diagnostic audit, 11 October 2026
 
+**2026-12-06.** `scripts/probe-diagnostics.py` was removed in the Sol-only
+cutover. The curated inputs are still
+[test/diagnostics/cases.json](../test/diagnostics/cases.json). The checks that
+were kept run in `test/Tier/Diagnostics.hs`.
+
 Follow-up: the [12 October fixes](2026-10-12-DIAGNOSTIC-FIXES.md) close all 15
 remaining asserted gaps and add geometry and grammar validation. The results
 below describe the original audit and its first increment.

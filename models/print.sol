@@ -54,6 +54,12 @@
 #
 # Presets come from models/presets/<printer>/: machine.json, process.json and filament/<preset>.json.
 # A filament "preset" with a "/" or ending in .json is a file relative to the model folder instead.
+# The bed is that machine preset, after the job's own machine settings are laid over it.
+# A part taller than printable_height is refused. On the X2D a two-filament job must also stay
+# in the area and height both nozzles share (the auxiliary nozzle starts at x = 20.5). One
+# filament keeps the whole bed. A part, or the prime tower, that enters bed_exclude_area is
+# refused: the X1C and P1S profiles list the filament-cutter corner there, and the A1 and X2D
+# profiles do not. Clearing that field in print.json is the opt-out. Volumes: models/presets/README.md.
 #
 # Parts. One part without "main" renders the model as it stands. Otherwise each part is the model
 # with its `main = ...` line replaced by the part's "main" (or its name), and the parts share one
@@ -89,6 +95,7 @@
 J = use "std/jsondoc".
 Bambu = use "lib/bambu".
 Filament = use "lib/filament".
+Bed = use "lib/bed".
 
 usage = "usage: sol models/print.sol slice|send MODEL --printer x1c|a1|p1s|x2d [options]; see the head of models/print.sol".
 printers = ["x1c", "a1", "p1s", "x2d"].
@@ -140,16 +147,11 @@ filamentsFor root dir printer colour job = J.JArr (List.map (fn f ->
     J.JObj [("key", J.JStr (Bambu.text "key" f)), ("material", J.JStr (Bambu.text "material" f)),
       ("colour", J.JStr (if own == "" then colour else own)), ("idx", J.JStr (Bambu.text "idx" f)),
       ("preset", J.JStr (filamentPreset root dir printer (Bambu.text "preset" f)))]) (Bambu.items "filaments" job)).
-# Usable bed from the machine preset's printable_area ("0x0", "256x0", ...).
+# Bed limits are models/lib/bed.sol, read from the machine preset.
 fmax : F64 -> F64 -> F64 .
 fmax a b = if a > b then a else b.
 fmin : F64 -> F64 -> F64 .
 fmin a b = if a < b then a else b.
-bedSize : J.Json -> (F64, F64) .
-bedSize machine =
-  points = List.map (fn j -> List.map (fn w -> unwrap (Try.parseF64 (Str.trim w))) (Str.split 120 (textOf j))) (Bambu.items "printable_area" machine);
-  if List.len points == 0 then error "the machine preset has no printable_area" else
-  List.fold (fn acc pt -> (w, h) = acc; (fmax w (pt ! 0), fmax h (pt ! 1))) (0.0, 0.0) points.
 
 # ---------------------------------------------------------------- parts
 # "... bounds [x0 y0 z0] .. [x1 y1 z1]" from coscad stl.
@@ -231,12 +233,20 @@ setting : String -> J.Json -> F64 .
 setting key process = case Try.parseF64 (Bambu.text key process) of Ok n -> n | Err _ -> 0.0 - 1.0.
 mm : F64 -> String .
 mm x = Bambu.show x.
-towerClear : String -> J.Json -> Int -> List F64 -> Unit .
-towerClear printer process filaments box =
+# Text naming the exclusion a rectangle enters, or "" when it does not.
+cutText lim x0 y0 x1 y1 =
+  hits = Bed.hitCuts lim x0 y0 x1 y1;
+  if List.len hits == 0 then "" else
+    (a0, b0, a1, b1) = hits ! 0;
+    "covers x {mm x0}..{mm x1}, y {mm y0}..{mm y1}, inside the filament-cutter exclusion (x {mm a0}..{mm a1}, y {mm b0}..{mm b1})".
+towerClear printer process filaments box lim =
   tx = setting "wipe_tower_x" process;
   ty = setting "wipe_tower_y" process;
   tw = setting "prime_tower_width" process;
-  if filaments < 2 or Bambu.text "enable_prime_tower" process != "1" or tx < 0.0 or ty < 0.0 or tw < 0.0 then Unit
+  active = filaments >= 2 and Bambu.text "enable_prime_tower" process == "1" and tx >= 0.0 and ty >= 0.0 and tw >= 0.0;
+  towerCut = if active then cutText lim tx ty (tx + tw) (ty + tw) else "";
+  if towerCut != "" then error "the prime tower at x {mm tx}, y {mm ty} ({mm tw} mm square) {towerCut}"
+  else if not active then Unit
   else if (box ! 2) + towerMargin > tx and (box ! 0) - towerMargin < tx + tw and (box ! 3) + towerMargin > ty and (box ! 1) - towerMargin < ty + tw then
     error "the parts (x {mm (box ! 0)}..{mm (box ! 2)}, y {mm (box ! 1)}..{mm (box ! 3)}) come within {mm towerMargin} mm of the prime tower at x {mm tx}, y {mm ty} ({mm tw} mm wide): move the tower with \"wipe_tower_x\"/\"wipe_tower_y\" in print.json's process, or the parts with \"position\""
   else print "prime tower at x {mm tx}, y {mm ty}, clear of the parts".
@@ -310,11 +320,11 @@ placedObject job variants tags spec ip = (index, pl) = ip;
   key = filamentKeyOf spec part;
   {instance = instance, variant = vid, part = part, source = Bambu.text "source" v, rot = rot, filamentKey = key,
    path = dst, filament = Bambu.filamentIndex tags key, x = x - (b ! 0), y = y - (b ! 2), index = index,
-   rect = [x, y, fadd x w, fadd y d], centre = [fadd x (w / 2.0), fadd y (d / 2.0), height / 2.0]}.
+   height = height, rect = [x, y, fadd x w, fadd y d], centre = [fadd x (w / 2.0), fadd y (d / 2.0), height / 2.0]}.
 # A path under the model folder as the record keeps it: relative to that folder.
 relative dir path = if Str.startsWith "{dir}/" path then Str.slice path (Str.len dir + 1) (Str.len path) else path.
 unique xs = List.fold (fn acc x -> if List.has x acc then acc else acc + [x]) [] xs.
-assemblyPlan bin dir job spec argv bedW bedH tags =
+assemblyPlan bin dir job spec argv lim tags filaments =
   assembly = Bambu.text "assembly" spec;
   manifest = runNext bin dir job spec;
   bed = chooseBed manifest argv;
@@ -322,9 +332,21 @@ assemblyPlan bin dir job spec argv bedW bedH tags =
   placements = Bambu.items "placements" bed;
   u1 = if List.len placements == 0 then error "bed {Bambu.num "index" bed} of the manifest has no placements" else Unit;
   objects = List.map (placedObject job (Bambu.items "variants" manifest) tags spec) (List.zip (List.range 1 (List.len placements)) placements);
-  outside = List.filter (fn o -> r = o.rect; (r ! 0) < 0.0 or (r ! 1) < 0.0 or (r ! 2) > bedW or (r ! 3) > bedH) objects;
+  outside = List.filter (fn o -> r = o.rect; (r ! 0) < 0.0 or (r ! 1) < 0.0 or (r ! 2) > lim.w or (r ! 3) > lim.d) objects;
   u2 = if List.len outside == 0 then Unit
-    else error "{Str.join ", " (List.map (fn o -> o.instance) outside)} reach past the {mm bedW} x {mm bedH} mm bed: give the assembly's plate this printer's bed";
+    else error "{Str.join ", " (List.map (fn o -> o.instance) outside)} reach past the {mm lim.w} x {mm lim.d} mm bed: give the assembly's plate this printer's bed";
+  zone = Bed.region lim filaments;
+  outShared = if not zone.shared then [] else List.filter (fn o -> r = o.rect; not (Bed.fitsXY (r ! 0) (r ! 1) (r ! 2) (r ! 3) zone)) objects;
+  u2b = if List.len outShared == 0 then Unit
+    else error "{Str.join ", " (List.map (fn o -> o.instance) outShared)} reach outside the area both nozzles can reach (x {mm zone.x0}..{mm zone.x1}, y {mm zone.y0}..{mm zone.y1})";
+  worst = List.fold (fn acc o -> if o.height > acc.height then o else acc) (objects ! 0) objects;
+  u2c = if Bed.fitsZ worst.height zone then Unit
+    else error "{worst.instance} is {mm worst.height} mm tall, over this printer's printable height of {mm zone.z} mm";
+  cutOnes = List.filter (fn o -> r = o.rect; cutText lim (r ! 0) (r ! 1) (r ! 2) (r ! 3) != "") objects;
+  blamed = if List.len cutOnes == 0 then "" else
+    o0 = cutOnes ! 0; r0 = o0.rect; cutText lim (r0 ! 0) (r0 ! 1) (r0 ! 2) (r0 ! 3);
+  u2d = if List.len cutOnes == 0 then Unit
+    else error "{Str.join ", " (List.map (fn o -> o.instance) cutOnes)} {blamed}";
   first = objects ! 0;
   box = List.fold (fn acc o -> r = o.rect; [fmin (acc ! 0) (r ! 0), fmin (acc ! 1) (r ! 1), fmax (acc ! 2) (r ! 2), fmax (acc ! 3) (r ! 3)]) first.rect objects;
   u3 = print "assembly {assembly}: bed {Bambu.num "index" bed} of {List.len (Bambu.items "beds" manifest)}, {List.len objects} objects in x {mm (box ! 0)}..{mm (box ! 2)}, y {mm (box ! 1)}..{mm (box ! 3)}";
@@ -373,7 +395,7 @@ checkPlacements job package objects =
     ("bed_type", Bambu.get "bed_type" plate), ("preview", J.JStr "bed.png")].
 
 # The model as one object (or one registered group of parts) at print.json "position", or centred.
-directPlan bin dir job spec bedW bedH printer =
+directPlan bin dir job spec lim printer filaments =
   model = Bambu.text "model" spec;
   parts = Bambu.items "parts" spec;
   rendered = List.map (render bin dir job model (List.len parts == 1)) parts;
@@ -381,12 +403,25 @@ directPlan bin dir job spec bedW bedH printer =
   f = footprint rendered;
   w = (f ! 2) - (f ! 0);
   h = (f ! 3) - (f ! 1);
-  u4 = if w > bedW or h > bedH then error "footprint {mm w} x {mm h} mm does not fit the {printer} bed ({mm bedW} x {mm bedH} mm)" else Unit;
+  zone = Bed.region lim filaments;
+  u4 = if (not zone.shared) and (w > lim.w or h > lim.d) then
+      error "footprint {mm w} x {mm h} mm does not fit the {printer} bed ({mm lim.w} x {mm lim.d} mm)" else Unit;
   given = Bambu.items "position" spec;
-  cx = if given == [] then bedW / 2.0 - ((f ! 0) + (f ! 2)) / 2.0 else unwrap (Bambu.realOf (given ! 0));
-  cy = if given == [] then bedH / 2.0 - ((f ! 1) + (f ! 3)) / 2.0 else unwrap (Bambu.realOf (given ! 1));
-  u5 = print "footprint {mm w} x {mm h} mm, placed at {mm cx}, {mm cy}";
-  {rendered = rendered, center = (cx, cy), objects = [], box = [cx + (f ! 0), cy + (f ! 1), cx + (f ! 2), cy + (f ! 3)],
+  cx = if given == [] then lim.w / 2.0 - ((f ! 0) + (f ! 2)) / 2.0 else unwrap (Bambu.realOf (given ! 0));
+  cy = if given == [] then lim.d / 2.0 - ((f ! 1) + (f ! 3)) / 2.0 else unwrap (Bambu.realOf (given ! 1));
+  placed = [cx + (f ! 0), cy + (f ! 1), cx + (f ! 2), cy + (f ! 3)];
+  place = if zone.shared then "the area both nozzles can reach" else "the bed";
+  u4b = if (zone.shared or given != []) and not (Bed.fitsXY (placed ! 0) (placed ! 1) (placed ! 2) (placed ! 3) zone) then
+      error "the parts cover x {mm (placed ! 0)}..{mm (placed ! 2)}, y {mm (placed ! 1)}..{mm (placed ! 3)}, outside {place} (x {mm zone.x0}..{mm zone.x1}, y {mm zone.y0}..{mm zone.y1})" else Unit;
+  peak = List.fold (fn acc r -> b = r.box; t = (b ! 5) - (b ! 2); if t > acc then t else acc) 0.0 rendered;
+  u4c = if Bed.fitsZ peak zone then Unit else error "the part is {mm peak} mm tall, over the {printer}'s printable height of {mm zone.z} mm";
+  cutParts = List.filter (fn r -> b = r.box; cutText lim (cx + (b ! 0)) (cy + (b ! 1)) (cx + (b ! 3)) (cy + (b ! 4)) != "") rendered;
+  firstCut = if List.len cutParts == 0 then "" else
+    p0 = cutParts ! 0; b0 = p0.box; cutText lim (cx + (b0 ! 0)) (cy + (b0 ! 1)) (cx + (b0 ! 3)) (cy + (b0 ! 4));
+  u4d = if List.len cutParts == 0 then Unit
+    else error "{Str.join ", " (List.map (fn r -> r.name) cutParts)} on the {printer} {firstCut}";
+  u5 = print "footprint {mm w} x {mm h} mm, {mm peak} mm tall, placed at {mm cx}, {mm cy}";
+  {rendered = rendered, center = (cx, cy), objects = [], box = placed,
    sources = [(model, J.JStr (sha "{dir}/{model}"))], extra = []}.
 
 # ---------------------------------------------------------------- slice
@@ -409,10 +444,13 @@ sliceJob root dir argv =
   u2 = print "coscad: {bin} ({Bambu.out [bin, "--version"]})";
   presets = presetDir root c.printer;
   machine0 = unwrap (J.parse (Bambu.readText "{presets}/machine.json"));
-  (bedW, bedH) = bedSize machine0;
+  # Job machine settings win, so clearing bed_exclude_area in print.json is the opt-out.
+  machine = layer (fieldsOf (Bambu.get "machine" own)) (layer (fieldsOf (Bambu.get "machine" spec)) machine0);
+  lim = Bed.limits machine;
   filaments = filamentsFor root dir c.printer (Bambu.argAfter "--colour" argv) spec;
+  nFil = List.len (Bambu.items "filaments" spec);
   tags = J.JObj [("dir", J.JStr dir), ("filaments", filaments), ("parts", J.JArr (Bambu.items "parts" spec))];
-  plan = if assembly == "" then directPlan bin dir job spec bedW bedH c.printer else assemblyPlan bin dir job spec argv bedW bedH tags;
+  plan = if assembly == "" then directPlan bin dir job spec lim c.printer nFil else assemblyPlan bin dir job spec argv lim tags nFil;
   supports = Bambu.text "supports" spec;
   interfaces = Bambu.text "support_interface" spec;
   index key = J.JStr (str (Bambu.filamentIndex tags key));
@@ -422,12 +460,11 @@ sliceJob root dir argv =
   sets = List.map keyValue (allAfter "--set" argv);
   process = layer sets (layer (fieldsOf (Bambu.get "process" own)) (layer (fieldsOf (Bambu.get "process" spec)) (layer support
     (unwrap (J.parse (Bambu.readText "{presets}/process.json"))))));
-  ut = towerClear c.printer process (List.len (Bambu.items "filaments" spec)) plan.box;
+  ut = towerClear c.printer process (List.len (Bambu.items "filaments" spec)) plan.box lim;
   analysis = checkAnalysis dir spec filaments process (List.has "--skip-analysis" argv);
   ua = print "analysis: {J.render analysis}";
   analysed = List.map (fn e -> src = Bambu.text "source" e; (src, J.JStr (sha "{dir}/{src}"))) (if Bambu.get "checked" analysis == J.JBool True then Bambu.items "reports" (Bambu.get "analysis" spec) else []);
   u6 = Bambu.putNow "{job}/process.json" (J.pretty process + Bambu.nl);
-  machine = layer (fieldsOf (Bambu.get "machine" own)) (layer (fieldsOf (Bambu.get "machine" spec)) machine0);
   u7 = Bambu.putNow "{job}/machine.json" (J.pretty (Bambu.withCooldown p machine (cooldown argv)) + Bambu.nl);
   mapGiven = Bambu.argAfter "--filament-map" argv;
   fmap = if List.len p.physical < 2 then "" else if mapGiven != "" then mapGiven else liveMap p tags;

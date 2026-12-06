@@ -139,3 +139,16 @@ were regenerated (97 to 123 s each with `--full`).
 - Only the infill density is checked. Wall count, line direction and layer bonding are not.
 - Reports are large and not committed (v2's `spring.json` is, from before), so a fresh clone must run
   the analysis before it can slice.
+
+## The bed limit is the profile (2026-12-06)
+
+`slice` already refused a footprint wider or deeper than `printable_area`. It now also refuses a part
+taller than `printable_height`, and a two-filament job on a printer with per-nozzle areas (the X2D)
+that leaves the overlap of those areas. One filament still uses the whole bed. The numbers, and how
+they differ from the published volumes, are in [models/presets/README.md](../models/presets/README.md).
+`models/lib/bed-check.sol` checks the four shared presets. No slice was re-run for this.
+
+The X1C and P1S profiles also list `bed_exclude_area` as the rectangle (0, 0)–(18, 28) mm, the
+front-left filament-cutter corner from Bambu's print-volume note. `slice` refuses a part or prime
+tower that enters it. The A1 and X2D profiles leave the field empty, and no corner is invented for
+them. A job that sets `"machine": {"bed_exclude_area": []}` keeps the whole bed.

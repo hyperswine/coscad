@@ -34,6 +34,7 @@ jobs:
         run: |
           "$SOL" scripts/sol-only-check.sol
           "$SOL" scripts/check-docs.sol
+          "$SOL" models/lib/bed-check.sol
       # Warnings are errors in CI only: a newer GHC with new warnings must
       # not break a user's `cabal build`, but nothing new lands warning.
       - name: Warnings are errors (CI only)

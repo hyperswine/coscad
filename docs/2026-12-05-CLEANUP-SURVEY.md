@@ -62,3 +62,43 @@ hand; the rest are the sweep's and should be re-counted before acting.
 Items 6 and 8 first, and item 1 once decided: they only delete or correct, and they shrink what every later
 change has to read. Then 3 to 5, each with the test suite as the gate. Item 7 after the Sol version question is settled, since
 it touches the same imports.
+
+## Done 2026-12-06, bed limits and the living print docs
+
+The four shared machine presets already covered X1C, P1S, A1 and X2D. What was wrong was the text
+that called 250 mm the height of an A1, an X1 and a P1, and the manufacturing page still telling
+you to run `scripts/bambu-slice.py`. Published volumes, checked the same day: X1C, P1S and A1 are
+256 × 256 × 256 mm; Studio's stock X1C and P1S profiles in this repo are 250 mm tall (a 6 mm Z-hop
+buffer; the cutter is a separate 18 × 28 mm corner, applied from `bed_exclude_area` on 2026-12-06);
+the A1 profile is 256;
+the X2D main nozzle is 256 × 256 × 260 and the auxiliary/dual volume
+is 235.5 × 256 × 256. The X2D profile says height 261 and its last bed corner is `"0x256 "` with a
+trailing space. The driver trims the space and enforces the profile, including the two-nozzle overlap.
+The default `plate` height stays 250. Details: [presets/README](../models/presets/README.md).
+
+`test/diagnostics/README.md` no longer tells you to run the removed `probe-diagnostics.py`.
+
+## Left for the owner
+
+Not done here, on purpose:
+
+- **Item 5, the duplicated CI setup.** Left undone by the bed-limit pass, because the
+  `no-openscad` job was also the proof that the suite passes with the oracle switched off.
+  **Done on main the same day:** one Linux job builds once, runs the full suite with the oracle
+  off, then runs only the oracle tiers (`--oracle-only`).
+- **Item 7, copied Sol one-liners.** Left undone by the bed-limit pass. The copies were not
+  identical. **Done on main the same day:** they live once, in `models/lib/tools.sol` and
+  `models/lib/num.sol`, along with the last six Sol ports
+  ([SOL-PORTS-FINISHED](2026-12-06-SOL-PORTS-FINISHED.md)).
+- **Per-model `presets/` and `machine.json` copies, and the ten `dispatch.sol` one-shots.** They are
+  the record of jobs that were sliced or sent. PRINT-DRIVER keeps those folders. A hash reference
+  would shrink them; deleting them would not.
+- **Slicer logs and the large generated `.scad` beside printed models** (the v2 globe's expanded
+  meshes, the water-tank evidence dumps, `long-tweezers/v2/fea/spring.json`). Notes in the model
+  READMEs cite them. Untracking is the same decision as the 2026-12-05 generated-file pass, which
+  already chose to keep report files.
+- **Rewriting the X2D profile** from 261 mm down to the published 260, or stripping the trailing
+  space in the export. The driver tolerates both. Changing the export can change a later slice.
+- **Which nozzle a one-filament X2D job will use.** The driver keeps the whole bed for one filament.
+  A job that actually prints on the auxiliary nozzle alone still has to stay at x ≥ 20.5 and within
+  256 mm, and nothing checks that until the spool map is known.

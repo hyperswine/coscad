@@ -183,7 +183,9 @@ A line starting with `|>` continues the previous definition.
 - **Manufacturing**: `coscad next` compiles each unique
   (part, orientation) variant once, searches FFF print orientation
   where undeclared within the bed height (`plate W D margin maxZ`,
-  default 250 mm; 180 for an A1 mini), packs beds first-fit decreasing
+  default 250 mm, the stock X1C and P1S printable height; an A1 is 256 and
+  an X2D main nozzle is 260, so set the 4th argument; 180 for an A1 mini),
+  packs beds first-fit decreasing
   (gaps filled by later parts, 90° turns when they save a bed), and emits
   per-bed STLs plus a variants+placements manifest (`foo_manifest.json`,
   schema `coscad.next/1`) for slice-once /

@@ -1,5 +1,5 @@
 .\" coscad(1) - CoScad compiler manual page (mdoc)
-.Dd October 29, 2026
+.Dd December 6, 2026
 .Dt COSCAD 1
 .Os
 .Sh NAME
@@ -565,8 +565,10 @@ orientation search in
 entries are free hints carried into the manifest.
 The optional 4th
 .Ql plate
-argument is the tallest part the printer builds in mm (default 250; 180 for
-an A1 mini).
+argument is the tallest part the printer builds in mm. It defaults to 250,
+the stock Bambu Studio printable height of an X1 Carbon or P1S (the machine
+volume is 256 mm; Studio keeps 6 mm for Z hop). An A1 is 256 mm and an X2D
+main nozzle is 260 mm, so set the 4th argument for those; an A1 mini is 180.
 .Cm next
 never stands a part on a face taller than that, and exits 2 when a declared
 .Ql ▽

@@ -8,6 +8,20 @@ and this project adheres to the
 
 ## Unreleased
 
+- **Filament-cutter corner.** On the X1C and P1S, `models/print.sol` refuses a
+  part or prime tower that enters the profile's `bed_exclude_area`: the
+  rectangle from (0, 0) to (18, 28) mm. The A1 and X2D profiles list no
+  such area, and none is added. A job can clear the field in its own
+  machine settings. The edge of the rectangle is still printable.
+
+- **Print beds match the four printers.** `models/print.sol` reads each
+  machine preset's height as well as its area, and a two-filament X2D job
+  must stay in the area both nozzles can reach. The default `plate` height
+  stays 250 mm, which is the stock X1C and P1S printable height (the
+  machines are 256 mm; Studio keeps 6 mm for Z hop). An A1 is 256 mm and an
+  X2D main nozzle is 260 mm. The measured profiles are in
+  `models/presets/README.md`.
+
 - **Every Sol script runs.** The last six pieces that stopped for a missing
   Python helper are ported (docs/2026-12-06-SOL-PORTS-FINISHED.md): the
   balanced glider's verifier, the globe builds' mesh checks, slice
