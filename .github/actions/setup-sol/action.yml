@@ -20,6 +20,9 @@ runs:
         if [ "${{ runner.os }}" = macOS ]; then
           platform=macos-arm64
           expected=ab88bfc7a15b4c5a43c07f055213993b319c0adda2ca3f558454ad72883f6182
+        elif [ "$(uname -m)" = aarch64 ]; then
+          platform=linux-arm64
+          expected=29d3a7b70dca50db70391b8d146ae117f69cb2eb8aed446a641cc138da8be4ce
         else
           platform=linux-x86_64
           expected=b16a4d2d75ea4142da584ab55dbd5c746dda613213bba73e09061909758b722d

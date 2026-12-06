@@ -26,8 +26,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             artifact: coscad-linux-x86_64
+            container: debian:trixie
+          - os: ubuntu-24.04-arm
+            artifact: coscad-linux-arm64
             container: debian:trixie
           # macos-latest (macos-26) pairs a CLT SDK with an older Xcode
           # linker: "tapi error ... unknown architecture arm64e.x1-macos".
@@ -54,10 +57,10 @@ jobs:
           path: |
             ${{ steps.hs.outputs.cabal-store }}
             dist-newstyle
-          key: ${{ runner.os }}-cabal-${{ hashFiles('cabal.project.freeze', 'coscad.cabal',
+          key: ${{ matrix.os }}-cabal-${{ hashFiles('cabal.project.freeze', 'coscad.cabal',
                 'third-party/manifold/include/**', 'third-party/manifold/src/**',
                 'third-party/clipper2/CPP/**') }}
-          restore-keys: ${{ runner.os }}-cabal-
+          restore-keys: ${{ matrix.os }}-cabal-
       # The pinned native kernel (native-kernel.lock.json) is vendored under
       # third-party/ and linked statically into the released binary by cabal.
       - uses: ./.github/actions/setup-sol
@@ -119,12 +122,20 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             artifact: coscad-linux-x86_64
+            container: debian:trixie
+          - os: ubuntu-24.04-arm
+            artifact: coscad-linux-arm64
+            container: debian:trixie
           - os: macos-15
             artifact: coscad-macos-arm64
     runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
     steps:
+      - name: Linux runtime and checksum tools
+        if: runner.os == 'Linux'
+        run: apt-get update && apt-get install -y libgmp10 zlib1g libstdc++6 libdigest-sha-perl
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: ${{ matrix.artifact }}

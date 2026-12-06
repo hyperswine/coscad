@@ -4,7 +4,6 @@
 #   brew install coscad            # tagged release (source build with cabal)
 #   brew install --HEAD coscad     # current main
 #
-# scripts/update-formula.sh <version> refreshes `url`/`sha256` after a tag.
 class Coscad < Formula
   desc 'Glyph/pipeline CAD language: .coscad/.assemble to OpenSCAD, STL, and print beds'
   homepage 'https://github.com/hyperswine/coscad'
@@ -18,7 +17,7 @@ class Coscad < Formula
 
   def install
     system 'cabal', 'v2-update'
-    system 'cabal', 'v2-install', *std_cabal_v2_args
+    system 'cabal', 'v2-install', 'exe:coscad', *std_cabal_v2_args
     man1.install 'man/coscad.1'
     doc.install Dir['docs/*.md'], 'README.md', 'CHANGELOG.md'
     pkgshare.install 'examples'
