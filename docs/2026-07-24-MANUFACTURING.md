@@ -16,9 +16,18 @@ asm = center ⊕ (larch |> move 55 -13 -7) ⊕ ...
 ```
 
 - `plate W D margin maxZ`: the optional 4th argument is the tallest part
-  the printer can build, in mm. It defaults to 250 (A1, P1, X1); set it
-  for smaller printers, e.g. `plate 180 180 6 180` for an A1 mini. Give
-  the margin to give a height (the margin defaults to 6).
+  the printer can build, in mm. It defaults to 250, the stock Bambu Studio
+  printable height of the X1 Carbon and the P1S. Both machines are
+  256 × 256 × 256 mm; Studio holds back 6 mm for Z hop. (The filament
+  cutter is a separate 18 × 28 mm corner, not part of that 6 mm.) The A1
+  is 256 mm in Studio as well as on the spec sheet. The
+  X2D's published main nozzle is 256 × 256 × 260 mm, and a print that uses
+  the auxiliary nozzle is 235.5 × 256 × 256 mm. Set the 4th argument for
+  those (`plate 256 256 6 256` for an A1, `plate 256 256 6 260` for an X2D
+  main nozzle), and for a smaller machine (`plate 180 180 6 180` for an
+  A1 mini). Give the margin in order to give a height (the margin defaults
+  to 6). The measured profiles are in
+  [models/presets/README.md](../models/presets/README.md).
 - `▽anchor` on a reference declares print orientation (that face on the
   bed). Undeclared parts get the automatic search in `next`.
 - `×n` with n > 0 is the print count. `next` prints n copies, while `plan`
@@ -56,9 +65,10 @@ anything else:
 | `foo_design.json`   | `coscad foo.assemble`| `coscad.design/1` | `plate`, `variants`, `placements`       |
 | `foo_manifest.json` | `coscad next`        | `coscad.next/1`   | `bed`, `variants` (+`printability`), `beds` |
 
-`scripts/bambu-slice.py` accepts only `coscad.next/1` (and manifests with
-`beds` but no `schema`, from coscad 1.2 and earlier). It refuses a design
-manifest, or a newer `coscad.next/N`, with the command to run instead.
+`models/print.sol` does not read a design manifest. When `print.json` names
+an assembly it runs `coscad next` and slices that bed. A manifest from
+coscad 1.2 with `beds` but no `schema` is still a print manifest; the
+design stage no longer writes one.
 
 **Migrating from 1.2.** The design stage used to write
 `foo_manifest.json` too, so running `coscad foo.assemble` after `coscad
@@ -158,12 +168,11 @@ prints a `Note:` to stderr and leaves the file alone; delete it or run
    - **Ordering:** by reserved area, ties in declaration order, so packing
      stays deterministic.
 
-`COSCAD_OPENSCAD` overrides the OpenSCAD binary (point it at an
-`xvfb-run -a openscad "$@"` wrapper on headless machines);
-`COSCAD_BOSL2` points at a BOSL2 checkout outside the library folders.
-`coscad doctor` verifies both. OpenSCAD warnings during a render fail the
-stage: a bed built from a part whose include did not resolve is not a
-bed you want to print.
+The design stage and `coscad next` mesh with the compiler and the pinned
+Manifold kernel, and the plate pictures are drawn by the built-in renderer.
+`coscad doctor` checks that round trip. OpenSCAD is not used; `.scad` files
+are an export. The test suite can still compare against OpenSCAD when it is
+installed ([OPENSCAD-RETIRED](2026-10-29-OPENSCAD-RETIRED.md)).
 
 ## Known limitations / roadmap
 
@@ -173,8 +182,9 @@ bed you want to print.
 - Orientation candidates are the six axis faces; tilted optima aren't
   searched.
 - The brim is reserved per instance, but Bambu Studio slices each bed as
-  one object with one brim width. `bambu-slice.py` reports parts whose
-  reservation is narrower than the brim it prints.
+  one object with one brim width. `models/print.sol` refuses an assembly
+  placement that reserves its own brim, because it does not pass
+  per-object brims on yet.
 - Fit/tolerance metadata rides as opaque hints; a first-class interface
   schema (mating pairs, fit classes) is deliberately not standardized
   yet.
@@ -187,126 +197,41 @@ pockets). All joints, bolt paths, and nut fits verified at 0.00 mm³
 interference; `coscad next` packs all three on one 250×250 bed with
 auto-chosen orientations.
 
-## Slicing and printing: Bambu Studio CLI
+## Slicing and printing
 
-`scripts/bambu-slice.py foo_manifest.json` takes the beds from `coscad
-next` through Bambu Studio's command-line slicer (`BambuStudio.app`,
-`BAMBU_STUDIO` overrides the path) and writes `foo_bedN.gcode.3mf`, the
-file a Bambu printer accepts, plus `foo_print.json` with print time and
-filament per bed. Options: `--printer` (machine preset, default
-`Bambu Lab A1 0.4 nozzle`), `--process` (default: the printer's default
-profile), `--filament` (default: from the parts' `material=` hint, else
-the printer's default), `--plate textured|cool|engineering|hightemp`,
-`--bed N` for one bed, `--slicer-arg` to pass anything else through.
-It warns when the manifest's plate is bigger than the printer: its area
-against the machine's `printable_area`, and its `bed.max_z` and any part
-on the selected beds against `printable_height` (an A1 mini builds
-180 mm; set `plate W D margin 180` and rerun `coscad next`).
+`coscad next` stops at bed STLs. Slicing and sending go through
+[`models/print.sol`](../models/print.sol) for a model folder that has a
+`print.json` (the contract is
+[PRINT-DRIVER](2026-11-30-PRINT-DRIVER.md)):
 
-The script flattens Bambu Studio's own system presets before loading them:
-the CLI does not resolve `inherits`, and an unflattened filament preset
-silently slices with density 0, flow limit 2 mm³/s and a 200 °C nozzle
-(the bracket example took 17 min that way and 11 min with the real
-profile). It also merges the printer's `<printer> template <key>.json`
-files (start, end, filament-change, layer-change and timelapse gcode),
-which the GUI adds and the CLI does not: without them the print runs a
-generic placeholder start sequence that never loads filament, so the
-head moves and nothing comes out (the first ball attempt).
-
-`--print N` uploads bed N to the printer's SD card over implicit FTPS and
-starts it over MQTT (`project_file` command). It needs a printer in LAN
-mode with developer mode on, `BAMBU_HOST`, `BAMBU_SERIAL` and
-`BAMBU_ACCESS_CODE` in the environment, `paho-mqtt`, and the bambu-lan
-scripts (`BAMBU_LAN_DIR`) for the FTPS client with the printer's TLS
-quirks. Nothing is sent without `--print`.
-
-**Mandatory sliced-file preflight.** After slicing and again before each
-dispatch, `scripts/bambu_preflight.py` checks the actual `.gcode.3mf` against
-the intended plate and temperatures from the flattened input presets. It
-compares the exported `curr_bed_type` and filament temperatures, the final
-startup bed target and `M190` wait, and the bed/nozzle targets at deposition
-moves throughout the first and subsequent layers. Startup flushing temperatures
-and shutdown cooling are allowed; an ambiguous conditional target is refused.
-This would reject the tesseract packages accidentally exported as Cool Plate
-at 35°C instead of Textured PEI at 55°C.
-
-The gate has no bypass flag, including `--accept-printability`, and remains
-active under Python `-O`. Missing data, unsupported plate types, multi-plate
-packages, and filaments needing different temperatures are refused. The
-current validator supports single-plate Bambu output with explicit layer/end
-markers and one common temperature schedule. A new format or temperature
-schedule needs an explicit validator extension and refusal tests.
-
-`_print.json` records `thermal_preflight` for each bed, with intended values,
-the checked package hash, layers and deposition moves. Model-specific dispatch
-scripts use the same gate and record its evidence before connecting to the
-printer; their remote hash checks bind the uploaded bytes to that evidence.
-The standard dispatcher freezes the verified bytes for upload and checks the
-remote content hash before sending the start command. Saved reports never
-replace a fresh check. This verifies commands and file settings; it cannot
-identify the physical plate or prove the heater reaches its target.
-
-For an offline check of a custom composition, keep its flattened input presets
-and run:
-
-```sh
-python3 scripts/bambu_preflight.py job.gcode.3mf --presets job/presets \
-  --plate 'Textured PEI Plate'
+```
+sol models/print.sol slice MODEL --printer x1c|a1|p1s|x2d
+sol models/print.sol send  MODEL --printer x2d --dry-run
 ```
 
-**Printability gate.** `bambu-slice.py` reads each variant's
-`printability` and prints the warnings for the parts on each bed it
-slices, with what addresses them.
-- **What addresses which warning:**
-  - `small_contact` and `tall_narrow` need an explicit brim: `brim_type`
-    `outer_only`, `inner_only` or `outer_and_inner` with `brim_width` > 0.
-    `auto_brim` doesn't count; it produced no brim on the failed tesseract
-    coupon.
-  - `flat_overhang` and `elevated_start` need `enable_support`.
-  - Warnings without a code (manifests from coscad 1.2) need either.
-- **Refusal:** if anything is left unaddressed, the script exits 2 before
-  slicing and writes nothing. `--accept-printability` slices anyway.
-- **Record:** `<base>_print.json` records the outcome under `printability`
-  (`accept_printability`, `unaddressed`, `brim_mm`, `supports`,
-  `brim_from_manifest`, `brim_conflicts`, and each warning with its bed,
-  variant, instances, code, need and `addressed_by`). Each bed also lists
-  its `printability_warnings`.
-- **Reserved brim:** when the manifest reserves a brim and the process
-  overrides set neither `brim_type` nor `brim_width`, the widest reserved
-  width on the sliced beds is printed as an outer brim
-  (`brim_from_manifest`). An explicit brim that is wider than a part's
-  reservation plus half the margin is reported, since brims may merge.
-- **Temporary directories:** the preset and slice directories are removed
-  on every exit path, including slicer failures.
+Presets are shared, one folder per printer, under `models/presets/`. The
+driver reads the bed from that machine preset and refuses a part that does
+not fit, including its height. A two-filament X2D job must also stay inside
+the area both nozzles can reach. Nothing is sent without `send`, and `send`
+refuses unless the bed has been confirmed.
 
-`--process-overrides FILE.json` applies explicit settings such as
-`{"brim_type":"outer_only","brim_width":"8"}` to the resolved process.
-`--filament-overrides FILE.json` handles filament settings such as early-layer
-cooling separately. Values use Bambu's string/list-of-strings encoding;
-unknown keys are refused. Both sets of overrides are recorded in `_print.json`.
-An automatic brim setting does not guarantee brim toolpaths: inspect the
-exported G-code. The tesseract adhesion retry includes a repeatable offline
-preflight that verifies actual brim and support extrusion.
-
-`scripts/bambu-print-run.py foo.assemble` does the whole thing unattended:
-it photographs the printer (`<timestamp>-a1-printer-capture.png`, from the
-printer's own camera), refuses to start if a print is running, runs
-`coscad`, `coscad next`, `coscad plan` and `bambu-slice.py --print`,
-watches the print over MQTT with a progress line a minute, photographs it
-again when it stops, and writes `foo_run.json` with both photos, the
-printer's state before and after and an OK/FAILED verdict (state FINISH,
-no print error, our file). `--dry-run` stops after slicing. The access
-code is read from `~/.config/bambu/a1.env` (`BAMBU_ACCESS_CODE=...`); host
-and serial are discovered on the LAN when not given.
+The Python slicer (`scripts/bambu-slice.py`, `scripts/bambu_preflight.py`,
+`scripts/bambu-print-run.py`) was removed in the Sol-only cutover
+([SOL-ONLY](2026-11-13-SOL-ONLY.md)). Two failures it existed to catch are
+still why the shared presets are flattened exports rather than stock
+profiles with `inherits`: an unflattened filament preset slices with no
+flow, and a machine preset without the printer's own start gcode moves the
+head and extrudes nothing.
 
 Worked example, `examples/assemble/ball/`: a 40 mm ball from two printed
-hemisphere shells and a core disc with two captive M5 hex nuts. The whole
-chain is
+hemisphere shells and a core disc with two captive M5 hex nuts.
 
 ```
 coscad ball.assemble                     # views, plate, ball_design.json
 coscad check ball.assemble               # 0 overlaps, 0.17 mm gap shell/core
 coscad next ball.assemble                # ball_bed1.stl: 3 parts on one bed, ball_manifest.json
 coscad plan --png ball.assemble          # 3 steps, 2 flips, hex-nut preload
-scripts/bambu-slice.py ball_manifest.json   # ball_bed1.gcode.3mf, 43 min, 17.6 g PLA
 ```
+
+The ball has no `print.json`. A model that does is sliced with the `sol`
+command above, not by handing the manifest to a separate slicer script.

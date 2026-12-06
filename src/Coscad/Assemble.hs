@@ -408,9 +408,15 @@ plateStmt = statementKeyword "plate" *> onStatementLine (do
     either (\e -> setOffset lo *> fail e) pure (parseLayout name))
   return (APlate w d m z brim layout))
 
--- | Print height `plate W D margin` assumes without a 4th argument: the
--- 250 mm `coscad next` always used (A1, X1, P1). Set it for smaller
--- printers, e.g. @plate 180 180 6 180@ for an A1 mini.
+-- | Print height `plate W D margin` assumes without a 4th argument.
+-- 250 mm is the stock Bambu Studio printable height of the X1C and the
+-- P1S: both machines are 256 mm tall, and Studio keeps 6 mm for Z hop.
+-- The A1's Studio profile is 256 mm. The
+-- X2D's published main nozzle is 256 x 256 x 260 mm; a print that uses
+-- the auxiliary nozzle is 235.5 x 256 x 256 mm. Set the 4th argument for
+-- those, or for a smaller machine (@plate 180 180 6 180@ for an A1 mini).
+-- The number stays 250 so an assembly that does not name a printer still
+-- fits a stock X1C or P1S. See models/presets/README.md.
 defaultMaxZ :: Double
 defaultMaxZ = 250
 

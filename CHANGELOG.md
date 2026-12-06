@@ -8,6 +8,14 @@ and this project adheres to the
 
 ## Unreleased
 
+- **Print beds match the four printers.** `models/print.sol` reads each
+  machine preset's height as well as its area, and a two-filament X2D job
+  must stay in the area both nozzles can reach. The default `plate` height
+  stays 250 mm, which is the stock X1C and P1S printable height (the
+  machines are 256 mm; Studio keeps 6 mm for Z hop). An A1 is 256 mm and an
+  X2D main nozzle is 260 mm. The measured profiles are in
+  `models/presets/README.md`.
+
 - **One profile evaluator.** Lofts, 2D offsets and revolves now evaluate
   their 2D profile through one shared walk (`Coscad.Profile.contour`), with
   each keeping its own vertex order, limits and diagnostics

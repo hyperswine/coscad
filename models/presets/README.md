@@ -12,6 +12,32 @@ A model does not copy these. Its `print.json` lists only the process settings it
 nozzle, firmware or slicer version is one edit here. To add a filament, export its preset from
 Bambu Studio into `<printer>/filament/`.
 
+## Bed size
+
+Checked against Bambu's published volumes on 2026-12-06. `models/print.sol` enforces the **profile**
+column, because that is what Bambu Studio slices against. `coscad next`'s default plate height stays
+250 mm, so an assembly that does not name a printer still fits a stock X1C or P1S. Set the fourth
+`plate` argument for an A1 (`plate 256 256 6 256`) or an X2D main nozzle (`plate 256 256 6 260`).
+
+| printer | published build volume | this profile |
+|---|---|---|
+| x1c | 256 × 256 × 256 mm | area 256 × 256, height **250**. Studio keeps 6 mm for Z hop. The filament cutter is a separate front-left exclusion, 18 × 28 mm, in `bed_exclude_area`. |
+| p1s | 256 × 256 × 256 mm | same 256 × 256 × 250, and the same 18 × 28 mm corner |
+| a1 | 256 × 256 × 256 mm | area 256 × 256, height **256** |
+| x2d | main nozzle 256 × 256 × 260 mm; auxiliary nozzle, and both together, 235.5 × 256 × 256 mm | area 256 × 256, height **261**; per-nozzle areas are the full bed and x from **20.5** (256 − 20.5 = 235.5), heights 261 and 256 |
+
+Sources: the X1 Carbon tech specs, the P1S quick-start guide, [the A1 tech specs](https://bambulab.com/en/a1/tech-specs),
+[the X2D tech specs](https://bambulab.com/en/x2d/specs) and the X2D FAQ, and Bambu's note on
+[why Studio's X1/P1 volume is under 256 mm](https://wiki.bambulab.com/en/knowledge-sharing/print-volume-limitations).
+There is no A1 mini preset; that machine is 180 mm and is not one of the four.
+
+The X2D profile is 1 mm taller than the published 260 mm main-nozzle volume, and its last
+`printable_area` corner is the string `0x256 ` with a trailing space. The driver trims that space.
+It does not rewrite the export: a plate line for the X2D should still say 260, not 261. A
+two-filament X2D job is held to the overlap (x ≥ 20.5, height 256). A one-filament job keeps the
+whole 256 × 256 bed, because the driver does not yet know which nozzle the spool will load on.
+The X1C and P1S corner exclusion is not applied: a part may still sit in that 18 × 28 mm patch.
+
 Where they came from (2026-11-30):
 
 | printer | machine, process | `filament/pla.json` |
