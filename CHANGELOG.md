@@ -8,6 +8,18 @@ and this project adheres to the
 
 ## Unreleased
 
+- **Every Sol script runs.** The last six pieces that stopped for a missing
+  Python helper are ported (docs/2026-12-06-SOL-PORTS-FINISHED.md): the
+  balanced glider's verifier, the globe builds' mesh checks, slice
+  preparation and toolpath checks, `fea-reference`'s independent solver
+  (`scripts/lib/fea.sol`), and the project exporter and package reader
+  behind `prepare-projects` and `verify-prepared`. Each reproduces the
+  outputs its Python version left, within explained tolerances. Mesh
+  booleans are CoScad's own kernel. Small helpers that many scripts had
+  copied now live once, in `models/lib/tools.sol` and `models/lib/num.sol`.
+  The test suite gains `--oracle-only`, and CI runs the full suite once
+  without OpenSCAD, then only the oracle tiers with it.
+
 - **One profile evaluator.** Lofts, 2D offsets and revolves now evaluate
   their 2D profile through one shared walk (`Coscad.Profile.contour`), with
   each keeping its own vertex order, limits and diagnostics

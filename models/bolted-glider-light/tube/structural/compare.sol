@@ -10,6 +10,7 @@
 # relative residual of 1e-10, so the result agrees with a direct sparse solve.
 N = use "../../../lib/num".
 J = use "std/jsondoc".
+T = use "../../../lib/tools".
 
 # ---- deposition -------------------------------------------------------------
 
@@ -80,7 +81,7 @@ step h ox oy st line =
     else (active, xx, yy, zz, v).
 
 realOf : J.Json -> Result F64 String .
-realOf j = case j of J.JNum n -> Ok (F64.ofInt n) | J.JReal t -> Try.parseF64 t | _ -> Err "json: not a number".
+realOf j = T.realOf j.
 deposition : unsafe String -> String -> F64 -> (Vector Int, Vector F64).
 deposition folder name h =
   offsets = unwrap (J.items (unwrap (J.parse (readPath "{folder}/glider-{name}-offsets"))));

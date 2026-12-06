@@ -77,7 +77,7 @@ number n = J.JNum n.
 # original design manifest's pitch and segments per turn did).
 real : F64 -> J.Json .
 real x = J.JReal (N.repr x).
-design digest =
+design digest fit =
   thread = J.JObj [("hand",J.JStr "right"),("major_diameter_mm",number 24),("nominal_core_diameter_mm",number 20),
     ("pitch_mm",real pitch),("engagement_mm",number 12),("female_radial_enlargement_mm",real 0.4),
     ("female_axial_flank_enlargement_mm",real 0.25),("segments_per_turn",real (F64.ofInt perTurn)),("male_lead_in_mm",number 3)];
@@ -88,8 +88,17 @@ design digest =
     ("assembly_seat_z_mm",number 7),("bearing_blocker_z_mm",J.JArr [real 30.5,real 99.5]),("bearing_blocker_radius_mm",real 5.5),
     ("rotor_translation_from_original_mm",number 10),("support",J.JStr "automatic tree; build plate only; socket and bearing blocked"),
     ("layout_centers_mm",centers),("original_source_sha256",J.JStr digest),
-    ("physical_fit",J.JStr "Unprinted revision; printed thread coupon recommended first")];
+    ("physical_fit",J.JStr fit)];
   J.pretty value.
+# physical_fit records what printing showed (the owner's report on the coupon),
+# so a rebuild keeps the recorded text. It is read through cat: reading and
+# then rewriting design.json in one transaction would conflict at commit.
+unprinted = "Unprinted revision; printed thread coupon recommended first".
+physicalFit dir =
+  if not (exists "{dir}/design.json") then unprinted else
+    case J.parse (W.query (P.spec ["cat","{dir}/design.json"])) of
+        Ok doc -> (case J.get "physical_fit" doc of Ok v -> (case J.text v of Ok t -> t | Err _ -> unprinted) | Err _ -> unprinted)
+      | Err _ -> unprinted.
 generate dir compiler =
   original = readPath "{dir}/../globe.coscad" |> Str.replace "\r\n" "\n" |> Str.replace "\r" "\n";
   start = Str.indexOf "ocean =" original;
@@ -101,7 +110,7 @@ generate dir compiler =
   tmp = tempDir "globe-exports";
   _ = List.map (W.exportView dir tmp compiler source "assembly") views;
   hash = Hex.encode (Sha256.bytes (unwrap (Utf8.encode original)));
-  _ = writePath "{dir}/design.json" (design hash + "\n");
+  _ = writePath "{dir}/design.json" (design hash (physicalFit dir) + "\n");
   print "Generated threaded base, captive assembly, support blockers and fit coupons".
 >! argv = args Unit;
   usage = "usage: generate.sol [--coscad PATH]";

@@ -2,7 +2,8 @@
 P = use "sol/lib/proc".
 L = use "std/list".
 O = use "std/order".
-query argv = unwrap (P.output (Proc.query (P.spec argv))).
+T = use "../models/lib/tools".
+query argv = T.query argv.
 matches spec =
   case Proc.query spec of
     Ok (ProcessResult 0 out _) -> Str.lines out

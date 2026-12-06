@@ -5,7 +5,7 @@ R = use "../../lib/root".
 
 # Python str() of a number: integers print bare, other floats as repr.
 ps : F64 -> String .
-ps x = n = Num.floor x; if F64.ofInt n == x then str n else N.repr x.
+ps x = N.ps x.
 disk : F64 -> F64 -> F64 -> F64 -> F64 -> String .
 disk r h x y z = "(zcyl " + ps r + " " + ps h + " |> move " + ps x + " " + ps y + " " + N.repr (z + h / 2.0) + ")".
 box : F64 -> F64 -> F64 -> F64 -> F64 -> F64 -> String .

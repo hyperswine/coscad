@@ -7,6 +7,7 @@ P = use "sol/lib/proc".
 B = use "sol/lib/base".
 L = use "std/list".
 O = use "std/order".
+T = use "../models/lib/tools".
 
 pages = [("README","Overview"),("docs/ORBIT-TOWER","Orbit Tower notes"),("docs/LANGEXTENSION","Language"),
          ("docs/TOPOLOGICAL","Topological"),("docs/MANUFACTURING","Manufacturing"),("docs/PLAN","Build plans"),
@@ -19,8 +20,7 @@ output argv = unwrap (P.output (Proc.query (P.spec argv))).
 
 line argv = Str.trim (output argv).
 
-command argv = case Proc.streamNow (P.spec argv) of
-    Ok 0 -> Unit | Ok code -> error "{argv} exited {code}" | Err why -> error why.
+command argv = T.command argv.
 
 put path contents =
   pipe = PipelineSpec [P.spec ["cat"]] (PipeBytes (unwrap (Utf8.encode contents))) (PipePublish path True) PipeOutputInherit 0 PipeFail;

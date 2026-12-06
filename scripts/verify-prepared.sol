@@ -1,11 +1,15 @@
 # Verify model-specific slicer and toolpath requirements before stamping the 3MF.
-# The package reader (G-code and settings measurement, hull bounds, mesh volumes, 3MF stamping
-# and the index, formerly scripts/prepared_package_host.py) was removed with the Python helpers
-# and has no Sol replacement yet: the script stops with a clear message where it needs it.
+# The package reader (scripts/lib/package.sol, formerly scripts/prepared_package_host.py)
+# measures the G-code, settings, hull bounds and mesh volumes, checks and stamps the 3MF
+# package and keeps the model's packages.json index.
+#
+#   sol scripts/verify-prepared.sol MODEL-DIR [JOB ...]
 B = use "sol/lib/base".
 C = use "sol/lib/cli".
 J = use "std/jsondoc".
 P = use "sol/lib/proc".
+K = use "lib/package".
+T = use "../models/lib/tools".
 gliders = ["bolted-glider","bolted-glider-balanced"].
 boats = ["beach-monohull","beach-outrigger","twin-boat-trials"].
 isLight model = List.has model (gliders + ["orbit-tower-v2"]).
@@ -31,23 +35,20 @@ profile model job =
 printer job = case (Str.split 45 job) ! 0 of
     "a1" -> ("A1","Bambu Lab A1","N2S") | "p1s" -> ("P1S","Bambu Lab P1S","C12")
   | "x1c" -> ("X1C","Bambu Lab X1 Carbon","BL-P001") | other -> error "unknown printer: {other}".
-field name obj = unwrap (J.get name obj).
+field name obj = T.field name obj.
 number name obj = unwrap (J.num (field name obj)).
 realOf : J.Json -> F64 .
-realOf j = case j of J.JNum n -> F64.ofInt n | J.JReal t -> unwrap (Try.parseF64 t) | _ -> error "expected a number".
+realOf j = T.real j.
 real : String -> J.Json -> F64 .
 real name obj = realOf (field name obj).
 check condition reason = if condition then Unit else error reason.
 setting obj key value = check (field key obj == J.JStr value) "expected {key} = {value}".
-# Where the removed package reader was called.
-unavailable what = _ = unwrap (IO.stderrText "verify-prepared: {what} needs the package reader (G-code and settings measurement, hull bounds, mesh volumes, 3MF stamping; formerly scripts/prepared_package_host.py), which is not part of this Sol-only checkout\n"); _ = Script.exit 1; error what.
-runHost argv = unavailable (Str.join " " argv).
-hostQuery argv = unavailable (Str.join " " argv).
-verifyParts root model tmp job =
+verifyParts : unsafe String -> String -> String -> Unit .
+verifyParts root model job =
   (stem,walls,infill,support,height) = profile model job;
   (device,fullName,modelId) = printer job;
   noBrim = job == "a1-stems" or isLight model;
-  facts = unwrap (J.parse (hostQuery ["measure",root,job,stem,tmp,device,modelId]));
+  (report, facts) = K.measure root job stem device modelId;
   settings = field "settings" facts;
   _ = setting settings "wall_loops" walls;
   _ = setting settings "sparse_infill_density" infill;
@@ -70,8 +71,9 @@ verifyParts root model tmp job =
   upper = if support == "1" then 2.0 else if isLight model then 1.02 else 1.08;
   lowerOK = if isLight model then weight > 0.1 * mass else if infill == "100%" then weight > 0.94 * mass else True;
   _ = check (lowerOK and weight < upper * mass) "filament weight outside the model's expected range";
-  runHost ["publish",root,job,stem,tmp,device,modelId].
-verifyBoat root model tmp job =
+  K.publish root job report modelId.
+verifyBoat : unsafe String -> String -> String -> Unit .
+verifyBoat root model job =
   twin = model == "twin-boat-trials";
   mono = model == "beach-monohull";
   stem = if twin then job else model;
@@ -79,8 +81,7 @@ verifyBoat root model tmp job =
   (device,fullName,modelId) = printer printerKey;
   material = if twin then "PLA" else case Str.split 45 job of
       prefix :: "pla" :: rest -> "PLA" | prefix :: "petg" :: rest -> "PETG" | _ -> error "unknown material: {job}";
-  args = [root,job,stem,tmp,device,modelId];
-  facts = unwrap (J.parse (hostQuery (["measure-boat"] + args + [material])));
+  (report, facts) = K.measureBoat root job stem device modelId material;
   settings = field "settings" facts;
   walls = if mono then "8" else "6";
   _ = setting settings "wall_loops" walls;
@@ -101,14 +102,16 @@ verifyBoat root model tmp job =
   solid = real "solid" facts;
   weight = real "weight" facts;
   _ = check (weight > 0.94 * solid and weight < 1.08 * solid) "filament weight outside hull range";
-  runHost (["publish"] + args).
-verify root model tmp job =
+  K.publish root job report modelId.
+verify : unsafe String -> String -> String -> Unit .
+verify root model job =
   _ = check (not (List.has job ["",".",".."]) and not (Str.contains "/" job)) "invalid job directory: {job}";
   selectableBoat = List.has model ["beach-monohull","beach-outrigger"];
   _ = check (selectableBoat or List.has job (defaults model)) "unknown {model} job: {job}";
-  if List.has model boats then verifyBoat root model tmp job else verifyParts root model tmp job.
-> usage = "usage: verify-prepared.sol MODEL-DIR [JOB ...]";
-  argv = args Unit;
+  if List.has model boats then verifyBoat root model job else verifyParts root model job.
+usage = "usage: verify-prepared.sol MODEL-DIR [JOB ...]".
+main : unsafe List String -> Unit .
+main argv =
   if List.has "--help" argv or List.has "-h" argv then print usage else
     opts = unwrap (C.parse [] argv);
     case C.operands opts of
@@ -116,9 +119,9 @@ verify root model tmp job =
         root = Str.trim (unwrap (P.output (Proc.query (P.spec ["realpath",dir]))));
         model = B.baseName root;
         jobs = if selected == [] then defaults model else selected;
-        tmp = tempDir "coscad-verify-packages";
         mode = if List.has model boats and selected == [] then "fresh" else "merge";
-        _ = runHost ["check-index",root,mode];
-        _ = List.map (verify root model tmp) jobs;
-        runHost (["index",root,mode] + jobs)
+        _ = K.currentIndex root mode;
+        _ = List.map (verify root model) jobs;
+        K.updateIndex root mode jobs
     | [] -> error usage.
+>! main (args Unit).

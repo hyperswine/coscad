@@ -8,9 +8,10 @@ L = use "std/list".
 O = use "std/order".
 P = use "sol/lib/proc".
 Pins = use "lib/pins".
+T = use "../models/lib/tools".
 
 scopes = ["source","build","render","slice","editor","printer","manual","test","infrastructure"].
-env key fallback = case unwrap (Env.get key) of EnvMissing -> fallback | EnvText s -> if s == "" then fallback else s.
+env key fallback = T.env key fallback.
 refuse why = _ = unwrap (IO.stderrText ("pipeline lock: " + why + "\n")); Script.exit 1.
 must result = case result of Ok value -> value | Err why -> _ = refuse why; error why.
 field name json = must (J.get name json).

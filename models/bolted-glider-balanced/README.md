@@ -101,37 +101,49 @@ These support the methods, not this prototype's numerical coefficients or flight
 
 ## Reproduce and check
 
-Requires the native CoScad compiler, Python with numpy, trimesh, manifold3d, scipy and
-matplotlib, and the installed Bambu Studio CLI for slicing. Run from this directory
-with the Sol executable from the FP-RISC 0.13.1 release and the geometry Python
-environment active.
+The build needs only the native CoScad compiler and Sol 0.18.0. Run it from the
+CoScad root or this directory:
 
 ```sh
-"$SOL" build.sol --coscad /absolute/path/to/current/coscad --python "$(command -v python)"
-"$SOL" ../../scripts/prepare-projects.sol --python "$(command -v python)" .
-"$SOL" slice.sol
-python verify_packages.py
-python balance.py
-python test_analysis.py
+sol build.sol --coscad /absolute/path/to/current/coscad [--tail-incidence -5.5]
 ```
 
-With `SOL` set, `python build.py` also selects the Sol builder. Use `slice.sol`
-directly to keep earlier slice receipts reproducible.
+`build.sol` runs the design generator (`design.sol`) in a temporary directory, meshes
+each part with `coscad stl`, records `meshes.json` and runs the verifier
+(`verify.sol`) there. Only a build that passes every check is published here: the
+sources, meshes, `.scad` exports, `design.json`, `validation.json` and `preview.png`,
+with `meshes.json` last. A build takes about 40 seconds. `sol verify.sol --coscad PATH`
+re-verifies the published files in place.
 
-`build.sol` runs the design generator and geometry verifier in a temporary directory.
-It publishes the generated files after verification and writes `meshes.json` last.
-`slice.sol` accepts individual prepared job names, including `p1s-tail` and
-`p1s-wing-right`. Each slice records hashes of its Sol driver and provenance helper.
-The shared project preparation driver also accepts `p1s-tail` and
-`p1s-wing-right` explicitly. Those jobs keep their original guard against
-rebuilding a dispatched plate. The receipt records the shared preparation scripts, the Sol provenance module
-and the model-specific P1S helper where applicable. The Python drivers remain
-available for reproducing their original receipt format.
+The verifier checks that each part's STL is watertight, consistently wound, one piece
+and of positive volume; then all ten part-pair intersections, four seating interfaces
+(each seated part lowered 0.05 mm must overlap its mount), six screw paths and 18
+complete fastener envelopes. Each fit check is a CoScad kernel intersection: a scratch
+`.coscad` holding two solids placed by the assembly table (`assembly.sol`), measured
+with `coscad mass`, where an empty mesh counts as zero. It repeats the hand aerodynamic
+estimates above and renders `preview.png` with CoScad from the same placements. These
+Sol files replaced the Python verifier (trimesh, manifold3d, matplotlib) on
+6 December 2026, with the same verdicts.
+
+Slicing comes after the build and needs the installed Bambu Studio CLI. All of it is
+Sol now: `../../scripts/prepare-projects.sol --coscad PATH . JOB...` prepares each job
+(project 3MF, layout and `prepared-inputs.json`), `slice.sol JOB...` slices it, and
+`../../scripts/verify-prepared.sol . JOB...` checks and stamps the package. The
+preparation guard still refuses `p1s-tail` and `p1s-wing-right`, whose plates were
+dispatched.
+
+The receipts in the job folders are older than the Sol port. They hash Python
+helpers that are gone (`prepare_slice.py`, `slice.py`, `prepare_right_p1s.py`,
+`prepare_tail_p1s.py`) and the `meshes.json` from before the 6 December 2026 rebuild
+(its geometry is byte-identical), so `slice.sol` stops at their freshness check. They
+are left as the record of what was sliced and printed. Before the next print of an
+unprinted plate (`a1-wing-right`, `a1-tail`), run the three steps above for it, then
+`slice-mass.sol` for `mass-report.json`. On a scratch copy that chain ran end to end
+on 6 December 2026; the re-prepared projects differ from the old ones only in mesh
+detail (vertices within 1.3e-5 mm on the wings, one vertex at each ear-pad junction).
 See the [Sol commands and migration record](../../scripts/sol-workflows.md).
 
-The build generates all five parts and five mouse-ear meshes and checks watertight
-volumes, all ten part-pair intersections, four seating interfaces, six screw paths and
-18 complete fastener envelopes. The four slices use PLA Basic, 0.20 mm layers, two walls,
+The build generates all five parts and five mouse-ear meshes. The four slices use PLA Basic, 0.20 mm layers, two walls,
 8% gyroid and no supports or slicer brim. Package verification checks extrusion bounds,
 printer exclusion regions, warnings, material, identities and hashes. Local estimated
 print times are roughly 2.3 / 2.2 / 2.2 / 1.3 hours for A1 right wing, P1S left wing,
@@ -152,7 +164,7 @@ physical balance point with the calculated CG as a separate check. Target the cu
 and right panels matters too. Weigh the actual hardware rather than assuming nominal
 screw size fixes its mass.
 
-Trim changes can be generated with `python build.py --tail-incidence -6 --coscad ...`,
+Trim changes can be generated with `sol build.sol --tail-incidence -6 --coscad ...`,
 followed by the complete preparation/slice/verification chain. The supported generator
 range is −9…−2°; geometry checks must pass for every changed datum. This changes the
 integral fuselage saddle, so it requires a revised fuselage print. Do not force a flat

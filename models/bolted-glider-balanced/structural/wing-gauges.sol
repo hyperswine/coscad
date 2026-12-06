@@ -2,11 +2,12 @@
 J = use "std/jsondoc".
 P = use "sol/lib/proc".
 N = use "../../lib/num".
+T = use "../../lib/tools".
 near = [8,40,0].
 far = [24,40,0].
 corners = [[184,172,0],[184,176,0],[188,172,0],[188,176,0]].
 realOf : J.Json -> Result F64 String .
-realOf j = case j of J.JNum n -> Ok (F64.ofInt n) | J.JReal t -> Try.parseF64 t | _ -> Err "json: not a number".
+realOf j = T.realOf j.
 number : J.Json -> F64 .
 number v = unwrap (realOf v).
 # A number as the earlier Sol JSON writer printed it, so the report reads as before: a
@@ -29,7 +30,7 @@ shownAll j = case j of
   | J.JArr xs -> J.JArr (List.map shownAll xs)
   | J.JObj kvs -> J.JObj (List.map (fn kv -> (k, v) = kv; (k, shownAll v)) kvs)
   | _ -> j.
-field name obj = unwrap (J.get name obj).
+field name obj = T.field name obj.
 items name obj = unwrap (J.items (field name obj)).
 samePosition point node =
   coords = items "position_mm" node;

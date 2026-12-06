@@ -1,7 +1,7 @@
 {
   "parts": {
     "wing-right": {
-      "volume_mm3": 132371.9551219752,
+      "volume_mm3": 132371.95512197373,
       "bounds": [
         [
           0.89,
@@ -13,10 +13,15 @@
           236.34,
           63.59
         ]
-      ]
+      ],
+      "facets": 1086,
+      "edges": 1629,
+      "watertight": true,
+      "consistent_winding": true,
+      "pieces": 1
     },
     "wing-left": {
-      "volume_mm3": 132371.95512197516,
+      "volume_mm3": 132371.95512197373,
       "bounds": [
         [
           -236.7,
@@ -28,10 +33,15 @@
           236.34,
           63.59
         ]
-      ]
+      ],
+      "facets": 1086,
+      "edges": 1629,
+      "watertight": true,
+      "consistent_winding": true,
+      "pieces": 1
     },
     "stab": {
-      "volume_mm3": 8176.673802502938,
+      "volume_mm3": 8176.67380250293,
       "bounds": [
         [
           -115.0,
@@ -43,10 +53,15 @@
           232.77,
           25.09
         ]
-      ]
+      ],
+      "facets": 1174,
+      "edges": 1761,
+      "watertight": true,
+      "consistent_winding": true,
+      "pieces": 1
     },
     "fin": {
-      "volume_mm3": 6366.530128021562,
+      "volume_mm3": 6366.530128021558,
       "bounds": [
         [
           -8.0,
@@ -58,10 +73,15 @@
           230.55,
           120.85
         ]
-      ]
+      ],
+      "facets": 702,
+      "edges": 1053,
+      "watertight": true,
+      "consistent_winding": true,
+      "pieces": 1
     },
     "fuselage": {
-      "volume_mm3": 264313.8458950974,
+      "volume_mm3": 264313.84589509625,
       "bounds": [
         [
           -28.58,
@@ -73,40 +93,45 @@
           204.91,
           46.79
         ]
-      ]
+      ],
+      "facets": 2986,
+      "edges": 4479,
+      "watertight": true,
+      "consistent_winding": true,
+      "pieces": 1
     }
   },
   "hardware_interference_mm3": {
     "wing-right-0-shank": 0.0,
-    "wing-right-0-head": 1.0704034983358503e-05,
-    "wing-right-0-nut": 9.449734238699743e-06,
+    "wing-right-0-head": 8.745174723268079e-16,
+    "wing-right-0-nut": 4.484260185400046e-16,
     "wing-right-1-shank": 0.0,
-    "wing-right-1-head": 1.3322409586230647e-05,
-    "wing-right-1-nut": 6.557986822078386e-06,
+    "wing-right-1-head": 1.867863502758027e-15,
+    "wing-right-1-nut": 2.293304435241339e-15,
     "wing-left-0-shank": 0.0,
-    "wing-left-0-head": 8.801234436963468e-06,
-    "wing-left-0-nut": 8.323585463922556e-06,
+    "wing-left-0-head": 3.062654296837053e-15,
+    "wing-left-0-nut": 2.3613923316734287e-16,
     "wing-left-1-shank": 0.0,
-    "wing-left-1-head": 1.0915045821934867e-05,
-    "wing-left-1-nut": 6.482670871296934e-06,
+    "wing-left-1-head": 1.205632815803881e-15,
+    "wing-left-1-nut": 6.168134579487283e-15,
     "tail-0-shank": 0.0,
-    "tail-0-head": 2.255936798914301e-06,
-    "tail-0-nut": 0.1279275025426008,
+    "tail-0-head": 3.4866134863513296e-16,
+    "tail-0-nut": 0.1279269866545845,
     "tail-1-shank": 0.0,
-    "tail-1-head": 4.573719814713808e-06,
-    "tail-1-nut": 0.12792718473788534
+    "tail-1-head": 2.281277132078955e-16,
+    "tail-1-nut": 0.1279269866545847
   },
   "fit": {
     "overlaps_mm3": {
       "wing-right/wing-left": 0.0,
       "wing-right/stab": 0.0,
       "wing-right/fin": 0.0,
-      "wing-right/fuselage": 0.0005079826629803283,
+      "wing-right/fuselage": 9.82658399095726e-13,
       "wing-left/stab": 0.0,
       "wing-left/fin": 0.0,
-      "wing-left/fuselage": 0.0005078095732924512,
-      "stab/fin": 6.748552839038485e-05,
-      "stab/fuselage": 0.000306033245443972,
+      "wing-left/fuselage": 4.973799150320701e-13,
+      "stab/fin": 9.058021260139049e-15,
+      "stab/fuselage": 2.1410981199425886e-14,
       "fin/fuselage": 0.0
     },
     "seated": {
@@ -115,25 +140,31 @@
       "stab on platform": true,
       "fin on stab": true
     },
+    "seat_overlap_after_0.05_mm_drop_mm3": {
+      "wing-right on saddle": 141.91821244492974,
+      "wing-left on saddle": 141.91821244492658,
+      "stab on platform": 35.09357307425515,
+      "fin on stab": 26.293573074255978
+    },
     "screws": [
       {
         "where": "wing-right u=0.22",
-        "length_head_to_nut_top_mm": 6.999999999999996,
+        "length_head_to_nut_top_mm": 7.000000000000003,
         "plastic_in_path_mm3": 0.0
       },
       {
         "where": "wing-right u=0.62",
-        "length_head_to_nut_top_mm": 6.999999999999996,
+        "length_head_to_nut_top_mm": 7.0000000000000036,
         "plastic_in_path_mm3": 0.0
       },
       {
         "where": "wing-left u=0.22",
-        "length_head_to_nut_top_mm": 6.999999999999996,
+        "length_head_to_nut_top_mm": 7.000000000000003,
         "plastic_in_path_mm3": 0.0
       },
       {
         "where": "wing-left u=0.62",
-        "length_head_to_nut_top_mm": 6.999999999999996,
+        "length_head_to_nut_top_mm": 7.0000000000000036,
         "plastic_in_path_mm3": 0.0
       },
       {
@@ -156,12 +187,12 @@
     "wing_area_mm2": 44420.53654873098,
     "span_mm": 473.414334613825,
     "aspect_ratio": 5.045439556363338,
-    "mac_mm": 99.41973813628249,
+    "mac_mm": 99.4197381362825,
     "wing_ac_y": 92.95540553584473,
     "stab_area_mm2": 13672.667807277645,
     "stab_aspect_ratio": 3.869032784651036,
     "tail_arm_mm": 86.06761347231938,
-    "Vh": 0.26646281285933604,
+    "Vh": 0.266462812859336,
     "fin_area_mm2": 4845.0,
     "fin_arm_mm": 100.79459446415527,
     "Vv": 0.023222331446173153,
@@ -173,9 +204,14 @@
     "neutral_point_fraction_mac": 0.3717783381761022,
     "neutral_point_y": 105.06257602798446
   },
+  "method": {
+    "meshes": "published STLs read by scripts/lib/stl.sol; corners merged at 1e-8 mm",
+    "booleans": "coscad mass on scratch .coscad intersections of the placed part sources (native Manifold kernel, double precision); an empty mesh is 0",
+    "compiler": "coscad 1.6.0.0"
+  },
   "inputs": {
-    "meshes.json": "54eab3378461013987fc9b03f71d851c3acc2e6099afd6443669f9bc97c68a6f",
-    "assembly.py": "40f262c4b9bb87a269a14a70ef3814619c8ae5bf469eea9149b71b1ea3424bee",
-    "verify.py": "16e57fbbfca35117148b44a901f2703f4783d4df36046715ab7ab50f4e9f4d7d"
+    "meshes.json": "85fafef417bb27804a94f65f8e546606fa2a1419dae72097df831ea2915e96d8",
+    "assembly.sol": "73c515fab411e2ee56932a05a8b87baa74b6f0ca0c87e461ea60f60808ac5d48",
+    "verify.sol": "364dd2732b744a4e6d097178bc1a48fa2471a2a37c5d7d9efbd11c01f98b69f9"
   }
 }

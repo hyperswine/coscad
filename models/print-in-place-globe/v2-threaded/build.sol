@@ -1,11 +1,15 @@
 # Build and verify both threaded globe projects and their offline slices.
 #
-# Generation (generate.sol), the native renders, slicing and the package steps
-# (../finalize.sol) run in Sol. Three steps were Python helpers that the Sol-only
-# repository no longer has, and they have no Sol port yet: the mesh checks
-# (validation.json), the slicer project preparation for the globe and the coupon, and
-# the toolpath checks. The build stops with a message at the first of them, after the
-# renders are written.
+# Every step runs in Sol: generation (generate.sol), the native renders, the mesh
+# checks (../verify.sol threaded: rotation and screw-insertion sweeps of CoScad kernel
+# intersections, and the rotor compared with the A1 globe's, validation.json, plus
+# captive-assembly.stl and assembled.stl), the slicer projects (../prepare.sol threaded,
+# then coupon: flattened P1S presets, globe-project.3mf and thread-coupon-project.3mf),
+# offline slicing of both, the toolpath checks of the globe's G-code (../toolpaths.sol
+# threaded: support roots, settings, socket and bearing-gap checks,
+# toolpath-validation.json) and the package steps (../finalize.sol). preview.png and
+# toolpath-check.png were matplotlib pictures and are no longer drawn; the tracked
+# images stay as they were.
 C = use "sol/lib/cli".
 P = use "sol/lib/proc".
 W = use "../workflow".
@@ -13,7 +17,6 @@ parts = [[("gimbal","gimbal"),("rotor","rotor"),("base","base")],
          [("support-blocker","support_blocker"),("coupon-female","coupon_female"),("coupon-male","(◎ 18 2) ⊕ (ζ 2 male)")]].
 slices = [("slice","process.json","globe-project.3mf","globe-v2-p1s.gcode.3mf"),
           ("coupon-slice","process-coupon.json","thread-coupon-project.3mf","thread-coupon-p1s.gcode.3mf")].
-unported step what = error "build.sol: the {step} step was a Python helper ({what}) with no Sol port yet; it and the steps after it did not run".
 build : unsafe String -> C.Parsed -> Unit.
 build dir opts =
   sol = W.env "SOL" "sol";
@@ -23,16 +26,12 @@ build dir opts =
   prefix = W.prefixOf "{dir}/assembly.coscad";
   tmp = tempDir "globe-v2-parts";
   _ = W.renderParts dir tmp compiler prefix parts;
-  original = "{tmp}/original-rotor.coscad";
-  reference = "{tmp}/original-rotor.stl";
-  _ = W.partSource original (W.prefixOf "{dir}/../globe.coscad") "rotor";
-  _ = W.command (P.spec [compiler,"stl",original,"-o",reference]);
-  _ = unported "mesh verification" "rotation and screw insertion sweeps of mesh boolean intersections against the reference rotor, written to validation.json";
+  _ = W.command (P.spec [sol,"{dir}/../verify.sol",dir,"threaded","--coscad",compiler]);
   if C.flag "render-only" opts then Unit else
-    _ = unported "slice preparation" "slicer preset composition and the globe and coupon project 3MFs";
+    _ = List.map (fn kind -> W.command (P.spec [sol,"{dir}/../prepare.sol",dir,kind])) ["threaded","coupon"];
     slicer = C.valueOr "/Applications/BambuStudio.app/Contents/MacOS/BambuStudio" "slicer" opts;
     _ = List.map (W.sliceProject dir slicer) slices;
-    _ = unported "toolpath verification" "G-code support root and bearing-gap checks, written to toolpath-validation.json";
+    _ = W.command (P.spec [sol,"{dir}/../toolpaths.sol",dir,"threaded"]);
     _ = List.map (fn kind -> W.command (P.spec [sol,"{dir}/../finalize.sol",dir,kind])) ["threaded","coupon"];
     Unit.
 >! argv = args Unit;

@@ -25,7 +25,7 @@ N = use "../../lib/num".
 R = use "../../lib/root".
 
 ps : F64 -> String .
-ps x = if x == F64.ofInt (Num.floor x) then str (Num.floor x) else N.repr x.
+ps x = N.ps x.
 placeAt : F64 -> F64 -> F64 -> String .
 placeAt x y z = " |> move " + ps x + " " + ps y + " " + ps z.
 # Centred primitives placed by their bottom face.

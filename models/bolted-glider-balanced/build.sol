@@ -1,21 +1,23 @@
-# Run the design, meshing, provenance and verification stages on a scratch build.
+# Run the design, meshing, provenance and verification stages on a scratch build, then
+# publish. design.sol writes the sources and design.json, `coscad stl` meshes each part,
+# meshes.json records their hashes, and verify.sol checks the meshes, the assembled fit
+# (part overlaps, seating, screw paths and fastener envelopes, by CoScad kernel
+# intersection volumes) and the aerodynamic estimates, and writes validation.json and
+# preview.png. Only a build that passes every check is copied into the model directory,
+# with meshes.json last.
+#
+#   sol models/bolted-glider-balanced/build.sol [--coscad PATH] [--tail-incidence DEGREES]
 G = use "provenance".
 C = use "sol/lib/cli".
 D = use "design".
-# The verification stage (fit, seating, screw paths and fastener envelopes by mesh
-# boolean volumes, the aerodynamic estimates, validation.json and preview.png) was a
-# Python program on trimesh, manifold3d and matplotlib. It has not been ported, so a
-# build stops here, after designing and meshing in the scratch directory and before
-# publishing anything to the model directory.
-verify stage =
-  error ("build.sol: verification is not available: the mesh fit checks, validation.json and preview.png " +
-         "need a port of the retired Python verifier (mesh boolean volumes and a 3D render). " +
-         "The design and meshes were built in a scratch directory; nothing was published").
+V = use "verify".
 buildGlider : unsafe String -> String -> F64 -> Unit .
 buildGlider root compiler incidence =
   stage = tempDir "coscad-glider-build";
   originalSources = G.sourceFiles root;
-  files = ["design.sol"] + originalSources;
+  # The drivers are copied too: validation.json records the hashes of the verifier
+  # and assembly table it ran, and the root copies must not change during the build.
+  files = ["design.sol","assembly.sol","provenance.sol","verify.sol"] + originalSources;
   _ = List.map (fn name -> G.copyFile "{root}/{name}" "{stage}/{name}") files;
   initial = List.map (G.row stage) files;
   _ = D.generateInto stage incidence;
@@ -25,14 +27,14 @@ buildGlider root compiler incidence =
   rows = List.map (G.row stage) (["design.sol","design.json"] + geometry);
   # The verifier reads meshes.json, so it must be visible before verification.
   _ = G.publish "{stage}/meshes.json" rows;
-  _ = verify stage;
+  _ = V.verify stage compiler;
   _ = G.requireFresh stage rows;
   _ = G.requireFresh root initial;
   _ = if originalSources == G.sourceFiles root then Unit else error "source list changed during build";
   exports = ls stage |> List.filter (Str.endsWith ".scad");
   _ = List.map (fn name -> G.copyFile "{stage}/{name}" "{root}/{name}")
       (geometry + exports + ["design.json","preview.png","validation.json","meshes.json"]);
-  print "Verified {List.len sources} meshes".
+  print "Verified {List.len sources} meshes; published to {root}".
 usage = "usage: build.sol [--coscad PATH] [--tail-incidence DEGREES]".
 main : unsafe List String -> Unit .
 main argv =

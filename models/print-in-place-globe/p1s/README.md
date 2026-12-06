@@ -37,12 +37,18 @@ support removal. No A1 control or stop command was issued for this retry.
 
 ## Recheck the saved P1S slice
 
-From this directory, use the Python environment described by the parent project:
+From this directory, with Sol 0.18 (the Python checks above were replaced on
+2026-12-06; the toolpath check reads the G-code out of
+`slice/globe-p1s.gcode.3mf`, and a loose `slice/plate_1.gcode` must match it):
 
 ```sh
-python verify_toolpaths.py
-python finalize_package.py
+sol ../toolpaths.sol . p1s
+sol ../finalize.sol . p1s
 ```
+
+`toolpaths.sol` writes `toolpath-validation.json` in the old format;
+`toolpath-check.png` was drawn by the Python check and is no longer
+regenerated.
 
 To re-slice the unchanged multipart project, use the saved flattened P1S presets
 and disable automatic orientation/arrangement so the captive axle stays upright:

@@ -5,7 +5,7 @@ R = use "../lib/root".
 
 # Python str() of a number: integers print bare, other floats as repr.
 ps : F64 -> String .
-ps x = n = Num.floor x; if F64.ofInt n == x then str n else N.repr x.
+ps x = N.ps x.
 profile : List (F64, F64) -> F64 -> String .
 profile points height = "(⮕ " + ps height + " (poly " + Str.join " " (List.map (fn p -> (x, y) = p; N.fixed 4 x + " " + N.fixed 4 y) points) + "))".
 circle : F64 -> F64 -> F64 -> F64 -> F64 -> String .

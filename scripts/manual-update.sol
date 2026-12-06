@@ -7,9 +7,9 @@
 # lock is released even when the update fails.
 Git = use "sol/lib/git".
 P = use "sol/lib/proc".
+T = use "../models/lib/tools".
 output argv = Str.trim (unwrap (P.output (Proc.query (P.spec argv)))).
-command argv = case Proc.streamNow (P.spec argv) of
-    Ok 0 -> Unit | Ok code -> error "{argv} exited {code}" | Err why -> error why.
+command argv = T.command argv.
 tailLog lines argv =
   combined = P.spec (["sh","-c","exec \"$@\" 2>&1","manual-update"] + argv);
   pipe = PipelineSpec [combined,P.spec ["tail","-n",lines]] (PipeBytes (Bytes.empty Unit)) PipeOutputInherit PipeOutputInherit 0 PipeFail;

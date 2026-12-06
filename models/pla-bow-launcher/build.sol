@@ -12,6 +12,7 @@
 N = use "../lib/num".
 J = use "std/jsondoc".
 R = use "../lib/root".
+T = use "../lib/tools".
 
 # ---- design values (sim.sol) ---------------------------------------------
 lenL = 210.0. tT = 3.0. b0 = 44.0. bT = 8.0.
@@ -35,7 +36,7 @@ neg : F64 -> F64 .
 neg x = 0.0 - x.
 # a JSON number as a float (std/jsondoc keeps a fraction as JReal text)
 realOf : J.Json -> Result F64 String .
-realOf j = case j of J.JNum n -> Ok (F64.ofInt n) | J.JReal t -> Try.parseF64 t | _ -> Err "json: not a number".
+realOf j = T.realOf j.
 
 # ---- limb ------------------------------------------------------------------
 # Print frame: u along the limb (assembly y), v across it (assembly z),
