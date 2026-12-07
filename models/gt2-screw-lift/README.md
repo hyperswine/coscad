@@ -4,7 +4,7 @@ A 145 mm platform raised by three printed lead screws. One GT2 belt keeps the sc
 SG90 servo drives it. The belt is the 540 mm loop of [the belt crank](../gt2-belt-crank/README.md),
 and the threads, posts, tensioner and tooth outline are that build's, as printed.
 
-**Printed, not yet assembled.** Both plates printed on the X1C in white PLA: the base on 2026-12-05 (sent 19:59) and the parts on 2026-12-06 (sent 14:49, finished with no errors by 21:08). **Revision 2** (2026-12-06, see Drive pulley support) changes two of those parts, the platform and the drive pulley. Their plate, `v2/`, is sliced but not printed yet. The pictures show revision 2.
+**Printed, not yet assembled.** Both plates printed on the X1C in white PLA: the base on 2026-12-05 (sent 19:59) and the parts on 2026-12-06 (sent 14:49, finished with no errors by 21:08). **Revision 2** (2026-12-06, see Drive pulley support) changes two of those parts, the platform and the drive pulley. Both printed on 2026-12-07 as two jobs, the platform on the X2D and the drive pulley on the A1 (see Print); they are not fitted yet. The pictures show revision 2.
 
 ![assembled](preview.png)
 
@@ -193,7 +193,9 @@ sol models/print.sol slice gt2-screw-lift/v2    --printer p1s --colour "#FFFFFF"
 |---|---|---|---|---|
 | `base/` ([picture](plate-base.png)) | 204 x 145 mm, 88 tall | 3.16 h | 108 g | printed on the X1C 2026-12-05 (107.8 g used) |
 | `parts/` ([picture](plate-parts.png)) | 219 x 192 mm | 4.77 h | 162 g | printed on the X1C 2026-12-06 (162.2 g used); its platform and drive pulley are revision 1 |
-| `v2/` ([picture](plate-v2.png)) | 225 x 157 mm, 50 tall | 3.36 h | 121 g | revision 2 platform and drive pulley; sliced for the P1S 2026-12-06, not printed |
+| `v2/` ([picture](plate-v2.png)) | 225 x 157 mm, 50 tall | 3.36 h | 121 g | revision 2 platform and drive pulley; sliced for the P1S 2026-12-06, not printed (the two jobs below were printed instead) |
+| `v2-platform/` | the revision 2 platform alone | | 90 g | printed on the X2D 2026-12-07 in green PLA, with a 30-minute fan cool-down; all 125 layers, no errors |
+| `v2-pulley/` | the revision 2 drive pulley alone | | 27 g | printed on the A1 2026-12-07 in white PLA. The first send (00:53) shows as failed at layer 0: the owner cancelled it at the printer, then restarted it there, and it printed well |
 
 The platform prints top face down, so its top gets the bed's finish. Screws print pulley down,
 the tension screw knob down, the nut flat. Corners have modelled 0.2 mm mouse ears; the slicer's
@@ -248,7 +250,7 @@ Revision 2, the same way:
   holds its position; with the power off a heavy load may sink.
 - The servo's height (see Assumptions) and whether the horn screw is long enough to reach through
   the 2 mm web under the counterbore.
-- **Revision 2 is not printed.** The tube runs freely only if the servo socket, the rods and the
+- **Revision 2 is printed but not fitted.** The tube runs freely only if the servo socket, the rods and the
   bushing all print where the model puts them, within the tube's 0.4 mm clearance. If it rubs or
   binds, raise `stub_gap`.
 - The side load of the belt on the servo's shaft. Revision 2 stops the pulley leaning, but the
