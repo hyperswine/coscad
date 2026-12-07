@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-06T15:21:17+1100",
+  "updated": "2026-12-07T17:56:37+1100",
   "printers": [
     {
       "id": "x1c",
@@ -13,12 +13,12 @@
           "material": "PLA",
           "colour": "FFFFFFFF",
           "idx": "GFA00",
-          "remaining_g": 629.8,
-          "used_g": 162.2,
+          "remaining_g": 333.6,
+          "used_g": 458.4,
           "since": "2026-12-05T20:09:27+1100",
-          "last_job": "gt2-screw-lift-parts-x1c-20261206-144900",
-          "last_g": 162.2,
-          "updated": "2026-12-06T14:50:25+1100"
+          "last_job": "weight-solid-pla-x1c-20261206-221002",
+          "last_g": 296.2,
+          "updated": "2026-12-06T22:10:43+1100"
         }
       ]
     },
@@ -34,11 +34,11 @@
           "colour": "FFFFFFFF",
           "idx": "GFSNL04",
           "remaining_g": null,
-          "used_g": 42,
+          "used_g": 78.9,
           "since": "2026-12-04T21:06:00+1100",
-          "last_job": "rail-clamp-pla-a1-20261204-161716",
-          "last_g": 42,
-          "updated": "2026-12-04T21:06:00+1100"
+          "last_job": "gt2-screw-lift-v2-pulley-a1-20261207-005353",
+          "last_g": 27.1,
+          "updated": "2026-12-07T00:55:21+1100"
         }
       ]
     },
@@ -54,11 +54,11 @@
           "colour": "0ACC38FF",
           "idx": "GFA00",
           "remaining_g": null,
-          "used_g": 108.5,
+          "used_g": 198.5,
           "since": "2026-12-06T15:21:17+1100",
-          "last_job": "beacon-tower-x2d-cool10-20261206-152049",
-          "last_g": 108.5,
-          "updated": "2026-12-06T15:21:17+1100"
+          "last_job": "gt2-screw-lift-v2-platform-x2d-cool30-20261207-005353",
+          "last_g": 90,
+          "updated": "2026-12-07T00:54:21+1100"
         },
         {
           "feed": "AMS 1 slot 3",
@@ -69,11 +69,26 @@
           "colour": "000000FF",
           "idx": "GFG00",
           "remaining_g": null,
-          "used_g": 5.9,
+          "used_g": 15.6,
           "since": "2026-12-06T15:21:17+1100",
-          "last_job": "beacon-tower-x2d-cool10-20261206-152049",
-          "last_g": 5.9,
-          "updated": "2026-12-06T15:21:17+1100"
+          "last_job": "coupon-hanger-petg-x2d-20261207-140942",
+          "last_g": 9.7,
+          "updated": "2026-12-07T14:10:10+1100"
+        },
+        {
+          "feed": "AMS 1 slot 1",
+          "unit": 0,
+          "slot": 0,
+          "external": false,
+          "material": "TPU-AMS",
+          "colour": "000000FF",
+          "idx": "GFU02",
+          "remaining_g": null,
+          "used_g": 4,
+          "since": "2026-12-07T17:56:37+1100",
+          "last_job": "gt2-belt-tpu-x2d-20261207-175607",
+          "last_g": 4,
+          "updated": "2026-12-07T17:56:37+1100"
         }
       ]
     }
