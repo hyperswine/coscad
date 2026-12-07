@@ -23,13 +23,23 @@ shown x =
   else if and (ax >= 0.1) (ax < 10000000.0) then J.JReal (N.positional (x < 0.0) d e10)
   else J.JReal ((if x < 0.0 then "-" else "") + N.take 1 d + "." + (if Str.len d == 1 then "0" else N.drop 1 d) + "e" + str (e10 - 1)).
 # The same for every number inside a value read from the report.
-shownAll : unsafe J.Json -> J.Json .
-shownAll j = case j of
-    J.JNum k -> J.JNum k
-  | J.JReal t -> shown (unwrap (Try.parseF64 t))
-  | J.JArr xs -> J.JArr (List.map shownAll xs)
-  | J.JObj kvs -> J.JObj (List.map (fn kv -> (k, v) = kv; (k, shownAll v)) kvs)
-  | _ -> j.
+ShownFrame = Type (SEval v | SBuildObj ks n | SBuildArr n).
+shownAll : J.Json -> J.Json .
+shownAll j =
+  (_, vals) = Sys.loop ([SEval j], []) (fn st -> (work, vals) = st; case work of
+      [] -> (False, ([], vals))
+    | SEval cur :: rest -> (case cur of
+          J.JNum k -> (True, (rest, J.JNum k :: vals))
+        | J.JReal t -> (True, (rest, shown (unwrap (Try.parseF64 t)) :: vals))
+        | J.JArr xs -> (True, (List.map SEval xs + [SBuildArr (List.len xs)] + rest, vals))
+        | J.JObj kvs ->
+            ks = List.map (fn kv -> (k, v) = kv; k) kvs;
+            evals = List.map (fn kv -> (k, v) = kv; SEval v) kvs;
+            (True, (evals + [SBuildObj ks (List.len kvs)] + rest, vals))
+        | other -> (True, (rest, other :: vals)))
+    | SBuildObj ks n :: rest -> (True, (rest, J.JObj (List.zip ks (List.rev (List.take n vals))) :: List.drop n vals))
+    | SBuildArr n :: rest -> (True, (rest, J.JArr (List.rev (List.take n vals)) :: List.drop n vals)));
+  case vals of v :: _ -> v | [] -> j.
 field name obj = T.field name obj.
 items name obj = unwrap (J.items (field name obj)).
 samePosition point node =
@@ -55,7 +65,7 @@ angle body =
   # jq's atan2 uses the host libm. Preserve the quadrant for a rotated baseline.
   query = P.spec ["jq","-n","--argjson","dy",N.repr dz,"--argjson","dx",N.repr dx,"atan2($dy;$dx)"];
   unwrap (P.output (Proc.query query) |>? J.parse |>? realOf).
-gauges : unsafe String -> J.Json .
+gauges : String -> J.Json .
 gauges report =
   # jq projects just the requested nodes from the full report. Matching the
   # nearest integer here is deliberately broad; Sol applies the seven-place test.
@@ -81,6 +91,6 @@ gauges report =
           ("degrees_of_freedom",shownAll (field "degrees_of_freedom" result)),("iterations",shownAll (field "iterations" result)),
           ("relative_residual",shownAll (field "free_residual_relative" result)),("equilibrium",shownAll (field "equilibrium_residual" result)),
           ("interface_wrenches",shownAll wrenches)].
-main : unsafe List String -> Unit .
-main argv = case argv of [path] -> print (J.pretty (gauges path)) | _ -> error "usage: wing-gauges.sol REPORT.json".
-> main (args Unit).
+run : List String -> Unit .
+run argv = case argv of [path] -> print (J.pretty (gauges path)) | _ -> error "usage: wing-gauges.sol REPORT.json".
+> run (args Unit).

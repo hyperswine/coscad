@@ -87,10 +87,13 @@ upto : Int -> List Int .
 upto n = L.range 0 (n - 1).
 
 # rows of n from a flat list
-chunks : unsafe Int -> List F64 -> List (List F64) .
-chunks n xs = case xs of
+chunksGo : Int -> (rem : Int | measure rem) -> List F64 -> List (List F64) .
+chunksGo n rem xs | rem <= 0 = [].
+chunksGo n rem xs = case xs of
     [] -> []
-  | _ -> L.take n xs :: chunks n (L.drop n xs).
+  | _ -> L.take n xs :: chunksGo n (rem - 1) (L.drop n xs).
+chunks : Int -> List F64 -> List (List F64) .
+chunks n xs = if n <= 0 then [] else chunksGo n (L.length xs) xs.
 
 zeros : Int -> Vector F64 .
 zeros n = Vec.fromList (L.repeat n 0.0).
@@ -110,7 +113,7 @@ dotV n a b =
   (x, a2, b2).
 
 # the values of a vector at the given indices (-1 reads as 0)
-gatherV : unsafe List Int -> Vector F64 -> (List F64, Vector F64) .
+gatherV : (idx : List Int | measure idx) -> Vector F64 -> (List F64, Vector F64) .
 gatherV idx v = case idx of
     [] -> ([], v)
   | i :: rest ->
@@ -220,7 +223,7 @@ addPoint kind cell dm ke q =
   Vec.zipAdd ke (Vec.scale (w * hx * hy * hz / 8.0) k).
 
 # element stiffness of one box cell, as rows of 3n
-stiffness : unsafe String -> (F64, F64, F64) -> F64 -> F64 -> List (List F64) .
+stiffness : String -> (F64, F64, F64) -> F64 -> F64 -> List (List F64) .
 stiffness kind cell lam mu =
   nd = 3 * L.length (refNodes kind);
   dm = elasticity lam mu;
@@ -228,7 +231,7 @@ stiffness kind cell lam mu =
   chunks nd (Vec.toList ke).
 
 # stress at the cell centre per unit nodal displacement: D B(0), as 6 rows of 3n
-centreStress : unsafe String -> (F64, F64, F64) -> F64 -> F64 -> List (List F64) .
+centreStress : String -> (F64, F64, F64) -> F64 -> F64 -> List (List F64) .
 centreStress kind cell lam mu =
   gs = gradients kind cell 0.0 0.0 0.0;
   nd = 3 * L.length gs;
@@ -314,7 +317,7 @@ faceLattice kind f = (c, d, s) = f; L.filter (fn p -> pick d p == 2 * pick d c +
 # ---- assembly and solve -------------------------------------------------------------
 
 # add one element row into the dense matrix row starting at `base` (-1 columns are clamped)
-addRow : unsafe Int -> List Int -> List F64 -> Vector F64 -> Vector F64 .
+addRow : Int -> (gs : List Int | measure gs) -> List F64 -> Vector F64 -> Vector F64 .
 addRow base gs row kmat = case gs of
     [] -> kmat
   | g :: gr -> (case row of
@@ -325,13 +328,14 @@ addRow base gs row kmat = case gs of
             (old, k2) = Vec.get (base + g) kmat;
             addRow base gr vr (Vec.set (base + g) (old + v) k2)).
 
-addElement : unsafe Int -> List (List F64) -> Vector F64 -> List Int -> Vector F64 .
+addElement : Int -> List (List F64) -> Vector F64 -> List Int -> Vector F64 .
 addElement n ke kmat gs = L.fold (fn acc rg -> (row, g) = rg; if g < 0 then acc else addRow (g * n) gs row acc) kmat (L.zip ke gs).
 
 # Jacobi-preconditioned conjugate gradients on the dense n x n matrix k.
 # Answers the iterations and the matrix, preconditioner, solution, residual and direction.
-pcg : unsafe Int -> Int -> Int -> F64 -> F64 -> Vector F64 -> Vector F64 -> Vector F64 -> Vector F64 -> Vector F64 -> (Int, Vector F64, Vector F64, Vector F64, Vector F64, Vector F64) .
-pcg n it limit stop rz k dinv u r p =
+pcg : Int -> Int -> (rem : Int | measure rem) -> F64 -> F64 -> Vector F64 -> Vector F64 -> Vector F64 -> Vector F64 -> Vector F64 -> (Int, Vector F64, Vector F64, Vector F64, Vector F64, Vector F64) .
+pcg n it rem stop rz k dinv u r p | rem <= 0 = (it, k, dinv, u, r, p).
+pcg n it rem stop rz k dinv u r p =
   (q, k2, p2) = Vec.mmul n n 1 k p;
   (pq, p3, q2) = dotV n p2 q;
   alpha = rz / pq;
@@ -341,7 +345,7 @@ pcg n it limit stop rz k dinv u r p =
   (rc, r3) = copyV n r2;
   (rr, r4, rc2) = dotV n r3 rc;
   _ = Vec.free rc2;
-  if rr <= stop or it + 1 >= limit or not (finite rr) then
+  if rr <= stop or rem <= 1 or not (finite rr) then
     (it + 1, k2, dinv, u2, r4, p4)
   else
     (dc, dinv2) = copyV n dinv;
@@ -349,7 +353,7 @@ pcg n it limit stop rz k dinv u r p =
     z = Vec.zipMul dc rc3;
     (rzNext, r6, z2) = dotV n r5 z;
     p5 = Vec.zipAdd z2 (Vec.scale (rzNext / rz) p4);
-    pcg n (it + 1) limit stop rzNext k2 dinv2 u2 r6 p5.
+    pcg n (it + 1) (rem - 1) stop rzNext k2 dinv2 u2 r6 p5.
 
 # CG stops at this relative residual; a true residual above `accepted` is a failed solve.
 tolerance : F64 .
@@ -358,7 +362,7 @@ accepted : F64 .
 accepted = 0.0000000001.
 
 # one PCG run from u with residual r = f - K u
-pcgRun : unsafe Int -> Int -> F64 -> Vector F64 -> Vector F64 -> Vector F64 -> Vector F64 -> (Int, Vector F64, Vector F64, Vector F64) .
+pcgRun : Int -> Int -> F64 -> Vector F64 -> Vector F64 -> Vector F64 -> Vector F64 -> (Int, Vector F64, Vector F64, Vector F64) .
 pcgRun n limit stop k dinv u r =
   (dc, dinv2) = copyV n dinv;
   (rc, r1) = copyV n r;
@@ -380,7 +384,7 @@ residualOf n k u f =
   (rr, r3, k2, u2, f2).
 
 # per-node displacement triples from the free solution (nf free nodes, then clamped ones)
-triples : unsafe List F64 -> List (F64, F64, F64) .
+triples : (xs : List F64 | measure xs) -> List (F64, F64, F64) .
 triples xs = case xs of
     a :: b :: c :: rest -> (a, b, c) :: triples rest
   | _ -> [].
@@ -393,7 +397,7 @@ addForce : M.Map Int (F64, F64, F64) -> (Int, (F64, F64, F64)) -> M.Map Int (F64
 addForce m e = (i, f) = e; M.insert i (add3 (M.getOr zero3 i m) f) m.
 
 # Solve a problem. Answers a record of results, or why the case cannot be solved.
-solve : unsafe { kind : String, origin : (F64, F64, F64), cell : (F64, F64, F64), counts : (Int, Int, Int), cells : List (Int, Int, Int), young : F64, poisson : F64, force : (F64, F64, F64), support : { lo : (F64, F64, F64), hi : (F64, F64, F64), normal : (Int, Int, Int) }, load : { lo : (F64, F64, F64), hi : (F64, F64, F64), normal : (Int, Int, Int) }, stresses : Bool } -> Result { nodes : Int, dofs : Int, free : Int, iterations : Int, residual : F64, energy : F64, area : F64, volume : F64, average : (F64, F64, F64), work : F64, reaction : (F64, F64, F64), moment : (F64, F64, F64), disp : M.Map Int (F64, F64, F64), stress : M.Map Int (List F64), assembleMs : Int, solveMs : Int } String .
+solve : { kind : String, origin : (F64, F64, F64), cell : (F64, F64, F64), counts : (Int, Int, Int), cells : List (Int, Int, Int), young : F64, poisson : F64, force : (F64, F64, F64), support : { lo : (F64, F64, F64), hi : (F64, F64, F64), normal : (Int, Int, Int) }, load : { lo : (F64, F64, F64), hi : (F64, F64, F64), normal : (Int, Int, Int) }, stresses : Bool } -> Result { nodes : Int, dofs : Int, free : Int, iterations : Int, residual : F64, energy : F64, area : F64, volume : F64, average : (F64, F64, F64), work : F64, reaction : (F64, F64, F64), moment : (F64, F64, F64), disp : M.Map Int (F64, F64, F64), stress : M.Map Int (List F64), assembleMs : Int, solveMs : Int } String .
 solve p =
   active = L.fold (fn m c -> M.insert (cellKey p.counts c) True m) (M.empty O.int) p.cells;
   faces = exteriorFaces p.counts active p.cells;
@@ -403,7 +407,7 @@ solve p =
           Err why -> Err why
         | Ok loadFaces -> solveFaces p supportFaces loadFaces).
 
-solveFaces : unsafe { kind : String, origin : (F64, F64, F64), cell : (F64, F64, F64), counts : (Int, Int, Int), cells : List (Int, Int, Int), young : F64, poisson : F64, force : (F64, F64, F64), support : { lo : (F64, F64, F64), hi : (F64, F64, F64), normal : (Int, Int, Int) }, load : { lo : (F64, F64, F64), hi : (F64, F64, F64), normal : (Int, Int, Int) }, stresses : Bool } -> List ((Int, Int, Int), Int, Int) -> List ((Int, Int, Int), Int, Int) -> Result { nodes : Int, dofs : Int, free : Int, iterations : Int, residual : F64, energy : F64, area : F64, volume : F64, average : (F64, F64, F64), work : F64, reaction : (F64, F64, F64), moment : (F64, F64, F64), disp : M.Map Int (F64, F64, F64), stress : M.Map Int (List F64), assembleMs : Int, solveMs : Int } String .
+solveFaces : { kind : String, origin : (F64, F64, F64), cell : (F64, F64, F64), counts : (Int, Int, Int), cells : List (Int, Int, Int), young : F64, poisson : F64, force : (F64, F64, F64), support : { lo : (F64, F64, F64), hi : (F64, F64, F64), normal : (Int, Int, Int) }, load : { lo : (F64, F64, F64), hi : (F64, F64, F64), normal : (Int, Int, Int) }, stresses : Bool } -> List ((Int, Int, Int), Int, Int) -> List ((Int, Int, Int), Int, Int) -> Result { nodes : Int, dofs : Int, free : Int, iterations : Int, residual : F64, energy : F64, area : F64, volume : F64, average : (F64, F64, F64), work : F64, reaction : (F64, F64, F64), moment : (F64, F64, F64), disp : M.Map Int (F64, F64, F64), stress : M.Map Int (List F64), assembleMs : Int, solveMs : Int } String .
 solveFaces p supportFaces loadFaces =
   t0 = Sys.uptimeMs Unit;
   kind = p.kind;

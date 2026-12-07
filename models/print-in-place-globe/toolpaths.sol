@@ -30,7 +30,6 @@
 # so a recorded distance can differ in its last digit.
 #
 # Not ported: toolpath-check.png (matplotlib); the tracked images stay as they were.
-unsafe program.
 J = use "std/jsondoc".
 L = use "std/list".
 O = use "std/order".
@@ -64,20 +63,22 @@ pymod x m =
 # A command's axis words; Python's dict keeps the last of a letter.
 noWords = {x = None, y = None, z = None, i = None, j = None, e = None}.
 # The regular expression -?\d*\.?\d+ at the start of s: the end of the match, or -1.
-digitsEnd : unsafe String -> Int -> Int .
-digitsEnd s k = if k < Str.len s and Str.at s k >= 48 and Str.at s k <= 57 then digitsEnd s (k + 1) else k.
-numberEnd : unsafe String -> Int .
+digitsEnd : String -> Int -> (rem : Int | measure rem) -> Int .
+digitsEnd s k rem | rem <= 0 = k.
+digitsEnd s k rem = if k < Str.len s and Str.at s k >= 48 and Str.at s k <= 57 then digitsEnd s (k + 1) (rem - 1) else k.
+numberEnd : String -> Int .
 numberEnd s =
-  k0 = if Str.len s > 0 and Str.at s 0 == 45 then 1 else 0;
-  k1 = digitsEnd s k0;
-  if k1 < Str.len s and Str.at s k1 == 46 and digitsEnd s (k1 + 1) > k1 + 1 then digitsEnd s (k1 + 1)
+  n = Str.len s;
+  k0 = if n > 0 and Str.at s 0 == 45 then 1 else 0;
+  k1 = digitsEnd s k0 (n - k0);
+  if k1 < n and Str.at s k1 == 46 and digitsEnd s (k1 + 1) (n - k1 - 1) > k1 + 1 then digitsEnd s (k1 + 1) (n - k1 - 1)
   else if k1 > k0 then k1 else 0 - 1.
 setWord : {x : Option F64, y : Option F64, z : Option F64, i : Option F64, j : Option F64, e : Option F64} -> Int -> F64 -> {x : Option F64, y : Option F64, z : Option F64, i : Option F64, j : Option F64, e : Option F64} .
 setWord v c f = if c == 88 then { v | x = Some f } else if c == 89 then { v | y = Some f } else if c == 90 then { v | z = Some f }
   else if c == 73 then { v | i = Some f } else if c == 74 then { v | j = Some f } else { v | e = Some f }.
 isAxis : Int -> Bool .
 isAxis c = c == 88 or c == 89 or c == 90 or c == 73 or c == 74 or c == 69.
-word : unsafe {x : Option F64, y : Option F64, z : Option F64, i : Option F64, j : Option F64, e : Option F64} -> String -> {x : Option F64, y : Option F64, z : Option F64, i : Option F64, j : Option F64, e : Option F64} .
+word : {x : Option F64, y : Option F64, z : Option F64, i : Option F64, j : Option F64, e : Option F64} -> String -> {x : Option F64, y : Option F64, z : Option F64, i : Option F64, j : Option F64, e : Option F64} .
 word v w =
   n = Str.len w;
   if n < 2 or not (isAxis (Str.at w 0)) then v else
@@ -172,19 +173,23 @@ dilate layer marked vec = List.fold (fn acc cell -> List.fold (fn acc2 d -> (out
     (stamp, v1) = Vec.get (masks + c) v;
     if stamp == layer then (out, v1) else (c :: out, Vec.set (masks + c) layer v1)) acc around3) ([], vec) marked.
 # The 8-connected component of the mask cells on `stack`, all marked seen.
-fill : unsafe Int -> List Int -> List Int -> Vector Int -> (List Int, Vector Int) .
-fill layer stack comp vec = case stack of
-    [] -> (comp, vec)
-  | cell :: rest ->
-      (next, v2) = List.fold (fn acc d -> (s, v) = acc; c = neighbour cell d;
-          if c < 0 then (s, v) else
-          (inMask, v1) = Vec.get (masks + c) v;
-          if inMask != layer then (s, v1) else
-          (was, v3) = Vec.get (seen + c) v1;
-          if was == layer then (s, v3) else (c :: s, Vec.set (seen + c) layer v3)) (rest, vec) around3;
-      fill layer next (cell :: comp) v2.
+fill : Int -> List Int -> List Int -> Vector Int -> (List Int, Vector Int) .
+fill layer stack0 comp0 vec0 =
+  (_, comp, vec) = Sys.loop (stack0, comp0, vec0) (fn st ->
+    (stack, comp, vec) = st;
+    case stack of
+        [] -> (False, ([], comp, vec))
+      | cell :: rest ->
+          (next, v2) = List.fold (fn acc d -> (s, v) = acc; c = neighbour cell d;
+              if c < 0 then (s, v) else
+              (inMask, v1) = Vec.get (masks + c) v;
+              if inMask != layer then (s, v1) else
+              (was, v3) = Vec.get (seen + c) v1;
+              if was == layer then (s, v3) else (c :: s, Vec.set (seen + c) layer v3)) (rest, vec) around3;
+          (True, (next, cell :: comp, v2)));
+  (comp, vec).
 # Some cell of the component lies within 2 cells of a mask of the three layers below.
-touchesBelow : unsafe Int -> List Int -> Vector Int -> (Bool, Vector Int) .
+touchesBelow : Int -> (comp : List Int | measure comp) -> Vector Int -> (Bool, Vector Int) .
 touchesBelow layer comp vec = case comp of
     [] -> (False, vec)
   | cell :: rest ->
@@ -197,7 +202,7 @@ anomalyJson : (Int, F64, F64, F64, Int) -> J.Json .
 anomalyJson a = (first, z, mx, my, pixels) = a;
   J.JObj [("z_mm", real z), ("xy_mm", J.JArr [real mx, real my]), ("pixels", J.JNum pixels)].
 # Close the current layer (support_roots.finish_layer).
-finishLayer : unsafe {layer : Int, height : F64, started : Bool, marked : List Int, layers : Int, components : Int, bed : Int, anomalies : List (Int, F64, F64, F64, Int)} -> Vector Int -> ({layer : Int, height : F64, started : Bool, marked : List Int, layers : Int, components : Int, bed : Int, anomalies : List (Int, F64, F64, F64, Int)}, Vector Int) .
+finishLayer : {layer : Int, height : F64, started : Bool, marked : List Int, layers : Int, components : Int, bed : Int, anomalies : List (Int, F64, F64, F64, Int)} -> Vector Int -> ({layer : Int, height : F64, started : Bool, marked : List Int, layers : Int, components : Int, bed : Int, anomalies : List (Int, F64, F64, F64, Int)}, Vector Int) .
 finishLayer rs vec =
   layer = rs.layer;
   (mask, v1) = dilate layer rs.marked vec;
@@ -391,7 +396,7 @@ checkAll cfg r rs =
   _ = case List.rev r.gaps of [] -> Unit | (h, f, lo, hi) :: more -> fail "{List.len r.gaps} model paths cross the bearing gap, first at Z {F64.str h} ({f})";
   if r.hasFirst and flt r.first cfg.rotorMax then Unit else fail "the first rotor layer is missing or above Z {F64.str cfg.rotorMax}".
 
-run : unsafe String -> String -> Unit .
+run : String -> String -> Unit .
 run dir mode =
   cfg = config dir mode;
   package = "{dir}/slice/{cfg.package}";

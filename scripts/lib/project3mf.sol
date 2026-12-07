@@ -68,25 +68,59 @@ scalar j = case j of
   | J.JReal t -> N.repr (unwrap (Try.parseF64 t))
   | J.JStr t -> quote t
   | _ -> error "json: not a scalar".
+JTok = Type (JVal v | JRaw s).
+joinToks : JTok -> (xs : List JTok | measure xs) -> List JTok -> List JTok .
+joinToks sep xs tail = case xs of
+    [] -> tail
+  | [x] -> x :: tail
+  | x :: rest -> x :: sep :: joinToks sep rest tail.
+joinObjToks : JTok -> (kvs : List (String, J.Json) | measure kvs) -> String -> List JTok -> List JTok .
+joinObjToks sep kvs prefix tail = case kvs of
+    [] -> tail
+  | [(k, v)] -> JRaw (prefix + quote k + ": ") :: JVal v :: tail
+  | (k, v) :: rest -> JRaw (prefix + quote k + ": ") :: JVal v :: sep :: joinObjToks sep rest prefix tail.
 # json.dumps(value): ", " and ": " separators on one line.
-compact : unsafe J.Json -> String .
-compact j = case j of
-    J.JArr xs -> "[" + Str.join ", " (List.map compact xs) + "]"
-  | J.JObj kvs -> "\{" + Str.join ", " (List.map (fn p -> (k, v) = p; quote k + ": " + compact v) kvs) + "\}"
-  | _ -> scalar j.
-indentedAt : unsafe String -> String -> J.Json -> String .
-indentedAt step ind j = case j of
-    J.JArr [] -> "[]"
-  | J.JObj [] -> "\{\}"
-  | J.JArr xs ->
-    inner = ind + step;
-    "[\n" + Str.join ",\n" (List.map (fn v -> inner + indentedAt step inner v) xs) + "\n" + ind + "]"
-  | J.JObj kvs ->
-    inner = ind + step;
-    "\{\n" + Str.join ",\n" (List.map (fn p -> (k, v) = p; inner + quote k + ": " + indentedAt step inner v) kvs) + "\n" + ind + "\}"
-  | _ -> scalar j.
+compact : J.Json -> String .
+compact j0 =
+  (_, out) = Sys.loop ([JVal j0], []) (fn st ->
+    (work, acc) = st;
+    case work of
+        [] -> (False, ([], acc))
+      | JRaw s :: rest -> (True, (rest, s :: acc))
+      | JVal (J.JArr xs) :: rest -> (True, (JRaw "[" :: joinToks (JRaw ", ") (List.map JVal xs) (JRaw "]" :: rest), acc))
+      | JVal (J.JObj kvs) :: rest -> (True, (JRaw "\{" :: joinObjToks (JRaw ", ") kvs "" (JRaw "\}" :: rest), acc))
+      | JVal other :: rest -> (True, (rest, scalar other :: acc)));
+  Str.join "" (List.rev out).
+JInd = Type (IV ind v | IR s).
+joinIndArr : String -> String -> (xs : List J.Json | measure xs) -> List JInd -> List JInd .
+joinIndArr sep inner xs tail = case xs of
+    [] -> tail
+  | [x] -> IR inner :: IV inner x :: tail
+  | x :: rest -> IR inner :: IV inner x :: IR sep :: joinIndArr sep inner rest tail.
+joinIndObj : String -> String -> (kvs : List (String, J.Json) | measure kvs) -> List JInd -> List JInd .
+joinIndObj sep inner kvs tail = case kvs of
+    [] -> tail
+  | [(k, v)] -> IR (inner + quote k + ": ") :: IV inner v :: tail
+  | (k, v) :: rest -> IR (inner + quote k + ": ") :: IV inner v :: IR sep :: joinIndObj sep inner rest tail.
+indentedAt : String -> String -> J.Json -> String .
+indentedAt step ind0 j0 =
+  (_, out) = Sys.loop ([IV ind0 j0], []) (fn st ->
+    (work, acc) = st;
+    case work of
+        [] -> (False, ([], acc))
+      | IR s :: rest -> (True, (rest, s :: acc))
+      | IV ind (J.JArr []) :: rest -> (True, (rest, "[]" :: acc))
+      | IV ind (J.JObj []) :: rest -> (True, (rest, "\{\}" :: acc))
+      | IV ind (J.JArr xs) :: rest ->
+          inner = ind + step;
+          (True, (IR "[\n" :: joinIndArr ",\n" inner xs (IR ("\n" + ind + "]") :: rest), acc))
+      | IV ind (J.JObj kvs) :: rest ->
+          inner = ind + step;
+          (True, (IR "\{\n" :: joinIndObj ",\n" inner kvs (IR ("\n" + ind + "\}") :: rest), acc))
+      | IV ind other :: rest -> (True, (rest, scalar other :: acc)));
+  Str.join "" (List.rev out).
 # json.dumps(value, indent=n): "," at line ends and ": " after keys.
-indented : unsafe Int -> J.Json -> String .
+indented : Int -> J.Json -> String .
 indented n j = indentedAt (Str.join "" (List.map (fn i -> " ") (List.range 1 n))) "" j.
 jfloat : F64 -> J.Json .
 jfloat x = J.JReal (N.repr x).
@@ -131,17 +165,20 @@ presetPath kind name =
     | [] -> error "no {kind} preset '{name}' under {dir}"
     | _ -> error "ambiguous {kind} preset '{name}' under {dir}".
 # A system preset with its `inherits` chain resolved into one object; `inherits` ends "".
-flattenFrom : unsafe List String -> String -> String -> J.Json .
-flattenFrom active kind name =
-  path = presetPath kind name;
-  identity = Str.trim (output ["realpath",path]);
-  if List.has identity active then error "cycle in {kind} preset inheritance at '{name}'" else
-    d = readJson path;
-    parent = case J.get "inherits" d of Ok (J.JStr p) -> p | _ -> "";
-    own = List.filter (fn p -> (k, v) = p; k != "inherits") (fields d);
-    base = if parent == "" then J.JObj [] else flattenFrom (identity :: active) kind parent;
-    set "inherits" (J.JStr "") (update base own).
-flatten : unsafe String -> String -> J.Json .
+flattenFrom : List String -> String -> String -> J.Json .
+flattenFrom active0 kind name0 =
+  (_, _, layers) = Sys.loop (active0, name0, []) (fn st ->
+    (active, name, stack) = st;
+    path = presetPath kind name;
+    identity = Str.trim (output ["realpath",path]);
+    if List.has identity active then error "cycle in {kind} preset inheritance at '{name}'" else
+      d = readJson path;
+      parent = case J.get "inherits" d of Ok (J.JStr p) -> p | _ -> "";
+      own = List.filter (fn p -> (k, v) = p; k != "inherits") (fields d);
+      if parent == "" then (False, (identity :: active, "", own :: stack))
+      else (True, (identity :: active, parent, own :: stack)));
+  List.fold (fn base own -> set "inherits" (J.JStr "") (update base own)) (J.JObj []) layers.
+flatten : String -> String -> J.Json .
 flatten kind name = flattenFrom [] kind name.
 # The GUI merges `<printer> template <key>.json` G-code into the machine preset; the CLI
 # does not, and without it the start G-code never loads filament.
@@ -151,7 +188,7 @@ templateGcode dir names =
     if found != [] then found else
       files = List.filter (fn f -> Str.startsWith (n + " template ") f and Str.endsWith ".json" f) (L.sortWith O.string (ls dir));
       List.concat (List.map (fn f -> List.filter (fn p -> (k, v) = p; Str.endsWith "_gcode" k) (fields (readJson "{dir}/{f}"))) files)) [] names.
-machineWithTemplates : unsafe String -> J.Json .
+machineWithTemplates : String -> J.Json .
 machineWithTemplates printer =
   m = flatten "machine" printer;
   words = Str.split 32 printer;
@@ -172,7 +209,7 @@ strPairs pairs = List.map (fn p -> (k, v) = p; (k, J.JStr v)) pairs.
 # machine with templates, process with the job's overrides, filament, and the project
 # settings started from the baseline project. Writes {dir}/{machine,process,filament,project}.json
 # and answers the project settings.
-fixedPresets : unsafe String -> String -> List String -> List (String, J.Json) -> String -> J.Json .
+fixedPresets : String -> String -> List String -> List (String, J.Json) -> String -> J.Json .
 fixedPresets dir baseline profile overrides height =
   (machineName, filamentName, model, processName) = case profile of
       [a, b, c, d] -> (a, b, c, d) | _ -> error "a profile is machine, filament, printer model and process";
@@ -186,7 +223,7 @@ fixedPresets dir baseline profile overrides height =
   _ = put "{dir}/project.json" (indented 2 final + "\n");
   final.
 # Write each preset and fold its settings, then the overrides, into the project.
-finishProject : unsafe String -> J.Json -> List (String, J.Json) -> List (String, J.Json) -> J.Json .
+finishProject : String -> J.Json -> List (String, J.Json) -> List (String, J.Json) -> J.Json .
 finishProject dir project presets overrides =
   folded = List.fold (fn proj kd -> (kind, data) = kd;
       _ = put "{dir}/{kind}.json" (indented 2 data + "\n");
@@ -256,13 +293,16 @@ lanes xs =
   (k, rs) = List.fold (fn st x -> (i, acc) = st;
       (if i == 7 then 0 else i + 1, M.insert i (M.getOr 0.0 i acc + x) acc)) (0, List.fold (fn m i -> M.insert i (first ! i) m) (M.empty O.int) (List.range 0 7)) (List.drop 8 xs);
   List.map (fn i -> M.getOr 0.0 i rs) (List.range 0 7).
-pairwiseSum : unsafe List F64 -> F64 .
-pairwiseSum xs =
+pairwiseSumGo : (rem : Int | measure rem) -> List F64 -> F64 .
+pairwiseSumGo rem xs | rem <= 0 = blockSum xs.
+pairwiseSumGo rem xs =
   n = List.len xs;
   if n <= 128 then blockSum xs else
     half = n / 2;
     n2 = half - half % 8;
-    pairwiseSum (List.take n2 xs) + pairwiseSum (List.drop n2 xs).
+    pairwiseSumGo (rem - 1) (List.take n2 xs) + pairwiseSumGo (rem - 1) (List.drop n2 xs).
+pairwiseSum : List F64 -> F64 .
+pairwiseSum xs = pairwiseSumGo (List.len xs) xs.
 # trimesh volume: crosses of (v1 - v0, v2 - v1), x components times x0 + x1 + x2, summed
 # pairwise and divided by 6 (not times 1/6: the tank brackets tell the two apart).
 volumeTerm : List F64 -> F64 .
@@ -272,7 +312,7 @@ volumeTerm f =
   d1y = (b ! 1) - (a ! 1); d1z = (b ! 2) - (a ! 2);
   d2y = (c ! 1) - (b ! 1); d2z = (c ! 2) - (b ! 2);
   (d1y * d2z - d1z * d2y) * (((a ! 0) + (b ! 0)) + (c ! 0)).
-meshVolume : unsafe List (List F64) -> F64 .
+meshVolume : List (List F64) -> F64 .
 meshVolume facets = pairwiseSum (List.map volumeTerm facets) / 6.0.
 facetsOf : List (List F64) -> List (Int, Int, Int) -> List (List F64) .
 facetsOf vs faces =
@@ -323,7 +363,7 @@ packageRels : String .
 packageRels = "<?xml version=\"1.0\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Target=\"/3D/3dmodel.model\" Id=\"rel0\" Type=\"http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel\"/></Relationships>".
 # Pack {stage}/{name}: the model, the settings, the content types and relationships,
 # deflated, in the order Python's zipfile wrote them.
-packProject : unsafe String -> String -> String -> String -> J.Json -> Unit .
+packProject : String -> String -> String -> String -> J.Json -> Unit .
 packProject stage name model config project =
   pkg = "{stage}/pkg-{name}";
   _ = mkdirs "{pkg}/3D";

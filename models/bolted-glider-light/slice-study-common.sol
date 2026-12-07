@@ -78,17 +78,33 @@ pyScalar j = case j of
     J.JNull -> "null" | J.JBool True -> "true" | J.JBool False -> "false"
   | J.JNum n -> str n | J.JReal t -> N.repr (unwrap (Try.parseF64 t))
   | J.JStr t -> pyQuote t | _ -> error "not a scalar".
-dumps : unsafe J.Json -> String.
-dumps j = case j of
-    J.JArr xs -> "[{Str.join ", " (List.map dumps xs)}]"
-  | J.JObj kvs -> "\{{Str.join ", " (List.map (fn p -> (k, v) = p; "{pyQuote k}: {dumps v}") kvs)}\}"
-  | _ -> pyScalar j.
-dumpsIndent : unsafe String -> J.Json -> String.
-dumpsIndent ind j = case j of
-    J.JArr (x :: xs) -> "[\n{Str.join ",\n" (List.map (fn v -> "{ind}  {dumpsIndent "{ind}  " v}") (x :: xs))}\n{ind}]"
-  | J.JObj (p :: ps) -> "\{\n{Str.join ",\n" (List.map (fn q -> (k, v) = q; "{ind}  {pyQuote k}: {dumpsIndent "{ind}  " v}") (p :: ps))}\n{ind}\}"
-  | J.JArr [] -> "[]" | J.JObj [] -> "\{\}"
-  | _ -> pyScalar j.
+inter : List a -> List (List a) -> List a .
+inter sep xss = case xss of [] -> [] | x :: xs -> x + List.concat (List.map (fn y -> sep + y) xs).
+DumpItem = Type (DJ v | DT s).
+dumps : J.Json -> String.
+dumps j =
+  (_, acc) = Sys.loop ([DJ j], []) (fn st -> (work, acc) = st; case work of
+      [] -> (False, ([], acc))
+    | DT s :: rest -> (True, (rest, s :: acc))
+    | DJ cur :: rest -> (case cur of
+          J.JArr xs -> (True, ([DT "["] + inter [DT ", "] (List.map (fn v -> [DJ v]) xs) + [DT "]"] + rest, acc))
+        | J.JObj kvs -> (True, ([DT "\{"] + inter [DT ", "] (List.map (fn p -> (k, v) = p; [DT "{pyQuote k}: ", DJ v]) kvs) + [DT "}"] + rest, acc))
+        | _ -> (True, (rest, pyScalar cur :: acc))));
+  Str.join "" (List.rev acc).
+DumpInd = Type (DI ind v | DL s).
+dumpsIndent : String -> J.Json -> String.
+dumpsIndent ind0 j =
+  (_, acc) = Sys.loop ([DI ind0 j], []) (fn st -> (work, acc) = st; case work of
+      [] -> (False, ([], acc))
+    | DL s :: rest -> (True, (rest, s :: acc))
+    | DI ind cur :: rest -> (case cur of
+          J.JArr [] -> (True, (rest, "[]" :: acc))
+        | J.JArr xs -> sub = "{ind}  "; (True, ([DL "[\n"] + inter [DL ",\n"] (List.map (fn v -> [DL sub, DI sub v]) xs) + [DL "\n{ind}]"] + rest, acc))
+        | J.JObj [] -> (True, (rest, "\{\}" :: acc))
+        | J.JObj kvs -> sub = "{ind}  "; (True, ([DL "\{\n"] + inter [DL ",\n"] (List.map (fn p -> (k, v) = p; [DL "{sub}{pyQuote k}: ", DI sub v]) kvs) + [DL "\n{ind}\}"] + rest, acc))
+        | _ -> (True, (rest, pyScalar cur :: acc))));
+  Str.join "" (List.rev acc).
+
 numAt : String -> J.Json -> F64 .
 numAt key j = unwrap (J.get key j |>? realOf).
 
@@ -120,36 +136,43 @@ dedupe points =
   (List.rev rev, m).
 idOf : Map.Map (F64, F64, F64) Int -> (F64, F64, F64) -> Int .
 idOf m p = case Map.get p m of O.Some i -> i | O.None -> error "vertex lost".
-triangles : unsafe Map.Map (F64, F64, F64) Int -> List (F64, F64, F64) -> List String.
+triangles : Map.Map (F64, F64, F64) Int -> (ps : List (F64, F64, F64) | measure ps) -> List String.
 triangles m ps = case ps of
     a :: b :: c :: rest -> "<triangle v1=\"{idOf m a}\" v2=\"{idOf m b}\" v3=\"{idOf m c}\"/>" :: triangles m rest
   | _ -> [].
 # re.sub(b'<mesh>.*?</mesh>', mesh, data, flags=re.S)
-replaceMeshes : unsafe String -> String -> String.
+replaceMeshes : String -> String -> String.
 replaceMeshes mesh data =
-  i = Str.indexOf "<mesh>" data;
-  if i < 0 then data else
-    rest = N.drop (i + 6) data;
-    j = Str.indexOf "</mesh>" rest;
-    if j < 0 then data else N.take i data + mesh + replaceMeshes mesh (N.drop (j + 7) rest).
+  (cur, acc) = Sys.loop (data, []) (fn st ->
+    (cur, acc) = st;
+    i = Str.indexOf "<mesh>" cur;
+    if i < 0 then (False, (cur, acc)) else
+      rest = N.drop (i + 6) cur;
+      j = Str.indexOf "</mesh>" rest;
+      if j < 0 then (False, (cur, acc)) else (True, (N.drop (j + 7) rest, mesh :: N.take i cur :: acc)));
+  Str.join "" (List.rev (cur :: acc)).
 
 # ---- G-code -----------------------------------------------------------------
 isDigitDot c = or (and (c >= 48) (c <= 57)) (c == 46).
-spanEnd : unsafe String -> Int -> Int.
+spanEnd : String -> Int -> Int.
 # `and` evaluates both operands, so bounds are tested before indexing.
-spanEnd s i = if i >= Str.len s then i else if isDigitDot (Str.at s i) then spanEnd s (i + 1) else i.
+spanEnd s i = Sys.loop i (fn cur -> if cur >= Str.len s then (False, cur) else if isDigitDot (Str.at s cur) then (True, cur + 1) else (False, cur)).
 # re.findall(r'([XYZE])(-?[\d.]+)', s), later keys winning as in the dict.
-scan : unsafe String -> Int -> (F64, F64, F64, F64) -> (F64, F64, F64, F64).
-scan s i acc = if i >= Str.len s then acc else
-  c = Str.at s i;
-  if not (List.has c [88,89,90,69]) then scan s (i + 1) acc else
-    k = if i + 1 >= Str.len s then i + 1 else if Str.at s (i + 1) == 45 then i + 2 else i + 1;
-    e = spanEnd s k;
-    if e == k then scan s (i + 1) acc else
-      v = pyFloat (Str.slice s (i + 1) e);
-      (fx, fy, fz, fe) = acc;
-      next = case c of 88 -> (v, fy, fz, fe) | 89 -> (fx, v, fz, fe) | 90 -> (fx, fy, v, fe) | _ -> (fx, fy, fz, v);
-      scan s e next.
+scan : String -> Int -> (F64, F64, F64, F64) -> (F64, F64, F64, F64).
+scan s i0 acc0 =
+  (_, res) = Sys.loop (i0, acc0) (fn st ->
+    (i, acc) = st;
+    if i >= Str.len s then (False, (i, acc)) else
+      c = Str.at s i;
+      if not (List.has c [88,89,90,69]) then (True, (i + 1, acc)) else
+        k = if i + 1 >= Str.len s then i + 1 else if Str.at s (i + 1) == 45 then i + 2 else i + 1;
+        e = spanEnd s k;
+        if e == k then (True, (i + 1, acc)) else
+          v = pyFloat (Str.slice s (i + 1) e);
+          (fx, fy, fz, fe) = acc;
+          next = case c of 88 -> (v, fy, fz, fe) | 89 -> (fx, v, fz, fe) | 90 -> (fx, fy, v, fe) | _ -> (fx, fy, fz, v);
+          (True, (e, next)));
+  res.
 # Fast path: a match is only [XYZE]-?[0-9.]+, so matches never contain a space
 # or another letter and each letter's value is its last valid occurrence. A
 # space-separated token that is a letter and a plain number is decoded directly;
@@ -188,14 +211,14 @@ token st t =
         else if c == 88 then (True, v, y, z, e) else if c == 89 then (True, x, v, z, e)
         else if c == 90 then (True, x, y, v, e) else (True, x, y, z, v)
     else if hasLetter t then (False, x, y, z, e) else st.
-fields : unsafe String -> (F64, F64, F64) -> (F64, F64, F64, F64).
+fields : String -> (F64, F64, F64) -> (F64, F64, F64, F64).
 fields code pos =
   (x, y, z) = pos;
   # The first token is the "G0".."G3" that isMove matched.
   (ok, fx, fy, fz, fe) = List.fold token (True, x, y, z, 0.0) (List.drop 1 (Str.split 32 code));
   if ok then (fx, fy, fz, fe) else scan code 0 (x, y, z, 0.0).
 isMove line = List.any (fn p -> Str.startsWith p line) ["G0 ","G1 ","G2 ","G3 "].
-integrate : unsafe Bool -> F64 -> F64 -> (F64, F64) -> List String -> (F64, F64).
+integrate : Bool -> F64 -> F64 -> (F64, F64) -> List String -> (F64, F64).
 integrate wing cs sn offsets lines =
   (o0, o1) = offsets;
   (pc, ps) = turn 2.5;
@@ -227,7 +250,7 @@ fmin a b = if b < a then b else a.
 fmax : F64 -> F64 -> F64 .
 fmax a b = if b > a then b else a.
 tail n s = if Str.len s > n then N.drop (Str.len s - n) s else s.
-slicePart : unsafe String -> String -> String -> String -> String -> J.Json.
+slicePart : String -> String -> String -> String -> String -> J.Json.
 slicePart slicer root variant base name =
   job = "{base}/x1c-fuselage";
   presets = "{job}/presets";
@@ -309,7 +332,7 @@ pySum xs = case xs of
 # study, else the folder name (process override + FEA export); parts: what to
 # slice; seeded: start from shell/wing-study-slices.json; extras: (mass, y)
 # for the fixed items the study adds.
-main : unsafe String -> String -> List String -> Bool -> List (F64, F64) -> Unit.
+main : String -> String -> List String -> Bool -> List (F64, F64) -> Unit.
 main rel variant parts seeded extras =
   argv = args Unit;
   if or (List.has "--help" argv) (List.has "-h" argv) then print "usage: slice-study.sol [--slicer PATH]" else

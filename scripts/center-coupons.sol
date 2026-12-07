@@ -16,7 +16,7 @@ number : String -> J.Json -> F64 .
 number name obj = realOf (field name obj).
 check value message = if value then Unit else error message.
 noWarnings v = case items "warnings" (field "printability" v) of [] -> True | _ -> False.
-center : unsafe String -> String -> Unit .
+center : String -> String -> Unit .
 center root mode =
   rail = mode == "rail";
   _ = check (rail or mode == "thread") "expected rail or thread";
@@ -53,7 +53,7 @@ center root mode =
   _ = writePath file (J.pretty updated + "\n");
   print (if rail then "Centered upright 20 x 20 x 50 mm rail; re-slice before using its toolpath"
                  else "Centered two thread coupons; re-slice before using the toolpath").
-entry : unsafe Unit -> Unit .
+entry : Unit -> Unit .
 entry u =
   usage = "usage: center-coupons.sol rail|thread MODEL-DIR";
   argv = args Unit;

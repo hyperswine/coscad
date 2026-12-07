@@ -14,7 +14,7 @@ W = use "workflow".
 parts = [[("stand","stand")],[("rotor","rotor")],[("bearing-blocker","bearing_blocker")]].
 views = [("globe","stand ⊕ rotor"),("stand","stand"),("rotor","rotor"),("bearing-blocker","bearing_blocker"),
          ("land","ζ center_z land"),("ocean","ζ center_z (ocean ⊖ bore)")].
-build : unsafe String -> C.Parsed -> Unit.
+build : String -> C.Parsed -> Unit.
 build dir opts =
   sol = W.env "SOL" "sol";
   selected = C.valueOr (W.env "COSCAD" "") "coscad" opts;

@@ -89,7 +89,7 @@ real3 : (F64, F64, F64) -> J.Json .
 real3 v = (a, b, c) = v; J.JArr [real a, real b, real c].
 
 # decimal text of x rounded to `places` decimals, without trailing zeros
-fixed : unsafe Int -> F64 -> String .
+fixed : Int -> F64 -> String .
 fixed places x =
   scale = 10 ^ places;
   k = Num.round (fabs x * F64.ofInt scale);
@@ -97,10 +97,10 @@ fixed places x =
   frac = trimZeros (Str.join "" (List.map (fn i -> "0") (L.range 1 (places - strlen digits))) + digits);
   sign = if x < 0.0 and k != 0 then "-" else "";
   if frac == "" then "{sign}{k / scale}" else "{sign}{k / scale}.{frac}".
-trimZeros : unsafe String -> String .
-trimZeros s = if strlen s > 0 and charAt s (strlen s - 1) == 48 then trimZeros (substr s 0 (strlen s - 1)) else s.
+trimZeros : String -> String .
+trimZeros s = Sys.loop s (fn cur -> if strlen cur > 0 and charAt cur (strlen cur - 1) == 48 then (True, substr cur 0 (strlen cur - 1)) else (False, cur)).
 # x with three significant digits, for the case lines
-sci : unsafe F64 -> String .
+sci : F64 -> String .
 sci x =
   if not (finite x) then "non-finite"
   else if x == 0.0 then "0"
@@ -110,9 +110,9 @@ sci x =
     (m, e) = if fabs m0 >= 9.995 then (m0 / 10.0, e0 + 1) else if fabs m0 < 1.0 then (m0 * 10.0, e0 - 1) else (m0, e0);
     "{fixed 2 m}e{e}".
 # rounded to nine decimals, as the old driver printed tips
-nine : unsafe F64 -> String .
+nine : F64 -> String .
 nine x = fixed 9 x.
-show3 : unsafe (F64, F64, F64) -> String .
+show3 : (F64, F64, F64) -> String .
 show3 v = (a, b, c) = v; "[{nine a}, {nine b}, {nine c}]".
 norm3 : (F64, F64, F64) -> F64 .
 norm3 v = F.norm3 v.
@@ -132,7 +132,7 @@ analytic : String -> (String, F64, Bool) .
 analytic mode = if mode == "axial" then ("PL/(EA)", 20.0 / (2000.0 * 16.0), True)
   else ("PL^3/(3EI)", 8000.0 / (3.0 * 2000.0 * (4.0 * 64.0 / 12.0)), False).
 
-analyticRecord : unsafe String -> F64 -> (J.Json, Bool, String) .
+analyticRecord : String -> F64 -> (J.Json, Bool, String) .
 analyticRecord mode tip =
   (formula, value, judged) = analytic mode;
   rel = fabs (tip / value - 1.0);
@@ -140,7 +140,7 @@ analyticRecord mode tip =
   text = if judged then "{formula} rel {sci rel}" else "{formula} {F64.str value} rel {sci rel} (not judged)";
   (J.JObj [("formula", J.JStr formula), ("value_mm", real value), ("reference_relative", real rel), ("judged", J.JBool judged), ("passed", J.JBool ok)], ok, text).
 
-hex20Reference : unsafe J.Json -> List String -> Result J.Json String .
+hex20Reference : J.Json -> List String -> Result J.Json String .
 hex20Reference doc params =
   mode = params ! 0;
   ny = Str.parse (params ! 1);
@@ -157,7 +157,7 @@ hex20Reference doc params =
       Ok (J.JObj [("line", J.JStr line), ("worst", real worst), ("checks", J.JBool (anaOk and sameDofs)),
                   ("analytic", ana), ("reference_tip_mm", real3 s.average), ("reference_energy_n_mm", real s.energy)]))))).
 
-beamReference : unsafe J.Json -> List String -> Result J.Json String .
+beamReference : J.Json -> List String -> Result J.Json String .
 beamReference doc params =
   mode = params ! 0;
   (nx, ny, nz) = (Str.parse (params ! 1), Str.parse (params ! 2), Str.parse (params ! 3));
@@ -244,7 +244,7 @@ vonMises s = case s of
     [a, b, c, d, e, f] -> F64.sqrt (0.5 * ((a - b) * (a - b) + (b - c) * (b - c) + (c - a) * (c - a)) + 3.0 * (d * d + e * e + f * f))
   | _ -> 0.0.
 
-cadReference : unsafe J.Json -> List String -> Result J.Json String .
+cadReference : J.Json -> List String -> Result J.Json String .
 cadReference doc params =
   (source, conditions, fixture) = (params ! 0, params ! 1, params ! 2);
   t0 = Sys.uptimeMs Unit;
@@ -296,7 +296,7 @@ cadReference doc params =
 
 # The comparison of one native result with the reference: a record with "line" and
 # "worst" for hex20, "passed" for the others.
-reference : unsafe String -> String -> List String -> Result J.Json String .
+reference : String -> String -> List String -> Result J.Json String .
 reference family source params = case J.parse (readPath source) of
     Err why -> Err "native result {source}: {why}"
   | Ok doc -> (case family of
@@ -314,7 +314,7 @@ fixtures family cells = case family of
   | "cad" -> if cells == [] then cad else error "cell overrides require hex20"
   | _ -> error "unknown reference: {family}".
 
-runCase : unsafe String -> String -> String -> (Int, List String) -> (J.Json, Bool) .
+runCase : String -> String -> String -> (Int, List String) -> (J.Json, Bool) .
 runCase exe family tmp entry =
   (index,params) = entry;
   source = "{tmp}/actual-{index}.json";
@@ -337,7 +337,7 @@ runCase exe family tmp entry =
 
 worstOf records = List.fold (fn acc r -> (doc, ok) = r; fmax acc (unwrapOr 1.0 (J.get "worst" doc |>? realOf))) 0.0 records.
 
-batch : unsafe String -> String -> List String -> Unit .
+batch : String -> String -> List String -> Unit .
 batch exe family cells =
   tmp = tempDir "coscad-fea-reference";
   records = List.map (runCase exe family tmp) (B.indexed (fixtures family cells));

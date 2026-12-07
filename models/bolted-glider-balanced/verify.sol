@@ -100,7 +100,7 @@ edgeCount : List (List F64) -> Int .
 edgeCount fs = M.size (List.fold (fn m e -> M.insert e 1 m) (M.empty O.string) (S.flatten (List.map S.facetEdges fs))).
 
 # Volume, placed bounds (rounded as verify.py rounded them) and topology of a part's STL.
-meshReport : unsafe A.Design -> String -> String -> (List (String, J.Json), List String) .
+meshReport : A.Design -> String -> String -> (List (String, J.Json), List String) .
 meshReport dd dir part =
   fs = S.load "{dir}/{part}.stl";
   m = A.matrix (A.place dd part);
@@ -219,7 +219,7 @@ preview kit dir = case kit of Kit k ->
 pairs : List a -> List (a, a) .
 pairs xs = S.flatten (List.map (fn i -> List.map (fn b -> (xs ! i, b)) (List.drop (i + 1) xs)) (List.range 0 (List.len xs - 1))).
 
-verify : unsafe String -> String -> Unit .
+verify : String -> String -> Unit .
 verify dir compiler =
   # verify.py's require_geometry: meshes.json must still hash every source and mesh.
   geometry = G.entries "{dir}/meshes.json";
@@ -315,10 +315,10 @@ verify dir compiler =
     "neutral point {N.fixed 1 (lookup "neutral_point_y" flight)} mm").
 
 usage = "usage: verify.sol [--coscad PATH]".
-main : unsafe List String -> Unit .
-main argv =
+run : List String -> Unit .
+run argv =
   if List.has "--help" argv or List.has "-h" argv then print usage else
     options = unwrap (C.parse [C.Option "coscad" "" C.One] argv);
     if List.len (C.operands options) != 0 then error usage else
       verify (G.modelRoot Unit) (C.valueOr "coscad" "coscad" options).
->! main (args Unit).
+>! run (args Unit).

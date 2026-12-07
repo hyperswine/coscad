@@ -11,7 +11,7 @@ G = use "provenance".
 C = use "sol/lib/cli".
 D = use "design".
 V = use "verify".
-buildGlider : unsafe String -> String -> F64 -> Unit .
+buildGlider : String -> String -> F64 -> Unit .
 buildGlider root compiler incidence =
   stage = tempDir "coscad-glider-build";
   originalSources = G.sourceFiles root;
@@ -36,12 +36,12 @@ buildGlider root compiler incidence =
       (geometry + exports + ["design.json","preview.png","validation.json","meshes.json"]);
   print "Verified {List.len sources} meshes; published to {root}".
 usage = "usage: build.sol [--coscad PATH] [--tail-incidence DEGREES]".
-main : unsafe List String -> Unit .
-main argv =
+run : List String -> Unit .
+run argv =
   if List.has "--help" argv or List.has "-h" argv then print usage else
     options = unwrap (C.parse [C.Option "coscad" "" C.One,C.Option "tail-incidence" "" C.One] argv);
     root = case unwrap (Env.get "COSCAD_GLIDER_DIR") of EnvText path -> path | EnvMissing -> G.modelRoot Unit;
     incidence = case Try.parseF64 (C.valueOr "-5.5" "tail-incidence" options) of Ok x -> x | Err why -> error usage;
     if List.len (C.operands options) != 0 then error usage else
       buildGlider root (C.valueOr "coscad" "coscad" options) incidence.
->! main (args Unit).
+>! run (args Unit).

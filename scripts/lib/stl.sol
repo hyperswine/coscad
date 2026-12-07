@@ -113,9 +113,10 @@ watertight fs =
   counts = List.fold (fn m e -> M.insertWith (fn a b -> a + b) e 1 m) (M.empty O.string) (flatten (List.map facetEdges fs));
   List.all (fn kv -> (k, n) = kv; n == 2) (M.entries counts).
 # Union-find over facet indices, by size, so a root is a few steps away.
-findRoot : unsafe M.Map Int Int -> Int -> Int .
-findRoot parent i = p = M.getOr i i parent; if p == i then i else findRoot parent p.
-joinSets : unsafe (M.Map Int Int, M.Map Int Int) -> (Int, Int) -> (M.Map Int Int, M.Map Int Int) .
+findRoot : M.Map Int Int -> Int -> Int .
+findRoot parent i0 =
+  Sys.loop i0 (fn i -> p = M.getOr i i parent; if p == i then (False, i) else (True, p)).
+joinSets : (M.Map Int Int, M.Map Int Int) -> (Int, Int) -> (M.Map Int Int, M.Map Int Int) .
 joinSets state pair = (parent, size) = state; (a, b) = pair;
   ra = findRoot parent a; rb = findRoot parent b;
   sa = M.getOr 1 ra size; sb = M.getOr 1 rb size;
@@ -123,7 +124,7 @@ joinSets state pair = (parent, size) = state; (a, b) = pair;
   else if sa < sb then (M.insert ra rb parent, M.insert rb (sa + sb) size)
   else (M.insert rb ra parent, M.insert ra (sa + sb) size).
 # The number of connected pieces (facets sharing an edge belong together).
-components : unsafe List (List F64) -> Int .
+components : List (List F64) -> Int .
 components fs =
   indexed = List.zip (List.range 0 (List.len fs - 1)) fs;
   firsts = List.fold (fn m pair -> (i, f) = pair;

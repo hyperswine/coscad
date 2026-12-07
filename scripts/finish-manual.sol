@@ -36,36 +36,49 @@ sourceLink filename href =
       "https://github.com/hyperswine/coscad/blob/main/" + xml (relativePath (context + target)) + fragment
     else href.
 # Replace quoted href values in document order without interpreting other HTML.
-rewriteLinks : unsafe String -> String -> String.
-rewriteLinks filename s =
+rewriteLinks : String -> String -> String.
+rewriteLinks filename s0 =
   marker = "href=\"";
-  i = Str.indexOf marker s;
-  if i < 0 then s else tail = suffixFrom s (i + Str.len marker); j = Str.indexOf "\"" tail;
-    if j < 0 then s else Str.slice s 0 i + marker + sourceLink filename (Str.slice tail 0 j) + "\"" +
-                          rewriteLinks filename (suffixFrom tail (j + 1)).
+  (_, out) = Sys.loop (s0, []) (fn st ->
+    (s, acc) = st;
+    i = Str.indexOf marker s;
+    if i < 0 then (False, ("", s :: acc)) else
+      tail = suffixFrom s (i + Str.len marker);
+      j = Str.indexOf "\"" tail;
+      if j < 0 then (False, ("", s :: acc)) else
+        chunk = Str.slice s 0 i + marker + sourceLink filename (Str.slice tail 0 j) + "\"";
+        (True, (suffixFrom tail (j + 1), chunk :: acc)));
+  Str.join "" (List.rev out).
 wordCode c = or (and (c >= 48) (c <= 57)) (or (and (c >= 65) (c <= 90)) (or (and (c >= 97) (c <= 122)) (c == 95))).
 navTag tag = if Str.startsWith "<nav class=top" tag then not (wordCode (Str.at tag 14))
              else Str.startsWith "<nav class=\"top\"" tag.
-manualCss : unsafe String -> Bool.
-manualCss value = if Str.startsWith "../" value then manualCss (suffixFrom value 3) else value == "manual.css".
-cssTag : unsafe String -> Bool.
+manualCss : String -> Bool.
+manualCss value0 =
+  res = Sys.loop value0 (fn v -> if Str.startsWith "../" v then (True, suffixFrom v 3) else (False, v));
+  res == "manual.css".
+cssTag : String -> Bool.
 cssTag tag =
   suffix = suffixFrom tag 5;
   i = Str.indexOf "href=\"" suffix;
   if or (wordCode (Str.at tag 5)) (i < 0) then False else value = suffixFrom suffix (i + 6);
     end = Str.indexOf "\"" value; and (end >= 0) (manualCss (Str.slice value 0 end)).
 # Only replace the navigation and style tags owned by the manual generators.
-stripTags : unsafe String -> String -> (String -> Bool) -> String -> String.
-stripTags prefix keepEnd matches s =
-  i = Str.indexOf prefix s;
-  if i < 0 then s else tail = suffixFrom s i; j = Str.indexOf ">" tail;
-    if j < 0 then s else tag = Str.slice tail 0 (j + 1); after = suffixFrom tail (j + 1);
-      k = if keepEnd == "" then 0 else Str.indexOf keepEnd after;
-      skipped = and (matches tag) (k >= 0);
-      head = Str.slice s 0 i + (if skipped then "" else tag);
-      remaining = if skipped then suffixFrom after (k + Str.len keepEnd) else after;
-      head + stripTags prefix keepEnd matches remaining.
-finishPage : unsafe String -> String -> String.
+stripTags : String -> String -> (String -> Bool) -> String -> String.
+stripTags prefix keepEnd matches s0 =
+  (_, out) = Sys.loop (s0, []) (fn st ->
+    (s, acc) = st;
+    i = Str.indexOf prefix s;
+    if i < 0 then (False, ("", s :: acc)) else
+      tail = suffixFrom s i; j = Str.indexOf ">" tail;
+      if j < 0 then (False, ("", s :: acc)) else
+        tag = Str.slice tail 0 (j + 1); after = suffixFrom tail (j + 1);
+        k = if keepEnd == "" then 0 else Str.indexOf keepEnd after;
+        skipped = and (matches tag) (k >= 0);
+        head = Str.slice s 0 i + (if skipped then "" else tag);
+        remaining = if skipped then suffixFrom after (k + Str.len keepEnd) else after;
+        (True, (remaining, head :: acc)));
+  Str.join "" (List.rev out).
+finishPage : String -> String -> String.
 finishPage relative source =
   parts = Str.split 47 relative;
   prefix = Str.join "" (List.map (fn x -> "../") (List.drop 1 parts));
@@ -93,7 +106,7 @@ verifyPlan path =
     if and (P.succeeded (Proc.query (P.spec ["test","-f",image]))) (P.succeeded (Proc.query (P.spec ["test","-s",image])))
     then Unit else error "Missing instruction image: {image}") (List.range 1 (List.len steps));
   Unit.
-finish : unsafe String -> Unit.
+finish : String -> Unit.
 finish directory =
   root = Str.trim (unwrap (P.output (Proc.query (P.spec ["realpath",directory]))));
   builds = "{root}/builds";

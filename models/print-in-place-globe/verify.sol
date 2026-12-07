@@ -46,7 +46,7 @@ number : F64 -> String .
 number x = Mesh.coscadNumber x.
 
 # One measured part: (name, measurement).
-measured : unsafe String -> String -> Int -> F64 -> (String, {watertight : Bool, winding : Bool, components : Int, triangles : Int, volume : F64, bounds : List F64, facets : List (List F64)}) .
+measured : String -> String -> Int -> F64 -> (String, {watertight : Bool, winding : Bool, components : Int, triangles : Int, volume : F64, bounds : List F64, facets : List (List F64)}) .
 measured dir name count floor =
   fs = Mesh.load "{dir}/{name}.stl";
   m = Mesh.measure fs;
@@ -79,7 +79,7 @@ allBelow what labelled = case List.filter (fn lv -> (label, v) = lv; not (v < 0.
     (label, v) :: rest -> error "verify.sol: {what} at {label}: {F64.str v} mm3 of intersection"
   | [] -> Unit.
 
-verifyA1 : unsafe String -> String -> Int -> Unit .
+verifyA1 : String -> String -> Int -> Unit .
 verifyA1 dir compiler jobs =
   stand = measured dir "stand" 1 (0.0 - 1000000.0);
   rotor = measured dir "rotor" 1 (0.0 - 1000000.0);
@@ -110,7 +110,7 @@ verifyA1 dir compiler jobs =
   _ = writeNow "{dir}/validation.json" (text + "\n");
   print text.
 
-verifyThreaded : unsafe String -> String -> Int -> Unit .
+verifyThreaded : String -> String -> Int -> Unit .
 verifyThreaded dir compiler jobs =
   parts = List.map (fn n -> measured dir n 1 (0.0 - 0.0001)) ["gimbal", "rotor", "base", "coupon-female", "coupon-male"];
   gimbal = parts ! 0; rotor = parts ! 1; base = parts ! 2;
@@ -157,7 +157,7 @@ verifyThreaded dir compiler jobs =
   _ = writeNow "{dir}/validation.json" (text + "\n");
   print text.
 
-verify : unsafe List String -> Unit .
+verify : List String -> Unit .
 verify argv =
   usage = "usage: verify.sol DIR a1|threaded [--coscad PATH] [--jobs N]";
   opts = case C.parse [C.Option "coscad" "" C.One, C.Option "jobs" "" C.One] argv of Ok o -> o | Err why -> error "{why}\n{usage}";

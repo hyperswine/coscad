@@ -17,7 +17,7 @@ parts = [[("gimbal","gimbal"),("rotor","rotor"),("base","base")],
          [("support-blocker","support_blocker"),("coupon-female","coupon_female"),("coupon-male","(◎ 18 2) ⊕ (ζ 2 male)")]].
 slices = [("slice","process.json","globe-project.3mf","globe-v2-p1s.gcode.3mf"),
           ("coupon-slice","process-coupon.json","thread-coupon-project.3mf","thread-coupon-p1s.gcode.3mf")].
-build : unsafe String -> C.Parsed -> Unit.
+build : String -> C.Parsed -> Unit.
 build dir opts =
   sol = W.env "SOL" "sol";
   chosen = C.valueOr (W.env "COSCAD" "") "coscad" opts;

@@ -113,7 +113,7 @@ extensionSpring dMm dOuterMm n = springWith (springBase dMm dOuterMm) n.
 insertByMass s xs = case xs of
     [] -> [s]
   | h :: t -> if s.sm < h.sm then s :: xs else h :: insertByMass s t.
-insertByMass : unsafe {sd : F64, sD : F64, sc : F64, sn : Int, sk : F64, sfi : F64, sfmax : F64, slimit : String, sx : F64, su : F64, slfree : F64, sm : F64} -> List {sd : F64, sD : F64, sc : F64, sn : Int, sk : F64, sfi : F64, sfmax : F64, slimit : String, sx : F64, su : F64, slfree : F64, sm : F64} -> List {sd : F64, sD : F64, sc : F64, sn : Int, sk : F64, sfi : F64, sfmax : F64, slimit : String, sx : F64, su : F64, slfree : F64, sm : F64}.
+insertByMass : {sd : F64, sD : F64, sc : F64, sn : Int, sk : F64, sfi : F64, sfmax : F64, slimit : String, sx : F64, su : F64, slfree : F64, sm : F64} -> (xs : List {sd : F64, sD : F64, sc : F64, sn : Int, sk : F64, sfi : F64, sfmax : F64, slimit : String, sx : F64, su : F64, slfree : F64, sm : F64} | measure xs) -> List {sd : F64, sD : F64, sc : F64, sn : Int, sk : F64, sfi : F64, sfmax : F64, slimit : String, sx : F64, su : F64, slfree : F64, sm : F64}.
 
 # First coil count from 5 to 399 that stores uNeed before the length or stroke
 # limit stops the scan: (state, found) with state 0 scanning, 1 stopped, 2 found.
@@ -126,7 +126,7 @@ firstCoils b uNeed maxStroke maxLen =
         else if s.sx > maxStroke then (1, f0)
         else if s.su >= uNeed then (2, [s]) else (0, f0)) (0, []) (List.range 5 399);
   found.
-search : unsafe F64 -> F64 -> F64 -> Int -> List {sd : F64, sD : F64, sc : F64, sn : Int, sk : F64, sfi : F64, sfmax : F64, slimit : String, sx : F64, su : F64, slfree : F64, sm : F64}.
+search : F64 -> F64 -> F64 -> Int -> List {sd : F64, sD : F64, sc : F64, sn : Int, sk : F64, sfi : F64, sfmax : F64, slimit : String, sx : F64, su : F64, slfree : F64, sm : F64}.
 search uNeed maxStroke maxLen maxOd =
   found = List.concat (List.map (fn d ->
       List.concat (List.map (fn c10 ->
@@ -149,7 +149,7 @@ maxOd = 16.
 
 # Iterate the stored energy to include the spring's own moving mass (10 rounds,
 # stopping early when nothing fits).
-sizeTarget : unsafe (String, F64, F64) -> Unit.
+sizeTarget : (String, F64, F64) -> Unit.
 sizeTarget t =
   (label, mg, v) = t;
   u0 = (0.5 * (mg + mCarriage) * v * v) / eff;
@@ -163,7 +163,7 @@ sizeTarget t =
   case cands of
     [] -> parallelFit u
   | _ -> _ = List.map (fn s -> print ("    " + fmt s)) (List.take 3 cands); Unit.
-parallelFit : unsafe F64 -> Unit.
+parallelFit : F64 -> Unit.
 parallelFit u =
   (done, line) = List.fold (fn st npar -> (d0, l0) = st;
       if d0 then st else
@@ -174,7 +174,7 @@ parallelFit u =
   print (if done then line else "    not reachable with up to 8 springs in these limits").
 
 padLeft w s = if Str.len s >= w then s else Str.join "" (List.map (fn i -> " ") (List.range 1 (w - Str.len s))) + s.
-part2 : unsafe Unit -> Unit.
+part2 : Unit -> Unit.
 part2 u =
   _ = print "\nPART 2 - steel extension spring, pull-back carriage";
   store = (((0.45 * sutMusicWire 1.0) * (0.45 * sutMusicWire 1.0)) / (4.0 * gSteel)) / rhoSteel;
@@ -191,6 +191,6 @@ part2 u =
       print "    {npar} in parallel, 160 g glider: {N.fixed 1 v} m/s") [2, 4];
   Unit.
 
-main : unsafe Unit -> Unit.
-main u = _ = part1 Unit; part2 Unit.
-> main Unit.
+run : Unit -> Unit.
+run u = _ = part1 Unit; part2 Unit.
+> run Unit.

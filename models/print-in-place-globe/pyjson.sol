@@ -37,30 +37,47 @@ quote s =
 
 spaces : Int -> String .
 spaces n = Str.join "" (List.map (fn i -> " ") (List.range 1 n)).
+Tok = Type (Val level v | Raw s).
+joinVals : String -> Int -> (xs : List J.Json | measure xs) -> List Tok -> List Tok .
+joinVals sep level xs tail = case xs of
+    [] -> tail
+  | [x] -> Val level x :: tail
+  | x :: rest -> Val level x :: Raw sep :: joinVals sep level rest tail.
+joinKvs : String -> Int -> (kvs : List (String, J.Json) | measure kvs) -> List Tok -> List Tok .
+joinKvs sep level kvs tail = case kvs of
+    [] -> tail
+  | [(k, x)] -> Raw (quote k + ": ") :: Val level x :: tail
+  | (k, x) :: rest -> Raw (quote k + ": ") :: Val level x :: Raw sep :: joinKvs sep level rest tail.
 # indent < 0 is Python's indent=None.
-dumpAt : unsafe Int -> Int -> J.Json -> String .
-dumpAt indent level v = case v of
-    J.JNull -> "null"
-  | J.JBool b -> if b then "true" else "false"
-  | J.JNum n -> str n
-  | J.JReal t -> t
-  | J.JStr s -> quote s
-  | J.JArr xs -> (case xs of
-        [] -> "[]"
-      | _ -> wrap indent level "[" "]" (List.map (dumpAt indent (level + 1)) xs))
-  | J.JObj kvs -> (case kvs of
-        [] -> "\{}"
-      | _ -> wrap indent level "\{" "}" (List.map (fn kv -> (k, x) = kv; quote k + ": " + dumpAt indent (level + 1) x) kvs)).
-wrap : Int -> Int -> String -> String -> List String -> String .
-wrap indent level open close items =
-  if indent < 0 then open + Str.join ", " items + close
-  else
-    inner = "\n" + spaces (indent * (level + 1));
-    open + inner + Str.join ("," + inner) items + "\n" + spaces (indent * level) + close.
+dumpAt : Int -> Int -> J.Json -> String .
+dumpAt indent level0 v0 =
+  (_, out) = Sys.loop ([Val level0 v0], []) (fn st ->
+    (work, acc) = st;
+    case work of
+        [] -> (False, ([], acc))
+      | Raw s :: rest -> (True, (rest, s :: acc))
+      | Val level (J.JNull) :: rest -> (True, (rest, "null" :: acc))
+      | Val level (J.JBool b) :: rest -> (True, (rest, (if b then "true" else "false") :: acc))
+      | Val level (J.JNum n) :: rest -> (True, (rest, str n :: acc))
+      | Val level (J.JReal t) :: rest -> (True, (rest, t :: acc))
+      | Val level (J.JStr s) :: rest -> (True, (rest, quote s :: acc))
+      | Val level (J.JArr []) :: rest -> (True, (rest, "[]" :: acc))
+      | Val level (J.JArr xs) :: rest ->
+          if indent < 0 then (True, (Raw "[" :: joinVals ", " (level + 1) xs (Raw "]" :: rest), acc))
+          else
+            inner = "\n" + spaces (indent * (level + 1));
+            (True, (Raw ("[" + inner) :: joinVals ("," + inner) (level + 1) xs (Raw ("\n" + spaces (indent * level) + "]") :: rest), acc))
+      | Val level (J.JObj []) :: rest -> (True, (rest, "\{}" :: acc))
+      | Val level (J.JObj kvs) :: rest ->
+          if indent < 0 then (True, (Raw "\{" :: joinKvs ", " (level + 1) kvs (Raw "}" :: rest), acc))
+          else
+            inner = "\n" + spaces (indent * (level + 1));
+            (True, (Raw ("\{" + inner) :: joinKvs ("," + inner) (level + 1) kvs (Raw ("\n" + spaces (indent * level) + "}") :: rest), acc)));
+  Str.join "" (List.rev out).
 # json.dumps(value) and json.dumps(value, indent=n).
-compact : unsafe J.Json -> String .
+compact : J.Json -> String .
 compact v = dumpAt (0 - 1) 0 v.
-indented : unsafe Int -> J.Json -> String .
+indented : Int -> J.Json -> String .
 indented n v = dumpAt n 0 v.
 
 # Dict-style access for the flat preset objects.

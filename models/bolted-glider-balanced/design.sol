@@ -199,8 +199,8 @@ footprint lp = planform lp + [(0.25 * c0 + sweepTip, (0.0 - lp) - 8.0)].
 fitsAt : List (Int, F64, F64) -> F64 -> Bool .
 fitsAt angles lp = (found, slack, a10, cx, cy) = fits angles (footprint lp); found.
 # Longest panel that fits a plate diagonal (with room for ear pads), in 1 mm steps.
-longest : unsafe List (Int, F64, F64) -> F64 -> F64 .
-longest angles lp = if fitsAt angles (lp + 1.0) then longest angles (lp + 1.0) else lp.
+longest : List (Int, F64, F64) -> F64 -> F64 .
+longest angles lp = Sys.loop lp (fn cur -> if fitsAt angles (cur + 1.0) then (True, cur + 1.0) else (False, cur)).
 
 wingRight : F64 -> String .
 wingRight lp =
@@ -440,7 +440,7 @@ info tailInc lp fit earList =
 # ---- generate ------------------------------------------------------------------
 hdr = "// Bolted glider, mm. Print frame: flat face on the plate at z = 0. See design.py.\n".
 # Every generated file as (name, contents), and the two summary lines the generator prints.
-generate : unsafe F64 -> (List (String, String), List String) .
+generate : F64 -> (List (String, String), List String) .
 generate tailInc =
   _ = if or (tailInc < -9.0) (tailInc > -2.0) then error "supported trim range: -9..-2 degrees" else Unit;
   angles = fitAngles Unit;
@@ -458,7 +458,7 @@ generate tailInc =
   (parts + earFiles + [("design.json", J.pretty (info tailInc lp fit earList) + "\n")], lines).
 
 # Write the files into dir (immediately: for a scratch build directory) and print the summary.
-generateInto : unsafe String -> F64 -> Unit .
+generateInto : String -> F64 -> Unit .
 generateInto dir tailInc =
   (files, lines) = generate tailInc;
   _ = List.map (fn f -> (name, text) = f; writeNow "{dir}/{name}" text) files;
@@ -466,8 +466,8 @@ generateInto dir tailInc =
   Unit.
 
 usage = "usage: design.sol [--tail-incidence DEGREES]".
-main : unsafe List String -> Unit .
-main argv =
+run : List String -> Unit .
+run argv =
   if or (List.has "--help" argv) (List.has "-h" argv) then print usage else
     options = unwrap (C.parse [C.Option "tail-incidence" "" C.One] argv);
     _ = if List.len (C.operands options) == 0 then Unit else error usage;
@@ -477,4 +477,4 @@ main argv =
     _ = List.map (fn f -> (name, text) = f; writePath "{dir}/{name}" text) files;
     _ = List.map print lines;
     Unit.
-> main (args Unit).
+> run (args Unit).

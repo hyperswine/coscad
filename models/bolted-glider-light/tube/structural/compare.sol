@@ -52,19 +52,22 @@ volumeScale = N.pi * 0.765625.
 
 # one chord split into n samples; each sample appends its key (i, j, k) to
 # keys and its volume to vols (a Vec column keeps one number kind)
-samples : unsafe Int -> Int -> F64 -> F64 -> F64 -> F64 -> Int -> F64 -> F64 -> F64 -> F64 -> (Vector Int, Vector F64) -> (Vector Int, Vector F64).
-samples i n x y dx dy kz vol h ox oy v | i >= n = v.
-samples i n x y dx dy kz vol h ox oy v =
-  t = (F64.ofInt i + 0.5) / F64.ofInt n;
-  a = x + t * dx - 128.0 + ox;
-  b = y + t * dy - 128.0 + oy;
-  ka = Num.floor (((a + b) / sqrt2) / h);
-  kb = Num.floor (((b - a) / sqrt2) / h);
-  (keys, vols) = v;
-  samples (i + 1) n x y dx dy kz vol h ox oy (Vec.push kz (Vec.push kb (Vec.push ka keys)), Vec.push vol vols).
+samples : Int -> Int -> F64 -> F64 -> F64 -> F64 -> Int -> F64 -> F64 -> F64 -> F64 -> (Vector Int, Vector F64) -> (Vector Int, Vector F64).
+samples i0 n x y dx dy kz vol h ox oy v0 =
+  (_, res) = Sys.loop (i0, v0) (fn st ->
+    (i, v) = st;
+    if i >= n then (False, (i, v)) else
+      t = (F64.ofInt i + 0.5) / F64.ofInt n;
+      a = x + t * dx - 128.0 + ox;
+      b = y + t * dy - 128.0 + oy;
+      ka = Num.floor (((a + b) / sqrt2) / h);
+      kb = Num.floor (((b - a) / sqrt2) / h);
+      (keys, vols) = v;
+      (True, (i + 1, (Vec.push kz (Vec.push kb (Vec.push ka keys)), Vec.push vol vols))));
+  res.
 
 # state: (active, x, y, z, samples)
-step : unsafe F64 -> F64 -> F64 -> (Bool, F64, F64, F64, (Vector Int, Vector F64)) -> String -> (Bool, F64, F64, F64, (Vector Int, Vector F64)).
+step : F64 -> F64 -> F64 -> (Bool, F64, F64, F64, (Vector Int, Vector F64)) -> String -> (Bool, F64, F64, F64, (Vector Int, Vector F64)).
 step h ox oy st line =
   (active0, x, y, z, v) = st;
   active1 = if Str.startsWith "; OBJECT_ID:" line then True else active0;
@@ -82,7 +85,7 @@ step h ox oy st line =
 
 realOf : J.Json -> Result F64 String .
 realOf j = T.realOf j.
-deposition : unsafe String -> String -> F64 -> (Vector Int, Vector F64).
+deposition : String -> String -> F64 -> (Vector Int, Vector F64).
 deposition folder name h =
   offsets = unwrap (J.items (unwrap (J.parse (readPath "{folder}/glider-{name}-offsets"))));
   ox = unwrap (realOf (offsets ! 0));
@@ -97,27 +100,33 @@ deposition folder name h =
 # larger than any cell index
 big = 1000000000000000.
 # bounds of the sample keys, as [min a, max a, min b, max b, min c, max c]
-bounds : unsafe Int -> Int -> List Int -> Vector Int -> (List Int, Vector Int).
-bounds i n acc v | i >= n = (acc, v).
-bounds i n acc v =
-  (a, v1) = Vec.get i v; (b, v2) = Vec.get (i + 1) v1; (c, v3) = Vec.get (i + 2) v2;
-  [a0, a1, b0, b1, c0, c1] = acc;
-  bounds (i + 3) n [Numeric.min a a0, Numeric.max a a1, Numeric.min b b0, Numeric.max b b1, Numeric.min c c0, Numeric.max c c1] v3.
+bounds : Int -> Int -> List Int -> Vector Int -> (List Int, Vector Int).
+bounds i0 n acc0 v0 =
+  (_, acc, v) = Sys.loop (i0, acc0, v0) (fn st ->
+    (i, acc, v) = st;
+    if i >= n then (False, (i, acc, v)) else
+      (a, v1) = Vec.get i v; (b, v2) = Vec.get (i + 1) v1; (c, v3) = Vec.get (i + 2) v2;
+      [a0, a1, b0, b1, c0, c1] = acc;
+      (True, (i + 3, [Numeric.min a a0, Numeric.max a a1, Numeric.min b b0, Numeric.max b b1, Numeric.min c c0, Numeric.max c c1], v3)));
+  (acc, v).
 
 zeros : Int -> Vector F64 .
 zeros n = Vec.map (fn i -> 0.0) (Vec.range 1 n).
 
 # accumulate sample volumes into the dense cell grid, in sample order
-accumulate : unsafe Int -> Int -> Int -> Int -> Int -> Int -> Int -> Vector Int -> Vector F64 -> Vector F64 -> (Vector Int, Vector F64, Vector F64).
-accumulate i n a0 b0 c0 nb nc v ws cells | i >= n = (v, ws, cells).
-accumulate i n a0 b0 c0 nb nc v ws cells =
-  (a, v1) = Vec.get (3 * i) v; (b, v2) = Vec.get (3 * i + 1) v1; (c, v3) = Vec.get (3 * i + 2) v2; (w, ws2) = Vec.get i ws;
-  k = ((a - a0) * nb + (b - b0)) * nc + (c - c0);
-  (old, cells2) = Vec.get k cells;
-  accumulate (i + 1) n a0 b0 c0 nb nc v3 ws2 (Vec.set k (old + w) cells2).
+accumulate : Int -> Int -> Int -> Int -> Int -> Int -> Int -> Vector Int -> Vector F64 -> Vector F64 -> (Vector Int, Vector F64, Vector F64).
+accumulate i0 n a0 b0 c0 nb nc v0 ws0 cells0 =
+  (_, v, ws, cells) = Sys.loop (i0, v0, ws0, cells0) (fn st ->
+    (i, v, ws, cells) = st;
+    if i >= n then (False, (i, v, ws, cells)) else
+      (a, v1) = Vec.get (3 * i) v; (b, v2) = Vec.get (3 * i + 1) v1; (c, v3) = Vec.get (3 * i + 2) v2; (w, ws2) = Vec.get i ws;
+      k = ((a - a0) * nb + (b - b0)) * nc + (c - c0);
+      (old, cells2) = Vec.get k cells;
+      (True, (i + 1, v3, ws2, Vec.set k (old + w) cells2)));
+  (v, ws, cells).
 
 # occupied cells in ascending dense order, as (cell index, volume)
-occupied : unsafe Int -> List (Int, F64) -> Vector F64 -> (List (Int, F64), Vector F64).
+occupied : (k : Int | measure k) -> List (Int, F64) -> Vector F64 -> (List (Int, F64), Vector F64).
 occupied k acc cells | k < 0 = (acc, cells).
 occupied k acc cells =
   (w, c2) = Vec.get k cells;
@@ -130,7 +139,7 @@ fmin : F64 -> F64 -> F64 .
 fmin a b = if b < a then b else a.
 fmax : F64 -> F64 -> F64 .
 fmax a b = if b > a then b else a.
-mesh : unsafe String -> String -> F64 -> {a0 : Int, b0 : Int, c0 : Int, ni : Int, nj : Int, nk : Int, bricks : List {base : Int, frac : F64, ca : Int, cb : Int, cc : Int}}.
+mesh : String -> String -> F64 -> {a0 : Int, b0 : Int, c0 : Int, ni : Int, nj : Int, nk : Int, bricks : List {base : Int, frac : F64, ca : Int, cb : Int, cc : Int}}.
 mesh folder name h =
   (v, ws) = deposition folder name h;
   (ns3, v1) = Vec.len v;
@@ -216,56 +225,62 @@ inner n a b =
 # 3k..3k+2. Each used node carries (its first DOF, [3k ...]); gathering reads a
 # node once and writes it to every brick corner, scattering sums the corners
 # of a node and writes it once.
-setInc : unsafe List Int -> F64 -> F64 -> F64 -> Vector F64 -> Vector F64.
-setInc incs x y z pe | incs == [] = pe.
-setInc incs x y z pe = i :: rest = incs; setInc rest x y z (Vec.set (i + 2) z (Vec.set (i + 1) y (Vec.set i x pe))).
-gatherNodes : unsafe List (Int, List Int) -> Vector F64 -> Vector F64 -> (Vector F64, Vector F64).
-gatherNodes nodes p pe | nodes == [] = (p, pe).
-gatherNodes nodes p pe =
-  (d, incs) :: rest = nodes;
-  (x, p1) = Vec.get d p; (y, p2) = Vec.get (d + 1) p1; (z, p3) = Vec.get (d + 2) p2;
-  gatherNodes rest p3 (setInc incs x y z pe).
-sumInc : unsafe List Int -> F64 -> F64 -> F64 -> Vector F64 -> (F64, F64, F64, Vector F64).
-sumInc incs x y z qe | incs == [] = (x, y, z, qe).
-sumInc incs x y z qe =
-  i :: rest = incs;
-  (a, q1) = Vec.get i qe; (b, q2) = Vec.get (i + 1) q1; (c, q3) = Vec.get (i + 2) q2;
-  sumInc rest (x + a) (y + b) (z + c) q3.
-scatterNodes : unsafe List (Int, List Int) -> Vector F64 -> Vector F64 -> (Vector F64, Vector F64).
-scatterNodes nodes qe q | nodes == [] = (qe, q).
-scatterNodes nodes qe q =
-  (d, incs) :: rest = nodes;
-  (x, y, z, qe2) = sumInc incs 0.0 0.0 0.0 qe;
-  scatterNodes rest qe2 (Vec.set (d + 2) z (Vec.set (d + 1) y (Vec.set d x q))).
+setInc : (incs : List Int | measure incs) -> F64 -> F64 -> F64 -> Vector F64 -> Vector F64.
+setInc incs x y z pe = case incs of
+    [] -> pe
+  | i :: rest -> setInc rest x y z (Vec.set (i + 2) z (Vec.set (i + 1) y (Vec.set i x pe))).
+gatherNodes : (nodes : List (Int, List Int) | measure nodes) -> Vector F64 -> Vector F64 -> (Vector F64, Vector F64).
+gatherNodes nodes p pe = case nodes of
+    [] -> (p, pe)
+  | (d, incs) :: rest ->
+      (x, p1) = Vec.get d p; (y, p2) = Vec.get (d + 1) p1; (z, p3) = Vec.get (d + 2) p2;
+      gatherNodes rest p3 (setInc incs x y z pe).
+sumInc : (incs : List Int | measure incs) -> F64 -> F64 -> F64 -> Vector F64 -> (F64, F64, F64, Vector F64).
+sumInc incs x y z qe = case incs of
+    [] -> (x, y, z, qe)
+  | i :: rest ->
+      (a, q1) = Vec.get i qe; (b, q2) = Vec.get (i + 1) q1; (c, q3) = Vec.get (i + 2) q2;
+      sumInc rest (x + a) (y + b) (z + c) q3.
+scatterNodes : (nodes : List (Int, List Int) | measure nodes) -> Vector F64 -> Vector F64 -> (Vector F64, Vector F64).
+scatterNodes nodes qe q = case nodes of
+    [] -> (qe, q)
+  | (d, incs) :: rest ->
+      (x, y, z, qe2) = sumInc incs 0.0 0.0 0.0 qe;
+      scatterNodes rest qe2 (Vec.set (d + 2) z (Vec.set (d + 1) y (Vec.set d x q))).
 
 # incidence lists: k = 8 * brick + corner has brick-column base 3k; link each
 # k into a per-node chain (head per node, next per k), then read the chains
 # out as (first DOF of the node, [3k ...]) in ascending node order
-linkBricks : unsafe List Int -> List Int -> Int -> Vector Int -> Vector Int -> (Vector Int, Vector Int).
-linkBricks bases offs k head next | bases == [] = (head, next).
-linkBricks bases offs k head next =
-  d :: rest = bases;
-  (head2, next2) = linkCorners d offs k head next;
-  linkBricks rest offs (k + 8) head2 next2.
-linkCorners : unsafe Int -> List Int -> Int -> Vector Int -> Vector Int -> (Vector Int, Vector Int).
-linkCorners d offs k head next | offs == [] = (head, next).
-linkCorners d offs k head next =
-  o :: rest = offs;
-  nd = (d + o) / 3;
-  (h, head2) = Vec.get nd head;
-  linkCorners d rest (k + 1) (Vec.set nd k head2) (Vec.set k h next).
-chain : unsafe Int -> List Int -> Vector Int -> (List Int, Vector Int).
-chain k acc next | k < 0 = (acc, next).
-chain k acc next = (k2, next2) = Vec.get k next; chain k2 (3 * k :: acc) next2.
+linkBricks : (bases : List Int | measure bases) -> List Int -> Int -> Vector Int -> Vector Int -> (Vector Int, Vector Int).
+linkBricks bases offs k head next = case bases of
+    [] -> (head, next)
+  | d :: rest ->
+      (head2, next2) = linkCorners d offs k head next;
+      linkBricks rest offs (k + 8) head2 next2.
+linkCorners : Int -> (offs : List Int | measure offs) -> Int -> Vector Int -> Vector Int -> (Vector Int, Vector Int).
+linkCorners d offs k head next = case offs of
+    [] -> (head, next)
+  | o :: rest ->
+      nd = (d + o) / 3;
+      (h, head2) = Vec.get nd head;
+      linkCorners d rest (k + 1) (Vec.set nd k head2) (Vec.set k h next).
+chain : Int -> List Int -> Vector Int -> (List Int, Vector Int).
+chain k0 acc0 next0 =
+  (_, acc, next) = Sys.loop (k0, acc0, next0) (fn st ->
+    (k, acc, next) = st;
+    if k < 0 then (False, (k, acc, next)) else
+      (k2, next2) = Vec.get k next;
+      (True, (k2, 3 * k :: acc, next2)));
+  (acc, next).
 freeBoth a b x = u1 = Vec.free a; u2 = Vec.free b; x.
-readChains : unsafe Int -> List (Int, List Int) -> Vector Int -> Vector Int -> List (Int, List Int).
+readChains : (nd : Int | measure nd) -> List (Int, List Int) -> Vector Int -> Vector Int -> List (Int, List Int).
 readChains nd acc head next | nd < 0 = freeBoth head next acc.
 readChains nd acc head next =
   (k, head2) = Vec.get nd head;
   if k < 0 then readChains (nd - 1) acc head2 next else
     (incs, next2) = chain k [] next;
     readChains (nd - 1) ((3 * nd, incs) :: acc) head2 next2.
-incidence : unsafe List Int -> List Int -> Int -> List (Int, List Int).
+incidence : List Int -> List Int -> Int -> List (Int, List Int).
 incidence bases offs nodes =
   nb = List.len bases;
   (head, next) = linkBricks bases offs 0 (Vec.map (fn i -> 0 - 1) (Vec.range 1 nodes)) (Vec.map (fn i -> 0 - 1) (Vec.range 1 (8 * nb)));
@@ -273,7 +288,7 @@ incidence bases offs nodes =
 
 # q = K p over all bricks; p is consumed, the stiffness and the per-entry brick
 # fractions thread back
-applyK : unsafe {n : Int, bricks : Int, nodes : List (Int, List Int)} -> Vector F64 -> Vector F64 -> Vector F64 -> (Vector F64, Vector F64, Vector F64).
+applyK : {n : Int, bricks : Int, nodes : List (Int, List Int)} -> Vector F64 -> Vector F64 -> Vector F64 -> (Vector F64, Vector F64, Vector F64).
 applyK op p k fr =
   (fz, fr2) = copy (24 * op.bricks) fr;
   (p2, pe) = gatherNodes op.nodes p (Vec.scale 0.0 fz);
@@ -288,13 +303,13 @@ applyK op p k fr =
 # Jacobi-preconditioned conjugate gradient on the masked (free) DOFs.
 # Exact arithmetic converges within one step per free DOF, so running past
 # that means the system is singular or badly conditioned: refuse it.
-cg : unsafe {n : Int, bricks : Int, nodes : List (Int, List Int)} -> Int -> F64 -> Int -> F64 -> Vector F64 -> Vector F64 -> Vector F64 -> F64 -> Vector F64 -> Vector F64 -> Vector F64 -> Vector F64 -> (Vector F64, Int).
-cg op lim tol it rz x r p rr k fr inv mask | rr <= tol =
+cgGo : (rem : Int | measure rem) -> {n : Int, bricks : Int, nodes : List (Int, List Int)} -> Int -> F64 -> Int -> F64 -> Vector F64 -> Vector F64 -> Vector F64 -> F64 -> Vector F64 -> Vector F64 -> Vector F64 -> Vector F64 -> (Vector F64, Int).
+cgGo rem op lim tol it rz x r p rr k fr inv mask | rr <= tol =
   u1 = Vec.free r; u2 = Vec.free p; u3 = Vec.free k; u4 = Vec.free fr; u5 = Vec.free inv; u6 = Vec.free mask;
   (x, it).
-cg op lim tol it rz x r p rr k fr inv mask | it > lim =
+cgGo rem op lim tol it rz x r p rr k fr inv mask | rem <= 0 =
   error "compare: conjugate gradient did not converge in {lim} iterations (relative residual {N.repr (Num.sqrt rr)})".
-cg op lim tol it rz x r p rr k fr inv mask =
+cgGo rem op lim tol it rz x r p rr k fr inv mask =
   n = op.n;
   (pc, p1) = copy n p;
   (q0, k2, fr2) = applyK op pc k fr;
@@ -313,7 +328,9 @@ cg op lim tol it rz x r p rr k fr inv mask =
   z = Vec.zipMul rc3 ic;
   (rz2, r6, z2) = inner n r5 z;
   p4 = Vec.zipAdd z2 (Vec.scale (rz2 / rz) p3);
-  cg op lim tol (it + 1) rz2 x2 r6 p4 rr2 k2 fr2 inv2 mask2.
+  cgGo (rem - 1) op lim tol (it + 1) rz2 x2 r6 p4 rr2 k2 fr2 inv2 mask2.
+cg : {n : Int, bricks : Int, nodes : List (Int, List Int)} -> Int -> F64 -> Int -> F64 -> Vector F64 -> Vector F64 -> Vector F64 -> F64 -> Vector F64 -> Vector F64 -> Vector F64 -> Vector F64 -> (Vector F64, Int).
+cg op lim tol it rz x r p rr k fr inv mask = cgGo (lim - it + 1) op lim tol it rz x r p rr k fr inv mask.
 
 # ---- fixture, solve, report -------------------------------------------------
 
@@ -323,47 +340,49 @@ inPatch h x y z station = and (and (and (x >= 9.0) (x <= 21.0)) (N.abs (y - stat
                               (N.abs (z - (44.0 + 0.105 * x - 0.0437 * y)) <= h * 0.75).
 
 # the used nodes: (first DOFs of the free ones, the two load patches' nodes)
-nodePass : unsafe {h : F64, a0 : Int, b0 : Int, c0 : Int, nj : Int, nk : Int} -> List (Int, List Int) -> (List Int, List Int, List Int) -> (List Int, List Int, List Int).
-nodePass g nodes acc | nodes == [] = acc.
-nodePass g nodes acc =
-  (d, incs) :: rest = nodes;
-  (free, p1, p2) = acc;
-  nd = d / 3;
-  i = nd / (g.nj * g.nk); j = (nd / g.nk) % g.nj; l = nd % g.nk;
-  x = F64.ofInt (g.a0 + i) * g.h; y = F64.ofInt (g.b0 + j) * g.h; z = F64.ofInt (g.c0 + l) * g.h;
-  f2 = if and (y >= 165.0) (y <= 175.0) then free else d :: free;
-  q1 = if inPatch g.h x y z 26.4 then nd :: p1 else p1;
-  q2 = if inPatch g.h x y z 74.4 then nd :: p2 else p2;
-  nodePass g rest (f2, q1, q2).
+nodePass : {h : F64, a0 : Int, b0 : Int, c0 : Int, nj : Int, nk : Int} -> (nodes : List (Int, List Int) | measure nodes) -> (List Int, List Int, List Int) -> (List Int, List Int, List Int).
+nodePass g nodes acc = case nodes of
+    [] -> acc
+  | (d, incs) :: rest ->
+      (free, p1, p2) = acc;
+      nd = d / 3;
+      i = nd / (g.nj * g.nk); j = (nd / g.nk) % g.nj; l = nd % g.nk;
+      x = F64.ofInt (g.a0 + i) * g.h; y = F64.ofInt (g.b0 + j) * g.h; z = F64.ofInt (g.c0 + l) * g.h;
+      f2 = if and (y >= 165.0) (y <= 175.0) then free else d :: free;
+      q1 = if inPatch g.h x y z 26.4 then nd :: p1 else p1;
+      q2 = if inPatch g.h x y z 74.4 then nd :: p2 else p2;
+      nodePass g rest (f2, q1, q2).
 
 # mask (1 on free DOFs) and inverse diagonal (0 off them)
-freeVectors : unsafe List Int -> Vector F64 -> Vector F64 -> Vector F64 -> (Vector F64, Vector F64, Vector F64).
-freeVectors free diag mask inv | free == [] = (diag, mask, inv).
-freeVectors free diag mask inv =
-  d :: rest = free;
-  (a, d1) = Vec.get d diag; (b, d2) = Vec.get (d + 1) d1; (c, d3) = Vec.get (d + 2) d2;
-  m = Vec.set (d + 2) 1.0 (Vec.set (d + 1) 1.0 (Vec.set d 1.0 mask));
-  freeVectors rest d3 m (Vec.set (d + 2) (1.0 / c) (Vec.set (d + 1) (1.0 / b) (Vec.set d (1.0 / a) inv))).
+freeVectors : (free : List Int | measure free) -> Vector F64 -> Vector F64 -> Vector F64 -> (Vector F64, Vector F64, Vector F64).
+freeVectors free diag mask inv = case free of
+    [] -> (diag, mask, inv)
+  | d :: rest ->
+      (a, d1) = Vec.get d diag; (b, d2) = Vec.get (d + 1) d1; (c, d3) = Vec.get (d + 2) d2;
+      m = Vec.set (d + 2) 1.0 (Vec.set (d + 1) 1.0 (Vec.set d 1.0 mask));
+      freeVectors rest d3 m (Vec.set (d + 2) (1.0 / c) (Vec.set (d + 1) (1.0 / b) (Vec.set d (1.0 / a) inv))).
 
-addLoad : unsafe List Int -> F64 -> Vector F64 -> Vector F64.
-addLoad nodes f v | nodes == [] = v.
-addLoad nodes f v = nd :: rest = nodes; (old, v2) = Vec.get (3 * nd + 2) v; addLoad rest f (Vec.set (3 * nd + 2) (old + f) v2).
+addLoad : (nodes : List Int | measure nodes) -> F64 -> Vector F64 -> Vector F64.
+addLoad nodes f v = case nodes of
+    [] -> v
+  | nd :: rest -> (old, v2) = Vec.get (3 * nd + 2) v; addLoad rest f (Vec.set (3 * nd + 2) (old + f) v2).
 
-sumZ : unsafe List Int -> F64 -> Vector F64 -> (F64, Vector F64).
-sumZ nodes acc v | nodes == [] = (acc, v).
-sumZ nodes acc v = nd :: rest = nodes; (w, v2) = Vec.get (3 * nd + 2) v; sumZ rest (acc + w) v2.
+sumZ : (nodes : List Int | measure nodes) -> F64 -> Vector F64 -> (F64, Vector F64).
+sumZ nodes acc v = case nodes of
+    [] -> (acc, v)
+  | nd :: rest -> (w, v2) = Vec.get (3 * nd + 2) v; sumZ rest (acc + w) v2.
 
 vonMises : List F64 -> F64 .
 vonMises s = [a, b, c, d, e, f] = s;
   Num.sqrt (((a - b) * (a - b) + (b - c) * (b - c) + (c - a) * (c - a)) / 2.0 + 3.0 * (d * d + e * e + f * f)).
-chunks6 : unsafe List F64 -> List (List F64).
+chunks6 : (xs : List F64 | measure xs) -> List (List F64).
 chunks6 xs = case xs of
     a :: b :: c :: d :: e :: f :: rest -> [a, b, c, d, e, f] :: chunks6 rest
   | _ -> [].
 peak : String -> List F64 -> F64 .
 peak name xs = if List.len xs == 0 then error "compare: no bricks in the {name} zone" else List.fold fmax (xs ! 0) xs.
 
-solve : unsafe String -> String -> F64 -> String.
+solve : String -> String -> F64 -> String.
 solve folder name h =
   m = mesh folder name h;
   bricks = m.bricks;
@@ -413,10 +432,10 @@ solve folder name h =
   "\{\"mesh_mm\": {N.repr h}, \"n_elements\": {nb}, \"pad_travel_mm\": {list travel}, \"pad_peak_MPa\": {list pads}, \"body_peak_MPa\": {N.repr (peak "body" body)}\}".
 
 usage = "usage: GLIDER_FEA_DIR=DIR compare.sol DESIGN CELL_MM".
-main : unsafe List String -> Unit.
-main argv = case argv of
+run : List String -> Unit.
+run argv = case argv of
     [name, cell] -> (case Try.parseF64 (normalNum cell) of
         Ok h -> if h > 0.0 then print (solve (env "GLIDER_FEA_DIR" "/tmp") name h) else error usage
       | Err e -> error usage)
   | _ -> error usage.
-> main (args Unit).
+> run (args Unit).

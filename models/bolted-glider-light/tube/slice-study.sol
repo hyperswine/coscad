@@ -4,6 +4,6 @@
 # Usage: "$SOL" models/bolted-glider-light/tube/slice-study.sol [--slicer PATH]
 S = use "../slice-study-common".
 # Screw-on nose hardware.
-main : unsafe Unit -> Unit.
-main Unit = S.main "models/bolted-glider-light/tube" "tube" ["nose","fuselage"] True [(5.0, -53.0)].
->! main Unit.
+run : Unit -> Unit.
+run Unit = S.main "models/bolted-glider-light/tube" "tube" ["nose","fuselage"] True [(5.0, -53.0)].
+>! run Unit.

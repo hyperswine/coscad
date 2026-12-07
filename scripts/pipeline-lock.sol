@@ -56,7 +56,7 @@ probes = [
   probe "printer" "deployed_source" "deployment" "native_receipt" "" [],
   file "infrastructure" "tailscale" "tailscale" "",probe "infrastructure" "tailscale_version" "version" "tailscale" "" ["version"],
   probe "infrastructure" "linode" "linode" "" "" []].
-inventory : unsafe String -> J.Json -> List String -> J.Json .
+inventory : String -> J.Json -> List String -> J.Json .
 inventory root paths selected =
   rows = List.filter (fn pair -> (scope,row) = pair; List.has scope selected) probes;
   pins = Pins.inspect root paths (List.map (fn pair -> (scope,row) = pair; row) rows);
@@ -68,20 +68,30 @@ inventory root paths selected =
       ("revision",field "application_commit" receipt),("layout",J.JNum 1)]) pins.
 
 # JSON object order is irrelevant, including the nested file and package maps.
-canonical : unsafe J.Json -> J.Json.
-canonical value = case value of
-    J.JObj pairs -> J.JObj (pairs |> L.sortBy O.string (fn pair -> (key,v) = pair; key)
-                                   |> List.map (fn pair -> (key,v) = pair; (key,canonical v)))
-  | J.JArr items -> J.JArr (List.map canonical items)
-  | other -> other.
-changes : unsafe J.Json -> J.Json -> List String -> List String.
+CanonFrame = Type (CEval v | CBuildObj ks n | CBuildArr n).
+canonical : J.Json -> J.Json.
+canonical value =
+  (_, vals) = Sys.loop ([CEval value], []) (fn st -> (work, vals) = st; case work of
+      [] -> (False, ([], vals))
+    | CEval cur :: rest -> (case cur of
+          J.JObj pairs ->
+            sorted = L.sortBy O.string (fn pair -> (key,v) = pair; key) pairs;
+            ks = List.map (fn pair -> (key,v) = pair; key) sorted;
+            evals = List.map (fn pair -> (key,v) = pair; CEval v) sorted;
+            (True, (evals + [CBuildObj ks (List.len sorted)] + rest, vals))
+        | J.JArr items -> (True, (List.map CEval items + [CBuildArr (List.len items)] + rest, vals))
+        | other -> (True, (rest, other :: vals)))
+    | CBuildObj ks n :: rest -> (True, (rest, J.JObj (L.zip ks (List.rev (List.take n vals))) :: List.drop n vals))
+    | CBuildArr n :: rest -> (True, (rest, J.JArr (List.rev (List.take n vals)) :: List.drop n vals)));
+  case vals of v :: _ -> v | [] -> value.
+changes : J.Json -> J.Json -> List String -> List String.
 changes expected current selected =
   want = fields expected |> List.filter (fn pair -> (key,v) = pair; case J.get "scope" v |>? J.text of
             Ok scope -> List.has scope selected | Err missing -> False) |> J.JObj;
   names = L.sortWith O.string (L.unique (keys want + keys current));
   List.filter (fn name -> (J.get name want |> mapOk canonical) != (J.get name current |> mapOk canonical)) names.
 fullCommit s = Str.len s == 40 and List.all (fn c -> (c >= 48 and c <= 57) or (c >= 97 and c <= 102)) (Str.codes s).
-checkCI : unsafe String -> J.Json -> Unit .
+checkCI : String -> J.Json -> Unit .
 checkCI root pins =
   config = jsonFile "{root}/ci-actions.lock.json";
   _ = if J.get "layout" config != Ok (J.JNum 1) then refuse "unsupported CI action lock layout" else Unit;
@@ -117,7 +127,7 @@ runTool selected paths argv = case argv of [] -> refuse "--run needs a named pin
     if code == 0 then Unit else Script.exit (if code < 0 then 256 + code else code).
 
 # The complete baseline, measured twice: a vendor auto-updater mid-inventory is refused.
-baseline : unsafe String -> J.Json .
+baseline : String -> J.Json .
 baseline root =
   paths = Pins.paths root;
   first = inventory root paths scopes;
@@ -126,10 +136,10 @@ baseline root =
   _ = checkCI root first;
   revision = Str.trim (must (Git.head (Git.repo root)));
   J.JObj [("repository",J.JStr "coscad-pipeline"),("layout",J.JNum 1),("baseline_source_revision",J.JStr revision),("pins",first)].
-pinCandidate : unsafe String -> Unit.
+pinCandidate : String -> Unit.
 pinCandidate root = print (J.render (baseline root)).
 # Written beside the lock, then renamed over it, so a reader never sees half a lock.
-pinWrite : unsafe String -> Unit.
+pinWrite : String -> Unit.
 pinWrite root =
   value = canonical (baseline root);
   lock = "{root}/pipeline.lock.json";
@@ -143,7 +153,7 @@ splitRun : (argv : List String | measure argv) -> (List String,Bool,List String)
 splitRun argv = case argv of [] -> ([],False,[]) | "--run" :: rest -> ([],True,rest)
   | word :: rest -> (before,present,after) = splitRun rest; (word :: before,present,after).
 usage = "usage: pipeline-lock.sol [--scope SCOPE ...] (--pin | --check | --check-ci | --run TOOL [ARG ...])".
-mainWith : unsafe String -> List String -> Unit.
+mainWith : String -> List String -> Unit.
 mainWith root argv =
   (before,run,after) = splitRun argv;
   if List.any (fn a -> List.has a ["-h","--help"]) before then print usage else

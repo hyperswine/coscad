@@ -49,16 +49,14 @@ hashes paths = if List.len paths == 0 then [] else
 
 pieceBytes s = unwrap (Utf8.encode s).
 record parts = Bytes.concat (List.map (fn p -> Bytes.concat [pieceBytes p, Bytes.putU8 0]) parts).
-byComponents : unsafe List String -> List String -> O.Ordering .
+byComponents : (a : List String | measure a) -> List String -> O.Ordering .
 byComponents a b = case a of
     [] -> (case b of [] -> O.Equal | y :: ys -> O.Less)
-  | x :: xs -> (case b of [] -> O.Greater | y :: ys -> (case O.string x y of O.Equal -> byComponentsRest xs ys | other -> other)).
-byComponentsRest : unsafe List String -> List String -> O.Ordering .
-byComponentsRest a b = byComponents a b.
+  | x :: xs -> (case b of [] -> O.Greater | y :: ys -> (case O.string x y of O.Equal -> byComponents xs ys | other -> other)).
 
 # A sorted digest of relative names and contents, link targets included. Links that resolve
 # outside the tree are refused, not left out. .git, .DS_Store and __pycache__ are skipped.
-tree : unsafe String -> List (String, J.Json) .
+tree : String -> List (String, J.Json) .
 tree path =
   base = (if isDirectory path then output ["realpath",path] else refuse "missing dependency directory: {path}");
   listing = case capture (P.spec ["find","-L",base,"-mindepth","1","(","-name",".git","-o","-name",".DS_Store","-o","-name","__pycache__",")","-prune","-o","-print0"]) of
@@ -146,7 +144,7 @@ quoted s = "'" + Str.replace "'" "'\"'\"'" s + "'".
 jsonFields text = case J.parse text |>? J.fields of Ok kv -> kv | Err why -> refuse "probe answered invalid JSON".
 
 # One probe row: [name, scope, kind, key, suffix, arguments].
-measure : unsafe String -> J.Json -> J.Json -> (String, J.Json) .
+measure : String -> J.Json -> J.Json -> (String, J.Json) .
 measure root ps row =
   cells = unwrap (J.items row);
   text = fn i -> case cells ! i of J.JStr t -> t | _ -> "";
@@ -176,23 +174,24 @@ measure root ps row =
     else if kind == "linode" then jsonFields (output ["ssh","-o","BatchMode=yes","-o","ConnectTimeout=10","root@localhost-0","python3 -c " + quoted linodeCode])
     else refuse "unknown probe kind: {kind}";
   (name, J.JObj ([("scope", J.JStr scope)] + value)).
-inspect : unsafe String -> J.Json -> List J.Json -> J.Json .
+inspect : String -> J.Json -> List J.Json -> J.Json .
 inspect root ps probes = J.JObj (List.map (measure root ps) probes).
 
 # ---------------------------------------------------------------- CI references
 tokenAfter s = rest = Str.trim s; case Str.words rest of first :: more -> first | [] -> "".
 # The text after each occurrence of needle.
-after : unsafe String -> String -> List String .
-after needle text = afterGo needle text [].
-afterGo : unsafe String -> String -> List String -> List String .
-afterGo needle text acc = i = Str.indexOf needle text;
+after : String -> String -> List String .
+after needle text = afterGo needle text (Str.len text + 1) [].
+afterGo : String -> String -> (rem : Int | measure rem) -> List String -> List String .
+afterGo needle text rem acc | rem <= 0 = List.rev acc.
+afterGo needle text rem acc = i = Str.indexOf needle text;
   if i < 0 then List.rev acc else
   rest = Str.slice text (i + Str.len needle) (Str.len text);
-  afterGo needle rest (rest :: acc).
+  afterGo needle rest (rem - 1) (rest :: acc).
 unquote t = if Str.startsWith "\"" t or Str.startsWith "'" t then Str.slice t 1 (Str.len t) else t.
 beforeQuote t = case Str.split 34 t of first :: more -> (case Str.split 39 first of a :: b -> a | [] -> "") | [] -> "".
 # [workflow, kind, name, value]: pinned actions, the BOSL2 fetch and tool versions.
-ciRefs : unsafe String -> List (List String) .
+ciRefs : String -> List (List String) .
 ciRefs root =
   dir = "{root}/.github/workflows";
   names = L.sortWith O.string (List.filter (fn n -> Str.endsWith ".yml" n) (ls dir));

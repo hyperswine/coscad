@@ -56,8 +56,8 @@ analyse t b rIn rOut n bigR stroke mCar =
 
 report = fn d -> "{N.fixed 2 d.turns} turns, {N.fixed 1 d.sigma} MPa, {N.fixed 2 (d.u / 1000.0)} J, strip {N.fixed 0 d.mStrip} g, spring+pinion as {N.fixed 1 d.mEff} g at the rack, {N.fixed 2 d.v} m/s; gaps {N.fixed 2 d.gapRest} rest / {N.fixed 2 d.gapWound} wound mm; full-draw force {N.fixed 1 d.force} N".
 
-main : unsafe Unit -> Unit.
-main u =
+run : Unit -> Unit.
+run u =
   # carriage (revision 2, 2026-11-17): the rendered rack bar with its two T-key shoes plus the
   # printed mast, 10679 mm^3 of solid PLA (revision 1: 8252 mm^3 plus an M3 pin screw, 10.8 g)
   chosen = analyse 2.0 28.0 8.0 34.0 7 27.5 180.0 13.2;
@@ -79,4 +79,4 @@ main u =
           print "  {N.fixed 1 lo}-{N.fixed 1 hi} turns: {N.fixed 2 d.v} m/s (strip {N.repr t} x {N.repr b}, {n} coils to r {N.repr ro}, R {N.repr bigR}; spring+pinion {N.fixed 1 d.mEff} g at the rack)")
     [(0.5, 1.0), (1.0, 1.5), (1.5, 2.0), (2.0, 3.0), (3.0, 5.0)];
   Unit.
-> main Unit.
+> run Unit.

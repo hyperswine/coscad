@@ -51,7 +51,7 @@ one sigma i row =
       (i, ok, kept).
 
 # ---- worker: print its share of the grid, one block per design ----------------
-worker : unsafe F64 -> Int -> Int -> Unit.
+worker : F64 -> Int -> Int -> Unit.
 worker sigma kth total =
   mine = List.filter (fn q -> (i, row) = q; i % total == kth) (List.zip (List.range 0 (List.len grid - 1)) grid);
   _ = List.map (fn q -> (i, row) = q; (j, ok, fields) = one sigma i row;
@@ -87,8 +87,8 @@ insertBy key x acc = List.filter (fn e -> key e <= key x) acc + [x] + List.filte
 sortBy : (a -> F64) -> List a -> List a .
 sortBy key xs = List.fold (fn acc x -> insertBy key x acc) [] xs.
 
-main : unsafe Unit -> Unit.
-main u =
+run : Unit -> Unit.
+run u =
   argv = args Unit;
   case argv of
     ["--worker", spec, sig] -> parts = Str.split 47 spec;
@@ -111,4 +111,4 @@ main u =
     _ = print "\n{List.len hit} designs reach 8 m/s (90% energy); lightest:";
     _ = List.map (fn r -> (i, okr, v, m, sm, js) = r; print sm) (List.take 8 hit);
     Unit.
->! main Unit.
+>! run Unit.

@@ -5,18 +5,21 @@ env key fallback = T.env key fallback.
 command spec = case Proc.streamNow spec of Ok 0 -> Unit | Ok code -> error "command exited {code}" | Err why -> error why.
 query spec = Str.trim (unwrap (P.output (Proc.query spec))).
 logged log argv = P.spec (["sh","-c","log=$1; shift; exec \"$@\" >\"$log\" 2>&1","globe-build",log] + argv).
-sourcePrefix : unsafe String -> String.
+sourcePrefix : String -> String.
 sourcePrefix source =
-  next = Str.indexOf "main =" source;
-  if next < 0 then source else
-    rest = Str.slice source (next + 6) (Str.len source);
-    before = Str.slice source 0 next;
-    if Str.contains "main =" rest then before + "main =" + sourcePrefix rest else before.
+  (_, acc) = Sys.loop (source, []) (fn st ->
+    (cur, acc) = st;
+    next = Str.indexOf "main =" cur;
+    if next < 0 then (False, ("", cur :: acc)) else
+      rest = Str.slice cur (next + 6) (Str.len cur);
+      before = Str.slice cur 0 next;
+      if Str.contains "main =" rest then (True, (rest, "main =" :: before :: acc)) else (False, ("", before :: acc)));
+  Str.join "" (List.rev acc).
 partSource file prefix shape =
   input = PipeBytes (unwrap (Utf8.encode (prefix + "main = {shape}\n")));
   put = PipelineSpec [P.spec ["cat"]] input (PipeFileNew file) PipeOutputInherit 0 PipeFail;
   case Proc.pipeline put of Ok (PipelineResult 0 _ _ _) -> Unit | other -> error "could not stage {file}: {other}".
-prefixOf : unsafe String -> String.
+prefixOf : String -> String.
 prefixOf file = sourcePrefix (readPath file |> Str.replace "\r\n" "\n" |> Str.replace "\r" "\n").
 startRender dir tmp compiler prefix entry =
   (name,shape) = entry;

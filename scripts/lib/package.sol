@@ -30,7 +30,7 @@ items : J.Json -> List J.Json .
 items j = unwrap (J.items j).
 first : String -> J.Json -> J.Json .
 first key obj = case items (field key obj) of x :: rest -> x | [] -> error "empty {key}".
-textOf : unsafe J.Json -> String .
+textOf : J.Json -> String .
 textOf j = case j of J.JStr t -> t | other -> error "expected text, found {X.compact other}".
 realOf : J.Json -> F64 .
 realOf j = T.real j.
@@ -110,24 +110,29 @@ linspace start stop n =
 # ---------------------------------------------------------------- G-code lines
 isDigit : Int -> Bool .
 isDigit c = c >= 48 and c <= 57.
-digitsEnd : unsafe String -> Int -> Int .
-digitsEnd s i = if i >= Str.len s then i else if isDigit (Str.at s i) then digitsEnd s (i + 1) else i.
+digitsEnd : String -> Int -> (rem : Int | measure rem) -> Int .
+digitsEnd s i rem | rem <= 0 = i.
+digitsEnd s i rem = if i >= Str.len s then i else if isDigit (Str.at s i) then digitsEnd s (i + 1) (rem - 1) else i.
 # The end of a match of -?\d*\.?\d+ starting at k, or -1.
-numberEnd : unsafe String -> Int -> Int .
+numberEnd : String -> Int -> Int .
 numberEnd s k =
   n = Str.len s;
   start = if k < n then (if Str.at s k == 45 then k + 1 else k) else k;
-  d1 = digitsEnd s start;
+  d1 = digitsEnd s start (n - start);
   fraction = if d1 + 1 < n then Str.at s d1 == 46 and isDigit (Str.at s (d1 + 1)) else False;
-  if fraction then digitsEnd s (d1 + 1) else if d1 > start then d1 else 0 - 1.
+  if fraction then digitsEnd s (d1 + 1) (n - d1 - 1) else if d1 > start then d1 else 0 - 1.
 # re.findall(r'([LETTERS])(-?\d*\.?\d+)', s) as (letter, float) pairs in order.
-findAll : unsafe List Int -> String -> Int -> List (Int, F64) .
-findAll letters s i =
-  if i >= Str.len s then [] else
-    c = Str.at s i;
-    if not (List.has c letters) then findAll letters s (i + 1) else
-      e = numberEnd s (i + 1);
-      if e < 0 then findAll letters s (i + 1) else (c, decode (Str.slice s (i + 1) e)) :: findAll letters s e.
+findAll : List Int -> String -> Int -> List (Int, F64) .
+findAll letters s i0 =
+  n = Str.len s;
+  (_, rev) = Sys.loop (i0, []) (fn st ->
+    (i, acc) = st;
+    if i >= n then (False, (i, acc)) else
+      c = Str.at s i;
+      if not (List.has c letters) then (True, (i + 1, acc)) else
+        e = numberEnd s (i + 1);
+        if e < 0 then (True, (i + 1, acc)) else (True, (e, (c, decode (Str.slice s (i + 1) e)) :: acc)));
+  List.rev rev.
 # Python's str.split() separators among ASCII bytes: \t \n \v \f \r, \x1c-\x1f and space.
 pySpace : Int -> Bool .
 pySpace c = c == 32 or (c >= 9 and c <= 13) or (c >= 28 and c <= 31).
@@ -163,7 +168,7 @@ wholeNumber t =
 # The same pairs from the words of a move (after its command): a word that is a letter and a
 # whole number is its one match, a word without those letters has none; any other shape
 # scans the line with findAll.
-wordPairs : unsafe List Int -> String -> List String -> List (Int, F64) .
+wordPairs : List Int -> String -> List String -> List (Int, F64) .
 wordPairs letters text words =
   marks = List.map Str.fromCode letters;
   quick = List.fold (fn acc w -> case acc of
@@ -258,7 +263,7 @@ keep acc p =
     | 73 -> (bor m 8, x, y, z, v, j, e)
     | 74 -> (bor m 16, x, y, z, i, v, e)
     | _ -> (bor m 32, x, y, z, i, j, v).
-parseLine : unsafe String -> (Int, String, (Int, F64, F64, F64, F64, F64, F64)) .
+parseLine : String -> (Int, String, (Int, F64, F64, F64, F64, F64, F64)) .
 parseLine raw =
   line = cleanLine raw;
   if Str.startsWith "; " line then (1, line, noValues) else
@@ -284,13 +289,13 @@ wholeLines text =
   pieces = Str.split 10 text;
   if Str.endsWith "\n" text then (pieces, "") else
     case List.rev pieces of last :: rest -> (List.rev rest, last) | [] -> ([], "").
-gcodeChunk : unsafe (b -> (Int, String, (Int, F64, F64, F64, F64, F64, F64)) -> b) -> (Bytes, String, b) -> Bytes -> (Bytes, String, b) .
+gcodeChunk : (b -> (Int, String, (Int, F64, F64, F64, F64, F64, F64)) -> b) -> (Bytes, String, b) -> Bytes -> (Bytes, String, b) .
 gcodeChunk step st chunk =
   (pending, carry, acc) = st;
   (text, left) = unwrap (Utf8.decodeChunk pending chunk False);
   (body, rest) = wholeLines (carry + text);
   (left, rest, List.fold step acc (L.parMap parseLine body)).
-foldGcode : unsafe (b -> (Int, String, (Int, F64, F64, F64, F64, F64, F64)) -> b) -> b -> String -> b .
+foldGcode : (b -> (Int, String, (Int, F64, F64, F64, F64, F64, F64)) -> b) -> b -> String -> b .
 foldGcode step z path =
   reader = unwrap (Stream.openRead path chunkBytes);
   (got, reader2) = Stream.foldChunks (gcodeChunk step) (unwrap (Bytes.fromList []), "", z) reader;
@@ -324,7 +329,7 @@ pathStep offset exclude st parsed =
       (counted h, nx, ny, grown, (count + 1, support + (if Str.startsWith "Support" feature then 1 else 0), corner + hits)).
 inf : F64 .
 inf = 2.0 ^ 1000.0.
-measurePaths : unsafe String -> (F64, F64) -> Bool -> ((M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int), F64, F64, (F64, F64, F64, F64), (Int, Int, Int)) .
+measurePaths : String -> (F64, F64) -> Bool -> ((M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int), F64, F64, (F64, F64, F64, F64), (Int, Int, Int)) .
 measurePaths path offset exclude =
   done = foldGcode (pathStep offset exclude) (startHeader, 0.0, 0.0, (inf, inf, X.neg inf, X.neg inf), (0, 0, 0)) path;
   (h, x, y, box, tallies) = done;
@@ -378,7 +383,7 @@ boatStep centre st parsed =
             (S.fmin l0 px, S.fmin l1 py, S.fmin l2 pz, S.fmax u0 px, S.fmax u1 py, S.fmax u2 pz)) box pts;
         b2 = if feature == "Bridge" then S.fmax bridge (hypot (nx - x) (ny - y)) else bridge;
         (counted h, (nx, ny, nz, e2), (absolute, relative), b2, grown).
-boatPaths : unsafe String -> (F64, F64) -> ((M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int), (F64, F64, F64, F64), (Bool, Bool), F64, (F64, F64, F64, F64, F64, F64)) .
+boatPaths : String -> (F64, F64) -> ((M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int), (F64, F64, F64, F64), (Bool, Bool), F64, (F64, F64, F64, F64, F64, F64)) .
 boatPaths path centre =
   done = foldGcode (boatStep centre) (startHeader, (0.0, 0.0, 0.0, 0.0), (True, True), 0.0,
     (inf, inf, inf, X.neg inf, X.neg inf, X.neg inf)) path;
@@ -387,7 +392,7 @@ boatPaths path centre =
   done.
 
 # ---------------------------------------------------------------- slice result and package
-successfulPlate : unsafe String -> J.Json .
+successfulPlate : String -> J.Json .
 successfulPlate sliced =
   result = X.readJson "{sliced}/result.json";
   plates = items (field "sliced_plates" result);
@@ -437,7 +442,7 @@ packageSettings path codeHash modelId =
   current = modelIdOf (entry path "Metadata/slice_info.config");
   _ = check (case current of Ok v -> v == "" or v == modelId | Err e -> False) "Wrong printer model ID";
   cfg.
-offsetOf : unsafe String -> (F64, F64) .
+offsetOf : String -> (F64, F64) .
 offsetOf folder = case List.map decode (Str.split 120 (textOf (first "extruder_offset" (X.readJson "{folder}/presets/machine.json")))) of
     [a, b] -> (a, b)
   | _ -> error "Expected XY extruder offset".
@@ -496,10 +501,10 @@ checkInputs root job =
 
 # ---------------------------------------------------------------- measurements
 # trimesh.load_mesh(path).volume: vertices merged, faces in file order.
-stlVolume : unsafe String -> F64 .
+stlVolume : String -> F64 .
 stlVolume path = (vs, faces) = X.merged (S.load path); X.meshVolume (X.facetsOf vs faces).
 # measure: the report (package-validation.json before stamping) and the facts the model checks.
-measure : unsafe String -> String -> String -> String -> String -> (J.Json, J.Json) .
+measure : String -> String -> String -> String -> String -> (J.Json, J.Json) .
 measure root job stem device modelId =
   model = baseName root;
   _ = if List.has model hashed then checkInputs root job else Unit;
@@ -543,7 +548,7 @@ measure root job stem device modelId =
     ("has_brim",J.JBool (List.any (Str.startsWith "Brim") (featureNames h)))];
   (report, facts).
 # measure_boat: the hull's report and facts (twin trials record the extruder offset instead of material).
-measureBoat : unsafe String -> String -> String -> String -> String -> String -> (J.Json, J.Json) .
+measureBoat : String -> String -> String -> String -> String -> String -> (J.Json, J.Json) .
 measureBoat root job stem device modelId material =
   model = baseName root;
   twin = model == "twin-boat-trials";
@@ -595,7 +600,7 @@ measureBoat root job stem device modelId material =
   (report, facts).
 
 # ---------------------------------------------------------------- publication
-writeJson : unsafe String -> J.Json -> Unit .
+writeJson : String -> J.Json -> Unit .
 writeJson path j = X.put path (X.indented 2 j + "\n").
 unchanged : String -> String -> String -> String -> Unit .
 unchanged sliced path archiveHash codeHash =
@@ -623,7 +628,7 @@ stamp path modelId archiveHash codeHash =
     digest path.
 fixed : Int -> F64 -> String .
 fixed n x = N.fixed n x.
-publish : unsafe String -> String -> J.Json -> String -> Unit .
+publish : String -> String -> J.Json -> String -> Unit .
 publish root job report modelId =
   model = baseName root;
   path = "{root}/{textOf (field "package" report)}";
@@ -657,7 +662,7 @@ currentIndex root mode =
   index = "{root}/packages.json";
   reports = if mode == "merge" and exists index then jsonNow index else J.JObj [];
   case reports of J.JObj kvs -> reports | _ -> error "Expected a package index object".
-updateIndex : unsafe String -> String -> List String -> Unit .
+updateIndex : String -> String -> List String -> Unit .
 updateIndex root mode jobs =
   reports = X.update (currentIndex root mode) (List.map (fn job -> (job, jsonNow "{root}/{job}/package-validation.json")) jobs);
   _ = if baseName root == "twin-boat-trials" then print (X.indented 2 reports) else Unit;

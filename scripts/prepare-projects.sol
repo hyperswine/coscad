@@ -102,7 +102,7 @@ publishJob stage folder names =
   Unit.
 presetFiles : List String .
 presetFiles = List.map (fn n -> "presets/{n}.json") ["machine","process","filament","project"].
-prepareFixed : unsafe String -> String -> String -> String -> Unit .
+prepareFixed : String -> String -> String -> String -> Unit .
 prepareFixed repo root model job =
   (layout, extras, profile, exclude) = fixedJob model job;
   (baseline, height, stem, label) = fixedModel model;
@@ -137,7 +137,7 @@ boatJobs model = case model of
   | _ -> [].
 # One hull per plate, as the model's own STL (not re-centred), from the print-in-place
 # globe's reference process (P1S folder for the P1S and X1C) with the boat's overrides.
-prepareBoat : unsafe String -> String -> String -> String -> Unit .
+prepareBoat : String -> String -> String -> String -> Unit .
 prepareBoat repo root model job =
   twin = model == "twin-boat-trials";
   mono = model == "beach-monohull";
@@ -220,7 +220,7 @@ near : F64 -> F64 -> Bool .
 near a b = N.abs (a - b) <= 0.0001.
 # The part with its mouse-ear pads joined on (CoScad union of both sources), one
 # watertight piece, centred on the bed.
-eared : unsafe String -> String -> String -> String -> (List (List F64), List (Int, Int, Int)) .
+eared : String -> String -> String -> String -> (List (List F64), List (Int, Int, Int)) .
 eared compiler stage root part =
   src = "{stage}/{part}-eared.coscad";
   mesh = "{stage}/{part}-eared.stl";
@@ -242,13 +242,13 @@ cross2 o a b = (ox, oy) = o; (ax, ay) = a; (bx, by) = b; (ax - ox) * (by - oy) -
 pointOrder : (F64, F64) -> (F64, F64) -> O.Ordering .
 pointOrder p q = (px, py) = p; (qx, qy) = q;
   if px < qx then O.Less else if px > qx then O.Greater else if py < qy then O.Less else if py > qy then O.Greater else O.Equal.
-popWhile : unsafe List (F64, F64) -> (F64, F64) -> List (F64, F64) .
+popWhile : (chain : List (F64, F64) | measure chain) -> (F64, F64) -> List (F64, F64) .
 popWhile chain p = case chain of
-    b :: a :: rest -> if cross2 a b p <= 0.0 then popWhile (a :: rest) p else chain
-  | _ -> chain.
-halfHull : unsafe List (F64, F64) -> List (F64, F64) .
+    b :: tail -> (case tail of a :: _ -> if cross2 a b p <= 0.0 then popWhile tail p else chain | [] -> chain)
+  | [] -> chain.
+halfHull : List (F64, F64) -> List (F64, F64) .
 halfHull pts = List.fold (fn chain p -> p :: popWhile chain p) [] pts.
-hull : unsafe List (F64, F64) -> List (F64, F64) .
+hull : List (F64, F64) -> List (F64, F64) .
 hull pts =
   sorted = L.unique (L.sortWith pointOrder pts);
   lower = halfHull sorted;
@@ -267,7 +267,7 @@ cornered : (F64, F64) -> List (F64, F64) -> F64 -> F64 -> Bool .
 cornered corner ps dx dy = (cx, cy) = corner; List.any (fn p -> (x, y) = p; x + dx < cx + pad and y + dy < cy + pad) ps.
 # place_one: the best z turn (0.0 to 179.5 degrees in half degrees) and centre for one
 # part on its own plate: the most slack, slid away from an excluded corner if there is room.
-placeOne : unsafe List (List F64) -> Bool -> (F64, F64, F64, F64) .
+placeOne : List (List F64) -> Bool -> (F64, F64, F64, F64) .
 placeOne vs corner =
   pts = hull (List.map (fn v -> (v ! 0, v ! 1)) vs);
   limit = side - 2.0 * pad;
@@ -307,7 +307,7 @@ round2 x =
 reals : List F64 -> J.Json .
 reals xs = J.JArr (List.map X.jfloat xs).
 # The glider plate: presets, project, layout.json and each part's placed STL, staged.
-exportGlider : unsafe String -> String -> String -> String -> String -> List String -> Unit .
+exportGlider : String -> String -> String -> String -> String -> List String -> Unit .
 exportGlider compiler repo root job stage parts =
   (profile, corner) = gliderProfile job;
   overrides = X.fields (X.update (J.JObj (X.strPairs gliderCommon)) (X.strPairs (gliderShells job)));
@@ -349,7 +349,7 @@ exportGlider compiler repo root job stage parts =
   summary = Str.join ", " (List.map (fn e -> (p, mm, faces, ang, x, y, b) = e;
       "'{p}': ({N.repr (round2 (ang * 10.0) / 10.0)}, [{Num.round x}, {Num.round y}])") onPlate);
   print "Prepared {job} \{{summary}\}".
-prepareGlider : unsafe String -> String -> String -> String -> String -> Unit .
+prepareGlider : String -> String -> String -> String -> String -> Unit .
 prepareGlider compiler repo root model job =
   balanced = model == "bolted-glider-balanced";
   extra = List.has job p1sExtras;
@@ -387,8 +387,8 @@ prepareGlider compiler repo root model job =
 
 # ---------------------------------------------------------------- command line
 usage = "usage: prepare-projects.sol [--coscad PATH] MODEL-DIR [JOB ...]".
-main : unsafe List String -> Unit .
-main argv =
+run : List String -> Unit .
+run argv =
   if List.has "--help" argv or List.has "-h" argv then print usage else
     opts = unwrap (C.parse [C.Option "coscad" "" C.One] argv);
     compiler = C.valueOr "coscad" "coscad" opts;
@@ -411,4 +411,4 @@ main argv =
               else prepareFixed repo root model job) selected;
         Unit
     | [] -> error usage.
->! main (args Unit).
+>! run (args Unit).

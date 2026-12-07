@@ -43,7 +43,7 @@ real : String -> J.Json -> F64 .
 real name obj = realOf (field name obj).
 check condition reason = if condition then Unit else error reason.
 setting obj key value = check (field key obj == J.JStr value) "expected {key} = {value}".
-verifyParts : unsafe String -> String -> String -> Unit .
+verifyParts : String -> String -> String -> Unit .
 verifyParts root model job =
   (stem,walls,infill,support,height) = profile model job;
   (device,fullName,modelId) = printer job;
@@ -72,7 +72,7 @@ verifyParts root model job =
   lowerOK = if isLight model then weight > 0.1 * mass else if infill == "100%" then weight > 0.94 * mass else True;
   _ = check (lowerOK and weight < upper * mass) "filament weight outside the model's expected range";
   K.publish root job report modelId.
-verifyBoat : unsafe String -> String -> String -> Unit .
+verifyBoat : String -> String -> String -> Unit .
 verifyBoat root model job =
   twin = model == "twin-boat-trials";
   mono = model == "beach-monohull";
@@ -103,15 +103,15 @@ verifyBoat root model job =
   weight = real "weight" facts;
   _ = check (weight > 0.94 * solid and weight < 1.08 * solid) "filament weight outside hull range";
   K.publish root job report modelId.
-verify : unsafe String -> String -> String -> Unit .
+verify : String -> String -> String -> Unit .
 verify root model job =
   _ = check (not (List.has job ["",".",".."]) and not (Str.contains "/" job)) "invalid job directory: {job}";
   selectableBoat = List.has model ["beach-monohull","beach-outrigger"];
   _ = check (selectableBoat or List.has job (defaults model)) "unknown {model} job: {job}";
   if List.has model boats then verifyBoat root model job else verifyParts root model job.
 usage = "usage: verify-prepared.sol MODEL-DIR [JOB ...]".
-main : unsafe List String -> Unit .
-main argv =
+run : List String -> Unit .
+run argv =
   if List.has "--help" argv or List.has "-h" argv then print usage else
     opts = unwrap (C.parse [] argv);
     case C.operands opts of
@@ -124,4 +124,4 @@ main argv =
         _ = List.map (verify root model) jobs;
         K.updateIndex root mode jobs
     | [] -> error usage.
->! main (args Unit).
+>! run (args Unit).

@@ -287,19 +287,31 @@ report bow lenL t b0 bt sHalf kappa0 mGlider mCarriage r0 verbose phiB xBrace dr
 
 # ---- Python-style JSON rendering -------------------------------------------------
 pad n = Str.join "" (List.map (fn i -> " ") (List.range 1 n)).
-render : unsafe Int -> Val -> String.
-render ind v = case v of
-    VI i -> str i
-  | VF x -> N.repr x
-  | VNaN -> "NaN"
-  | VS s -> "\"" + s + "\""
-  | VL items -> if List.len items == 0 then "[]" else
-      "[\n" + Str.join ",\n" (List.map (fn it -> pad (ind + 1) + render (ind + 1) it) items) + "\n" + pad ind + "]".
-renderObj : unsafe Int -> List (String, Val) -> String.
+RendTok = Type (RVal ind v | RRaw s).
+joinRend : String -> Int -> (xs : List Val | measure xs) -> List RendTok -> List RendTok .
+joinRend sep ind xs tail = case xs of
+    [] -> tail
+  | [x] -> RVal ind x :: tail
+  | x :: rest -> RVal ind x :: RRaw sep :: joinRend sep ind rest tail.
+render : Int -> Val -> String.
+render ind0 v0 =
+  (_, out) = Sys.loop ([RVal ind0 v0], []) (fn st -> (work, acc) = st; case work of
+      [] -> (False, ([], acc))
+    | RRaw s :: rest -> (True, (rest, s :: acc))
+    | RVal ind v :: rest -> (case v of
+          VI i -> (True, (rest, str i :: acc))
+        | VF x -> (True, (rest, N.repr x :: acc))
+        | VNaN -> (True, (rest, "NaN" :: acc))
+        | VS s -> (True, (rest, ("\"" + s + "\"") :: acc))
+        | VL items -> if List.len items == 0 then (True, (rest, "[]" :: acc)) else
+            inner = "\n" + pad (ind + 1);
+            (True, (RRaw ("[" + inner) :: joinRend ("," + inner) (ind + 1) items (RRaw ("\n" + pad ind + "]") :: rest), acc))));
+  Str.join "" (List.rev out).
+renderObj : Int -> List (String, Val) -> String.
 renderObj ind fields = "\{\n" + Str.join ",\n" (List.map (fn kv -> (k, v) = kv; pad (ind + 1) + "\"" + k + "\": " + render (ind + 1) v) fields) + "\n" + pad ind + "\}".
 
-main : unsafe Unit -> Unit.
-main u =
+run : Unit -> Unit.
+run u =
   argv = args Unit;
   nums = List.map (fn a -> unwrap (Try.parseF64 a)) argv;
   _ = if or (List.len nums < 5) (List.len nums > 6) then error "usage: sim.sol L T B0 BT S [KAPPA0]" else Unit;
@@ -310,4 +322,4 @@ main u =
   case simulate (nums ! 0) (nums ! 1) (nums ! 2) (nums ! 3) (nums ! 4) kappa0 30.0 10.0 8.0 20.0 True of
     Err why -> error why
   | Ok res -> (fields, curve) = res; print (renderObj 0 (params + fields + [("curve", VL curve)])).
-> main Unit.
+> run Unit.

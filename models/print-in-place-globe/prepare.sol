@@ -69,19 +69,22 @@ keysOf : J.Json -> List String .
 keysOf v = List.map (fn kv -> (k, x) = kv; k) (Py.fields v).
 # A system preset with its `inherits` chain resolved: each child's keys update its parent's,
 # and `inherits` is left empty (in the root's place).
-flatten : unsafe String -> String -> String -> List String -> J.Json .
-flatten system kind name active =
-  path = "{system}/{kind}/{name}.json";
-  _ = if exists path then Unit else error "no {kind} preset '{name}' under {system}/{kind}";
-  _ = if List.has path active then error "cycle in {kind} preset inheritance at '{name}'" else Unit;
-  d = readJson path;
-  parent = case Py.lookup "inherits" d of Some (J.JStr p) -> p | _ -> "";
-  own = List.filter (fn kv -> (k, x) = kv; k != "inherits") (Py.fields d);
-  base = if parent != "" then flatten system kind parent (path :: active) else J.JObj [];
-  J.set "inherits" (J.JStr "") (Py.update base own).
+flatten : String -> String -> String -> List String -> J.Json .
+flatten system kind name0 active0 =
+  (_, _, layers) = Sys.loop (name0, active0, []) (fn st ->
+    (name, active, acc) = st;
+    path = "{system}/{kind}/{name}.json";
+    _ = if exists path then Unit else error "no {kind} preset '{name}' under {system}/{kind}";
+    _ = if List.has path active then error "cycle in {kind} preset inheritance at '{name}'" else Unit;
+    d = readJson path;
+    parent = case Py.lookup "inherits" d of Some (J.JStr p) -> p | _ -> "";
+    own = List.filter (fn kv -> (k, x) = kv; k != "inherits") (Py.fields d);
+    if parent != "" then (True, (parent, path :: active, own :: acc)) else (False, ("", active, own :: acc)));
+  base = List.fold (fn acc own -> Py.update acc own) (J.JObj []) layers;
+  J.set "inherits" (J.JStr "") base.
 # The printer's start, end, filament-change, layer-change and timelapse G-code live in
 # "<printer> template <key>.json" files beside the preset; the GUI merges them, the CLI does not.
-machineWithTemplates : unsafe String -> String -> J.Json .
+machineWithTemplates : String -> String -> J.Json .
 machineWithTemplates system printer =
   m = flatten system "machine" printer [];
   dir = "{system}/machine";
@@ -162,7 +165,7 @@ normal = "normal_part".
 blocker = "support_blocker".
 
 # ---------------------------------------------------------------- the three projects
-prepareA1 : unsafe String -> String -> Unit .
+prepareA1 : String -> String -> Unit .
 prepareA1 dir system =
   _ = writeNow "{dir}/process-overrides.json" (Py.indented 2 (J.JObj a1Process) + "\n");
   _ = writeNow "{dir}/filament-overrides.json" (Py.indented 2 (J.JObj a1Filament) + "\n");
@@ -184,7 +187,7 @@ prepareA1 dir system =
     ("Metadata/project_settings.config", Py.compact full), ("[Content_Types].xml", contentTypes), ("_rels/.rels", rels)];
   print "Prepared globe-project.3mf with two moving/standing parts and one support blocker".
 
-prepareThreaded : unsafe String -> String -> Unit .
+prepareThreaded : String -> String -> Unit .
 prepareThreaded dir system =
   # The fully populated project of the successful P1S print, with the installed machine
   # preset and templates refreshed and this revision's process changes on top.
@@ -213,7 +216,7 @@ prepareThreaded dir system =
     ("Metadata/project_settings.config", Py.compact full), ("[Content_Types].xml", contentTypes), ("_rels/.rels", rels)];
   print "Prepared two-piece P1S plate: six walls, bed-only trees, blocked socket/bearings".
 
-prepareCoupon : unsafe String -> Unit .
+prepareCoupon : String -> Unit .
 prepareCoupon dir =
   globe = "{dir}/globe-project.3mf";
   project = case J.parse (W.query (P.spec ["unzip", "-p", globe, "Metadata/project_settings.config"])) of
@@ -225,7 +228,7 @@ prepareCoupon dir =
   _ = writeNow "{dir}/presets/process-coupon.json" (Py.indented 2 (J.set "enable_support" (J.JStr "0") (readJson "{dir}/presets/process.json")) + "\n");
   print "Prepared support-free pair of identical thread test pieces".
 
-prepare : unsafe List String -> Unit .
+prepare : List String -> Unit .
 prepare argv =
   usage = "usage: prepare.sol DIR a1|threaded|coupon";
   case argv of

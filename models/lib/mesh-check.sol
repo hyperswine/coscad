@@ -97,10 +97,10 @@ indexed fs =
   {vertices = List.rev verts, ids = Vec.toList slots}.
 
 # ---------------------------------------------------------------- topology
-find : unsafe Int -> Vector Int -> (Int, Vector Int) .
-find i v = (p, v1) = Vec.get i v; if p == i then (i, v1) else find p v1.
+find : Int -> Vector Int -> (Int, Vector Int) .
+find i v = Sys.loop (i, v) (fn st -> (cur, vec) = st; (p, v1) = Vec.get cur vec; if p == cur then (False, (cur, v1)) else (True, (p, v1))).
 # Union by size: parents in [0, n), sizes in [n, 2n).
-union : unsafe Int -> Vector Int -> (Int, Int) -> Vector Int .
+union : Int -> Vector Int -> (Int, Int) -> Vector Int .
 union n v pair = (a, b) = pair;
   (ra, v1) = find a v; (rb, v2) = find b v1;
   if ra == rb then v2 else
@@ -127,7 +127,7 @@ edgeGroups facets sorted =
       (k, n, ups, fs) :: [] -> if k == key then ([(k, n + 1, ups + up, f :: fs)], out) else ([(key, 1, up, [f])], (n, ups, fs) :: out)
     | _ -> ([(key, 1, up, [f])], out)) ([], []) sorted;
   case current of (k, n, ups, fs) :: [] -> (n, ups, fs) :: done | _ -> done.
-topology : unsafe {vertices : List (List F64), ids : List Int} -> {watertight : Bool, winding : Bool, components : Int} .
+topology : {vertices : List (List F64), ids : List Int} -> {watertight : Bool, winding : Bool, components : Int} .
 topology mesh =
   faces = triples mesh.ids;
   facets = List.len faces;
@@ -148,8 +148,9 @@ chunks8 : List F64 -> List (List F64) .
 chunks8 xs = (cur, out) = List.fold (fn acc x -> (c, o) = acc;
     next = x :: c; if List.len next == 8 then ([], List.rev next :: o) else (next, o)) ([], []) xs;
   List.rev out.
-pairwise : unsafe Int -> List F64 -> F64 .
-pairwise n xs =
+pairwiseGo : (rem : Int | measure rem) -> Int -> List F64 -> F64 .
+pairwiseGo rem n xs | rem <= 0 = List.fold (fn r x -> r + x) 0.0 xs.
+pairwiseGo rem n xs =
   if n < 8 then List.fold (fn r x -> r + x) 0.0 xs
   else if n <= 128 then
     whole = n - n % 8;
@@ -160,13 +161,15 @@ pairwise n xs =
   else
     half = n / 2;
     n2 = half - half % 8;
-    pairwise n2 (List.take n2 xs) + pairwise (n - n2) (List.drop n2 xs).
+    pairwiseGo (rem - 1) n2 (List.take n2 xs) + pairwiseGo (rem - 1) (n - n2) (List.drop n2 xs).
+pairwise : Int -> List F64 -> F64 .
+pairwise n xs = pairwiseGo 64 n xs.
 # triangles.cross: np.cross of (v1 - v0) and (v2 - v1); f1 = v0 + v1 + v2.
 volumeTerm : List F64 -> F64 .
 volumeTerm f = cs = S.corners f; v0 = cs ! 0; v1 = cs ! 1; v2 = cs ! 2;
   a = S.sub v1 v0; b = S.sub v2 v1;
   ((a ! 1) * (b ! 2) - (a ! 2) * (b ! 1)) * (((v0 ! 0) + (v1 ! 0)) + (v2 ! 0)).
-volume : unsafe List (List F64) -> F64 .
+volume : List (List F64) -> F64 .
 volume fs = pairwise (List.len fs) (List.map volumeTerm fs) / 6.0.
 # Facets with each corner replaced by its merged vertex, as trimesh's triangles are.
 merged : {vertices : List (List F64), ids : List Int} -> List (List F64) .
@@ -182,7 +185,7 @@ jreal : F64 -> J.Json .
 jreal x = J.JReal (N.repr x).
 # What the Python verifiers recorded of one mesh, in trimesh's terms, and its facets with the
 # corners merged (trimesh's triangles, as its exporters wrote them).
-measure : unsafe List (List F64) -> {watertight : Bool, winding : Bool, components : Int, triangles : Int, volume : F64, bounds : List F64, facets : List (List F64)} .
+measure : List (List F64) -> {watertight : Bool, winding : Bool, components : Int, triangles : Int, volume : F64, bounds : List F64, facets : List (List F64)} .
 measure fs =
   mesh = indexed fs;
   t = topology mesh;
@@ -206,22 +209,25 @@ definedNames source = List.filter (fn n -> n != "" and n != "main") (List.map (f
     name = Str.slice line 0 at;
     if List.all (fn i -> isNameChar (Str.at name i)) (List.range 0 (Str.len name - 1)) then name else "") (Str.lines source)).
 # The source with each defined name (whole words outside // comments) written as tag + name.
-renamed : unsafe String -> String -> String .
+renamed : String -> String -> String .
 renamed tag source =
   names = M.fromList O.string (List.map (fn n -> (n, True)) (definedNames source));
   word = fn w -> if M.getOr False w names then tag + w else w;
   line = fn text -> if Str.startsWith "//" text then text else renameLine word text 0 0 [];
   Str.join "\n" (List.map line (Str.lines source)) + "\n".
-renameLine : unsafe (String -> String) -> String -> Int -> Int -> List String -> String .
-renameLine word text start i acc =
-  if i >= Str.len text then Str.join "" (List.rev (Str.slice text start i :: acc))
-  else if isNameStart (Str.at text i) and (i == 0 or not (isNameChar (Str.at text (i - 1)))) then
-    stop = nameEnd text (i + 1);
-    renameLine word text stop stop (word (Str.slice text i stop) :: Str.slice text start i :: acc)
-  else if Str.at text i >= 48 and Str.at text i <= 57 then renameLine word text start (nameEnd text (i + 1)) acc
-  else renameLine word text start (i + 1) acc.
-nameEnd : unsafe String -> Int -> Int .
-nameEnd text i = if i < Str.len text and isNameChar (Str.at text i) then nameEnd text (i + 1) else i.
+renameLine : (String -> String) -> String -> Int -> Int -> List String -> String .
+renameLine word text start0 i0 acc0 =
+  (start, i, acc) = Sys.loop (start0, i0, acc0) (fn st ->
+    (s, k, a) = st;
+    if k >= Str.len text then (False, (s, k, a))
+    else if isNameStart (Str.at text k) and (k == 0 or not (isNameChar (Str.at text (k - 1)))) then
+      stop = nameEnd text (k + 1);
+      (True, (stop, stop, word (Str.slice text k stop) :: Str.slice text s k :: a))
+    else if Str.at text k >= 48 and Str.at text k <= 57 then (True, (s, nameEnd text (k + 1), a))
+    else (True, (s, k + 1, a)));
+  Str.join "" (List.rev (Str.slice text start i :: acc)).
+nameEnd : String -> Int -> Int .
+nameEnd text i = Sys.loop i (fn cur -> if cur < Str.len text and isNameChar (Str.at text cur) then (True, cur + 1) else (False, cur)).
 
 emptyMesh = "Error: native: empty mesh".
 # `coscad mass` refuses a result whose signed volume is zero (it cannot place a centre): the

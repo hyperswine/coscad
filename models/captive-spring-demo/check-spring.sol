@@ -9,6 +9,8 @@
 # within 2 mm bands of y).
 # shapely, used before, drew the caps with 16 chords per quarter circle inside
 # these exact capsules, so the two agree except within 0.001 mm of a boundary.
+L = use "std/list".
+O = use "std/order".
 N = use "../lib/num".
 R = use "../lib/root".
 
@@ -107,30 +109,21 @@ touches c d =
 # band of y the capsule's box overlaps, sorted by band and then by the box's
 # low x (the key folds both into one number for the sort).
 bandMm = 2.0.
-before : (F64, Int, F64, F64, F64, F64, (F64, F64, F64, F64, F64, F64, F64, F64, F64), Int) -> (F64, Int, F64, F64, F64, F64, (F64, F64, F64, F64, F64, F64, F64, F64, F64), Int) -> Bool .
-before e f = (k, b, xl, xh, yl, yh, c, i) = e; (k2, b2, xl2, xh2, yl2, yh2, c2, i2) = f; k < k2.
-merge : unsafe List (F64, Int, F64, F64, F64, F64, (F64, F64, F64, F64, F64, F64, F64, F64, F64), Int) -> List (F64, Int, F64, F64, F64, F64, (F64, F64, F64, F64, F64, F64, F64, F64, F64), Int) -> List (F64, Int, F64, F64, F64, F64, (F64, F64, F64, F64, F64, F64, F64, F64, F64), Int).
-merge xs ys = case xs of
-    [] -> ys
-  | x :: xt -> case ys of
-      [] -> xs
-    | y :: yt -> if before y x then y :: merge xs yt else x :: merge xt ys.
-msort : unsafe List (F64, Int, F64, F64, F64, F64, (F64, F64, F64, F64, F64, F64, F64, F64, F64), Int) -> List (F64, Int, F64, F64, F64, F64, (F64, F64, F64, F64, F64, F64, F64, F64, F64), Int).
-msort xs =
-  n = List.len xs;
-  if n < 2 then xs else merge (msort (List.take (n / 2) xs)) (msort (List.drop (n / 2) xs)).
+entryOrder : (F64, Int, F64, F64, F64, F64, (F64, F64, F64, F64, F64, F64, F64, F64, F64), Int) -> (F64, Int, F64, F64, F64, F64, (F64, F64, F64, F64, F64, F64, F64, F64, F64), Int) -> O.Ordering .
+entryOrder e f = (k, b, xl, xh, yl, yh, c, i) = e; (k2, b2, xl2, xh2, yl2, yh2, c2, i2) = f; if k < k2 then O.Less else if k > k2 then O.Greater else O.Equal.
 
-find : unsafe Int -> Vector Int -> (Int, Vector Int).
-find i v =
-  (p, v2) = Vec.get i v;
-  if p == i then (i, v2) else
-    (r, v3) = find p v2;
-    (r, Vec.set i r v3).
+find : Int -> Vector Int -> (Int, Vector Int).
+find i v = Sys.loop (i, v) (fn st ->
+  (cur, vec) = st;
+  (p, v1) = Vec.get cur vec;
+  if p == cur then (False, (cur, v1)) else
+    (gp, v2) = Vec.get p v1;
+    (True, (gp, Vec.set cur gp v2))).
 # Join capsule c (band b, box right edge xh, box rows yl..yh, set root ra)
 # with every later entry in its band whose box starts before c's ends. The
 # distance test is skipped when both are already in one set, which on a dense
 # layer is most of the time; linking c's root under the other keeps ra current.
-scan : unsafe Int -> F64 -> F64 -> F64 -> (F64, F64, F64, F64, F64, F64, F64, F64, F64) -> Int -> List (F64, Int, F64, F64, F64, F64, (F64, F64, F64, F64, F64, F64, F64, F64, F64), Int) -> Vector Int -> Vector Int.
+scan : Int -> F64 -> F64 -> F64 -> (F64, F64, F64, F64, F64, F64, F64, F64, F64) -> Int -> (rest : List (F64, Int, F64, F64, F64, F64, (F64, F64, F64, F64, F64, F64, F64, F64, F64), Int) | measure rest) -> Vector Int -> Vector Int.
 scan b xh yl yh c ra rest v = case rest of
     [] -> v
   | e :: t ->
@@ -142,7 +135,7 @@ scan b xh yl yh c ra rest v = case rest of
         if ra == rb then scan b xh yl yh c ra t v2
         else if touches c c2 then scan b xh yl yh c rb t (Vec.set ra rb v2)
         else scan b xh yl yh c ra t v2.
-sweep : unsafe List (F64, Int, F64, F64, F64, F64, (F64, F64, F64, F64, F64, F64, F64, F64, F64), Int) -> Vector Int -> Vector Int.
+sweep : (xs : List (F64, Int, F64, F64, F64, F64, (F64, F64, F64, F64, F64, F64, F64, F64, F64), Int) | measure xs) -> Vector Int -> Vector Int.
 sweep xs v = case xs of
     [] -> v
   | h :: t -> (k, b, xl, xh, yl, yh, c, i) = h; (ra, v2) = find i v; sweep t (scan b xh yl yh c ra t v2).
@@ -153,26 +146,26 @@ bandEntries : List (F64, Int, F64, F64, F64, F64, (F64, F64, F64, F64, F64, F64,
 bandEntries acc ci = (c, i) = ci; (xl, xh, yl, yh, x1, y1, x2, y2, r) = c;
   List.fold (fn es b -> (F64.ofInt (b * 10000) + xl, b, xl, xh, yl, yh, c, i) :: es) acc (List.range (Num.floor (yl / bandMm)) (Num.floor (yh / bandMm))).
 # Are the capsules under the two points in one connected piece of the union?
-connectedAt : unsafe List (F64, F64, F64, F64, F64, F64, F64, F64, F64) -> F64 -> F64 -> F64 -> F64 -> Bool.
+connectedAt : List (F64, F64, F64, F64, F64, F64, F64, F64, F64) -> F64 -> F64 -> F64 -> F64 -> Bool.
 connectedAt caps ax ay bx by =
   n = List.len caps;
   indexed = List.zip caps (List.range 0 (n - 1));
   ia = firstCovering ax ay indexed;
   ib = firstCovering bx by indexed;
   if or (ia < 0) (ib < 0) then False else
-    v = sweep (msort (List.fold bandEntries [] indexed)) (Vec.fromList (List.range 0 (n - 1)));
+    v = sweep (L.sortWith entryOrder (List.fold bandEntries [] indexed)) (Vec.fromList (List.range 0 (n - 1)));
     (ra, v2) = find ia v;
     (rb, v3) = find ib v2;
     _ = Vec.free v3;
     ra == rb.
 
 # First capsule covering a point, trying the previous sample's capsule first.
-firstHit : unsafe F64 -> F64 -> List (F64, F64, F64, F64, F64, F64, F64, F64, F64) -> List (F64, F64, F64, F64, F64, F64, F64, F64, F64).
+firstHit : F64 -> F64 -> (cs : List (F64, F64, F64, F64, F64, F64, F64, F64, F64) | measure cs) -> List (F64, F64, F64, F64, F64, F64, F64, F64, F64).
 firstHit px py cs = case cs of
     [] -> []
   | c :: t -> if covers c px py then [c] else firstHit px py t.
 
-layerReport : unsafe List (Int, (F64, F64, F64, F64, F64, F64, F64, F64, F64)) -> F64 -> F64 -> Int -> (F64, Bool, Int, Int).
+layerReport : List (Int, (F64, F64, F64, F64, F64, F64, F64, F64, F64)) -> F64 -> F64 -> Int -> (F64, Bool, Int, Int).
 layerReport segs ox oy key =
   caps = List.map (fn kc -> (k, c) = kc; c) (List.filter (fn kc -> (k, c) = kc; k == key) segs);
   cx = spiralX + ox;
@@ -197,8 +190,8 @@ entryJson e = (z, connected, tested, missing) = e;
   "  \{\n    \"layer_z_mm\": " + N.repr z + ",\n    \"hub_to_anchor_connected\": " + (if connected then "true" else "false")
   + ",\n    \"centreline_samples\": " + str tested + ",\n    \"uncovered_samples\": " + str missing + "\n  \}".
 
-main : unsafe Unit -> Unit.
-main u =
+run : Unit -> Unit.
+run u =
   root = R.modelDir "models/captive-spring-demo" "check-spring.sol";
   (ox, oy) = plateOffset (readPath "{root}/plate.stl");
   segs = extrusions (readPath "{root}/a1-wing-right/slice/plate_1.gcode");
@@ -209,4 +202,4 @@ main u =
   # Like the Python original, keep the report even when the check fails.
   if List.all (fn e -> (z, c, t, m) = e; m == 0) report then Unit
   else _ = unwrap (IO.stderrText "AssertionError: uncovered centreline samples\n"); Script.exit 1.
-> main Unit.
+> run Unit.
