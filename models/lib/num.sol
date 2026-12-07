@@ -1,7 +1,7 @@
 # Shared numerics for model generators and studies (Sol has + - * /, Num.sqrt,
 # Num.floor, Num.round, Num.div and Numeric.abs/min/max, but no libm).
 #
-#   N = use "../lib/num".      N.sin x   N.fixed 4 x   N.repr x
+#   N = use "../lib/num".      N.sin x   N.fixed 4 x   N.repr x   N.fmin a b
 #
 # Trig and exp use Cody-Waite argument reduction and Taylor polynomials on a
 # small interval; results agree with the platform libm to about 1 ulp, which
@@ -40,6 +40,17 @@ hypot : F64 -> F64 -> F64 .
 hypot a b = Num.sqrt (a * a + b * b).
 clamp : F64 -> F64 -> F64 -> F64 .
 clamp lo hi x = if x < lo then lo else if x > hi then hi else x.
+# Lesser and greater. When neither comparison holds (NaN, or +0 against -0),
+# these keep the second argument. fminFirst and fmaxFirst keep the first.
+# Ordered numbers agree, so a generator's text does not change either way.
+fmin : F64 -> F64 -> F64 .
+fmin a b = if a < b then a else b.
+fmax : F64 -> F64 -> F64 .
+fmax a b = if a > b then a else b.
+fminFirst : F64 -> F64 -> F64 .
+fminFirst a b = if b < a then b else a.
+fmaxFirst : F64 -> F64 -> F64 .
+fmaxFirst a b = if b > a then b else a.
 square : F64 -> F64 .
 square x = x * x.
 
@@ -276,3 +287,7 @@ repr x =
 # point, anything else as repr (the shortest text that reads back as the same float).
 ps : F64 -> String .
 ps x = n = Num.floor x; if F64.ofInt n == x then str n else repr x.
+# As ps, but a non-whole number is fixed to `places` decimals instead of repr.
+# belt-prop-drive writes four places; the other generators use ps.
+psFixed : Int -> F64 -> String .
+psFixed places x = n = Num.floor x; if F64.ofInt n == x then str n else fixed places x.

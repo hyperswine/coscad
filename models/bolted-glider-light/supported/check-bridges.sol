@@ -33,7 +33,7 @@ field st word =
   else if hasAxis word then error "unexpected G-code word: {word}" else st.
 
 fmax : F64 -> F64 -> F64 .
-fmax a b = if b > a then b else a.
+fmax a b = N.fmaxFirst a b.
 # State: (x, y, bridge, longest, count >10 mm, mass).
 step : (F64, F64, Bool, F64, Int, String) -> String -> (F64, F64, Bool, F64, Int, String) .
 step st line =

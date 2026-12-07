@@ -4,6 +4,8 @@ Kind: catalogue only. No code was changed in the audit, and this pull request ad
 
 Scanned from this repo's origin default branch at `9ba870792ed9` (`9ba870792ed976a1fa03a0ff93f11aa12f0f2409`), 6–7 December 2026, Australia/Sydney (AEDT, UTC+11).
 
+**Later the same day.** `models/captive-spring-demo/check-spring.sol` and `models/captive-spring-demo/larger/check-spring.sol` are parameter lists for `models/lib/spring-check.sol`. The tables below still describe the two full copies this scan read.
+
 ## Summary
 
 Coscad is a Sol-heavy models and tools tree (114 `.sol` files, no `.fpr`). The scan produced **172** findings, **124** of them duplicate helpers copied across model directories: `fmin` in 21 files, `fmax` in 17, `realOf` in 13. One file (`models/print-in-place-globe/toolpaths.sol`) still has a blanket `unsafe program.` header; 36 files carry explicit `: unsafe` signatures.

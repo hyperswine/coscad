@@ -34,7 +34,7 @@ alpha = N.radians 20.0.
 rb = bigR * N.cos alpha.
 radii = [bigR - 1.25 * gmod] + List.map (fn j -> rb + ((bigR + gmod - rb) * F64.ofInt j) / 6.0) (List.range 0 6).
 fmin : F64 -> F64 -> F64 .
-fmin a b = if a < b then a else b.
+fmin a b = N.fmin a b.
 gear = List.concat (List.map (fn i ->
     List.concat (List.map (fn sd -> (side, rs) = sd;
       List.map (fn r ->

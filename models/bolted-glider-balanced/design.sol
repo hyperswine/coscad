@@ -88,9 +88,9 @@ jpair p = (x, y) = p; J.JArr [jf x, jf y].
 fst p = (a, b) = p; a.
 snd p = (a, b) = p; b.
 fmax : F64 -> F64 -> F64 .
-fmax a b = if b > a then b else a.
+fmax a b = N.fmaxFirst a b.
 fmin : F64 -> F64 -> F64 .
-fmin a b = if b < a then b else a.
+fmin a b = N.fminFirst a b.
 maxOf : List F64 -> F64 .
 maxOf xs = case xs of x :: rest -> List.fold fmax x rest | [] -> error "empty list".
 minOf : List F64 -> F64 .

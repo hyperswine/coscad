@@ -38,14 +38,16 @@ jobs:
             artifact: coscad-macos-arm64
             container: ""
     steps:
-      - name: Linux build dependencies
+      # git has to be installed before checkout. The compiler packages are
+      # ./.github/actions/setup-debian, shared with ci.yml, after checkout.
+      - name: git for checkout
         if: runner.os == 'Linux'
-        run: |
-          apt-get update
-          apt-get install -y git curl ca-certificates xz-utils make gcc g++ pkg-config libgmp-dev zlib1g-dev libtinfo-dev
+        run: apt-get update && apt-get install -y git ca-certificates
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ env.TAG }}
+      - uses: ./.github/actions/setup-debian
+        if: runner.os == 'Linux'
       - uses: ./.github/actions/setup-haskell
         with:
           cache-prefix: ${{ matrix.os }}

@@ -10,9 +10,9 @@ flatten : List (List a) -> List a .
 flatten xss = List.rev (List.fold (fn acc xs -> List.fold (fn r x -> x :: r) acc xs) [] xss).
 
 fmin : F64 -> F64 -> F64 .
-fmin a b = if a < b then a else b.
+fmin a b = N.fmin a b.
 fmax : F64 -> F64 -> F64 .
-fmax a b = if a > b then a else b.
+fmax a b = N.fmax a b.
 
 # ---------------------------------------------------------------- reading
 # The numbers after each "normal" and "vertex" keyword, in file order.

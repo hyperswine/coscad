@@ -8,6 +8,18 @@ and this project adheres to the
 
 ## Unreleased
 
+- **One captive-spring checker.** `models/lib/spring-check.sol` takes the
+  spiral scale and the model directory. The two `check-spring.sol` files
+  only pass their numbers. The v1.6.0.0 ARM64 backfill workflow is gone;
+  it called the removed Python packager.
+
+- **Shared `fmin`/`fmax`.** The copies in the Sol scripts now call
+  `models/lib/num.sol`. A tie (NaN, or +0 against -0) still keeps whichever
+  argument the old line kept. `ps` that prints four decimal places is
+  `N.psFixed`. The Debian compiler packages for CI and release live in
+  one action; the suite still runs once with the OpenSCAD oracle off
+  before the oracle tiers.
+
 - **Filament-cutter corner.** On the X1C and P1S, `models/print.sol` refuses a
   part or prime tower that enters the profile's `bed_exclude_area`: the
   rectangle from (0, 0) to (18, 28) mm. The A1 and X2D profiles list no

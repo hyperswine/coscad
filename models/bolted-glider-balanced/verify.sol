@@ -40,9 +40,9 @@ C = use "sol/lib/cli".
 
 # ---- small helpers ----------------------------------------------------------------
 fmin : F64 -> F64 -> F64 .
-fmin a b = if b < a then b else a.
+fmin a b = N.fminFirst a b.
 fmax : F64 -> F64 -> F64 .
-fmax a b = if b > a then b else a.
+fmax a b = N.fmaxFirst a b.
 fsum : List F64 -> F64 .
 fsum xs = List.fold (fn acc x -> acc + x) 0.0 xs.
 real : F64 -> J.Json .

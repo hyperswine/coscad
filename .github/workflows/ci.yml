@@ -18,11 +18,12 @@ jobs:
     runs-on: ubuntu-latest
     container: debian:trixie
     steps:
-      - name: Container build dependencies
-        run: |
-          apt-get update
-          apt-get install -y git curl ca-certificates xz-utils make gcc g++ pkg-config libgmp-dev zlib1g-dev libtinfo-dev
+      # git has to be installed before checkout. The rest of the compiler
+      # packages are ./.github/actions/setup-debian, which is not on disk yet.
+      - name: git for checkout
+        run: apt-get update && apt-get install -y git ca-certificates
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: ./.github/actions/setup-debian
       - uses: ./.github/actions/setup-haskell
 
       # --- pinned native kernel (native-kernel.lock.json: Manifold 3.5.2 +

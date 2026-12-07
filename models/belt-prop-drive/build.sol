@@ -16,7 +16,7 @@ N = use "../lib/num".
 R = use "../lib/root".
 
 ps : F64 -> String .
-ps x = if x == F64.ofInt (Num.floor x) then str (Num.floor x) else N.fixed 4 x.
+ps x = N.psFixed 4 x.
 pt : (F64, F64) -> String .
 pt p = (x, y) = p; ps x + " " + ps y.
 at : F64 -> F64 -> String .

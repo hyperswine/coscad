@@ -136,9 +136,9 @@ occupied k acc cells =
 # (i * nj + j) * nk + k, with three DOFs from 3 * node. Nodes no brick touches
 # stay in the vectors with a zero mask, so a corner's DOF is base + offset.
 fmin : F64 -> F64 -> F64 .
-fmin a b = if b < a then b else a.
+fmin a b = N.fminFirst a b.
 fmax : F64 -> F64 -> F64 .
-fmax a b = if b > a then b else a.
+fmax a b = N.fmaxFirst a b.
 mesh : String -> String -> F64 -> {a0 : Int, b0 : Int, c0 : Int, ni : Int, nj : Int, nk : Int, bricks : List {base : Int, frac : F64, ca : Int, cb : Int, cc : Int}}.
 mesh folder name h =
   (v, ws) = deposition folder name h;

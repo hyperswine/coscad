@@ -58,9 +58,9 @@ bisectLeft xs v = List.len (List.filter (fn x -> x < v) xs).
 fst p = (a, b) = p; a.
 snd p = (a, b) = p; b.
 fmax : F64 -> F64 -> F64 .
-fmax a b = if b > a then b else a.
+fmax a b = N.fmaxFirst a b.
 fmin : F64 -> F64 -> F64 .
-fmin a b = if b < a then b else a.
+fmin a b = N.fminFirst a b.
 iclamp : Int -> Int -> Int -> Int .
 iclamp lo hi x = if x < lo then lo else if x > hi then hi else x.
 fcmp : F64 -> F64 -> O.Ordering .

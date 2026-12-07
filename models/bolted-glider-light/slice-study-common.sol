@@ -246,9 +246,9 @@ reportedTotal lines = case List.filter (Str.startsWith "; total filament weight"
 
 # ---- one part ---------------------------------------------------------------
 fmin : F64 -> F64 -> F64 .
-fmin a b = if b < a then b else a.
+fmin a b = N.fminFirst a b.
 fmax : F64 -> F64 -> F64 .
-fmax a b = if b > a then b else a.
+fmax a b = N.fmaxFirst a b.
 tail n s = if Str.len s > n then N.drop (Str.len s - n) s else s.
 slicePart : String -> String -> String -> String -> String -> J.Json.
 slicePart slicer root variant base name =
