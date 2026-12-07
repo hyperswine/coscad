@@ -166,8 +166,9 @@ unprinted plate.
   mode ran 396 checks in 2 min 35 s.
 - **What it saves:** on the last CI run the cached build took 5 s and the suite about
   8 min in each of the two jobs. The saving is the second full suite run, not a build.
-- **Not changed:** `backfill-arm64.yml` builds the v1.6.0.0 tag, which lacks the new
-  action, so it keeps its own setup.
+- **Removed 2026-12-07:** the v1.6.0.0 ARM64 one-shot workflow. It called the
+  Python packager that this cutover removed, and it could not use the shared
+  setup action because that tag does not contain it.
 - **Found:** Debian's OpenSCAD is 2021.01, so "native backend compared with OpenSCAD",
   which needs 2025.05, has always been skipped in CI. It runs locally.
 

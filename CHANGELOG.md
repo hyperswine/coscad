@@ -8,6 +8,11 @@ and this project adheres to the
 
 ## Unreleased
 
+- **One captive-spring checker.** `models/lib/spring-check.sol` takes the
+  spiral scale and the model directory. The two `check-spring.sol` files
+  only pass their numbers. The v1.6.0.0 ARM64 backfill workflow is gone;
+  it called the removed Python packager.
+
 - **Shared `fmin`/`fmax`.** The copies in the Sol scripts now call
   `models/lib/num.sol`. A tie (NaN, or +0 against -0) still keeps whichever
   argument the old line kept. `ps` that prints four decimal places is
