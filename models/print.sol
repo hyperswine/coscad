@@ -10,6 +10,7 @@
 #   sol models/print.sol report --printer x2d --out FILE.json   (full status report, read-only)
 #   sol models/print.sol photo  --printer x2d --out FILE.jpg    (one camera frame)
 #   sol models/print.sol stop   --printer x2d --confirm-stop    (cancel the running job)
+#   sol models/print.sol cool   --printer x2d [--minutes 10]    (run the cool-down fans now; idle printer only)
 #   sol models/print.sol mass [--printer a1] [--push]           (filament left on each spool)
 #   sol models/print.sol mass --record MODEL --printer a1 [--job NAME]   (take off a job that was sent but not recorded)
 #   sol models/print.sol setmass --printer a1 --slot 1 --grams 1000      (AMS slot; --ams N for a second AMS)
@@ -23,7 +24,9 @@
 #   --printer P        x1c, a1, p1s or x2d
 #   --job NAME         output folder inside the model folder (default: the printer name)
 #   --colour #RRGGBB   spool colour for every filament whose "colour" is ""
-#   --cooldown[=MIN]   fans at full speed for MIN minutes after the print (default 10)
+#   --cooldown[=MIN]   fans at full speed for MIN minutes after the print. On by default, 10
+#                      minutes, on every printer with an auxiliary fan (x1c, p1s, x2d)
+#   --no-cooldown      no fan run after the print (the same as --cooldown=0)
 #   --set KEY=VALUE    one more process setting, after the job's own; may be repeated
 #   --skip-analysis    do not check the stress reports print.json lists (recorded in job.json)
 #   --filament-map "1 2"   nozzle for each filament on a two-nozzle printer (default: read from
@@ -111,8 +114,10 @@ sha path = h = Bambu.out ["sh", "-c", "shasum -a 256 \"$1\" | cut -d' ' -f1", "p
 allAfter flag argv = List.fold (fn acc i -> if argv ! i == flag then acc + [argv ! (i + 1)] else acc) [] (List.range 0 (List.len argv - 2)).
 keyValue kv = i = Str.find 61 kv;
   if i < 1 then error "--set takes KEY=VALUE, not '{kv}'" else (Str.slice kv 0 i, J.JStr (Str.slice kv (i + 1) (Str.len kv))).
-cooldown argv = given = List.fold (fn acc a -> if a == "--cooldown" then "10" else if Str.startsWith "--cooldown=" a then Str.slice a 11 (Str.len a) else acc) "" argv;
-  if given == "" then 0 else unwrap (Try.parseInt given).
+# Minutes of fan cool-down after the print. A printer with cool-down fans (an auxiliary fan: all
+# but the A1) gets 10 by default (2026-12-07); --no-cooldown or --cooldown=0 turns it off.
+cooldown p argv = given = List.fold (fn acc a -> if a == "--cooldown" then "10" else if a == "--no-cooldown" then "0" else if Str.startsWith "--cooldown=" a then Str.slice a 11 (Str.len a) else acc) "" argv;
+  if given == "" then (if p.fans == [] then 0 else 10) else unwrap (Try.parseInt given).
 
 # COSCAD, else the newest binary built in this checkout, else `coscad` from PATH.
 builtCoscad root = built = Bambu.out ["sh", "-c", "ls -t \"$1\"/dist-newstyle/build/*/*/coscad-*/x/coscad/build/coscad/coscad 2>/dev/null | head -1", "print-coscad", root];
@@ -465,7 +470,7 @@ sliceJob root dir argv =
   ua = print "analysis: {J.render analysis}";
   analysed = List.map (fn e -> src = Bambu.text "source" e; (src, J.JStr (sha "{dir}/{src}"))) (if Bambu.get "checked" analysis == J.JBool True then Bambu.items "reports" (Bambu.get "analysis" spec) else []);
   u6 = Bambu.putNow "{job}/process.json" (J.pretty process + Bambu.nl);
-  u7 = Bambu.putNow "{job}/machine.json" (J.pretty (Bambu.withCooldown p machine (cooldown argv)) + Bambu.nl);
+  u7 = Bambu.putNow "{job}/machine.json" (J.pretty (Bambu.withCooldown p machine (cooldown p argv)) + Bambu.nl);
   mapGiven = Bambu.argAfter "--filament-map" argv;
   fmap = if List.len p.physical < 2 then "" else if mapGiven != "" then mapGiven else liveMap p tags;
   package = "{name}-{c.jobName}";
@@ -479,7 +484,7 @@ sliceJob root dir argv =
   # The record keeps print.json's own preset names, so it holds no path of this machine.
   recorded = J.JArr (List.map (fn pair -> (f, s) = pair; J.set "preset" (Bambu.get "preset" s) f) (List.zip (itemsOf filaments) (Bambu.items "filaments" spec)));
   record = J.JObj ([("name", J.JStr name), ("printer", J.JStr c.printer), ("job", J.JStr c.jobName),
-    ("cooldown_min", J.JNum (cooldown argv)),
+    ("cooldown_min", J.JNum (cooldown p argv)),
     ("package", J.JStr "slice/{package}.gcode.3mf"), ("bed", J.JStr (if ownBed != "" then ownBed else if jobBed != "" then jobBed else "auto")),
     ("filaments", recorded), ("options", J.JObj (fieldsOf (Bambu.get "options" spec))), ("settings", J.JObj (fieldsOf (Bambu.get "process" spec) + fieldsOf (Bambu.get "process" own) + sets)),
     ("sources", J.JObj ([("print.json", J.JStr (sha "{dir}/print.json"))] + plan.sources + analysed)), ("analysis", analysis)] + plan.extra + checked +
@@ -622,6 +627,28 @@ stop argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
   after = Bambu.status p code;
   print "after: {J.render (Bambu.summary after)}".
 
+# Run the cool-down fans at full speed now, for a print that finished without a cool-down:
+#   sol models/print.sol cool --printer x2d [--minutes 10]
+# One G-code line: fans on, a dwell, fans off, so the printer turns them off by itself. Only on a
+# printer that is not printing; it is busy for the length of the dwell.
+cool argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
+  given = Bambu.argAfter "--minutes" argv;
+  minutes = if given == "" then 10 else unwrap (Try.parseInt given);
+  code = Bambu.accessCode p;
+  before = Bambu.summary (Bambu.status p code);
+  u = print "before: {J.render before}";
+  state = Bambu.text "gcode_state" before;
+  ok = if p.fans == [] then error "{p.name} has no cool-down fans"
+    else if minutes < 1 or minutes > 60 then error "--minutes takes 1 to 60"
+    else if List.has state ["FINISH", "IDLE", "FAILED"] then True else error "{p.name} is {state}: cool runs only on a printer that is not printing";
+  on = Str.join "" (List.map (fn f -> "M106 {f} S255" + Bambu.nl) p.fans);
+  off = Str.join "" (List.map (fn f -> "M106 {f} S0" + Bambu.nl) p.fans);
+  line = on + "M400 S{minutes * 60}" + Bambu.nl + off;
+  cmd = J.JObj [("print", J.JObj [("sequence_id", J.JStr "0"), ("command", J.JStr "gcode_line"), ("param", J.JStr line)])];
+  replies = List.filter (fn m -> Bambu.text "command" (Bambu.get "print" m) == "gcode_line") (Bambu.exchange p code (J.render cmd) 6 10);
+  u2 = print "reply: {Str.join " " (List.map (fn m -> J.render (Bambu.get "print" m)) replies)}";
+  print "{p.name}: {Str.join " " p.fans} at full speed for {minutes} min".
+
 >! argv = args Unit;
   root = Bambu.repoRoot Unit;
   toSlice = Bambu.argAfter "slice" argv;
@@ -636,4 +663,5 @@ stop argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
   else if List.has "report" argv then report argv
   else if List.has "photo" argv then photo argv
   else if List.has "stop" argv then stop argv
+  else if List.has "cool" argv then cool argv
   else error usage.
