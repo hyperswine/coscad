@@ -1,0 +1,31 @@
+{
+  "plates": [
+    {
+      "plate_name": "coupon-hanger-pla-a1",
+      "need_arrange": false,
+      "plate_params": {},
+      "objects": [
+        {
+          "path": "/Users/jasonqin/Documents/GitHub/coscad/models/coupon-bending-test/hanger/a1/hanger.stl",
+          "count": 1,
+          "subtype": "normal_part",
+          "filaments": [
+            1
+          ],
+          "assemble_index": [
+            1
+          ],
+          "pos_x": [
+            108
+          ],
+          "pos_y": [
+            116.465
+          ],
+          "pos_z": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

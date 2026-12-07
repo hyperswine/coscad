@@ -1,0 +1,50 @@
+{
+  "name": "coupon-hanger-pla",
+  "printer": "a1",
+  "job": "a1",
+  "cooldown_min": 0,
+  "package": "slice/coupon-hanger-pla-a1.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#FFFFFF",
+      "idx": "",
+      "preset": "pla"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "25%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "c77276afe68ce180118374c8539d627d02485b500a9e5b967b84a4f6b4cf3dbf",
+    "../hanger.coscad": "30051ce3c62958955bf74890bcf6758c587773e9831f48fc0436f8f8118927d4"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-06T23:04:48+1100",
+  "result": {
+    "hours": 1.07,
+    "grams": [
+      9.8
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

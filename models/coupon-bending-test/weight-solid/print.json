@@ -1,0 +1,27 @@
+{
+  "name": "weight-solid-pla",
+  "model": "../weight-solid.coscad",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "",
+      "idx": "GFA00",
+      "preset": "pla-basic",
+      "note": "Bambu PLA Basic (1.26 g/cm3, which the mass is tuned for); give the spool colour with --colour"
+    }
+  ],
+  "parts": [
+    {"name": "weight", "main": "weight_print", "filament": "pla"}
+  ],
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "brim_type": "no_brim",
+    "enable_support": "0"
+  }
+}

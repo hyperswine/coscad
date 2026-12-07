@@ -1,0 +1,23 @@
+{
+  "name": "coupon-hanger-petg",
+  "model": "../hanger.coscad",
+  "filaments": [
+    {"key": "petg", "material": "PETG", "colour": "#000000", "idx": "GFG00", "preset": "petg", "note": "Bambu PETG Basic, black"}
+  ],
+  "parts": [
+    {"name": "hanger", "main": "hanger_print", "filament": "petg"}
+  ],
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "printers": {
+    "x2d": {"bed": "textured_plate"}
+  }
+}

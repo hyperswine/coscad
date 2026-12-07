@@ -1,0 +1,415 @@
+{
+  "printer": "x1c",
+  "serial": "00M09D550701167",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad/models/coupon-bending-test/weight-solid/x1c/slice/weight-solid-pla-x1c.gcode.3mf",
+  "package_sha256": "accd9393e4b0f17aad41eae4da9b6bc19e3b5739a282535357541c0215d6a39f",
+  "package_md5": "f245e8e1fd3205829f3492b8c357ce33",
+  "remote_name": "weight-solid-pla-x1c-20261206-221002.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "owner confirmed X1C bed clear 2026-12-06; solid 300 g PLA weight for the coupon bending test",
+  "before": {
+    "gcode_state": "FINISH",
+    "mc_percent": 100,
+    "layer_num": 260,
+    "total_layer_num": 260,
+    "mc_remaining_time": 0,
+    "subtask_name": "gt2-screw-lift-parts-x1c-20261206-144900",
+    "print_error": 0,
+    "fail_reason": "0",
+    "stg_cur": -1,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": false,
+    "ams_mapping": [],
+    "spools": [
+      {
+        "filament": "pla",
+        "feed": "external spool (255): PLA FFFFFFFF GFA00",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "first-layer",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-06T22:11:07+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 313,
+        "mc_remaining_time": 254,
+        "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T22:11:32+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 313,
+        "mc_remaining_time": 254,
+        "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T22:11:56+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 313,
+        "mc_remaining_time": 254,
+        "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T22:12:21+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 313,
+        "mc_remaining_time": 249,
+        "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T22:12:45+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 313,
+        "mc_remaining_time": 249,
+        "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T22:13:09+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 313,
+        "mc_remaining_time": 249,
+        "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T22:13:36+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 313,
+        "mc_remaining_time": 249,
+        "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T22:14:02+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 313,
+        "mc_remaining_time": 249,
+        "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T22:14:26+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 313,
+        "mc_remaining_time": 249,
+        "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T22:14:51+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 313,
+        "mc_remaining_time": 249,
+        "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T22:15:18+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 313,
+        "mc_remaining_time": 249,
+        "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T22:15:43+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 313,
+        "mc_remaining_time": 249,
+        "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T22:16:10+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 313,
+        "mc_remaining_time": 249,
+        "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T22:16:35+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 313,
+        "mc_remaining_time": 249,
+        "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T22:17:01+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 313,
+        "mc_remaining_time": 249,
+        "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T22:17:27+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 313,
+        "mc_remaining_time": 249,
+        "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T22:17:51+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 313,
+        "mc_remaining_time": 249,
+        "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T22:18:12+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 313,
+        "mc_remaining_time": 248,
+        "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T22:18:39+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 313,
+        "mc_remaining_time": 248,
+        "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T22:19:03+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 313,
+        "mc_remaining_time": 248,
+        "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 0,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T22:19:28+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 1,
+        "total_layer_num": 313,
+        "mc_remaining_time": 247,
+        "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 0,
+        "hms": []
+      }
+    }
+  ],
+  "created_at": "2026-12-06T22:10:13+1100",
+  "remote_content_sha256": "accd9393e4b0f17aad41eae4da9b6bc19e3b5739a282535357541c0215d6a39f",
+  "command": {
+    "sequence_id": "1796555429",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/weight-solid-pla-x1c-20261206-221002.gcode.3mf",
+    "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "f245e8e1fd3205829f3492b8c357ce33",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": []
+  },
+  "reply": {
+    "ams_mapping": [],
+    "bed_levelling": true,
+    "bed_type": "auto",
+    "command": "project_file",
+    "err_code": 0,
+    "flow_cali": true,
+    "layer_inspect": true,
+    "md5": "f245e8e1fd3205829f3492b8c357ce33",
+    "param": "Metadata/plate_1.gcode",
+    "profile_id": "0",
+    "project_id": "0",
+    "reason": "SUCCESS",
+    "result": "SUCCESS",
+    "sequence_id": "1796555429",
+    "subtask_id": "0",
+    "subtask_name": "weight-solid-pla-x1c-20261206-221002",
+    "task_id": "0",
+    "timelapse": false,
+    "url": "file:///sdcard/weight-solid-pla-x1c-20261206-221002.gcode.3mf",
+    "use_ams": false,
+    "vibration_cali": true
+  },
+  "filament": [
+    {
+      "feed": "External spool",
+      "unit": 255,
+      "slot": 0,
+      "external": true,
+      "material": "PLA",
+      "colour": "FFFFFFFF",
+      "idx": "GFA00",
+      "remaining_g": 333.6,
+      "used_g": 458.4,
+      "since": "2026-12-05T20:09:27+1100",
+      "last_job": "weight-solid-pla-x1c-20261206-221002",
+      "last_g": 296.2,
+      "updated": "2026-12-06T22:10:43+1100"
+    }
+  ]
+}

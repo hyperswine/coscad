@@ -1,0 +1,35 @@
+{
+  "plates": [
+    {
+      "plate_name": "coupon-hanger-petg-x2d",
+      "need_arrange": false,
+      "plate_params": {
+        "filament_map_mode": "Manual",
+        "filament_maps": "1",
+        "filament_map": "1"
+      },
+      "objects": [
+        {
+          "path": "/Users/jasonqin/Documents/GitHub/coscad/models/coupon-bending-test/hanger-petg/x2d/hanger.stl",
+          "count": 1,
+          "subtype": "normal_part",
+          "filaments": [
+            1
+          ],
+          "assemble_index": [
+            1
+          ],
+          "pos_x": [
+            108
+          ],
+          "pos_y": [
+            116.465
+          ],
+          "pos_z": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

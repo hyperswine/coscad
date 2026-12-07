@@ -1,0 +1,50 @@
+{
+  "name": "weight-solid-pla",
+  "printer": "x1c",
+  "job": "x1c",
+  "cooldown_min": 0,
+  "package": "slice/weight-solid-pla-x1c.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#FFFFFF",
+      "idx": "GFA00",
+      "preset": "pla-basic"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "brim_type": "no_brim",
+    "enable_support": "0"
+  },
+  "sources": {
+    "print.json": "0acef94bf81706c6262cdfe1eb63665305bbb688693e24af9aafd0a74cbba03f",
+    "../weight-solid.coscad": "6e0134602aa5546d0c1767df11c0c387162000a6a5313e0b1933efa1db926bd9"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-06T21:58:12+1100",
+  "result": {
+    "hours": 4.25,
+    "grams": [
+      296.2
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

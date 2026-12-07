@@ -1,0 +1,46 @@
+// Solid PLA weight for the coupon bending test: the weight is the print itself, no steel needed.
+// With its cord, washers and knots it hangs about 300 g (2.942 N), the load of the FEA
+// predictions in README.md. Prints upright, 100% infill, no supports.
+//
+// Mass: Bambu PLA Basic is 1.26 g/cm3, so 300 g is about 238 cm3, a 62 mm solid cube. The side
+// was set with the slicer: 296.2 g for the cube alone (see README.md), leaving about 4 g for the
+// hanging hardware: an M6 fender washer (about 2.8 g), the cord, and the small washer on the
+// coupon tab. Resize it and the mass changes with the cube of the side.
+//
+// The cord runs as it does through weight-cube.coscad: down the 8 mm bore from the top, then
+// through an M6 fender washer (18 mm) and a stopper knot, both inside the 20 mm underside recess.
+
+s = 62.6      // cube side: 313 layers of 0.2 mm
+ch = 1.0      // chamfer on the vertical and top edges; the bottom edges stay square for adhesion
+d = 10.0      // underside recess depth: fender washer, knot, and room for a trim washer or two
+
+// A chamfered cuboid reaching 1.5 mm below the bed, cut flat at Z = 0 (square bottom edges).
+cuboid = ▣ s s (s + ch + 0.5) ch |> move 0 0 ((s - ch - 0.5) / 2)
+body = cuboid ∩ (box (s + 4) (s + 4) (s + 2) |> move 0 0 (s / 2 + 1))
+
+// Cord bore, 8 mm, with a 1 mm x 45 degree chamfer at its top entrance.
+bore = zcyl 4.0 (s - d + 1.0) |> move 0 0 ((s + d) / 2)
+chamferTop = frustum 4.0 5.2 1.2 |> move 0 0 (s - 1.0)
+
+// Underside recess, 20 mm, Z = 0..10. Its roof prints without supports in two one-layer bridge
+// steps: a 20 x 10 slot (Z = 10.0-10.2), then a 10 x 10 square (Z = 10.2-10.4), each bridging
+// onto the layer below. The edges fall on 0.2 mm layer boundaries, between the slicer's
+// mid-layer cuts. The square's cut starts 0.1 mm down inside the slot (no change to the
+// shape), so the two cuts do not meet on one plane and leave a zero-thickness sheet.
+recess = zcyl 10.0 (d + 0.5) |> move 0 0 ((d - 0.5) / 2)
+bridge1 = box 20.0 10.0 0.2 |> move 0 0 (d + 0.1)
+bridge2 = box 10.0 10.0 0.3 |> move 0 0 (d + 0.25)
+
+weight = body ⊖ recess ⊖ bridge1 ⊖ bridge2 ⊖ bore ⊖ chamferTop
+
+// Mouse-ear pads: 0.2 mm discs at the four bottom corners (modelled, because the Bambu
+// command-line slicer draws no brim_ears paths). Peel them off after printing.
+ear = pillar 6 0.2
+weight_print = weight
+  |> add (ear |> move (s / 2) (s / 2) 0)
+  |> add (ear |> move (0 - s / 2) (s / 2) 0)
+  |> add (ear |> move (s / 2) (0 - s / 2) 0)
+  |> add (ear |> move (0 - s / 2) (0 - s / 2) 0)
+
+// One line, because print.sol swaps exactly this line for the part it renders.
+main = weight

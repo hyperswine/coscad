@@ -1,0 +1,102 @@
+// Rigid hanger for the coupon bending test (2026-12-06): a printed rod and nut that take the
+// cord's place between the coupon's 6 mm loading hole and the 8 mm bore of weight-solid.coscad.
+//
+// The rod is a bolt with a thin round head. It goes up through the weight from the underside
+// recess, where the head bears on the recess roof and the weight stands on it, then up through
+// the coupon's hole. A dome nut screws onto it above the coupon. The nut's underside is part of
+// a sphere, R 5, which sits in the hole's 45 degree top chamfer. Wherever a sphere touches a
+// round seat the force passes through the sphere's centre, and that centre lies on the hole's
+// axis, so the load stays at x = 95 mm as the coupon tilts under it. A rod clamped to the coupon
+// would tilt with it and swing the weight towards the root: about 3% less deflection for PLA.
+//
+// Print: hanger/print.json, two rods and two nuts. Nut b's thread is cut 0.1 mm looser and it has
+// a notch in one corner; use whichever turns freely on the rod.
+//
+// Frame for the views: the weight's underside at Z = 0, the rod on the Z axis, X along the
+// coupon with its root towards -X.
+
+// --- the weight and the coupon, as printed (weight-solid.coscad, coupon.coscad) ---
+s_w  = 62.6           // weight side
+roof = 10.0           // underside recess roof, the lowest of its three bridge layers
+t_c  = 4              // coupon thickness
+g    = 10             // weight top to coupon underside, with the nut screwed down to its stop
+z_cu = s_w + g        // coupon underside: 72.6
+z_ct = z_cu + t_c     // coupon top: 76.6
+
+// --- the thread: the belt crank's section (ridges 3 mm apart, 0.95 deep) at 5.2 mm ---
+th_r = 1.65
+th_m = 2.6
+th_l = 12
+
+// --- rod: local Z = 0 under its head; it hangs with the head's top face on the recess roof ---
+fl_r   = 9            // head: 18 mm, in the 20 mm recess
+fl_t   = 3
+r_rod  = 3.5          // 7 mm in the 8 mm bore
+r_sh   = 2.4          // shank in the coupon's 6 mm hole, 0.6 mm clear of it
+z_rod  = roof - fl_t  // where the rod's Z = 0 is in the view frame: 7
+sh_top = z_ct - 0.8 - z_rod     // 68.8: the shank ends 0.8 mm below the coupon's top face, inside the nut's mouth
+sh_bot = z_cu - 2 - z_rod       // 63.6: 2 mm below the coupon
+cone_h = r_rod - r_sh           // 1.1: a 45 degree step
+rod = pillar fl_r fl_t
+  |> add (pillar r_rod (sh_bot - cone_h))
+  |> add (frustum r_rod r_sh cone_h |> z (sh_bot - cone_h))
+  |> add (pillar r_sh (sh_top - sh_bot) |> z sh_bot)
+  |> add (pillar th_r 0.5 |> z sh_top)
+  |> add (thread_male th_r th_m 3 th_l 2.2 0.2 24 |> z (sh_top + th_l))
+
+// --- dome nut: local Z = 0 at the sphere's centre, grip above, dome below ---
+// The sphere touches the 45 degree chamfer (r 3 to 4) on a circle of r = R / sqrt 2 = 3.54, with
+// its centre R sqrt 2 - 4 = 3.07 above the coupon's top face.
+r_dome = 5
+c_dome = r_dome * sqrt 2 - t_c
+hex_r  = 7            // grip: a hexagon 12.1 mm across the flats
+grip_h = 6
+nut_l  = 11           // thread cutter length: from the mouth to past the nut's top
+// The rod enters from below: the cutter is turned over, so its 0.8 mm mouth is at the nut's bottom
+// (Z = -4.6 to -3.8). The sphere's tip below the mouth is cut off with it.
+mouth_z = -4.2
+nut_shell = prism 6 hex_r grip_h
+  |> add (sphere r_dome ∩ (box 12 12 6 |> z -3))
+  |> cut (pillar 3 1.6 |> z -6)
+nut_a = nut_shell |> cut (thread_female th_r th_m 3 nut_l 2.2 0.2 24 0.35 0.18 |> rotx 180 |> z mouth_z)
+nut_b = nut_shell |> cut (thread_female th_r th_m 3 nut_l 2.2 0.2 24 0.45 0.28 |> rotx 180 |> z mouth_z)
+  |> cut (box 2 2 20 |> x hex_r)
+
+// --- views ---
+// The weight and the coupon, copied from their files (keep in step), the hole's axis on Z.
+w_cube = ▣ s_w s_w (s_w + 1.5) 1 |> move 0 0 ((s_w - 1.5) / 2)
+weight = (w_cube ∩ (box (s_w + 4) (s_w + 4) (s_w + 2) |> move 0 0 (s_w / 2 + 1)))
+  |> cut (zcyl 10 10.5 |> z 4.75)
+  |> cut (box 20 10 0.2 |> z 10.1)
+  |> cut (box 10 10 0.3 |> z 10.25)
+  |> cut (zcyl 4 (s_w - 9) |> z ((s_w + 10) / 2))
+  |> cut (frustum 4 5.2 1.2 |> z (s_w - 1))
+c_blank = (box 95 12 t_c |> move 47.5 0 (t_c / 2))
+  |> add ((box 2 12 t_c |> move 85 0 (t_c / 2)) |> hull (zcyl 9 t_c |> move 95 0 (t_c / 2)))
+c_hole = (zcyl 3 (t_c + 2) |> move 95 0 (t_c / 2))
+  |> add (frustum 4.2 3.0 1.2 |> move 95 0 -0.2)
+  |> add (frustum 3.0 4.2 1.2 |> move 95 0 3.0)
+coupon = c_blank |> cut c_hole |> move -95 0 z_cu
+
+ph = 320                // nut turn at which its thread meshes with the rod's in the model
+rod_on = rod |> z z_rod
+nut_on = nut_a |> rotz ph |> z (z_ct + c_dome)
+hanging = weight |> add rod_on |> add nut_on |> add coupon
+// The same cut in half along the coupon (Y > 0 kept, the cut faces the camera), for hanger.assemble.
+hanging_cut = hanging ∩ (box 200 100 200 |> move 0 50 50)
+
+// One line, because print.sol swaps exactly this line for the part it renders.
+main = hanger_print
+
+// --- print plate: rods standing on their heads, nuts grip down ---
+// Mouse ears: 0.2 mm discs round each rod's head (modelled; the Bambu CLI slices no ear paths).
+ear = pillar 4 0.2
+rod_print = rod
+  |> add (ear |> x fl_r)
+  |> add (ear |> x (0 - fl_r))
+  |> add (ear |> y fl_r)
+  |> add (ear |> y (0 - fl_r))
+hanger_print = rod_print
+  |> add (rod_print |> x 40)
+  |> add (nut_a |> rotx 180 |> z grip_h |> y 30)
+  |> add (nut_b |> rotx 180 |> z grip_h |> move 40 30 0)

@@ -1,0 +1,9 @@
+// Picture of the rigid hanger in place, cut in half along the coupon: hanger.coscad's main
+// (`hanging_cut`). The weight and the coupon in it are copies of weight-solid.coscad and
+// coupon.coscad; the parts are printed from hanger/print.json, not from here.
+
+hanging ← hanger.coscad ×0 ▽bot material=pla
+
+fixed hanging 0 0 0 0 0 0
+
+plate 256 256 6 256

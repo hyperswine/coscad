@@ -1,0 +1,300 @@
+{
+  "printer": "a1",
+  "serial": "03919D4A1103804",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad/models/coupon-bending-test/hanger/a1/slice/coupon-hanger-pla-a1.gcode.3mf",
+  "package_sha256": "973b999e698e994d28d8c239a668797c74f7a96360029e8d5ef535dadd8b954b",
+  "package_md5": "55ff16464f50c46b8bd428b60f854a97",
+  "remote_name": "coupon-hanger-pla-a1-20261206-230529.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "owner confirmed A1 bed clear 2026-12-06 (X1C, A1 and P1S cleared in one message); rigid hanger for the coupon bending test: 2 rods + 2 dome nuts",
+  "before": {
+    "gcode_state": "FINISH",
+    "mc_percent": 100,
+    "layer_num": 346,
+    "total_layer_num": 346,
+    "mc_remaining_time": 0,
+    "subtask_name": "rail-clamp-pla-a1-20261204-161716",
+    "print_error": 0,
+    "fail_reason": null,
+    "stg_cur": 255,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": true,
+    "ams_mapping": [
+      0
+    ],
+    "spools": [
+      {
+        "filament": "pla",
+        "feed": "AMS 0 slot 1: PLA FFFFFFFF GFSNL04",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "first-layer",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-06T23:07:21+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 404,
+        "mc_remaining_time": 63,
+        "subtask_name": "coupon-hanger-pla-a1-20261206-230529",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 13,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T23:07:52+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 404,
+        "mc_remaining_time": 63,
+        "subtask_name": "coupon-hanger-pla-a1-20261206-230529",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T23:08:26+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 404,
+        "mc_remaining_time": 63,
+        "subtask_name": "coupon-hanger-pla-a1-20261206-230529",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T23:08:57+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 404,
+        "mc_remaining_time": 63,
+        "subtask_name": "coupon-hanger-pla-a1-20261206-230529",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T23:09:29+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 404,
+        "mc_remaining_time": 62,
+        "subtask_name": "coupon-hanger-pla-a1-20261206-230529",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T23:10:02+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 404,
+        "mc_remaining_time": 62,
+        "subtask_name": "coupon-hanger-pla-a1-20261206-230529",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T23:10:34+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 404,
+        "mc_remaining_time": 62,
+        "subtask_name": "coupon-hanger-pla-a1-20261206-230529",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T23:11:09+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 404,
+        "mc_remaining_time": 62,
+        "subtask_name": "coupon-hanger-pla-a1-20261206-230529",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 3,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T23:11:41+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 9,
+        "layer_num": 0,
+        "total_layer_num": 404,
+        "mc_remaining_time": 58,
+        "subtask_name": "coupon-hanger-pla-a1-20261206-230529",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T23:12:15+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 9,
+        "layer_num": 0,
+        "total_layer_num": 404,
+        "mc_remaining_time": 57,
+        "subtask_name": "coupon-hanger-pla-a1-20261206-230529",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T23:12:50+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 9,
+        "layer_num": 0,
+        "total_layer_num": 404,
+        "mc_remaining_time": 57,
+        "subtask_name": "coupon-hanger-pla-a1-20261206-230529",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 13,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T23:13:23+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 9,
+        "layer_num": 0,
+        "total_layer_num": 404,
+        "mc_remaining_time": 57,
+        "subtask_name": "coupon-hanger-pla-a1-20261206-230529",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 13,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-06T23:13:58+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 10,
+        "layer_num": 1,
+        "total_layer_num": 404,
+        "mc_remaining_time": 57,
+        "subtask_name": "coupon-hanger-pla-a1-20261206-230529",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 0,
+        "hms": []
+      }
+    }
+  ],
+  "created_at": "2026-12-06T23:05:46+1100",
+  "remote_content_sha256": "973b999e698e994d28d8c239a668797c74f7a96360029e8d5ef535dadd8b954b",
+  "command": {
+    "sequence_id": "1796558779",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/coupon-hanger-pla-a1-20261206-230529.gcode.3mf",
+    "subtask_name": "coupon-hanger-pla-a1-20261206-230529",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "55ff16464f50c46b8bd428b60f854a97",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": true,
+    "ams_mapping": [
+      0
+    ]
+  },
+  "reply": {
+    "sequence_id": "1796558779",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/coupon-hanger-pla-a1-20261206-230529.gcode.3mf",
+    "subtask_name": "coupon-hanger-pla-a1-20261206-230529",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "55ff16464f50c46b8bd428b60f854a97",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": true,
+    "ams_mapping": [
+      0
+    ],
+    "reason": "success",
+    "result": "success"
+  },
+  "filament": [
+    {
+      "feed": "AMS 1 slot 1",
+      "unit": 0,
+      "slot": 0,
+      "external": false,
+      "material": "PLA",
+      "colour": "FFFFFFFF",
+      "idx": "GFSNL04",
+      "remaining_g": null,
+      "used_g": 51.8,
+      "since": "2026-12-04T21:06:00+1100",
+      "last_job": "coupon-hanger-pla-a1-20261206-230529",
+      "last_g": 9.8,
+      "updated": "2026-12-06T23:06:49+1100"
+    }
+  ]
+}
