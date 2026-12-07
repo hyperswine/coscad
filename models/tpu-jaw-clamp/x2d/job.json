@@ -1,0 +1,66 @@
+{
+  "name": "tpu-jaw-clamp",
+  "printer": "x2d",
+  "job": "x2d",
+  "cooldown_min": 10,
+  "package": "slice/tpu-jaw-clamp-x2d.gcode.3mf",
+  "bed": "textured_plate",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#0ACC38",
+      "idx": "GFA00",
+      "preset": "pla-basic"
+    },
+    {
+      "key": "tpu",
+      "material": "TPU-AMS",
+      "colour": "#000000",
+      "idx": "GFU02",
+      "preset": "tpu-ams"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "wall_generator": "arachne",
+    "sparse_infill_density": "20%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "3",
+    "bottom_shell_layers": "3",
+    "brim_type": "no_brim",
+    "enable_support": "1",
+    "support_type": "tree(auto)",
+    "support_threshold_angle": "30",
+    "support_on_build_plate_only": "1",
+    "support_top_z_distance": "0.2",
+    "support_bottom_z_distance": "0.2",
+    "support_object_xy_distance": "0.35",
+    "support_interface_top_layers": "2"
+  },
+  "sources": {
+    "print.json": "65b1770bfd6d187725da17507199cde4668bf7eb637e44254374ce17e878612c",
+    "clamp.coscad": "97f5e0f299a0e64d93004d5b3896d036948be0ed8acfdbdb6cff99981d93d9f4"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-07T19:58:02+1100",
+  "result": {
+    "hours": 4.49,
+    "grams": [
+      59.9,
+      9.8
+    ],
+    "warning": "",
+    "filament_map": "2,1",
+    "tool_changes": 123,
+    "support_paths": 68,
+    "prime_tower_paths": 743,
+    "cooldown": true
+  }
+}
