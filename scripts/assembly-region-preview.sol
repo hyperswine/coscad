@@ -19,9 +19,9 @@ show x =
   else if e10 >= 0 and e10 <= 7 then N.positional (x < 0.0) d e10
   else sign + N.take 1 d + "." + (if Str.len d == 1 then "0" else N.drop 1 d) + "e" + str (e10 - 1).
 fmin : F64 -> F64 -> F64 .
-fmin a b = if a < b then a else b.
+fmin a b = N.fmin a b.
 fmax : F64 -> F64 -> F64 .
-fmax a b = if a > b then a else b.
+fmax a b = N.fmax a b.
 text key obj = unwrap (J.text (field key obj)).
 xml s = s |> Str.replace "&" "&amp;" |> Str.replace "<" "&lt;" |> Str.replace ">" "&gt;" |> Str.replace "\"" "&quot;" |> Str.replace "'" "&#x27;".
 cellXY : J.Json -> (F64, F64) .

@@ -42,6 +42,7 @@ M = use "std/map".
 O = use "std/order".
 P = use "sol/lib/proc".
 F = use "lib/fea".
+N = use "../models/lib/num".
 T = use "../models/lib/tools".
 
 beam = [["axial","4","2","2"],["bend","10","2","2"],["bend","20","4","4"],["bend","30","6","6"]].
@@ -59,7 +60,7 @@ fabs x = if x < 0.0 then 0.0 - x else x.
 finite : F64 -> Bool .
 finite x = x - x == 0.0.
 fmax : F64 -> F64 -> F64 .
-fmax a b = if a > b then a else b.
+fmax a b = N.fmax a b.
 
 # a JSON field, or why it is missing
 field : String -> J.Json -> Result J.Json String .

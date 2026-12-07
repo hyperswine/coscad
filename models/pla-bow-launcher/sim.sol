@@ -28,7 +28,7 @@ sumL : List F64 -> F64 .
 sumL xs = List.fold (fn a x -> a + x) 0.0 xs.
 # Numeric.max on floats, as before: the first argument unless the second is larger
 fmax : F64 -> F64 -> F64 .
-fmax a b = if a > b then a else b.
+fmax a b = N.fmax a b.
 maxL : List F64 -> F64 .
 maxL xs = List.fold (fn a x -> fmax a x) (xs ! 0) xs.
 zipWith f xs ys = List.map (fn p -> (a, b) = p; f a b) (List.zip xs ys).

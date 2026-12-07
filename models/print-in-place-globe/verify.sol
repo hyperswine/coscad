@@ -39,7 +39,7 @@ real x = Mesh.jreal x.
 angles : Int -> List Int .
 angles last = List.map (fn i -> 15 * i) (List.range 0 (last / 15)).
 fmax : F64 -> F64 -> F64 .
-fmax a b = if a > b then a else b.
+fmax a b = N.fmax a b.
 maxOf : List F64 -> F64 .
 maxOf xs = List.fold fmax 0.0 xs.
 number : F64 -> String .

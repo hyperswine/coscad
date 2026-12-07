@@ -96,6 +96,7 @@
 # print.json (and of each analysed source). send reads it and refuses when any of them has changed since. The printer checks,
 # upload, start and the once-only print-run.json are models/lib/bambu.sol.
 J = use "std/jsondoc".
+N = use "lib/num".
 Bambu = use "lib/bambu".
 Filament = use "lib/filament".
 Bed = use "lib/bed".
@@ -154,9 +155,9 @@ filamentsFor root dir printer colour job = J.JArr (List.map (fn f ->
       ("preset", J.JStr (filamentPreset root dir printer (Bambu.text "preset" f)))]) (Bambu.items "filaments" job)).
 # Bed limits are models/lib/bed.sol, read from the machine preset.
 fmax : F64 -> F64 -> F64 .
-fmax a b = if a > b then a else b.
+fmax a b = N.fmax a b.
 fmin : F64 -> F64 -> F64 .
-fmin a b = if a < b then a else b.
+fmin a b = N.fmin a b.
 
 # ---------------------------------------------------------------- parts
 # "... bounds [x0 y0 z0] .. [x1 y1 z1]" from coscad stl.

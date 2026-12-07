@@ -43,9 +43,9 @@ twoPi = 6.283185307179586.
 cells = 520.
 plane = 270400.
 fmin : F64 -> F64 -> F64 .
-fmin a b = if a < b then a else b.
+fmin a b = N.fmin a b.
 fmax : F64 -> F64 -> F64 .
-fmax a b = if a > b then a else b.
+fmax a b = N.fmax a b.
 ceil : F64 -> Int .
 ceil x = 0 - Num.floor (0.0 - x).
 real : F64 -> J.Json .

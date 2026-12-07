@@ -36,9 +36,9 @@ pnum s =
 
 # Centre the plate's xy bounding box on the 256 mm bed, as the slicer did.
 fmin : F64 -> F64 -> F64 .
-fmin a b = if a < b then a else b.
+fmin a b = N.fmin a b.
 fmax : F64 -> F64 -> F64 .
-fmax a b = if a > b then a else b.
+fmax a b = N.fmax a b.
 mid : List F64 -> F64 .
 mid vs = (List.fold fmin (vs ! 0) vs + List.fold fmax (vs ! 0) vs) / 2.0.
 plateOffset : String -> (F64, F64) .

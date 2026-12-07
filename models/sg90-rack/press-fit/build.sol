@@ -44,7 +44,7 @@ move : String -> F64 -> F64 -> F64 -> String .
 move s x y z = "(" + s + placeAt x y z + ")".
 m1 = 0.0 - 1.0.
 fmin : F64 -> F64 -> F64 .
-fmin a b = if a < b then a else b.
+fmin a b = N.fmin a b.
 
 # Gear.
 gmod = 1.5.

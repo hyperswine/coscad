@@ -17,7 +17,7 @@ move : String -> F64 -> F64 -> F64 -> String .
 move s x y z = "(" + s + " |> move " + ps x + " " + ps y + " " + ps z + ")".
 m1 = 0.0 - 1.0.
 fmin : F64 -> F64 -> F64 .
-fmin a b = if a < b then a else b.
+fmin a b = N.fmin a b.
 
 bigR = 10.0.
 gmod = 1.0.

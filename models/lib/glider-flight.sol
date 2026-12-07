@@ -40,9 +40,9 @@ advance state line =
     | [] -> state
   else state.
 fmin : F64 -> F64 -> F64 .
-fmin a b = if b < a then b else a.
+fmin a b = N.fminFirst a b.
 fmax : F64 -> F64 -> F64 .
-fmax a b = if b > a then b else a.
+fmax a b = N.fmaxFirst a b.
 bounds : (F64, F64, F64, F64, F64) -> String -> (F64, F64, F64, F64, F64) .
 bounds b line = case Str.words line of
   ["vertex",a,c,d] -> (lx,hx,ly,hy,lz) = b; x = unwrap (Try.parseF64 a); y = unwrap (Try.parseF64 c); z = unwrap (Try.parseF64 d);

@@ -28,7 +28,7 @@ neg : F64 -> F64 .
 neg x = 0.0 - x.
 # Numeric.min on floats, as before: the first argument when it is smaller
 fmin : F64 -> F64 -> F64 .
-fmin a b = if a < b then a else b.
+fmin a b = N.fmin a b.
 box x0 x1 y0 y1 z0 z1 =
   "(box {f (x1 - x0)} {f (y1 - y0)} {f (z1 - z0)} |> move {f (half x0 x1)} {f (half y0 y1)} {f (half z0 z1)})".
 zc r z0 z1 x y = "(zcyl {f r} {f (z1 - z0)} |> move {f x} {f y} {f (half z0 z1)})".

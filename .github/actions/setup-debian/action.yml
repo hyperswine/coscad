@@ -1,0 +1,10 @@
+name: Debian build packages
+description: git, curl and the C toolchain a Debian container needs before cabal
+runs:
+  using: composite
+  steps:
+    - name: Container build dependencies
+      shell: sh
+      run: |
+        apt-get update
+        apt-get install -y git curl ca-certificates xz-utils make gcc g++ pkg-config libgmp-dev zlib1g-dev libtinfo-dev

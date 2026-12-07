@@ -77,7 +77,7 @@ sutMusicWire dMm = 2211000000.0 / N.pow dMm 0.145.
 # 0.40 Sut; initial tension half way into Shigley's preferred range (eq. 10-55).
 # Numeric.min on floats, as before: the first argument when it is smaller
 fmin : F64 -> F64 -> F64 .
-fmin a b = if a < b then a else b.
+fmin a b = N.fmin a b.
 springBase : F64 -> F64 -> {dMm : F64, dOuterMm : F64, c : F64, d : F64, dd : F64, fi : F64, fMax : F64, limit : String} .
 springBase dMm dOuterMm =
   d = dMm / 1000.0; dd = dOuterMm / 1000.0;

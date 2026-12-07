@@ -27,7 +27,7 @@ bigR = 8.0.
 alpha = N.radians 20.0.
 rb = bigR * N.cos alpha.
 fmin : F64 -> F64 -> F64 .
-fmin a b = if a < b then a else b.
+fmin a b = N.fmin a b.
 halfangle : F64 -> F64 .
 halfangle r =
   a = N.acos (fmin 1.0 (rb / r));
