@@ -1,0 +1,73 @@
+{
+  "schema": "coscad.stress/1",
+  "source": "tension.coscad",
+  "geometry_backend": "native",
+  "material": {
+    "name": "tpu",
+    "young_mpa": 30,
+    "poisson": 0.45,
+    "strength_mpa": 30,
+    "across_layers_mpa": 25,
+    "printed": true
+  },
+  "mesh": {
+    "cell_mm": 0.2125,
+    "grid_cells": [56, 10, 16],
+    "solid_cells": 6920,
+    "degrees_of_freedom": 99027,
+    "voxel_volume_mm3": 61.92427083333277,
+    "mesh_volume_mm3": 62.16445586128085
+  },
+  "supports": [
+    {
+      "where": "lft",
+      "faces": 90,
+      "nodes": 309
+    }
+  ],
+  "loads": [
+    {
+      "where": "rt",
+      "faces": 90,
+      "nodes": 309,
+      "force_n": [2, 0, 0]
+    }
+  ],
+  "result": {
+    "max_displacement_mm": 0.2375775244792449,
+    "max_displacement_at_mm": [11.9, 0, -0.9714048342776904],
+    "peak_von_mises_mpa": 1.7610051150821961,
+    "peak_von_mises_at_mm": [11.79375, 0.10625, -0.8651548342776905],
+    "max_cell_centre_von_mises_mpa": 1.1829710228821793,
+    "max_across_layer_tension_mpa": 1.5114865570881597,
+    "max_across_layer_tension_at_mm": [0.10625, 0.10625, -0.8651548342776905],
+    "support_reaction_n": [-2.000000002310036, -4.0487665086894054e-10, 4.344107105286321e-12],
+    "support_moment_n_mm": [4.306790085152612e-10, 3.0309666819745906e-2, 2.1250000046455693],
+    "strain_energy_n_mm": 0.19248539460453376,
+    "iterations": 54,
+    "free_residual_relative": 9.843735187620704e-8,
+    "preconditioner": "multigrid"
+  },
+  "safety": {
+    "requested": 2,
+    "in_plane": 17.035725645010253,
+    "across_layers": 16.540008167960067,
+    "pass": true
+  },
+  "notes": ["Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled", "Across-layer strength assumes layers stacked along the part's z axis"],
+  "limitations": ["Small-strain linear elasticity of a homogeneous isotropic solid; infill, layer bonding, contact, friction, buckling, fatigue and large deflection are not modelled.", "Material values are table defaults, not measurements of this spool or print.", "Supports are fully clamped faces or nodes; loads are uniform tractions over selected faces or single nodes.", "Geometry is a stair-stepped voxel grid; refine the cell and compare before trusting a peak."],
+  "artifacts": {
+    "source": {
+      "path": "tension_stress.json.assets-1/source.coscad",
+      "sha256": "cfee785fd1f5c25526a5fbc93da04d552af4f58eb5f7257f6adab1e7ff07b0f7"
+    },
+    "mesh": {
+      "path": "tension_stress.json.assets-1/mesh.stl",
+      "sha256": "0aba21567061c8353b850f223fd564ccb07cdf7adf50d693a21f516e3c802915"
+    },
+    "scad": {
+      "path": "tension_stress.json.assets-1/model.scad",
+      "sha256": "29cb3ac6099a3a55409a938ed69ee1f6472358dcfbde35098a8bb4a5c350d192"
+    }
+  }
+}

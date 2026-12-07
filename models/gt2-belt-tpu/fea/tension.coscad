@@ -1,0 +1,25 @@
+// FEA case 1 for the printed TPU belt: a straight piece pulled along its length.
+//   coscad stress models/gt2-belt-tpu/fea/tension.coscad
+//
+// Six pitches (12 mm) of the belt of ../belt.coscad, laid straight, x along the belt, teeth on top. The piece is
+// doubled: a mirror image is joined to it back to back (the back is 1.7 mm, teeth on both
+// faces), and the load is 2 N. A single piece bows under the pull, because its teeth are all on
+// one side; the real belt is held straight by its tension, and the mirror plane does the same here. Only 2 mm of the 6 mm width is modelled, to keep the cells small:
+// 2 N on the doubled piece is 1 N on 2.125 mm of belt, 2.82 N on the whole 6 mm belt. The left end is clamped and the right end pulled.
+//
+// The solver is linear, so the result scales: displacement goes as force / modulus. The material
+// table's `tpu` is 30 MPa; see ../README.md for the modulus of the spool in use.
+
+w      = 2.125   // ten cells
+back_t = 0.85
+tip_r  = 0.555
+tip_z  = back_t + 0.76 - tip_r
+back   = box 11.9 w back_t |> move 5.95 (w / 2) (back_t / 2)   // 56 cells long, so both ends are whole cells
+tooth  = (ycyl tip_r w |> z tip_z |> hull (box 1.3 w 0.4 |> z (back_t - 0.1))) |> y (w / 2)
+teeth  = (tooth |> x 1) ⊕ (tooth |> x 3) ⊕ (tooth |> x 5) ⊕ (tooth |> x 7) ⊕ (tooth |> x 9) ⊕ (tooth |> x 11)
+half   = back ⊕ teeth
+main   = half ⊕ (half |> rotx 180 |> y w)
+
+support lft
+load rt 2 0 0
+stress material=tpu safety=2 cell=0.2125
