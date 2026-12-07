@@ -47,8 +47,17 @@ sol models/print.sol slice tpu-jaw-clamp --printer x2d
 4.49 h, 59.9 g PLA and 9.8 g TPU (tower included), 123 tool changes, 372 layers. Sent 2026-12-07 at 19:58
 (`x2d/print-run.json`); it reached its first layer at 20:08 with no new errors.
 
+**It printed well** (owner, 2026-12-08). **The TPU feels quite rigid, not rubbery** (owner): the
+liner and cap do not give under the fingers the way rubber does. That fits the material: TPU for AMS
+is Shore 68D with a modulus of about 1190 MPa, close to half of PLA's, where the usual flexible
+TPU 95A is about 20 to 30 MPa. Printed solid at 1.5 mm, it acts as a tough hard plastic.
+
 ## Not yet known
 
 - Whether the liner and cap stay on under load, and whether the PLA bridges cleanly over the keys.
-- Whether the TPU teeth grip better than the bare PLA jaw; this TPU is hard (Shore 68D).
+- Whether the hard TPU teeth grip better than the bare PLA jaw.
+- Whether a softer pad is wanted. Two ways to get one: a softer filament (TPU 95A or 85A, which
+  cannot go through the AMS and would need the external spool, so the PLA would move to the AMS),
+  or keeping this TPU and making the pad compliant by shape (thin ridges or fins over a hollow or
+  sparse-infill liner).
 - The frame's strength is the earlier clamp's, which was tried by hand only.

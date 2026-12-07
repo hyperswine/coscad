@@ -1,0 +1,31 @@
+{
+  "plates": [
+    {
+      "plate_name": "gt2-screw-lift-tall-x1c",
+      "need_arrange": false,
+      "plate_params": {},
+      "objects": [
+        {
+          "path": "/Users/jasonqin/Documents/GitHub/coscad/models/gt2-screw-lift/tall/x1c/tall.stl",
+          "count": 1,
+          "subtype": "normal_part",
+          "filaments": [
+            1
+          ],
+          "assemble_index": [
+            1
+          ],
+          "pos_x": [
+            88
+          ],
+          "pos_y": [
+            108
+          ],
+          "pos_z": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

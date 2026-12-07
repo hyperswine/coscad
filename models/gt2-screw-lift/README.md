@@ -260,3 +260,48 @@ Revision 2, the same way:
 - Wobble: each screw can tilt about half a degree either way in its 17 mm bore. The rods are
   there to take that out of the platform, which was the first lift's fault, but it has not been tried.
 - The mouse ears were not looked at in the sliced first layer.
+
+## Tall version (2026-12-08)
+
+The owner reports that the revision 2 lift seems to be working (2026-12-08) and asked for a version
+about 20 cm high. It is `lift-tall.coscad`, a copy of `lift.coscad` with these changes:
+
+| | Lift | Tall |
+|---|---|---|
+| Overall height | 90 mm | 198.6 mm |
+| Thread on the screws | 32 mm | 140 mm |
+| Screw, as printed | 52 mm | 160 mm |
+| Platform travel | 18 mm | 126 mm |
+| Guide rods | 88 mm, part of the base | 196 mm, separate, 18 mm foot in a socket in the base |
+| Drive pulley's tube | to 87 mm | to 195 mm |
+
+The thread, the pulleys, the post bores and the rods' 12 mm diameter are unchanged, so the tall
+screws go on the present base and through the present platform.
+
+**The drive.** The travel is 10.5 screw turns, 3.5 turns of the drive pulley. An SG90 sweeps half
+a turn, which is still 18 mm. The whole travel needs a continuous-rotation servo in the same socket
+(the FS90R has the SG90's case) or turning by hand.
+
+**Printed so far:** only the three screws and the two rods (`tall/`, plate `plate_tall`), standing,
+each with four mouse ears, on the X1C in white PLA: 3.21 h, 68.2 g, 10-minute cool-down. Sent 2026-12-08
+at 04:55 (`tall/x1c/print-run.json`); all 980 layers ran with no errors. How the parts came out has not
+been reported.
+
+Temperatures the X1C reported (door state not known):
+
+| | End of printing, 08:10 | After the 10-minute cool-down, 08:21 |
+|---|---|---|
+| Bed | 55 C, heater just off | 39 C |
+| Nozzle | 205 C, heater just off | 35 C |
+| Chamber | not captured | 34 C |
+
+The X2D's bed, from 34 C, was at room temperature after the same ten minutes
+(`../tpu-rail-clip/README.md`); the X1C's bed, from 55 C, was still 15 C or so above it.
+ The tall
+base (with the rod sockets), the tall drive pulley and a platform have not been printed.
+
+**Checked in the model:** a seated rod does not overlap the base. Nothing else was re-checked.
+
+**Not yet known:** whether screws 160 mm tall on a 22 mm foot and rods 196 mm tall on an 18 mm foot
+print straight; whether the 8 mm screws, with layers across them, stand the load at this length;
+whether the rod feet are a good fit in sockets with 0.15 mm radial clearance (no socket exists yet).

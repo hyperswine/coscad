@@ -1,0 +1,49 @@
+// Snap-in cable clip for a 2020 rail, in TPU for AMS (2026-12-08).
+//
+// TPU for AMS is hard (Shore 68D, about 1190 MPa), so it makes a poor rubber pad, but it bends
+// a very long way without cracking. This part uses that: two thin barbed legs that fold inwards
+// to pass the slot's 6.2 mm mouth and spring back under its lips, and a split ring that opens to
+// take a cable. The legs bend to about 20% strain on the way in; PLA cracks at 2 to 3%.
+//
+// Drawn as a profile in X-Y and printed lying on its side, so every layer is the whole profile
+// and no bend crosses a layer line. Y = 0 is the rail's face; the slot is below it.
+
+w = 8                 // width along the rail
+
+// The rail's slot, as assumed: mouth 6.2 wide, lips 1.8 thick, cavity 11 wide, 6.1 deep.
+mouth_w = 6.2
+lip_t   = 1.8
+
+// Foot: sits on the rail's face, bridging the mouth.
+foot = box 14 1.4 w |> move 0 0.7 (w / 2)
+
+// One leg (the +X one): a 0.85 mm stem, 0.2 mm clear of the mouth's edge, with a barb that
+// stands 0.6 mm past the edge and catches 0.2 mm below the lip.
+leg_t  = 0.85
+leg_x  = mouth_w / 2 - 0.2 - leg_t / 2          // stem centre: 2.475
+stem   = box leg_t 5.6 w |> move leg_x -2.3 (w / 2)             // y = 0.5 .. -5.1
+barb   = (box 1.0 0.2 w |> move (mouth_w / 2 + 0.1) (-lip_t - 0.3) (w / 2)) |> hull (box 0.2 0.2 w |> move (leg_x + leg_t / 2 - 0.1) -5.0 (w / 2))
+leg    = stem |> add barb
+legs   = leg |> add (leg |> mirror 1 0 0)
+
+// Split ring for the cable: 10 mm bore, 1.2 mm wall, a 0.7 mm slit at 45 degrees.
+bore_r = 5
+ring_t = 1.2
+cy     = 1.4 + bore_r                           // the bore touches the foot's top
+slit   = box 4 0.7 (w + 2) |> x (bore_r + ring_t / 2) |> rotz 45 |> move 0 cy (w / 2)
+ring_r = bore_r + ring_t
+w_cut  = w + 2
+band   = prism 96 ring_r w |> cut (prism 96 bore_r w_cut |> z -1)
+ring   = band |> move 0 cy 0 |> cut slit
+
+clip = foot |> add legs |> add ring
+
+// Check solid: the rail around the slot. `clip ∩ rail` should be empty.
+rail = (box 20 8 20 |> move 0 -4 (w / 2)) |> cut (box mouth_w 4 22 |> move 0 -1 (w / 2)) |> cut (box 11 4.3 22 |> move 0 (-lip_t - 2.15) (w / 2))
+seated = clip ∩ rail
+
+// Print plate: four clips.
+c2    = clip |> add (clip |> x 18)
+plate = c2 |> add (c2 |> x 36)
+
+main = plate

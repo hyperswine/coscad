@@ -1,0 +1,480 @@
+{
+  "printer": "x2d",
+  "serial": "20P8BJ692700673",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad/models/tpu-rail-clip/x2d/slice/tpu-rail-clip-x2d.gcode.3mf",
+  "package_sha256": "97a4c3f8d2c84c69fe9867d25013d7dfd234e33aa70e0c2ea750260a41e4e90e",
+  "package_md5": "3bdc928d1af93553d41c071b08d891b4",
+  "remote_name": "tpu-rail-clip-x2d-cool10-20261208-043010.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "owner confirmed the X2D bed clear at 03:50 on 2026-12-08 and asked for a send 40 minutes later; standing override of the stale 3 December alert",
+  "before": {
+    "gcode_state": "FINISH",
+    "mc_percent": 100,
+    "layer_num": 372,
+    "total_layer_num": 372,
+    "mc_remaining_time": 0,
+    "subtask_name": "tpu-jaw-clamp-x2d-cool10-20261207-195821",
+    "print_error": 0,
+    "fail_reason": "0",
+    "stg_cur": -1,
+    "hms": [
+      {
+        "attr": 83886592,
+        "code": 196618,
+        "ts_boot": 95085,
+        "ts_unix": "20261203065901"
+      }
+    ]
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": true,
+    "ams_mapping": [
+      0
+    ],
+    "spools": [
+      {
+        "filament": "tpu",
+        "feed": "AMS 0 slot 1: TPU-AMS 000000FF GFU02",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "first-layer",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-08T04:31:03+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 40,
+        "mc_remaining_time": 16,
+        "subtask_name": "tpu-rail-clip-x2d-cool10-20261208-043010",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 13,
+        "hms": [
+          {
+            "attr": 83886592,
+            "code": 196618,
+            "ts_boot": 95085,
+            "ts_unix": "20261203065901"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-08T04:31:28+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 40,
+        "mc_remaining_time": 16,
+        "subtask_name": "tpu-rail-clip-x2d-cool10-20261208-043010",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 74,
+        "hms": [
+          {
+            "attr": 83886592,
+            "code": 196618,
+            "ts_boot": 95085,
+            "ts_unix": "20261203065901"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-08T04:31:51+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 40,
+        "mc_remaining_time": 16,
+        "subtask_name": "tpu-rail-clip-x2d-cool10-20261208-043010",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 11,
+        "hms": [
+          {
+            "attr": 83886592,
+            "code": 196618,
+            "ts_boot": 95085,
+            "ts_unix": "20261203065901"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-08T04:32:16+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 40,
+        "mc_remaining_time": 16,
+        "subtask_name": "tpu-rail-clip-x2d-cool10-20261208-043010",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 4,
+        "hms": [
+          {
+            "attr": 83886592,
+            "code": 196618,
+            "ts_boot": 95085,
+            "ts_unix": "20261203065901"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-08T04:32:41+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 40,
+        "mc_remaining_time": 16,
+        "subtask_name": "tpu-rail-clip-x2d-cool10-20261208-043010",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 4,
+        "hms": [
+          {
+            "attr": 83886592,
+            "code": 196618,
+            "ts_boot": 95085,
+            "ts_unix": "20261203065901"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-08T04:33:06+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 40,
+        "mc_remaining_time": 16,
+        "subtask_name": "tpu-rail-clip-x2d-cool10-20261208-043010",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 4,
+        "hms": [
+          {
+            "attr": 83886592,
+            "code": 196618,
+            "ts_boot": 95085,
+            "ts_unix": "20261203065901"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-08T04:33:31+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 40,
+        "mc_remaining_time": 16,
+        "subtask_name": "tpu-rail-clip-x2d-cool10-20261208-043010",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 4,
+        "hms": [
+          {
+            "attr": 83886592,
+            "code": 196618,
+            "ts_boot": 95085,
+            "ts_unix": "20261203065901"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-08T04:33:55+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 40,
+        "mc_remaining_time": 16,
+        "subtask_name": "tpu-rail-clip-x2d-cool10-20261208-043010",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": [
+          {
+            "attr": 83886592,
+            "code": 196618,
+            "ts_boot": 95085,
+            "ts_unix": "20261203065901"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-08T04:34:19+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 40,
+        "mc_remaining_time": 16,
+        "subtask_name": "tpu-rail-clip-x2d-cool10-20261208-043010",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": [
+          {
+            "attr": 83886592,
+            "code": 196618,
+            "ts_boot": 95085,
+            "ts_unix": "20261203065901"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-08T04:34:46+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 40,
+        "mc_remaining_time": 16,
+        "subtask_name": "tpu-rail-clip-x2d-cool10-20261208-043010",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": [
+          {
+            "attr": 83886592,
+            "code": 196618,
+            "ts_boot": 95085,
+            "ts_unix": "20261203065901"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-08T04:35:11+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 40,
+        "mc_remaining_time": 16,
+        "subtask_name": "tpu-rail-clip-x2d-cool10-20261208-043010",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": [
+          {
+            "attr": 83886592,
+            "code": 196618,
+            "ts_boot": 95085,
+            "ts_unix": "20261203065901"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-08T04:35:36+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 3,
+        "layer_num": 0,
+        "total_layer_num": 40,
+        "mc_remaining_time": 15,
+        "subtask_name": "tpu-rail-clip-x2d-cool10-20261208-043010",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": [
+          {
+            "attr": 83886592,
+            "code": 196618,
+            "ts_boot": 95085,
+            "ts_unix": "20261203065901"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-08T04:36:01+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 3,
+        "layer_num": 0,
+        "total_layer_num": 40,
+        "mc_remaining_time": 15,
+        "subtask_name": "tpu-rail-clip-x2d-cool10-20261208-043010",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": [
+          {
+            "attr": 83886592,
+            "code": 196618,
+            "ts_boot": 95085,
+            "ts_unix": "20261203065901"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-08T04:36:25+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 30,
+        "layer_num": 0,
+        "total_layer_num": 40,
+        "mc_remaining_time": 11,
+        "subtask_name": "tpu-rail-clip-x2d-cool10-20261208-043010",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 3,
+        "hms": [
+          {
+            "attr": 83886592,
+            "code": 196618,
+            "ts_boot": 95085,
+            "ts_unix": "20261203065901"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-08T04:36:46+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 30,
+        "layer_num": 0,
+        "total_layer_num": 40,
+        "mc_remaining_time": 11,
+        "subtask_name": "tpu-rail-clip-x2d-cool10-20261208-043010",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 51,
+        "hms": [
+          {
+            "attr": 83886592,
+            "code": 196618,
+            "ts_boot": 95085,
+            "ts_unix": "20261203065901"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-08T04:37:11+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 32,
+        "layer_num": 1,
+        "total_layer_num": 40,
+        "mc_remaining_time": 11,
+        "subtask_name": "tpu-rail-clip-x2d-cool10-20261208-043010",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 0,
+        "hms": [
+          {
+            "attr": 83886592,
+            "code": 196618,
+            "ts_boot": 95085,
+            "ts_unix": "20261203065901"
+          }
+        ]
+      }
+    }
+  ],
+  "created_at": "2026-12-08T04:30:21+1100",
+  "accepted_stale_hms": [
+    {
+      "attr": 83886592,
+      "code": 196618,
+      "ts_boot": 95085,
+      "ts_unix": "20261203065901"
+    }
+  ],
+  "remote_content_sha256": "97a4c3f8d2c84c69fe9867d25013d7dfd234e33aa70e0c2ea750260a41e4e90e",
+  "command": {
+    "sequence_id": "1796664633",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "ftp:///tpu-rail-clip-x2d-cool10-20261208-043010.gcode.3mf",
+    "subtask_name": "tpu-rail-clip-x2d-cool10-20261208-043010",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "3bdc928d1af93553d41c071b08d891b4",
+    "bed_type": "textured_plate",
+    "bed_levelling": true,
+    "timelapse": false,
+    "use_ams": true,
+    "ams_mapping": [
+      0
+    ],
+    "ams_mapping2": [
+      {
+        "ams_id": 0,
+        "slot_id": 0
+      }
+    ]
+  },
+  "reply": {
+    "ams_mapping": [
+      0
+    ],
+    "ams_mapping2": [
+      {
+        "ams_id": 0,
+        "slot_id": 0
+      }
+    ],
+    "bed_levelling": true,
+    "bed_type": "textured_plate",
+    "command": "project_file",
+    "err_code": 0,
+    "is_from_mqtt": true,
+    "md5": "3bdc928d1af93553d41c071b08d891b4",
+    "param": "Metadata/plate_1.gcode",
+    "profile_id": "0",
+    "project_id": "0",
+    "reason": "SUCCESS",
+    "result": "SUCCESS",
+    "sequence_id": "1796664633",
+    "subtask_id": "0",
+    "subtask_name": "tpu-rail-clip-x2d-cool10-20261208-043010",
+    "task_id": "0",
+    "timelapse": false,
+    "url": "ftp:///tpu-rail-clip-x2d-cool10-20261208-043010.gcode.3mf",
+    "use_ams": true
+  },
+  "filament": [
+    {
+      "feed": "AMS 1 slot 1",
+      "unit": 0,
+      "slot": 0,
+      "external": false,
+      "material": "TPU-AMS",
+      "colour": "000000FF",
+      "idx": "GFU02",
+      "remaining_g": null,
+      "used_g": 16.3,
+      "since": "2026-12-07T17:56:37+1100",
+      "last_job": "tpu-rail-clip-x2d-cool10-20261208-043010",
+      "last_g": 2.5,
+      "updated": "2026-12-08T04:30:41+1100"
+    }
+  ]
+}

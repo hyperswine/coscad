@@ -1,0 +1,49 @@
+{
+  "name": "tpu-rail-clip",
+  "printer": "x2d",
+  "job": "x2d",
+  "cooldown_min": 10,
+  "package": "slice/tpu-rail-clip-x2d.gcode.3mf",
+  "bed": "textured_plate",
+  "filaments": [
+    {
+      "key": "tpu",
+      "material": "TPU-AMS",
+      "colour": "#000000",
+      "idx": "GFU02",
+      "preset": "tpu-ams"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "wall_generator": "arachne",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "ac73bc674bcccd88922599b563e50d7edb3d941bb1946718c273b2ff29163bae",
+    "clip.coscad": "84030371e30ffbedc77709dbc76833869ec6438bb6bed6f38100aff8cda3efd0"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-08T03:47:20+1100",
+  "result": {
+    "hours": 0.27,
+    "grams": [
+      2.5
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

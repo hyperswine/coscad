@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-07T19:58:55+1100",
+  "updated": "2026-12-08T04:57:08+1100",
   "printers": [
     {
       "id": "x1c",
@@ -13,12 +13,12 @@
           "material": "PLA",
           "colour": "FFFFFFFF",
           "idx": "GFA00",
-          "remaining_g": 333.6,
-          "used_g": 458.4,
+          "remaining_g": 265.4,
+          "used_g": 526.6,
           "since": "2026-12-05T20:09:27+1100",
-          "last_job": "weight-solid-pla-x1c-20261206-221002",
-          "last_g": 296.2,
-          "updated": "2026-12-06T22:10:43+1100"
+          "last_job": "gt2-screw-lift-tall-x1c-cool10-20261208-045552",
+          "last_g": 68.2,
+          "updated": "2026-12-08T04:57:08+1100"
         }
       ]
     },
@@ -84,11 +84,11 @@
           "colour": "000000FF",
           "idx": "GFU02",
           "remaining_g": null,
-          "used_g": 13.8,
+          "used_g": 16.3,
           "since": "2026-12-07T17:56:37+1100",
-          "last_job": "tpu-jaw-clamp-x2d-cool10-20261207-195821",
-          "last_g": 9.8,
-          "updated": "2026-12-07T19:58:55+1100"
+          "last_job": "tpu-rail-clip-x2d-cool10-20261208-043010",
+          "last_g": 2.5,
+          "updated": "2026-12-08T04:30:41+1100"
         }
       ]
     }
