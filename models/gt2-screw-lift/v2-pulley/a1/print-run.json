@@ -1,0 +1,270 @@
+{
+  "printer": "a1",
+  "serial": "03919D4A1103804",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad/models/gt2-screw-lift/v2-pulley/a1/slice/gt2-screw-lift-v2-pulley-a1.gcode.3mf",
+  "package_sha256": "066cb4845cadda02ce48ffdb8f29d7bf5d7415e14c871a11ac933e4a1ba7969e",
+  "package_md5": "f119e76fa6f4e8443e2189a995e01f10",
+  "remote_name": "gt2-screw-lift-v2-pulley-a1-20261207-005353.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "owner confirmed A1 and X2D beds clear 2026-12-07 00:5x; lift v2 drive pulley",
+  "before": {
+    "gcode_state": "FINISH",
+    "mc_percent": 100,
+    "layer_num": 404,
+    "total_layer_num": 404,
+    "mc_remaining_time": 0,
+    "subtask_name": "coupon-hanger-pla-a1-20261206-230529",
+    "print_error": 0,
+    "fail_reason": null,
+    "stg_cur": 255,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": true,
+    "ams_mapping": [
+      0
+    ],
+    "spools": [
+      {
+        "filament": "pla",
+        "feed": "AMS 0 slot 1: PLA FFFFFFFF GFSNL04",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "attention",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-07T00:55:55+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 251,
+        "mc_remaining_time": 87,
+        "subtask_name": "gt2-screw-lift-v2-pulley-a1-20261207-005353",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 13,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-07T00:56:28+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 251,
+        "mc_remaining_time": 87,
+        "subtask_name": "gt2-screw-lift-v2-pulley-a1-20261207-005353",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-07T00:57:02+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 251,
+        "mc_remaining_time": 87,
+        "subtask_name": "gt2-screw-lift-v2-pulley-a1-20261207-005353",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-07T00:57:33+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 251,
+        "mc_remaining_time": 87,
+        "subtask_name": "gt2-screw-lift-v2-pulley-a1-20261207-005353",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-07T00:58:05+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 251,
+        "mc_remaining_time": 86,
+        "subtask_name": "gt2-screw-lift-v2-pulley-a1-20261207-005353",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-07T00:58:37+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 251,
+        "mc_remaining_time": 86,
+        "subtask_name": "gt2-screw-lift-v2-pulley-a1-20261207-005353",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-07T00:59:08+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 251,
+        "mc_remaining_time": 85,
+        "subtask_name": "gt2-screw-lift-v2-pulley-a1-20261207-005353",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-07T00:59:40+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 251,
+        "mc_remaining_time": 85,
+        "subtask_name": "gt2-screw-lift-v2-pulley-a1-20261207-005353",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 3,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-07T01:00:12+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 251,
+        "mc_remaining_time": 85,
+        "subtask_name": "gt2-screw-lift-v2-pulley-a1-20261207-005353",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-07T01:00:43+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 6,
+        "layer_num": 0,
+        "total_layer_num": 251,
+        "mc_remaining_time": 81,
+        "subtask_name": "gt2-screw-lift-v2-pulley-a1-20261207-005353",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-07T01:01:13+1100",
+      "status": {
+        "gcode_state": "FAILED",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 251,
+        "mc_remaining_time": 81,
+        "subtask_name": "gt2-screw-lift-v2-pulley-a1-20261207-005353",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 255,
+        "hms": []
+      }
+    }
+  ],
+  "created_at": "2026-12-07T00:54:15+1100",
+  "remote_content_sha256": "066cb4845cadda02ce48ffdb8f29d7bf5d7415e14c871a11ac933e4a1ba7969e",
+  "command": {
+    "sequence_id": "1796565291",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/gt2-screw-lift-v2-pulley-a1-20261207-005353.gcode.3mf",
+    "subtask_name": "gt2-screw-lift-v2-pulley-a1-20261207-005353",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "f119e76fa6f4e8443e2189a995e01f10",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": true,
+    "ams_mapping": [
+      0
+    ]
+  },
+  "reply": {
+    "sequence_id": "1796565291",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/gt2-screw-lift-v2-pulley-a1-20261207-005353.gcode.3mf",
+    "subtask_name": "gt2-screw-lift-v2-pulley-a1-20261207-005353",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "f119e76fa6f4e8443e2189a995e01f10",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": true,
+    "ams_mapping": [
+      0
+    ],
+    "reason": "success",
+    "result": "success"
+  },
+  "filament": [
+    {
+      "feed": "AMS 1 slot 1",
+      "unit": 0,
+      "slot": 0,
+      "external": false,
+      "material": "PLA",
+      "colour": "FFFFFFFF",
+      "idx": "GFSNL04",
+      "remaining_g": null,
+      "used_g": 78.9,
+      "since": "2026-12-04T21:06:00+1100",
+      "last_job": "gt2-screw-lift-v2-pulley-a1-20261207-005353",
+      "last_g": 27.1,
+      "updated": "2026-12-07T00:55:21+1100"
+    }
+  ]
+}

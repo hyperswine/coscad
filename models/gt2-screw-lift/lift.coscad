@@ -79,6 +79,18 @@ i_y  = 50
 at   = 0                    // tensioner position for the view, -travel (slack) .. travel (tight)
 lift = 9                    // platform height for the view, 0 .. lift_max
 
+// --- drive pulley support (revision 2, 2026-12-06) ---
+// The belt pulls the drive pulley inwards and it stood on the servo's spline alone, free to lean.
+// A tube on top of the pulley now runs in a bushing in the platform's fourth corner, which has no
+// screw; the guide rods hold the platform, so the pulley can lean only as far as the bushing's
+// clearance. The tube slides in the bushing as the platform rises. It reaches the rods' height, so it
+// stays engaged over the whole lift even if the servo sits 4.7 mm lower than the stand-in (see
+// README). The horn screw is driven down the tube's bore.
+r_stub   = 6          // tube on the drive pulley, 12 mm
+stub_top = 87         // its top above the table: 1 below the rods' tops, 0.4 above the platform at full lift
+stub_gap = 0.4        // radial clearance in the platform's bushing
+r_sboss  = r_stub + stub_gap + 3
+
 // --- heights ---
 floor_t = 4
 z_servo = 3.8               // floor of the servo socket
@@ -128,16 +140,20 @@ screw = pillar r_fs fl_t
   |> cut bore_s
 
 // Drive pulley: pressed on the servo's spline from above and held by the servo's own horn screw,
-// which goes down the counterbore.
+// which goes down the tube and the counterbore. The tube on top runs in the platform's bushing.
+stub_h = stub_top - z_dp - hd       // 33.2: tube above the pulley's top face
 drive = pillar r_fd fl_t
   |> add (pillar r_od hd)
   |> add (frustum r_od r_fd fl_h |> z (fl_t + web_d))
   |> add (pillar r_fd 1 |> z (fl_t + web_d + fl_h))
   |> cut (grooves_d |> z (fl_t + web_d / 2))
+  |> add (frustum (r_stub + 1.5) r_stub 1.5 |> z hd)
+  |> add (pillar r_stub (stub_h - 1) |> z hd)
+  |> add (frustum r_stub (r_stub - 1) 1 |> z (hd + stub_h - 1))
   |> cut (pillar r_spl 4.41 |> z -0.01)
   |> cut (frustum (r_spl + 0.41) r_spl 0.42 |> z -0.01)
   |> cut (pillar 1.3 4 |> z 4)
-  |> cut (pillar 3.5 20 |> z 6.4)
+  |> cut (pillar 3.5 (hd + stub_h) |> z 6.4)
 
 idler = pillar r_idl idl_h |> cut (pillar r_bore 40 |> z -1) |> cut lead_in
 
@@ -241,6 +257,12 @@ bore_round = (pillar (r_rod + rod_gap) 40 |> z -20)
 bs = pillar (r_rod + rod_gap) 40 |> z -20
 bore_slot = ((bs |> x -0.8) |> hull (bs |> x 0.8) |> rotz 45)
   |> add bcham
+// The drive pulley's bushing, on the diagonal rib over the servo: 12 mm long, hanging 2 mm under the
+// ribs, with a 1 mm lead-in at the bottom for the tube as the platform goes on.
+sboss = pillar r_sboss (boss_h + 2) |> z -2
+sbore = (pillar (r_stub + stub_gap) 40 |> z -20)
+  |> add (frustum (r_stub + stub_gap + 1) (r_stub + stub_gap) 1 |> z -2.01)
+  |> add (frustum (r_stub + stub_gap) (r_stub + stub_gap + 0.6) 0.6 |> z (boss_h - 0.59))
 pr = pillar 1.5 rib_h
 p_ribs = (block p_w 3 rib_h |> move (0 - pm) (0 - pm) 0)
   |> add (block p_w 3 rib_h |> move (0 - pm) (s + pm - 3) 0)
@@ -255,8 +277,10 @@ platform = (block p_w p_w plat_t |> move (0 - pm) (0 - pm) rib_h)
   |> add (pillar 9 boss_h |> move s s 0)
   |> add (bush |> move (s / 2) rod_in 0)
   |> add (bush |> move (s - rod_in) (s / 2) 0)
+  |> add (sboss |> move d_x d_y 0)
   |> cut (bore_round |> move (s / 2) rod_in 0)
   |> cut (bore_slot |> move (s - rod_in) (s / 2) 0)
+  |> cut (sbore |> move d_x d_y 0)
   |> cut nutcut
   |> cut (nutcut |> x s)
   |> cut (nutcut |> move s s 0)
@@ -319,3 +343,28 @@ plate_parts = plat_down
   |> add (carriage |> move (p_w + 18) 142 (0 - z_foot))
   |> add (tscrew |> move (p_w + 20) 176 0)
   |> add ((nut |> z nut_t) |> move (p_w + 48) 176 0)
+// Revision 2 (2026-12-06): only the two parts that changed, the platform with the pulley's bushing
+// and the drive pulley with its tube. The rest of the first parts plate is unchanged.
+dp_x = p_w + 38
+dp_y = 40
+plate_v2 = plat_down
+  |> add (ear |> move 0 0 0)
+  |> add (ear |> move p_w 0 0)
+  |> add (ear |> move 0 p_w 0)
+  |> add (ear |> move p_w p_w 0)
+  |> add (drive |> move dp_x dp_y 0)
+  |> add (ear |> move (dp_x + r_fd) dp_y 0)
+  |> add (ear |> move (dp_x - r_fd) dp_y 0)
+  |> add (ear |> move dp_x (dp_y + r_fd) 0)
+  |> add (ear |> move dp_x (dp_y - r_fd) 0)
+// The same two parts as separate plates, for printing on two printers at once.
+plate_v2_platform = plat_down
+  |> add (ear |> move 0 0 0)
+  |> add (ear |> move p_w 0 0)
+  |> add (ear |> move 0 p_w 0)
+  |> add (ear |> move p_w p_w 0)
+plate_v2_pulley = drive
+  |> add (ear |> x r_fd)
+  |> add (ear |> x (0 - r_fd))
+  |> add (ear |> y r_fd)
+  |> add (ear |> y (0 - r_fd))

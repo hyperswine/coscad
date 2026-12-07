@@ -1,0 +1,50 @@
+{
+  "name": "gt2-screw-lift-v2",
+  "printer": "p1s",
+  "job": "p1s",
+  "cooldown_min": 0,
+  "package": "slice/gt2-screw-lift-v2-p1s.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#FFFFFF",
+      "idx": "",
+      "preset": "pla"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "25%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "6bf7cf6fe7757d8d3cc47b091346e2dac9b179666ea4af62af9a1c5743bfa090",
+    "../lift.coscad": "f78d0ec9f2c49764239c10d685f4150fb5181a81f78740157760b92a78b53c99"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-06T23:13:15+1100",
+  "result": {
+    "hours": 3.36,
+    "grams": [
+      120.8
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

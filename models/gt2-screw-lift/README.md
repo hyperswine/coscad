@@ -4,7 +4,7 @@ A 145 mm platform raised by three printed lead screws. One GT2 belt keeps the sc
 SG90 servo drives it. The belt is the 540 mm loop of [the belt crank](../gt2-belt-crank/README.md),
 and the threads, posts, tensioner and tooth outline are that build's, as printed.
 
-**Printed, not yet assembled.** Both plates printed on the X1C in white PLA: the base on 2026-12-05 (sent 19:59) and the parts on 2026-12-06 (sent 14:49, finished with no errors by 21:08). Those two plates hold every printed piece.
+**Printed, not yet assembled.** Both plates printed on the X1C in white PLA: the base on 2026-12-05 (sent 19:59) and the parts on 2026-12-06 (sent 14:49, finished with no errors by 21:08). **Revision 2** (2026-12-06, see Drive pulley support) changes two of those parts, the platform and the drive pulley. Their plate, `v2/`, is sliced but not printed yet. The pictures show revision 2.
 
 ![assembled](preview.png)
 
@@ -16,13 +16,15 @@ Seen from above the belt runs round a square, 119 mm between axles:
 
 - a **screw** stands at three corners. Each is one piece: a 30-tooth pulley, a plain collar and a
   four-start thread. It turns on a 10 mm post of the base;
-- the **servo** sits under the fourth corner with a 90-tooth pulley pressed on its spline;
+- the **servo** sits under the fourth corner with a 90-tooth pulley pressed on its spline. A tube
+  on top of the pulley runs in a bushing in the platform, which keeps the pulley upright;
 - a smooth **idler** on the belt crank's screw tensioner pushes the left side outwards.
 
 The platform has a threaded boss at each screw corner. Turning the servo half a turn moves 45 teeth
 of belt, which turns every screw 1.5 turns, and the thread lifts 12 mm a turn: **18 mm of lift for
-180 degrees of servo**. Lowered, the platform's top is 68.6 mm above the table; raised, 86.6 mm. The
-screw tips stand up to 22 mm above the platform at its corners when it is lowered.
+180 degrees of servo**. Lowered, the platform's top is 68.6 mm above the table; raised, 86.6 mm.
+When it is lowered, the screw tips stand up to 22 mm above the platform at its corners, and the
+drive pulley's tube 18.4 mm at the fourth corner.
 
 Two **guide rods** stand on the base and the platform slides on them, so the screws only set its
 height (see Guide rods below).
@@ -51,6 +53,39 @@ The platform threads are 0.35 mm clear radially, more than the bushings, so the 
 screws lift. A little dry PTFE or silicone grease on the rods helps; PLA on PLA is otherwise about
 0.3 friction.
 
+## Drive pulley support (revision 2, 2026-12-06)
+
+In the first version the drive pulley stood on the servo's spline alone, 17 mm tall, with the
+belt pulling it inwards and only the servo's shaft to keep it upright. Revision 2 holds its top
+from the platform:
+
+- **A tube on the pulley.** A 12 mm tube rises from the pulley's top face to 87 mm above the
+  table, 1 mm below the guide rods' tops. Its 7 mm bore runs down to the counterbore for the
+  servo's horn screw, so the screw goes in down the tube.
+- **A bushing in the platform.** The platform's fourth corner, over the servo, has no screw. It now
+  has a 12 mm long bushing on the diagonal rib, 0.4 mm clear of the tube all round, with a 1 mm
+  lead-in at the bottom. The guide rods hold the platform in place, so the bushing holds the top
+  of the tube. As the platform rises the bushing slides up the tube. At full lift the tube's top is
+  0.4 mm above the platform.
+
+**What it does.** The pulley can lean only until the tube meets the bushing: about 0.6° with the
+platform lowered and 0.4° at full lift. That is the 0.4 mm clearance over the 36 to 54 mm from the
+servo's top to the bushing's top.
+
+**What it does not do.** It does not take the belt's pull off the servo's shaft. The belt runs only
+11 mm above the servo's top, against 36 to 54 mm up to the bushing. So once the tube touches, the
+bushing takes about a fifth to a third of the belt's sideways pull, and the shaft takes the rest as
+a straight sideways push. What the shaft no longer has to do is stop the pulley tipping over.
+
+Over the servo-height range of the Assumptions (2.3 mm higher to 4.7 mm lower than the stand-in),
+the tube stays in the bushing at full lift, and the pulley's top face clears the bushing's
+underside with the platform lowered. If the tube rubs or binds in the bushing, raise `stub_gap` in
+[lift.coscad](lift.coscad).
+
+The new pulley does not fit under the first platform, because its tube needs the bushing, so the
+two are printed together on `v2/`. The first pulley does fit under the new platform. Every other
+part of the first parts plate is unchanged.
+
 ## Assumptions
 
 - **The servo is a standard SG90 with about 180 degrees of travel**, the kind used in the SG90 rack
@@ -65,7 +100,7 @@ screws lift. A little dry PTFE or silicone grease on the rods helps; PLA on PLA 
   few millimetres. So the drive pulley's belt track is 13 mm for a 6 mm belt, and the three screw
   pulleys (7 mm tracks, printed in one piece with the base posts' height) guide the belt. The belt
   stays in the drive track if the servo's boss is anywhere from 2.3 mm higher to 4.7 mm lower than
-  the stand-in.
+  the stand-in. Over the same range the drive pulley's tube stays in the platform's bushing.
 
 ## Parts (10 printed pieces, 8 different)
 
@@ -73,10 +108,10 @@ screws lift. A little dry PTFE or silicone grease on the rods helps; PLA on PLA 
 |---|---|
 | base | open frame 204 x 145 mm, 16 mm deep, with three 37.5 mm columns carrying the posts, two 12 mm guide rods 88 mm tall, the servo socket, and the tensioner's rails and end wall |
 | 3 screws | 30-tooth pulley + 9 mm collar + 32 mm of four-start thread, 52 mm tall |
-| drive pulley | 90 teeth, 4.95 mm spline socket underneath, counterbore for the servo's horn screw |
+| drive pulley | 90 teeth, 4.95 mm spline socket underneath, and a 12 mm tube on top, 33 mm tall, that runs in the platform's bushing; the horn screw goes down the tube's 7 mm bore to its counterbore |
 | idler | plain 22 mm roller, 12 mm tall, no flanges |
 | carriage, tension screw, square nut | the belt crank's tensioner, taller, with 7 mm of travel either way |
-| platform | 145 x 145 mm, a 3 mm plate on 7 mm ribs, three threaded bosses, two 25 mm guide bushings |
+| platform | 145 x 145 mm, a 3 mm plate on 7 mm ribs, three threaded bosses, two 25 mm guide bushings, and a 12 mm bushing for the drive pulley's tube |
 
 Bought: one SG90 with its horn screw, and the belt, which is the belt crank's, so it moves over from that build. Also needed: whatever drives the servo (5 V and a PWM signal: a servo tester or a microcontroller), and optionally a little dry PTFE or silicone grease for the rods.
 
@@ -110,6 +145,7 @@ All taken from builds that printed and worked; none is new except where marked.
 | servo spline socket | 4.95 mm, 0.42 chamfer, 4.4 deep | SG90 rack rev 2 (through bore there) |
 | guide bushings on rods | 12 mm rod, lands at r6.15 (0.15 radial), 0.85 mm lead-in both ends | the post clearance, **new as a slide and at 12 mm** |
 | servo pocket | 12.8 x 23.4 with six r0.65 crush ribs, cable slot at the shaft end | SG90 rack rev 4, in a thicker shell |
+| drive pulley's tube in the platform's bushing | 12 mm tube, bore r6.4 (0.4 radial), 1 mm lead-in at the bottom, 0.6 mm chamfer at the top | **new** (revision 2) |
 
 In the model the platform thread turns freely on the screw over 32 degrees of screw angle, which is
 1.07 mm of axial play: the same play the single-start thread has, since the section is the same.
@@ -122,12 +158,16 @@ The platform's weight keeps it on one flank.
 2. Slide the carriage into the rails from the inside of the frame, nut pocket towards the end wall.
    Drop the nut in, lay the tension screw in the wall notch and turn it a few turns into the nut.
    Leave the carriage at the inner end.
-3. Press the drive pulley onto the servo's spline and fit the horn screw down its counterbore.
+3. Press the drive pulley onto the servo's spline. Drop the horn screw down the tube and drive it
+   into the counterbore 44 mm down. That needs a screwdriver whose shaft is under 7 mm across and at
+   least 45 mm long; a magnetic tip helps.
 4. Lower the three screws onto their posts with the belt round them and the drive pulley, teeth
    inwards. There is 12 mm of slack at this point.
 5. Pull the left side of the belt outwards past the idler post and drop the idler on.
-6. Lower the platform over the two rods until its bosses stand on the three screw tips, and turn the drive pulley by hand so all
-   three threads pick up together. Wind it down until it rests on the collars.
+6. Lower the platform over the two rods until its bosses stand on the three screw tips. Turn the
+   drive pulley by hand so all three threads pick up together, and wind the platform down until it
+   rests on the collars. The tube enters its bushing in the first 2 mm of that; the rods are
+   already 12 mm into theirs, so they line it up.
 7. Level: if one corner is high or low, lift the belt off that screw's teeth (it is slack enough
    until tensioned), turn that screw a tooth or two, and put the belt back.
 8. Tighten the belt with the knob until a light press on a long side moves it about 5 mm. Keep it
@@ -140,17 +180,20 @@ lifts the screws off their posts instead of stalling the servo.
 
 ## Print
 
-PLA, 0.2 mm layers, 4 walls, 25 % gyroid, no supports. Two plates, both from `lift.coscad`:
+PLA, 0.2 mm layers, 4 walls, 25 % gyroid, no supports. Three plates, all from `lift.coscad`.
+`v2/` holds the two revision 2 parts that replace the platform and drive pulley of `parts/`:
 
 ```
 sol models/print.sol slice gt2-screw-lift/base  --printer x1c --colour "#FFFFFF"
 sol models/print.sol slice gt2-screw-lift/parts --printer x1c --colour "#FFFFFF"
+sol models/print.sol slice gt2-screw-lift/v2    --printer p1s --colour "#FFFFFF"
 ```
 
 | plate | footprint | time | PLA | note |
 |---|---|---|---|---|
 | `base/` ([picture](plate-base.png)) | 204 x 145 mm, 88 tall | 3.16 h | 108 g | printed on the X1C 2026-12-05 (107.8 g used) |
-| `parts/` ([picture](plate-parts.png)) | 219 x 192 mm | 4.77 h | 162 g | printed on the X1C 2026-12-06 (162.2 g used) |
+| `parts/` ([picture](plate-parts.png)) | 219 x 192 mm | 4.77 h | 162 g | printed on the X1C 2026-12-06 (162.2 g used); its platform and drive pulley are revision 1 |
+| `v2/` ([picture](plate-v2.png)) | 225 x 157 mm, 50 tall | 3.36 h | 121 g | revision 2 platform and drive pulley; sliced for the P1S 2026-12-06, not printed |
 
 The platform prints top face down, so its top gets the bed's finish. Screws print pulley down,
 the tension screw knob down, the nut flat. Corners have modelled 0.2 mm mouse ears; the slicer's
@@ -165,16 +208,33 @@ With the kernel, as intersections of the placed parts:
 - The base against the screws, the drive pulley against the base, the servo, the carriage and the
   idler (carriage at its inner end): no overlap.
 - The platform, lowered and at full lift, against everything else (base with its rods, servo,
-  drive pulley, carriage, idler, belt): no overlap. It clears the drive pulley's top by 4.8 mm.
+  drive pulley, carriage, idler, belt): no overlap. It cleared the first drive pulley's top by
+  4.8 mm; revision 2's bushing hangs 2 mm lower (see below).
 - The stand-in belt against the base, carriage and servo: no overlap.
 - The tension screw at both ends of the travel: it touches only where the knob bears on the wall.
 - The guidance is real: the platform collides with a rod when shifted 0.2 mm in x or in y, or
   turned 0.3 degrees about the front rod.
 - Platform thread against screw thread: a 32 degree window with no overlap, as above.
 
+Revision 2, the same way:
+
+- The new platform against the new drive pulley, lowered and at full lift: no overlap. Shifted
+  0.45 mm in x the platform touches the tube at both heights; shifted 0.35 mm in y it does not. So
+  the 0.4 mm clearance is there.
+- Lowered a further 2.6 mm the platform still clears the pulley; 3.0 mm and they overlap. So the
+  bushing's underside is 2.6 to 3.0 mm above the pulley's top face.
+- The new drive pulley against the base, servo, carriage and idler: no overlap. The new platform
+  lowered against the base, servo, belt, carriage and idler, and at full lift against the base: no
+  overlap.
+- With the servo 2.3 mm higher than the stand-in and the platform lowered: still clear. With it
+  4.7 mm lower and the platform at full lift: clear, and the tube is still in the bushing (shifted
+  0.45 mm, the platform touches it).
+- The pulley against the stand-in belt overlaps by 85.8 mm³, the same as revision 1's: that is the
+  stand-in's teeth, not a fault.
+
 ## Not checked
 
-- **Nothing is assembled or tried yet** (both plates are printed). In particular the four-start thread
+- **Nothing is assembled or tried yet** (the first two plates are printed). In particular the four-start thread
   (the section is proven; the 28.6 degree helix is not), the 30-tooth pulleys, and five teeth in mesh at one screw.
 - **The guide rods.** 88 mm rods printed upright are new here. Their layer lines run across the
   slide, the rods may lean a little, and a 12 mm rod snaps across its layers if knocked sideways.
@@ -188,8 +248,12 @@ With the kernel, as intersections of the placed parts:
   holds its position; with the power off a heavy load may sink.
 - The servo's height (see Assumptions) and whether the horn screw is long enough to reach through
   the 2 mm web under the counterbore.
-- The side load of the belt on the servo's shaft. It is small if the belt is kept light, but the
-  drive pulley has no bearing of its own.
+- **Revision 2 is not printed.** The tube runs freely only if the servo socket, the rods and the
+  bushing all print where the model puts them, within the tube's 0.4 mm clearance. If it rubs or
+  binds, raise `stub_gap`.
+- The side load of the belt on the servo's shaft. Revision 2 stops the pulley leaning, but the
+  shaft still carries most of the belt's sideways pull (see Drive pulley support). It is small if
+  the belt is kept light, and the pulley has no bearing of its own.
 - The belt's length is the listing's, not measured; the tensioner's 12 mm of range is the allowance.
 - Wobble: each screw can tilt about half a degree either way in its 17 mm bore. The rods are
   there to take that out of the platform, which was the first lift's fault, but it has not been tried.
