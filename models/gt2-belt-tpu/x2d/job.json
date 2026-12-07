@@ -1,0 +1,49 @@
+{
+  "name": "gt2-belt-tpu",
+  "printer": "x2d",
+  "job": "x2d",
+  "cooldown_min": 0,
+  "package": "slice/gt2-belt-tpu-x2d.gcode.3mf",
+  "bed": "textured_plate",
+  "filaments": [
+    {
+      "key": "tpu",
+      "material": "TPU-AMS",
+      "colour": "#000000",
+      "idx": "GFU02",
+      "preset": "tpu-ams"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "wall_generator": "arachne",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "6057e913a6bdc784d2375b00376dff29426b13ddfc3430f3175c9571c03cf40e",
+    "belt.coscad": "8777a8d44906249e3acf5d1113302b7922dd92f1bcad10dcd99dae74b1888da4"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-07T17:50:24+1100",
+  "result": {
+    "hours": 0.62,
+    "grams": [
+      4
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

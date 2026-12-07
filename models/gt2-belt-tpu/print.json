@@ -1,0 +1,22 @@
+{
+  "name": "gt2-belt-tpu",
+  "model": "belt.coscad",
+  "filaments": [
+    {"key": "tpu", "material": "TPU-AMS", "colour": "#000000", "idx": "GFU02", "preset": "tpu-ams", "note": "Bambu TPU for AMS, black"}
+  ],
+  "parts": [
+    {"name": "belt", "main": "belt", "filament": "tpu"}
+  ],
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "wall_generator": "arachne",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "printers": {
+    "x2d": {"bed": "textured_plate"}
+  }
+}

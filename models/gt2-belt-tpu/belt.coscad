@@ -1,0 +1,42 @@
+// A printed GT2 belt in TPU (2026-12-07): a trial of whether a printed loop can stand in for the
+// bought 540-2M-06 belt of the belt crank and the screw lift.
+//
+// Printed as a circle standing on its edge, teeth pointing inwards, so the tooth outline is drawn
+// in the layer plane and every layer is one unbroken loop round the belt. There are no cords in
+// it: it will stretch far more than the bought belt.
+//
+// The pitch line keeps its length when the belt is bent, so the circle's pitch radius is
+// belt_len / 2 pi. The pitch line lies 0.254 mm behind the surface the teeth stand on.
+
+belt_len = 540        // closed loop length, as the bought belt
+pitch    = 2          // GT2
+belt_w   = 6
+teeth    = 270        // belt_len / pitch; fixed by how t270 below is put together
+step     = 360 / teeth
+
+r_pitch = belt_len / (2 * pi)   // 85.944
+r_land  = r_pitch - 0.254       // 85.690: the surface between the teeth
+back_t  = 0.85                  // the bought belt's back is 0.62; 0.85 is two 0.42 mm lines
+r_back  = r_land + back_t       // 86.540
+tooth_h = 0.76                  // GT2
+tip_r   = 0.555                 // GT2 tooth tip radius
+base_w  = 1.3                   // tooth width where it meets the back (the pulleys' grooves are 1.4)
+
+// 540-sided prisms: `pillar` has 50 facets, which would be 0.17 mm flat mid-facet at this radius.
+band = prism 540 r_back belt_w |> cut (prism 540 r_land (belt_w + 2) |> z -1)
+
+// One tooth at angle 0: a round tip hulled with a wider base that reaches 0.2 mm into the band.
+t1   = (pillar tip_r belt_w |> x (r_land - tooth_h + tip_r)) |> hull (box 0.4 base_w belt_w |> move (r_land + 0.1) 0 (belt_w / 2))
+t2   = t1   |> add (t1   |> rotz step)
+t4   = t2   |> add (t2   |> rotz (2 * step))
+t8   = t4   |> add (t4   |> rotz (4 * step))
+t16  = t8   |> add (t8   |> rotz (8 * step))
+t32  = t16  |> add (t16  |> rotz (16 * step))
+t64  = t32  |> add (t32  |> rotz (32 * step))
+t128 = t64  |> add (t64  |> rotz (64 * step))
+t256 = t128 |> add (t128 |> rotz (128 * step))
+t270 = t256 |> add (t8 |> rotz (256 * step)) |> add (t4 |> rotz (264 * step)) |> add (t2 |> rotz (268 * step))
+
+belt = band |> add t270
+
+main = belt

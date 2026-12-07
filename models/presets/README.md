@@ -66,3 +66,7 @@ is the spool in use.
 system profile `Bambu PETG Basic @BBL X1C`, which lists the P1S, with its inherited values resolved
 and laid over the flattened P1S PETG HF preset from the beach outrigger so every key is present.
 It is not an export from Bambu Studio.
+
+`x2d/filament/tpu-ams.json` (2026-12-07) is Bambu TPU for AMS (GFU02, 230 C, 18 mm3/s): the Bambu Studio
+system profile `Bambu TPU for AMS @BBL X2D 0.4 nozzle` with its inherited values resolved, laid over
+`x2d/filament/petg.json` so every key is present. It is not an export from Bambu Studio.
