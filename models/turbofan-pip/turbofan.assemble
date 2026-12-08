@@ -1,0 +1,5 @@
+plate 256 256 6 250
+rot ← rotor.coscad ×1 ▽bot
+sta ← stator.coscad ×1 ▽bot
+asm = rot ⊕ sta
+clearance 0.3

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-08T04:57:08+1100",
+  "updated": "2026-12-08T22:37:38+1100",
   "printers": [
     {
       "id": "x1c",
@@ -13,12 +13,12 @@
           "material": "PLA",
           "colour": "FFFFFFFF",
           "idx": "GFA00",
-          "remaining_g": 265.4,
-          "used_g": 526.6,
+          "remaining_g": 173.7,
+          "used_g": 618.3,
           "since": "2026-12-05T20:09:27+1100",
-          "last_job": "gt2-screw-lift-tall-x1c-cool10-20261208-045552",
-          "last_g": 68.2,
-          "updated": "2026-12-08T04:57:08+1100"
+          "last_job": "turbofan-pip-x1c-cool20-20261208-172412",
+          "last_g": 91.7,
+          "updated": "2026-12-08T17:25:18+1100"
         }
       ]
     },
@@ -89,6 +89,21 @@
           "last_job": "tpu-rail-clip-x2d-cool10-20261208-043010",
           "last_g": 2.5,
           "updated": "2026-12-08T04:30:41+1100"
+        },
+        {
+          "feed": "AMS 1 slot 4",
+          "unit": 0,
+          "slot": 3,
+          "external": false,
+          "material": "PLA",
+          "colour": "A4DBE8FF",
+          "idx": "GFA19",
+          "remaining_g": 868.5,
+          "used_g": 95.5,
+          "since": "2026-12-08T22:35:58+1100",
+          "last_job": "gt2-screw-lift-tall-base-x2d-cool10-20261208-223706",
+          "last_g": 95.5,
+          "updated": "2026-12-08T22:37:38+1100"
         }
       ]
     }

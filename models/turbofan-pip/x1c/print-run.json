@@ -1,0 +1,370 @@
+{
+  "printer": "x1c",
+  "serial": "00M09D550701167",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad/models/turbofan-pip/x1c/slice/turbofan-pip-x1c.gcode.3mf",
+  "package_sha256": "c4aaaf61cfe4f59d1a0a41a435fff0515cf30c3baed7cab4bb1c3c744c3328ea",
+  "package_md5": "c56c76a4e73397c6188a80eb39071152",
+  "remote_name": "turbofan-pip-x1c-cool20-20261208-172412.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "Owner 2026-12-08: X1C bed is clear, print on it (with 20min cooldown on fans after printing)",
+  "before": {
+    "gcode_state": "FINISH",
+    "mc_percent": 100,
+    "layer_num": 980,
+    "total_layer_num": 980,
+    "mc_remaining_time": 0,
+    "subtask_name": "gt2-screw-lift-tall-x1c-cool10-20261208-045552",
+    "print_error": 0,
+    "fail_reason": "0",
+    "stg_cur": -1,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": false,
+    "ams_mapping": [],
+    "spools": [
+      {
+        "filament": "pla",
+        "feed": "external spool (255): PLA FFFFFFFF GFA00",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "first-layer",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-08T17:25:43+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 640,
+        "mc_remaining_time": 213,
+        "subtask_name": "turbofan-pip-x1c-cool20-20261208-172412",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-08T17:26:07+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 640,
+        "mc_remaining_time": 213,
+        "subtask_name": "turbofan-pip-x1c-cool20-20261208-172412",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-08T17:26:32+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 640,
+        "mc_remaining_time": 213,
+        "subtask_name": "turbofan-pip-x1c-cool20-20261208-172412",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-08T17:26:57+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 640,
+        "mc_remaining_time": 208,
+        "subtask_name": "turbofan-pip-x1c-cool20-20261208-172412",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-08T17:27:23+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 640,
+        "mc_remaining_time": 208,
+        "subtask_name": "turbofan-pip-x1c-cool20-20261208-172412",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-08T17:27:48+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 640,
+        "mc_remaining_time": 208,
+        "subtask_name": "turbofan-pip-x1c-cool20-20261208-172412",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-08T17:28:13+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 640,
+        "mc_remaining_time": 208,
+        "subtask_name": "turbofan-pip-x1c-cool20-20261208-172412",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-08T17:28:38+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 640,
+        "mc_remaining_time": 208,
+        "subtask_name": "turbofan-pip-x1c-cool20-20261208-172412",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-08T17:29:04+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 640,
+        "mc_remaining_time": 208,
+        "subtask_name": "turbofan-pip-x1c-cool20-20261208-172412",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-08T17:29:30+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 640,
+        "mc_remaining_time": 208,
+        "subtask_name": "turbofan-pip-x1c-cool20-20261208-172412",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-08T17:29:53+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 640,
+        "mc_remaining_time": 208,
+        "subtask_name": "turbofan-pip-x1c-cool20-20261208-172412",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-08T17:30:19+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 640,
+        "mc_remaining_time": 208,
+        "subtask_name": "turbofan-pip-x1c-cool20-20261208-172412",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-08T17:30:44+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 640,
+        "mc_remaining_time": 208,
+        "subtask_name": "turbofan-pip-x1c-cool20-20261208-172412",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-08T17:31:11+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 640,
+        "mc_remaining_time": 208,
+        "subtask_name": "turbofan-pip-x1c-cool20-20261208-172412",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-08T17:31:31+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 3,
+        "layer_num": 0,
+        "total_layer_num": 640,
+        "mc_remaining_time": 207,
+        "subtask_name": "turbofan-pip-x1c-cool20-20261208-172412",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-08T17:31:57+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 3,
+        "layer_num": 0,
+        "total_layer_num": 640,
+        "mc_remaining_time": 207,
+        "subtask_name": "turbofan-pip-x1c-cool20-20261208-172412",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-08T17:32:21+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 3,
+        "layer_num": 0,
+        "total_layer_num": 640,
+        "mc_remaining_time": 207,
+        "subtask_name": "turbofan-pip-x1c-cool20-20261208-172412",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 0,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-08T17:32:46+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 3,
+        "layer_num": 1,
+        "total_layer_num": 640,
+        "mc_remaining_time": 206,
+        "subtask_name": "turbofan-pip-x1c-cool20-20261208-172412",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 0,
+        "hms": []
+      }
+    }
+  ],
+  "created_at": "2026-12-08T17:24:23+1100",
+  "remote_content_sha256": "c4aaaf61cfe4f59d1a0a41a435fff0515cf30c3baed7cab4bb1c3c744c3328ea",
+  "command": {
+    "sequence_id": "1796711088",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/turbofan-pip-x1c-cool20-20261208-172412.gcode.3mf",
+    "subtask_name": "turbofan-pip-x1c-cool20-20261208-172412",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "c56c76a4e73397c6188a80eb39071152",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": []
+  },
+  "reply": {
+    "ams_mapping": [],
+    "bed_levelling": true,
+    "bed_type": "auto",
+    "command": "project_file",
+    "err_code": 0,
+    "flow_cali": true,
+    "layer_inspect": true,
+    "md5": "c56c76a4e73397c6188a80eb39071152",
+    "param": "Metadata/plate_1.gcode",
+    "profile_id": "0",
+    "project_id": "0",
+    "reason": "SUCCESS",
+    "result": "SUCCESS",
+    "sequence_id": "1796711088",
+    "subtask_id": "0",
+    "subtask_name": "turbofan-pip-x1c-cool20-20261208-172412",
+    "task_id": "0",
+    "timelapse": false,
+    "url": "file:///sdcard/turbofan-pip-x1c-cool20-20261208-172412.gcode.3mf",
+    "use_ams": false,
+    "vibration_cali": true
+  },
+  "filament": [
+    {
+      "feed": "External spool",
+      "unit": 255,
+      "slot": 0,
+      "external": true,
+      "material": "PLA",
+      "colour": "FFFFFFFF",
+      "idx": "GFA00",
+      "remaining_g": 173.7,
+      "used_g": 618.3,
+      "since": "2026-12-05T20:09:27+1100",
+      "last_job": "turbofan-pip-x1c-cool20-20261208-172412",
+      "last_g": 91.7,
+      "updated": "2026-12-08T17:25:18+1100"
+    }
+  ]
+}

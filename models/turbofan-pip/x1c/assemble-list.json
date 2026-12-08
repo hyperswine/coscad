@@ -1,0 +1,31 @@
+{
+  "plates": [
+    {
+      "plate_name": "turbofan-pip-x1c",
+      "need_arrange": false,
+      "plate_params": {},
+      "objects": [
+        {
+          "path": "/Users/jasonqin/Documents/GitHub/coscad/models/turbofan-pip/x1c/main.stl",
+          "count": 1,
+          "subtype": "normal_part",
+          "filaments": [
+            1
+          ],
+          "assemble_index": [
+            1
+          ],
+          "pos_x": [
+            128
+          ],
+          "pos_y": [
+            128
+          ],
+          "pos_z": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

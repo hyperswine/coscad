@@ -1,0 +1,11 @@
+// Stator (one piece): fan nacelle on the bed, 45-degree converging cone, core tube, nozzle, six struts and the bearing ring.
+// Every underside follows z = 57.0 - r (45 degrees) from the nacelle wall to the bore; the ring bottom between struts is arched.
+shell = ((zcyl 39.000 22.840 |> move 0 0 11.420) ⊕ ((zcyl 39.000 0.020 |> move 0 0 22.830) ⇓ (zcyl 21.000 0.020 |> move 0 0 40.830)) ⊕ (zcyl 21.000 60.190 |> move 0 0 70.915) ⊕ ((zcyl 21.000 0.020 |> move 0 0 101.000) ⇓ (zcyl 18.000 0.020 |> move 0 0 108.000))) ⊖ ((zcyl 37.000 21.010 |> move 0 0 9.505) ⊕ ((zcyl 37.000 0.020 |> move 0 0 20.000) ⇓ (zcyl 19.000 0.020 |> move 0 0 38.000)) ⊕ (zcyl 19.000 63.020 |> move 0 0 69.500) ⊕ ((zcyl 19.000 0.020 |> move 0 0 101.000) ⇓ (zcyl 16.000 0.020 |> move 0 0 108.020)))
+strut = (ζ 46.300 (θ 0 ((χ 13.000 (ζ -2.300 (box 0.05 2.4 0.05))) ⇓ (χ 19.800 (ζ -9.100 (box 0.05 2.4 0.05))) ⇓ (χ 19.800 (ζ 5.700 (box 0.05 2.4 0.05))) ⇓ (χ 13.000 (ζ 5.700 (box 0.05 2.4 0.05))))))
+struts = (ω 0.000 strut) ⊕ (ω 60.000 strut) ⊕ (ω 120.000 strut) ⊕ (ω 180.000 strut) ⊕ (ω 240.000 strut) ⊕ (ω 300.000 strut)
+tent = (χ 9 (((box 10 12 0.02) |> move 0 0 43.90) ⇓ ((box 10 0.02 0.02) |> move 0 0 50.00)))
+tents = (ω 30.000 tent) ⊕ (ω 90.000 tent) ⊕ (ω 150.000 tent) ⊕ (ω 210.000 tent) ⊕ (ω 270.000 tent) ⊕ (ω 330.000 tent)
+window = (ζ 87 (χ 20 (θ 45 (box 8 11 11))))
+windows = (ω 30.000 window) ⊕ (ω 90.000 window) ⊕ (ω 150.000 window) ⊕ (ω 210.000 window) ⊕ (ω 270.000 window) ⊕ (ω 330.000 window)
+ring_blank = (zcyl 13.000 22.000 |> move 0 0 55.000) ⊖ ((zcyl 13.010 0.020 |> move 0 0 43.990) ⇓ (zcyl 4.850 0.020 |> move 0 0 52.150)) ⊖ (zcyl 4.850 50.000 |> move 0 0 55.000)
+main = ((shell ⊖ windows) ⊕ struts ⊕ (ring_blank ⊖ tents))

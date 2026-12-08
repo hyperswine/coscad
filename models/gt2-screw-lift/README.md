@@ -298,7 +298,13 @@ Temperatures the X1C reported (door state not known):
 The X2D's bed, from 34 C, was at room temperature after the same ten minutes
 (`../tpu-rail-clip/README.md`); the X1C's bed, from 55 C, was still 15 C or so above it.
  The tall
-base (with the rod sockets), the tall drive pulley and a platform have not been printed.
+drive pulley was printed on the X2D in Bambu PLA Pure on 2026-12-08 (`tall-pulley/`, all 792
+layers; how it came out has not been reported). The tall base, with the two rod sockets, was
+sent to the X2D in the same PLA Pure on 2026-12-08 (`tall-base/`: 204 x 145 mm, 55 mm tall,
+3.14 h, 95.5 g, 10-minute cool-down). A platform for the tall version has not been printed.
+
+The PLA Pure spool (X2D AMS slot 4) held 1000 g before the pulley (owner, 2026-12-08); the
+ledger was set to 964 g after the pulley's 36 g, before the base.
 
 **Checked in the model:** a seated rod does not overlap the base. Nothing else was re-checked.
 
