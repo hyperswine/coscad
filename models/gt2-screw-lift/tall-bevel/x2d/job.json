@@ -1,0 +1,50 @@
+{
+  "name": "gt2-screw-lift-tall-bevel",
+  "printer": "x2d",
+  "job": "x2d",
+  "cooldown_min": 10,
+  "package": "slice/gt2-screw-lift-tall-bevel-x2d.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#A4DBE8",
+      "idx": "GFA19",
+      "preset": "pla-pure.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "25%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "7d8c2eb25bec7ace1537fced927aea422ce5b8be90c9f6398a5fd86ed495aa1d",
+    "../lift-tall.coscad": "f1e8d06fd92947bed213581d66cd2968cc389f91a5040258be7b19e9750ec84f"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-09T11:56:08+1100",
+  "result": {
+    "hours": 1.93,
+    "grams": [
+      46.8
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

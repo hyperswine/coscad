@@ -1,0 +1,21 @@
+{
+  "name": "gt2-screw-lift-tall-bevel",
+  "model": "../lift-tall.coscad",
+  "filaments": [
+    {"key": "pla", "material": "PLA", "colour": "#A4DBE8", "idx": "GFA19", "preset": "pla-pure.json", "note": "Bambu PLA Pure (GFA19), the owner's choice 2026-12-08"}
+  ],
+  "parts": [
+    {"name": "tall-bevel", "main": "plate_bevel", "filament": "pla"}
+  ],
+  "supports": "pla",
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "25%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  }
+}

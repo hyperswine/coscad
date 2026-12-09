@@ -9,6 +9,8 @@
 #   sol models/print.sol setspool --printer p1s --material PETG --idx GFG00 --colour "#00AE42" --temp-min 240 --temp-max 270
 #   sol models/print.sol report --printer x2d --out FILE.json   (full status report, read-only)
 #   sol models/print.sol photo  --printer x2d --out FILE.jpg    (one camera frame)
+#   sol models/print.sol detect --printer x2d [--out FILE.jpg]   (one camera frame judged for spaghetti)
+#   sol models/print.sol detect --photo FILE.jpg                 (judge a picture already taken)
 #   sol models/print.sol stop   --printer x2d --confirm-stop    (cancel the running job)
 #   sol models/print.sol cool   --printer x2d [--minutes 10]    (run the cool-down fans now; idle printer only)
 #   sol models/print.sol mass [--printer a1] [--push]           (filament left on each spool)
@@ -616,6 +618,39 @@ photo argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
   code = if out == "" then error "photo needs --printer and --out FILE.jpg" else Bambu.accessCode p;
   msg = Bambu.photo p code out;
   if Bambu.pathExists out then print "photo: {out}" else error "no frame from {p.name}: {msg}".
+# Judge one camera frame for print failure ("spaghetti") with the detector on the Mac mini
+# (Obico's open failure-detection model behind ~/obico-ml/serve.py there; 2026-12-09):
+#   sol models/print.sol detect --printer x2d [--out FILE.jpg]
+#   sol models/print.sol detect --photo FILE.jpg
+# With --printer the frame is taken as `photo` takes it (X1C, X2D) and kept only when --out names a
+# file. The picture is posted to PRINT_DETECT_URL from ~/.config/bambu/dashboard.env (default
+# http://100.107.153.43:6740, tailnet only). The reply's verdict is "ok", "suspect" (strongest box
+# from 0.25) or "failure" (from 0.50); it reads the picture, nothing else, and changes nothing on
+# the printer. Exit code 0 whatever the verdict: this reports, it does not decide.
+detect argv =
+  given = Bambu.argAfter "--photo" argv;
+  name = Bambu.argAfter "--printer" argv;
+  out = Bambu.argAfter "--out" argv;
+  u0 = if given == "" and name == "" then error "detect needs --printer P or --photo FILE.jpg" else Unit;
+  tmp = if given != "" or out != "" then "" else Str.trim (Bambu.out ["mktemp", "-d"]);
+  file = if given != "" then given else if out != "" then out else "{tmp}/frame.jpg";
+  u1 = if given != "" then (if Bambu.pathExists given then Unit else error "no such picture: {given}") else
+    p = Bambu.printer name;
+    msg = Bambu.photo p (Bambu.accessCode p) file;
+    if Bambu.pathExists file then Unit else error "no frame from {p.name}: {msg}";
+  set = Bambu.lookup "PRINT_DETECT_URL" (Bambu.dotenv "{Bambu.envValue "HOME"}/.config/bambu/dashboard.env");
+  url = if set == "" then "http://100.107.153.43:6740" else set;
+  ProcessResult code reply err = Bambu.runCmd ["curl", "-sS", "-m", "30", "-H", "Content-Type: application/octet-stream", "--data-binary", "@{file}", "{url}/detect"];
+  u2 = if tmp == "" then Unit else (v = Bambu.runCmd ["rm", "-rf", tmp]; Unit);
+  if code != 0 then error "detector at {url} did not answer: {Str.trim err}" else
+  case J.parse reply of
+      Err _ -> error "detector at {url} gave no JSON: {Str.trim reply}"
+    | Ok r ->
+        said = Bambu.text "text" r;
+        if said == "" then error "detector refused the picture: {Str.trim reply}" else
+        u3 = print "{if name == "" then file else name}: {said}";
+        u4 = if given == "" and out != "" then print "photo: {out}" else Unit;
+        print "verdict: {J.render (J.JObj [("verdict", Bambu.get "verdict" r), ("score", Bambu.get "score" r), ("detections", Bambu.get "detections" r)])}".
 # Stop (cancel) the printer's current job; it cannot be resumed:
 #   sol models/print.sol stop --printer x2d --confirm-stop
 stop argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
@@ -662,6 +697,7 @@ cool argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
   else if List.has "setspool" argv then setspool argv
   else if List.has "spools" argv then spools argv
   else if List.has "report" argv then report argv
+  else if List.has "detect" argv then detect argv
   else if List.has "photo" argv then photo argv
   else if List.has "stop" argv then stop argv
   else if List.has "cool" argv then cool argv

@@ -1,0 +1,17 @@
+case belt_pull
+material pla (E 3500.0 MPa), cell 0.8 mm, 10357 cells, 144624 unknowns, 40 iterations
+max displacement 0.159 mm at [-5.2 1.62 14.5]
+peak stress 12.184 MPa von Mises at [-3.2 1.62 -14.7] (cell centres: 7.394 MPa)
+across layers 16.183 MPa tension at [-3.2 1.62 -14.7]
+safety factor 4.104 in plane, 2.163 across layers; requested 2.0 (ok)
+note: Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled
+note: Across-layer strength assumes layers stacked along the part's z axis
+case gear_push
+material pla (E 3500.0 MPa), cell 0.8 mm, 10357 cells, 144624 unknowns, 36 iterations
+max displacement 1.0e-3 mm at [2.0 5.22 14.5]
+peak stress 0.233 MPa von Mises at [-1.6 3.22 -14.7] (cell centres: 0.152 MPa)
+across layers 0.308 MPa tension at [-1.6 3.22 -14.7]
+safety factor 214.865 in plane, 113.802 across layers; requested 2.0 (ok)
+note: Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled
+note: Across-layer strength assumes layers stacked along the part's z axis
+Wrote hub-stress.json (mesh analysed: hub-stress.json.assets-1/mesh.stl)

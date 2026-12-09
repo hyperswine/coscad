@@ -1,0 +1,115 @@
+{
+  "schema": "coscad.stress-cases/1",
+  "source": "hub.coscad",
+  "geometry_backend": "native",
+  "material": {
+    "name": "pla",
+    "young_mpa": 3500,
+    "poisson": 0.36,
+    "strength_mpa": 50,
+    "across_layers_mpa": 35,
+    "printed": true
+  },
+  "mesh": {
+    "cell_mm": 0.8,
+    "grid_cells": [25, 25, 50],
+    "solid_cells": 10357,
+    "degrees_of_freedom": 144624,
+    "voxel_volume_mm3": 4910.819555555533,
+    "mesh_volume_mm3": 4947.827092065696
+  },
+  "supports": [
+    {
+      "where": "bot",
+      "faces": 137,
+      "nodes": 464
+    }
+  ],
+  "cases": [
+    {
+      "name": "belt_pull",
+      "loads": [
+        {
+          "where": "top",
+          "faces": 137,
+          "nodes": 464,
+          "force_n": [10, 0, 0]
+        }
+      ],
+      "result": {
+        "max_displacement_mm": 0.15915561537065184,
+        "max_displacement_at_mm": [-5.199999999999999, 1.6197327157172854, 14.500000000000004],
+        "peak_von_mises_mpa": 12.183610460992993,
+        "peak_von_mises_at_mm": [-3.1999999999999997, 1.619732715717285, -14.699999999999998],
+        "max_cell_centre_von_mises_mpa": 7.393659309108645,
+        "max_across_layer_tension_mpa": 16.182734236180266,
+        "max_across_layer_tension_at_mm": [-3.1999999999999997, 1.619732715717285, -14.699999999999998],
+        "support_reaction_n": [-10.000000005919633, 2.9985519761632773e-9, 3.0096010683600127e-9],
+        "support_moment_n_mm": [3.73502755390831e-8, -144.99999984126794, 0.19732716216191876],
+        "strain_energy_n_mm": 0.7832273152258791,
+        "iterations": 40,
+        "free_residual_relative": 7.892318635010431e-8,
+        "preconditioner": "multigrid"
+      },
+      "safety": {
+        "requested": 2,
+        "in_plane": 4.103873819676018,
+        "across_layers": 2.162798912049693,
+        "pass": true
+      },
+      "notes": ["Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled", "Across-layer strength assumes layers stacked along the part's z axis"]
+    },
+    {
+      "name": "gear_push",
+      "loads": [
+        {
+          "where": "top",
+          "faces": 137,
+          "nodes": 464,
+          "force_n": [0, 0, 5]
+        }
+      ],
+      "result": {
+        "max_displacement_mm": 6.382883773953347e-4,
+        "max_displacement_at_mm": [2, 5.219732715717285, 14.500000000000004],
+        "peak_von_mises_mpa": 0.2327047216641587,
+        "peak_von_mises_at_mm": [-1.6, 3.2197327157172846, -14.699999999999998],
+        "max_cell_centre_von_mises_mpa": 0.151706782636278,
+        "max_across_layer_tension_mpa": 0.307551540932524,
+        "max_across_layer_tension_at_mm": [-1.6, 3.2197327157172846, -14.699999999999998],
+        "support_reaction_n": [6.987921762503096e-10, 8.244896053865788e-10, -4.999999991492259],
+        "support_moment_n_mm": [-9.866355595222652e-2, -3.1332048851251404e-8, 1.6789131911977562e-9],
+        "strain_energy_n_mm": 1.5508007472020938e-3,
+        "iterations": 36,
+        "free_residual_relative": 7.386154244378114e-8,
+        "preconditioner": "multigrid"
+      },
+      "safety": {
+        "requested": 2,
+        "in_plane": 214.86457018332612,
+        "across_layers": 113.80206353015447,
+        "pass": true
+      },
+      "notes": ["Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled", "Across-layer strength assumes layers stacked along the part's z axis"]
+    }
+  ],
+  "safety": {
+    "requested": 2,
+    "pass": true
+  },
+  "limitations": ["Small-strain linear elasticity of a homogeneous isotropic solid; infill, layer bonding, contact, friction, buckling, fatigue and large deflection are not modelled.", "Material values are table defaults, not measurements of this spool or print.", "Supports are fully clamped faces or nodes; loads are uniform tractions over selected faces or single nodes.", "Geometry is a stair-stepped voxel grid; refine the cell and compare before trusting a peak."],
+  "artifacts": {
+    "source": {
+      "path": "hub-stress.json.assets-1/source.coscad",
+      "sha256": "9520da2a844e8d84e281293c63c9a85e3e9f96f2e949a0f38563d1e91d603f1b"
+    },
+    "mesh": {
+      "path": "hub-stress.json.assets-1/mesh.stl",
+      "sha256": "39204a52a784592a1c6fc465cbb3f152dd21a86a828d3415f166c2f828147a86"
+    },
+    "scad": {
+      "path": "hub-stress.json.assets-1/model.scad",
+      "sha256": "60e2c99eb34f8518235e2d83096ceb74abc493bc7d753989f2dedb85bf0cd39f"
+    }
+  }
+}

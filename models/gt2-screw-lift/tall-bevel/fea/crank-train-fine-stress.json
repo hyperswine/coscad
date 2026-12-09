@@ -1,0 +1,148 @@
+{
+  "schema": "coscad.stress-cases/1",
+  "source": "crank-train-fine.coscad",
+  "geometry_backend": "native",
+  "material": {
+    "name": "pla",
+    "young_mpa": 3500,
+    "poisson": 0.36,
+    "strength_mpa": 50,
+    "across_layers_mpa": 35,
+    "printed": true
+  },
+  "mesh": {
+    "cell_mm": 1,
+    "grid_cells": [60, 24, 61],
+    "solid_cells": 17887,
+    "degrees_of_freedom": 251487,
+    "voxel_volume_mm3": 15779.666666666528,
+    "mesh_volume_mm3": 15864.975908551132
+  },
+  "supports": [
+    {
+      "where": "bot",
+      "faces": 185,
+      "nodes": 709
+    }
+  ],
+  "cases": [
+    {
+      "name": "jammed_turn",
+      "loads": [
+        {
+          "where": "top",
+          "faces": 93,
+          "nodes": 326,
+          "force_n": [0, 20, 0]
+        }
+      ],
+      "result": {
+        "max_displacement_mm": 0.6499511664892886,
+        "max_displacement_at_mm": [45.151431220084106, 3.0094450131834787, 75.889481661306],
+        "peak_von_mises_mpa": 14.210972651741255,
+        "peak_von_mises_at_mm": [5.651431220084106, 6.509445013183479, 38.389481661305986],
+        "max_cell_centre_von_mises_mpa": 8.484556470805186,
+        "max_across_layer_tension_mpa": 16.416465556887566,
+        "max_across_layer_tension_at_mm": [-1.3485687799158939, -8.490554986816521, 15.389481661305988],
+        "support_reaction_n": [1.0053348979688348e-8, -19.99999998410684, 7.479623723161133e-8],
+        "support_moment_n_mm": [1517.7896322194242, 2.489293461360731e-7, -800.555505561445],
+        "strain_energy_n_mm": 6.295573769853167,
+        "iterations": 44,
+        "free_residual_relative": 7.556801380864201e-8,
+        "preconditioner": "multigrid"
+      },
+      "safety": {
+        "requested": 2,
+        "in_plane": 3.518408009452721,
+        "across_layers": 2.132005813231562,
+        "pass": true
+      },
+      "notes": ["Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled", "Across-layer strength assumes layers stacked along the part's z axis"]
+    },
+    {
+      "name": "pull_outwards",
+      "loads": [
+        {
+          "where": "top",
+          "faces": 93,
+          "nodes": 326,
+          "force_n": [20, 0, 0]
+        }
+      ],
+      "result": {
+        "max_displacement_mm": 0.7154585535849741,
+        "max_displacement_at_mm": [45.151431220084106, -2.9905549868165213, 75.889481661306],
+        "peak_von_mises_mpa": 18.65246248281523,
+        "peak_von_mises_at_mm": [7.651431220084106, 1.5094450131834787, 37.389481661305986],
+        "max_cell_centre_von_mises_mpa": 9.154732187793456,
+        "max_across_layer_tension_mpa": 11.502444027451633,
+        "max_across_layer_tension_at_mm": [-8.348568779915894, 1.5094450131834787, 15.389481661305988],
+        "support_reaction_n": [-19.999999968225097, 7.552767439245045e-9, 2.1645224168587163e-8],
+        "support_moment_n_mm": [-2.3926644832084065e-7, -1517.789632077526, -0.9938954357762471],
+        "strain_energy_n_mm": 5.800960060696681,
+        "iterations": 44,
+        "free_residual_relative": 8.826820236264359e-8,
+        "preconditioner": "multigrid"
+      },
+      "safety": {
+        "requested": 2,
+        "in_plane": 2.6806112086308005,
+        "across_layers": 3.042831585745543,
+        "pass": true
+      },
+      "notes": ["Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled", "Across-layer strength assumes layers stacked along the part's z axis"]
+    },
+    {
+      "name": "push_in",
+      "loads": [
+        {
+          "where": "top",
+          "faces": 93,
+          "nodes": 326,
+          "force_n": [0, 0, -20]
+        }
+      ],
+      "result": {
+        "max_displacement_mm": 0.44779045230103764,
+        "max_displacement_at_mm": [45.151431220084106, -2.9905549868165213, 75.889481661306],
+        "peak_von_mises_mpa": 19.51860842168497,
+        "peak_von_mises_at_mm": [7.651431220084106, -1.4905549868165213, 37.389481661305986],
+        "max_cell_centre_von_mises_mpa": 9.661545072741053,
+        "max_across_layer_tension_mpa": 7.014984758779141,
+        "max_across_layer_tension_at_mm": [-8.348568779915894, 1.5094450131834787, 15.389481661305988],
+        "support_reaction_n": [1.1372848329749274e-8, 1.2812266511619264e-8, 20.000000025098],
+        "support_moment_n_mm": [-0.9938955794380225, -800.5555057483624, -2.0548479529036712e-8],
+        "strain_energy_n_mm": 2.550842505235118,
+        "iterations": 43,
+        "free_residual_relative": 7.3348578991611e-8,
+        "preconditioner": "multigrid"
+      },
+      "safety": {
+        "requested": 2,
+        "in_plane": 2.5616580301109235,
+        "across_layers": 4.9893194644789585,
+        "pass": true
+      },
+      "notes": ["Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled", "Across-layer strength assumes layers stacked along the part's z axis"]
+    }
+  ],
+  "safety": {
+    "requested": 2,
+    "pass": true
+  },
+  "limitations": ["Small-strain linear elasticity of a homogeneous isotropic solid; infill, layer bonding, contact, friction, buckling, fatigue and large deflection are not modelled.", "Material values are table defaults, not measurements of this spool or print.", "Supports are fully clamped faces or nodes; loads are uniform tractions over selected faces or single nodes.", "Geometry is a stair-stepped voxel grid; refine the cell and compare before trusting a peak."],
+  "artifacts": {
+    "source": {
+      "path": "crank-train-fine-stress.json.assets-1/source.coscad",
+      "sha256": "bb460c148a16980d23c67164e4e304f197c151af3da41cd116875fbc0547cfe2"
+    },
+    "mesh": {
+      "path": "crank-train-fine-stress.json.assets-1/mesh.stl",
+      "sha256": "b9e08f4a4ee01d828fe7b9f5104d719381d726f667b9e931adbbd51a89154624"
+    },
+    "scad": {
+      "path": "crank-train-fine-stress.json.assets-1/model.scad",
+      "sha256": "ed3f62b98979bdefd8f78ce23732b99c64bfb1b2d6e65a5e983a10f797653d71"
+    }
+  }
+}

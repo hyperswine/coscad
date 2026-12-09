@@ -1,0 +1,400 @@
+{
+  "printer": "x1c",
+  "serial": "00M09D550701167",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad/models/twin-boat-trials/agvn/sail/petg-green/x1c/slice/agvn-sail-petg-green-x1c.gcode.3mf",
+  "package_sha256": "b3a1c33506bfc73454c8e383b1b74290c97d184fcfd307ec8614b06719b3f4fc",
+  "package_md5": "e7491e618391174eaa9bc54c72899447",
+  "remote_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "Owner confirmed 2026-12-09 in chat: X1C bed clear, print the latest AGVN sailboat in one colour, green PETG Basic (new 1000 g spool)",
+  "before": {
+    "gcode_state": "FAILED",
+    "mc_percent": 0,
+    "layer_num": 160,
+    "total_layer_num": 640,
+    "mc_remaining_time": 118,
+    "subtask_name": "turbofan-pip-x1c-cool20-20261208-172412",
+    "print_error": 0,
+    "fail_reason": "134184967",
+    "stg_cur": -1,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": false,
+    "ams_mapping": [],
+    "spools": [
+      {
+        "filament": "petg",
+        "feed": "external spool (255): PETG 0ACC38FF GFG00",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "first-layer",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-09T14:36:45+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 475,
+        "mc_remaining_time": 85,
+        "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T14:37:11+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 475,
+        "mc_remaining_time": 85,
+        "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T14:37:36+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 475,
+        "mc_remaining_time": 85,
+        "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T14:38:01+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 5,
+        "layer_num": 0,
+        "total_layer_num": 475,
+        "mc_remaining_time": 80,
+        "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T14:38:27+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 6,
+        "layer_num": 0,
+        "total_layer_num": 475,
+        "mc_remaining_time": 79,
+        "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T14:38:52+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 6,
+        "layer_num": 0,
+        "total_layer_num": 475,
+        "mc_remaining_time": 79,
+        "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T14:39:18+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 6,
+        "layer_num": 0,
+        "total_layer_num": 475,
+        "mc_remaining_time": 79,
+        "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T14:39:40+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 6,
+        "layer_num": 0,
+        "total_layer_num": 475,
+        "mc_remaining_time": 79,
+        "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T14:40:06+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 6,
+        "layer_num": 0,
+        "total_layer_num": 475,
+        "mc_remaining_time": 79,
+        "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T14:40:32+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 6,
+        "layer_num": 0,
+        "total_layer_num": 475,
+        "mc_remaining_time": 79,
+        "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T14:40:57+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 6,
+        "layer_num": 0,
+        "total_layer_num": 475,
+        "mc_remaining_time": 79,
+        "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T14:41:23+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 6,
+        "layer_num": 0,
+        "total_layer_num": 475,
+        "mc_remaining_time": 79,
+        "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T14:41:48+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 6,
+        "layer_num": 0,
+        "total_layer_num": 475,
+        "mc_remaining_time": 79,
+        "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T14:42:13+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 6,
+        "layer_num": 0,
+        "total_layer_num": 475,
+        "mc_remaining_time": 79,
+        "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T14:42:38+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 6,
+        "layer_num": 0,
+        "total_layer_num": 475,
+        "mc_remaining_time": 79,
+        "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T14:43:02+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 6,
+        "layer_num": 0,
+        "total_layer_num": 475,
+        "mc_remaining_time": 79,
+        "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T14:43:28+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 7,
+        "layer_num": 0,
+        "total_layer_num": 475,
+        "mc_remaining_time": 78,
+        "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T14:43:55+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 7,
+        "layer_num": 0,
+        "total_layer_num": 475,
+        "mc_remaining_time": 78,
+        "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T14:44:19+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 7,
+        "layer_num": 0,
+        "total_layer_num": 475,
+        "mc_remaining_time": 78,
+        "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 0,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T14:44:43+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 8,
+        "layer_num": 1,
+        "total_layer_num": 475,
+        "mc_remaining_time": 77,
+        "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 0,
+        "hms": []
+      }
+    }
+  ],
+  "created_at": "2026-12-09T14:35:52+1100",
+  "remote_content_sha256": "b3a1c33506bfc73454c8e383b1b74290c97d184fcfd307ec8614b06719b3f4fc",
+  "command": {
+    "sequence_id": "1796787365",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/agvn-sail-petg-green-x1c-cool10-20261209-143540.gcode.3mf",
+    "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "e7491e618391174eaa9bc54c72899447",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": []
+  },
+  "reply": {
+    "ams_mapping": [],
+    "bed_levelling": true,
+    "bed_type": "auto",
+    "command": "project_file",
+    "err_code": 0,
+    "flow_cali": true,
+    "layer_inspect": true,
+    "md5": "e7491e618391174eaa9bc54c72899447",
+    "param": "Metadata/plate_1.gcode",
+    "profile_id": "0",
+    "project_id": "0",
+    "reason": "SUCCESS",
+    "result": "SUCCESS",
+    "sequence_id": "1796787365",
+    "subtask_id": "0",
+    "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+    "task_id": "0",
+    "timelapse": false,
+    "url": "file:///sdcard/agvn-sail-petg-green-x1c-cool10-20261209-143540.gcode.3mf",
+    "use_ams": false,
+    "vibration_cali": true
+  },
+  "filament": [
+    {
+      "feed": "External spool",
+      "unit": 255,
+      "slot": 0,
+      "external": true,
+      "material": "PETG",
+      "colour": "0ACC38FF",
+      "idx": "GFG00",
+      "remaining_g": 979,
+      "used_g": 21,
+      "since": "2026-12-09T14:35:18+1100",
+      "last_job": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+      "last_g": 21,
+      "updated": "2026-12-09T14:36:17+1100"
+    }
+  ]
+}

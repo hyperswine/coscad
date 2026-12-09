@@ -2,6 +2,8 @@
 //   - the screws' thread is 140 mm long (was 32);
 //   - the guide rods are 196 mm and are separate parts that stand in sockets in the base;
 //   - the drive pulley's tube is as tall as the rods.
+//   - the drive is modular (2026-12-09): the pulley takes a servo adapter or a crank pivot from below
+//     and a hand crank from above (see `modular drive`; `asm` is the servo build, `asm_crank` the crank).
 // Only the screws and rods have been printed (plate_tall). The travel takes 10.5 screw turns,
 // 3.5 turns of the drive pulley: an SG90 sweeps half a turn (18 mm), so the full travel needs a
 // continuous-rotation servo in the same socket, or turning by hand. Everything else is as below.
@@ -101,6 +103,27 @@ stub_top = 195        // its top above the table: 1 below the rods' tops, 0.4 ab
 stub_gap = 0.4        // radial clearance in the platform's bushing
 r_sboss  = r_stub + stub_gap + 3
 
+// --- modular drive (2026-12-09) ---
+// The pulley no longer carries the servo's spline. It has a hexagonal socket underneath and takes
+// either of two plugs with the same conical top:
+//   - the servo adapter, a hexagonal plug pressed on the servo's spline and held by the horn screw;
+//   - the crank pivot, a round post on a block that stands in the servo's socket in the base. The
+//     pulley turns on it, the hexagon's six flats being the bearing lands.
+// Either way the pulley hangs on the plug's cone, in the cone that roofs the socket, with its
+// underside where it always was. A hand crank with a hexagonal stem drops into the top of the tube.
+r_hex    = 7          // socket, across flats 14
+hex_gap  = 0.15       // per flat: the post-and-bore clearance
+r_plug   = r_hex - hex_gap
+sock_d   = 11         // straight depth of the socket
+r_roof   = 8.1        // roof cone at its base, just over the hexagon's corners (8.083)
+seat_z   = sock_d + r_roof - r_plug   // 12.25: height in the socket where a plug's cone meets the roof
+r_ckhex  = 3.75       // crank socket in the top of the tube, across flats 7.5
+ck_gap   = 0.15
+ck_d     = 13         // its depth
+ck_len   = 40         // crank arm, axis to handle
+ck_t     = 7          // arm thickness
+cos30    = 0.8660254
+
 // --- heights ---
 floor_t = 4
 z_servo = 3.8               // floor of the servo socket
@@ -149,9 +172,138 @@ screw = pillar r_fs fl_t
   |> add (thread4 |> z (hub + th_len))
   |> cut bore_s
 
-// Drive pulley: pressed on the servo's spline from above and held by the servo's own horn screw,
-// which goes down the tube and the counterbore. The tube on top runs in the platform's bushing.
-stub_h = stub_top - z_dp - hd       // 33.2: tube above the pulley's top face
+// Drive pulley: a hexagonal socket underneath for the servo adapter or the crank pivot, a
+// hexagonal socket in the top of the tube for the crank. The tube runs in the platform's bushing.
+stub_h = stub_top - z_dp - hd       // 141.2: tube above the pulley's top face
+drive_sock = (prism 6 (r_hex / cos30) (sock_d + 0.01) |> z -0.01)
+  |> add (prism 6 ((r_hex + 0.4) / cos30) 0.61 |> z -0.01)
+  |> add (frustum r_roof 3.5 (r_roof - 3.5) |> z sock_d)
+// The top of both plugs: round, then the cone that seats in the socket's roof.
+plug_top = pillar r_plug seat_z |> add (frustum r_plug 4.5 (r_plug - 4.5) |> z seat_z)
+// Servo adapter: z = 0 is its underside, on the servo's boss. The horn screw goes in from the top
+// before the pulley is put on.
+adapter = prism 6 (r_plug / cos30) sock_d
+  |> add plug_top
+  |> cut (pillar r_spl 4.41 |> z -0.01)
+  |> cut (frustum (r_spl + 0.41) r_spl 0.42 |> z -0.01)
+  |> cut (pillar 1.3 4 |> z 4)
+  |> cut (pillar 3.5 20 |> z 6.4)
+// Crank pivot, in the servo's frame (drive axis at the origin, z from the table): a block the size
+// of the servo's body standing on the socket's floor, a column, and the post the pulley turns on.
+pv_w   = 12.4       // the socket's ribs stand 12.0 x 22.8 apart: 0.2 and 0.1 of crush a side
+pv_l   = 23
+pv_top = 24
+pv_slab = box pv_w pv_l 0.01 |> move 0 -5.2 0
+pivot = ((box (pv_w - 1) (pv_l - 1) 0.01 |> move 0 -5.2 z_servo) |> hull (pv_slab |> z (z_servo + 1)))
+  |> add ((pv_slab |> z (z_servo + 1)) |> hull (pv_slab |> z pv_top))
+  |> add ((pv_slab |> z pv_top) |> hull (pillar 9 0.01 |> z (pv_top + 3)))
+  |> add (pillar 9 (z_dp - 0.3 - pv_top - 3) |> z (pv_top + 3))
+  |> add (pillar r_plug 1 |> z (z_dp - 0.8))
+  |> add (plug_top |> z z_dp)
+// Crank: z = 0 is the top of the tube. Printed upside down, stem up. The handle screws in.
+crank = ((pillar 9 ck_t |> hull (pillar 8 ck_t |> x ck_len)) |> z 1)
+  |> add (pillar 5.4 1.01)
+  |> add (prism 6 ((r_ckhex - ck_gap) / cos30) (ck_d - 1) |> z (1 - ck_d))
+  |> cut (thread_female 3.05 4 3 (ck_t + 2) 2.2 0.2 24 0.35 0.18 |> move ck_len 0 (ck_t + 2))
+// ---------------------------------------------------------------- right-angle crank (2026-12-09)
+// A bevel pair under the pulley turns the drive through 90 degrees, so the crank's shaft is
+// horizontal and comes out of the back of the lift (+y). Module 1.5, 15 teeth on the crank shaft,
+// 30 on the pulley's axis: two crank turns for one of the pulley. Both gears are drawn with the
+// apex of their pitch cones at the origin and their own axis along +z; each tooth is an involute
+// outline at the large end (Tredgold: the spur tooth of 16.77 and 67.08 teeth, each thinned 0.18 mm)
+// hulled with its own copy scaled towards the apex.
+z_bv   = 21.3       // height of the crank shaft's axis above the table
+bv_R   = 25.156     // cone distance
+bv_k   = 0.682      // small end / large end: 8 mm of face
+tooth_p = (poly -2.328 1.043 -0.819 1.197 -0.438 1.171 -0.053 1.088 0.335 0.966 0.723 0.810 1.109 0.622 1.494 0.403 1.494 -0.403 1.109 -0.622 0.723 -0.810 0.335 -0.966 -0.053 -1.088 -0.438 -1.171 -0.819 -1.197 -2.328 -1.043
+  |> extrude 0.02 |> z bv_R |> roty 26.565)
+tooth_g = (poly -2.304 1.663 -1.671 1.550 -1.037 1.399 -0.402 1.215 0.232 1.003 0.865 0.765 1.498 0.501 1.498 -0.501 0.865 -0.765 0.232 -1.003 -0.402 -1.215 -1.037 -1.399 -1.671 -1.550 -2.304 -1.663
+  |> extrude 0.02 |> z bv_R |> roty 63.435)
+tp1 = tooth_p |> hull (tooth_p |> scale bv_k bv_k bv_k)
+tg1 = tooth_g |> hull (tooth_g |> scale bv_k bv_k bv_k)
+// Bevel gear, 30 teeth, teeth facing -z. It slides on the hub's hexagon from below and seats on
+// the hub's cone, which takes the upward push of the teeth. Printed teeth up.
+bgear = (poly 8 8.82 14.77 8.82 21.66 12.93 20.67 14.9 8 14.9 |> revolve 360)
+  |> add (repeat i 30 (tg1 |> rotz (i * 12)))
+  |> cut (prism 6 (r_hex / cos30) 10 |> z 6)
+  |> cut (frustum 8.1 10.01 1.91 |> z 13)
+// Pinion and crank shaft in one piece: teeth, a 45 degree back cone that is the thrust face and
+// lets it print standing on the threaded end, the journal, a hexagon for the crank arm, a thread
+// for its nut.
+r_sh   = 7.5        // crank shaft journal, 15 mm (10, 12 and 14 mm missed a safety factor of 2 in the analysis)
+bv_j0  = 25.41      // journal starts (end of the back cone), measured from the apex
+bv_j1  = 38.6       // journal ends, hexagon starts
+r_ahex = 6.5        // crank arm hexagon, across flats 13
+pinion = ((poly 0 15 6.15 15 9.57 23.34 7.5 25.41 0 25.41 |> revolve 360)
+    |> add (repeat i 15 (tp1 |> rotz (i * 24)))
+    |> isect (poly 0 10 14 10 14 18.91 7.5 25.41 0 25.41 |> revolve 360))
+  |> add (pillar r_sh (bv_j1 - bv_j0 + 0.1) |> z (bv_j0 - 0.1))
+  |> add ((prism 6 (r_ahex / cos30) ck_t |> z bv_j1)
+    |> isect ((pillar r_sh (ck_t - 3.5) |> z bv_j1) |> add (frustum r_sh 4 3.5 |> z (bv_j1 + ck_t - 3.5))))
+  |> add (thread_male 3.05 4 3 8 2.2 0.2 24 |> z (bv_j1 + ck_t + 8))
+// Hub: z = 0 is the pulley's underside. Above, the plug the pulley hangs on (as the adapter).
+// Below, the cone the gear seats on, the hexagon that drives it, and a 10 mm spigot that turns
+// in the bracket, with a groove for the key that stops the gear's push lifting it out.
+hub_tip = -24.7
+bhub = prism 6 (r_plug / cos30) sock_d
+  |> add plug_top
+  |> add (pillar 10 0.3 |> z -0.5)
+  |> add (frustum 8.1 10 1.9 |> z -2.4)
+  |> add (prism 6 (r_plug / cos30) 6.7 |> z -6.6)
+  |> add (frustum r_post 7.9 2.9 |> z -9.5)
+  |> add (pillar r_post (0 - 9.4 - hub_tip) |> z hub_tip)
+  |> cut (poly 3.7 -15.1 6 -15.1 6 -10.6 5 -10.6 3.7 -11.9 |> revolve 360)
+// Key: a bar that slides through the bracket behind the spigot and lies in its groove. It is on
+// one side only: a fork's tunnel cut the bracket nearly in two and failed the analysis.
+key_t = 2.5
+key = (block 26 3.3 key_t |> move -11 -7 0) |> add (block 4 8 key_t |> move 15 -9.35 0)
+// Bracket, in the servo's frame. The block that stands in the servo's socket carries the hub's
+// bore; a wall goes down the outside of the socket's shell to a cradle under the pinion, and the
+// cradle's end block carries the crank shaft. Printed as it stands. The neck over the shell's wall
+// (the wedge, the cap under the gear, the corner posts and the 5.4 mm side walls) is sized by the
+// analysis in tall-bevel/fea: a plain 16 x 8.6 mm bridge there failed at 20 N on the handle.
+bk_w   = 19         // half width of the cradle
+bk_y0  = 11.8       // the wall's inner face, just outside the socket's shell
+bk_y1  = 24.3       // inner face of the end block
+bk_y2  = 38.3       // its outer face
+bk_top = 33
+bracket = ((box (pv_w - 1) (pv_l - 1) 0.01 |> move 0 -5.2 z_servo) |> hull (pv_slab |> z (z_servo + 1)))
+  |> add ((pv_slab |> z (z_servo + 1)) |> hull (pv_slab |> z 18.3))
+  |> add ((pv_slab |> z 18.3) |> hull (box 22 26 0.01 |> move 0 -3.7 23.1))
+  |> add (block 22 26 3.9 |> move -11 -16.7 23.1)
+  |> add (pillar 11 2.9 |> z 26.9)
+  |> add (block 12.4 (bk_y0 - 5) 7.1 |> move -6.2 5 19.9)
+  |> add ((block 12.4 1.3 0.01 |> move -6.2 5 18.4) |> hull (block 12.4 2.8 0.01 |> move -6.2 5 19.9))
+  |> add ((block 12.4 0.01 0.01 |> move -6.2 (bk_y0 - 0.01) 18.4) |> hull (block 12.4 1.5 0.01 |> move -6.2 (bk_y0 - 1.5) 19.9))
+  |> add ((block (2 * bk_w) 0.01 0.01 |> move (0 - bk_w) (bk_y0 - 0.01) 18.4)
+    |> hull (block (2 * bk_w) (bk_y0 - 5) 1.8 |> move (0 - bk_w) 5 25.2))
+  |> add ((pillar 14.3 2.9 |> z 26.9) |> isect (block 28.6 9.3 4 |> move -14.3 5 26.5))
+  |> add (block (2 * bk_w) 2.5 (27 - z_servo) |> move (0 - bk_w) bk_y0 z_servo)
+  |> add (block (2 * bk_w) (bk_y1 - bk_y0) 4 |> move (0 - bk_w) bk_y0 z_servo)
+  |> add (block (bk_w - 13.6) (bk_y1 - bk_y0) (26 - z_servo) |> move (0 - bk_w) bk_y0 z_servo)
+  |> add (block (bk_w - 13.6) (bk_y1 - bk_y0) (26 - z_servo) |> move 13.6 bk_y0 z_servo)
+  |> add (block 3.5 3.7 (26 - z_servo) |> move -13.7 bk_y0 z_servo)
+  |> add (block 3.5 3.7 (26 - z_servo) |> move 10.2 bk_y0 z_servo)
+  |> add (block (2 * bk_w) (bk_y2 - bk_y1) (bk_top - z_servo) |> move (0 - bk_w) bk_y1 z_servo)
+  |> cut (pillar r_bore 20 |> z (z_dp + hub_tip - 0.1))
+  |> cut (frustum r_bore 8.1 2.95 |> z 26.9)
+  |> cut (block 40 3.5 2.8 |> move -20 -7.1 21.8)
+  |> cut (ycyl (r_sh + 0.15) 20 |> move 0 (bk_y1 + 7) z_bv)
+  |> cut (frustum 8.83 (r_sh + 0.15) 1.18 |> rotx -90 |> move 0 (bk_y1 - 0.01) z_bv)
+// Crank arm for the shaft's hexagon, with its handle, and the nut that holds it on. z = 0 is the
+// arm's inner face. The handle is part of the arm: a screwed-in one was the weakest thing in the
+// analysis. Printed inner face down, handle up.
+bk_len = 40
+arm = (pillar 11 ck_t |> hull (pillar 8 ck_t |> x bk_len))
+  |> add (frustum 8 6 2 |> move bk_len 0 ck_t)
+  |> add (pillar 6 (handle_h - 1) |> move bk_len 0 ck_t)
+  |> add (frustum 6 5 1 |> move bk_len 0 (ck_t + handle_h - 1))
+  |> cut (prism 6 ((r_ahex + 0.15) / cos30) 10 |> z -1)
+armnut = (prism 6 9.5 6 |> z -6) |> cut (thread_female 3.05 4 3 6 2.2 0.2 24 0.35 0.18)
+handle_h = 30
+handle = pillar 6 handle_h
+  |> add (pillar 4.2 0.6 |> z handle_h)
+  |> add (thread_male 3.05 4 3 6.5 2.2 0.2 24 |> z (handle_h + 0.6 + 6.5))
 drive = pillar r_fd fl_t
   |> add (pillar r_od hd)
   |> add (frustum r_od r_fd fl_h |> z (fl_t + web_d))
@@ -160,10 +312,9 @@ drive = pillar r_fd fl_t
   |> add (frustum (r_stub + 1.5) r_stub 1.5 |> z hd)
   |> add (pillar r_stub (stub_h - 1) |> z hd)
   |> add (frustum r_stub (r_stub - 1) 1 |> z (hd + stub_h - 1))
-  |> cut (pillar r_spl 4.41 |> z -0.01)
-  |> cut (frustum (r_spl + 0.41) r_spl 0.42 |> z -0.01)
-  |> cut (pillar 1.3 4 |> z 4)
-  |> cut (pillar 3.5 (hd + stub_h) |> z 6.4)
+  |> cut drive_sock
+  |> cut (pillar 3.5 (hd + stub_h) |> z sock_d)
+  |> cut (prism 6 (r_ckhex / cos30) (ck_d + 0.01) |> z (hd + stub_h - ck_d))
 
 idler = pillar r_idl idl_h |> cut (pillar r_bore 40 |> z -1) |> cut lead_in
 
@@ -318,10 +469,30 @@ belt = ((bo |> hull (bo |> x s) |> hull (bo |> move s s 0)
 turn = lift / lead * 360 + phase
 phase = 60                  // screw angle at which the platform threads mesh in the model
 screw_on = screw |> rotz turn |> z seat
-asm = base
+// The two drives. `asm` has the servo; `asm_crank` has the pivot in its place and the crank on top.
+drive_servo = (servo |> move d_x d_y 0) |> add (adapter |> move d_x d_y z_dp)
+crank_on = (crank |> add (handle |> rotz 180 |> rotx 180 |> move ck_len 0 (1 + ck_t + handle_h + 0.6)))
+  |> move d_x d_y stub_top
+drive_crank = (pivot |> move d_x d_y 0) |> add crank_on
+asm = asm_rest |> add drive_servo
+// The right-angle crank. `bv_ang` turns the crank for the view (60: arm straight up).
+bv_ang = 60
+bv_ph  = 6          // gear angle at which the teeth mesh in the model
+gear_on   = bgear |> rotz (90 + bv_ph + bv_ang / 2) |> move d_x d_y z_bv
+pinion_on = pinion |> rotz (-90 - bv_ang) |> rotx -90 |> move d_x d_y z_bv
+arm_on = ((arm |> add (armnut |> rotz 75 |> z (ck_t + 6)))
+  |> rotz (0 - 30 - bv_ang) |> rotx -90 |> move d_x (d_y + bv_j1) z_bv)
+drive_bevel = (bracket |> move d_x d_y 0)
+  |> add (bhub |> move d_x d_y z_dp)
+  |> add (key |> move d_x d_y 21.8)
+  |> add gear_on
+  |> add pinion_on
+  |> add arm_on
+asm_bevel = asm_rest |> add drive_bevel
+asm_crank = asm_rest |> add drive_crank
+asm_rest = base
   |> add (rod |> move (s / 2) rod_in 0)
   |> add (rod |> move (s - rod_in) (s / 2) 0)
-  |> add (servo |> move d_x d_y 0)
   |> add (drive |> move d_x d_y z_dp)
   |> add screw_on
   |> add (screw_on |> x s)
@@ -385,6 +556,26 @@ plate_v2_pulley = drive
   |> add (ear |> x (0 - r_fd))
   |> add (ear |> y r_fd)
   |> add (ear |> y (0 - r_fd))
+// Modular drive (2026-12-09): the pulley, the servo adapter, the crank pivot, the crank (stem up)
+// and its handle (thread up).
+plate_modular = plate_v2_pulley
+  |> add (adapter |> move 48 -16 0)
+  |> add (pivot |> move 50 16 (0 - z_servo))
+  |> add (crank |> rotx 180 |> move -20 52 (1 + ck_t))
+  |> add (handle |> move 50 52 0)
+// Right-angle crank: bracket, gear (teeth up), hub (spigot down), pinion shaft (thread down),
+// key, crank arm with its handle, and nut. With the pulley above, this is the whole crank drive.
+ear10 = pillar 10 0.2
+plate_bevel = (bracket |> move 0 0 (0 - z_servo))
+  |> add ((bgear |> rotx 180 |> z 14.9) |> move 52 12 0)
+  |> add ((bhub |> z (0 - hub_tip)) |> add ear10 |> move 50 -26 0)
+  |> add ((pinion |> rotx 180 |> z (bv_j1 + ck_t + 8)) |> add ear10 |> move 24 -30 0)
+  |> add (key |> move -22 -34 0)
+  |> add (arm |> move -40 52 0)
+  |> add ((armnut |> z 6) |> move 28 54 0)
+// Both crank drives on one plate: the modular pulley, servo adapter and direct crank, and the
+// right-angle crank beside them.
+plate_cranks = plate_modular |> add (plate_bevel |> x 116)
 // Tall version: the three screws and the two rods, all standing, each with four mouse ears.
 ears4 = (ear |> x 10) |> add (ear |> x -10) |> add (ear |> y 10) |> add (ear |> y -10)
 screw_e = screw |> add ears4

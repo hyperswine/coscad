@@ -1,0 +1,23 @@
+{
+  "name": "agvn-sail-petg-green",
+  "model": "../boat.coscad",
+  "filaments": [
+    {"key": "petg", "material": "PETG", "colour": "#0ACC38", "idx": "GFG00", "preset": "petg", "note": "Bambu PETG Basic, green; one colour, the owner's choice 2026-12-09"}
+  ],
+  "parts": [
+    {"name": "boat", "main": "solid", "filament": "petg"}
+  ],
+  "supports": "petg",
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "2",
+    "sparse_infill_density": "5%",
+    "sparse_infill_pattern": "lightning",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "3",
+    "enable_support": "1",
+    "support_type": "tree(auto)",
+    "support_on_build_plate_only": "1",
+    "brim_type": "no_brim"
+  }
+}

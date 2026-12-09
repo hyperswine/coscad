@@ -311,3 +311,168 @@ ledger was set to 964 g after the pulley's 36 g, before the base.
 **Not yet known:** whether screws 160 mm tall on a 22 mm foot and rods 196 mm tall on an 18 mm foot
 print straight; whether the 8 mm screws, with layers across them, stand the load at this length;
 whether the rod feet are a good fit in sockets with 0.15 mm radial clearance (no socket exists yet).
+
+## Modular drive for the tall version (2026-12-09)
+
+The owner asked for a drive pulley that can take a hand crank in place of the servo. The tall
+pulley printed on 2026-12-08 cannot: its only drive feature is the spline socket. So the pulley is
+redrawn in `lift-tall.coscad` and the drive is now five small parts. **Designed and sliced, not
+printed.** The base, screws, rods and platform are unchanged.
+
+![crank build](tall-crank.png)
+
+| Part | What it is |
+|---|---|
+| Drive pulley | The same teeth, track and 12 mm tube. Underneath, a hexagonal socket 14 mm across flats, 11 mm deep, roofed by a 45 degree cone. In the top of the tube, a hexagonal socket 7.5 mm across flats, 13 mm deep |
+| Servo adapter | A hexagonal plug with the 4.95 mm spline socket and the horn screw's counterbore. It is pressed on the servo and screwed down in the open, then the pulley drops over it |
+| Crank pivot | A block the size of the servo's body that presses into the servo's socket in the base, a column, and a round 13.7 mm post. The pulley turns on the post; the socket's six flats are the bearing lands |
+| Crank | A 40 mm arm with a hexagonal stem that drops into the top of the tube. It lifts out |
+| Handle | A 12 mm peg, 30 mm tall, that screws into the arm (the tension screw's thread) |
+
+Both plugs end in the same cone, and the pulley hangs on it in the socket's roof, so its underside
+and the belt track are where they were (sections: [servo](tall-drive-servo-section.png),
+[crank](tall-drive-crank-section.png)). The pulley is held down by its weight and the belt, as the
+screws are.
+
+**To change drives:** take off the platform and lift the pulley out of the belt. Pull out the
+servo with its adapter, or the pivot, press the other into the socket, and put the pulley back.
+The crank stays off while the platform goes on.
+
+**Using the crank.** One turn is 36 mm of lift; the full 126 mm is 3.5 turns. With the platform at
+the top the arm passes 1.4 mm above it, and nothing else is inside its 48 mm swing.
+
+**A gain for the servo build.** In the one-piece tall pulley the horn screw sat 152 mm down the
+tube. Now it goes into the adapter before the pulley is on.
+
+### Fits
+
+| Fit | Value | From |
+|---|---|---|
+| Plug in the pulley's socket | 0.15 mm a flat, 0.4 mm relief in the first 0.6 mm of the socket | The post clearance, **new as a hexagon** |
+| Pulley on the cone | 45 degrees, plug cone from r6.85 to r4.5 | **New** |
+| Spline socket in the adapter | 4.95 mm, as before, in a wall 4.4 mm thick | SG90 rack |
+| Pivot block in the servo socket | 12.4 x 23.0 mm against ribs 12.0 x 22.8 apart: 0.2 and 0.1 mm of crush a side | **New**: the ribs were sized for a servo |
+| Crank stem in the tube | 7.2 mm in 7.5 mm across flats | **New** |
+| Handle thread | The tension screw's, cutter +0.35 radial | Belt crank |
+
+### Checked in the model
+
+- Pulley on the adapter and on the pivot: seated, they touch and do not overlap. Raised 0.05 mm,
+  clear; lowered 0.1 mm, they overlap. So the pulley rests on the cone.
+- Play in the hexagon: the pulley turns 2 degrees on the adapter without touching and collides at
+  4. On the round pivot it turns freely (tried at 17 degrees).
+- Adapter and pulley against the servo: no overlap. Pivot against the belt, the carriage and the
+  idler: no overlap. Pivot against the base: 6.7 mm3, all of it the six crush ribs.
+- Crank on the pulley: no overlap; shifted 0.2 mm it collides. Crank against the platform at full
+  lift, and against everything else lowered and at full lift: no overlap.
+- Handle thread in the arm: free over 120 degrees of turn, the play the other threads have.
+- New pulley against the base and the platform (lowered, full lift): no overlap; the platform
+  shifted 0.45 mm touches the tube, as before.
+- The plate holds five separate pieces that do not touch.
+
+### Print
+
+`tall-drive/` (plate `plate_modular`, [picture](plate-tall-drive.png)): all five parts, the crank
+stem up and the handle thread up. Sliced for the X2D in PLA Pure on 2026-12-09: 3.14 h, 53.9 g, no
+supports. Not sent.
+
+```
+sol models/print.sol slice gt2-screw-lift/tall-drive --printer x2d
+```
+
+### Not known
+
+- **It will not hold a load by itself.** The thread is not self-locking, and a crank has no
+  servo holding it. The bare platform may stay up on friction; a load may wind it down when the
+  handle is let go. A brake or a single-start thread would be the fix; neither is drawn.
+- Whether the pivot block is a good press in the socket. If it is too tight, sand the block; if
+  it rocks, the belt will lean the pulley.
+- The tube when cranking. The hand pushes sideways up to 126 mm above the platform's bushing. By
+  hand calculation 5 N there is about 4 MPa across the layers of the 12 mm tube, which is small,
+  but a knock is not 5 N. No stress analysis was run.
+- The play: 2 to 4 degrees at the pulley in servo mode is 6 to 12 degrees at the screws, 0.2 to 0.4 mm
+  of lift when the load reverses. The platform's weight keeps it to one side.
+- Whether the 4.4 mm wall of the adapter stands the spline press (the one-piece pulley had far
+  more round it).
+
+## Right-angle crank for the tall version (2026-12-09)
+
+A second crank drive for `lift-tall.coscad`. The crank shaft is horizontal and comes out of the
+back of the lift, so the handle turns in a vertical plane like a winch. A pair of bevel gears in
+the servo's socket turns the motion through 90 degrees. It uses the modular pulley from the
+section above unchanged.
+
+![the lift with the right-angle crank](tall-bevel-crank.png)
+![the gearbox from the back](tall-bevel-gearbox-back.png)
+
+| part | name in the file | what it does |
+|---|---|---|
+| bracket | `bracket` | stands in the servo's socket, carries the hub's vertical bore and the crank shaft's horizontal bore |
+| hub | `bhub` | hexagon plug for the pulley, cone seat and hexagon for the gear, spigot that turns in the bracket |
+| gear | `bgear` | 30 teeth, module 1.5, on the hub |
+| pinion shaft | `pinion` | 15 teeth, 15 mm journal, 13 mm hexagon for the arm, thread for the nut |
+| key | `key` | a bar pushed through the bracket into the spigot's groove; stops the hub lifting out |
+| crank arm | `arm` | 40 mm arm with the handle printed on |
+| nut | `armnut` | holds the arm on the shaft |
+
+Two turns of the crank make one turn of the pulley, so full travel (126 mm) is about seven turns,
+at half the hand force of the direct crank. Like the direct crank it does not lock: the screws are
+steep enough for a load to drive them back.
+
+**The crank needs the table's edge.** The shaft is 21.3 mm above the table and the arm is 40 mm,
+so the lift has to stand with its back edge at the edge of the table and the crank overhanging.
+The arm length is one number (`bk_len`); an arm of about 14 mm would clear the table, at three
+times the hand force.
+
+Assembly: press the bracket into the servo's socket, drop the hub in from above and push the key
+in from the side, put the gear on the hub's hexagon, slide the pinion shaft in from the gear side,
+then the arm and nut from outside. The pulley goes on last.
+
+### Checked in the model
+
+- `coscad validate` passes; the plate (`plate_bevel`) is 7 separate pieces with no overlaps.
+- Bracket, hub, key, gear and pinion do not touch at their nominal positions, and each touches its
+  stop when moved 0.1 to 0.3 mm (the key stops the hub rising, the back cone stops the pinion
+  moving out). The only overlap with the base is the socket's crush ribs (6.7 mm3).
+- The drive does not touch the belt, the pulley, the base, or the platform at its lowest position.
+- `coscad gears` on the pair: verdict ok, no interference over a tooth pitch, backlash 0.37 mm at
+  the pitch circle.
+
+### Stress analysis (PLA, solid, linear)
+
+Sources and reports are in `tall-bevel/fea/`. Every case is 20 N at the handle, about ten times
+what the crank needs. The requested safety factor is 2; the lower of the two mesh sizes is given.
+
+| part | case | in plane | across layers |
+|---|---|---|---|
+| bracket | hand down | 3.1 | 3.6 |
+| bracket | hand up | 3.1 | 2.5 |
+| bracket | hand sideways | 4.0 | 4.9 |
+| bracket | hand pushes in | 27 | 28 |
+| shaft + arm + handle | lift jammed, hand turns | 2.9 | 2.1 |
+| shaft + arm + handle | pull outwards | 2.7 | 3.0 |
+| shaft + arm + handle | push in | 2.6 | 4.0 |
+| hub | belt pull 10 N | 4.1 | 2.2 |
+| hub | gear push 5 N | over 100 | over 100 |
+
+The first design failed this: a 10 mm shaft with a screwed-in handle gave 1.0, and the bracket's
+neck over the socket wall gave 0.9. The shaft is now 15 mm, the handle is part of the arm, the
+neck has a wedge, cap and corner posts, and the key is a one-sided bar because the fork's tunnel
+nearly cut the bracket in two.
+
+The bracket is clamped at the foot of its socket block only, which overstates the bending (the
+socket walls really hold its sides). Peak values move by up to 30% between the two mesh sizes, so
+treat the factors as rough.
+
+### Print
+
+`tall-bevel/print.json`, plain PLA, no supports. Sliced for the X2D: 1.93 h, 46.8 g. Not printed.
+
+### Not known
+
+- Whether the printed bevel teeth run smoothly. The 0.37 mm backlash is a guess at what a 0.4 mm
+  nozzle needs.
+- Whether the fits (shaft in bore 0.15 mm, hexagons 0.15 mm) are right; they are copied from the
+  direct crank, which has not been printed either.
+- The real torque at the pulley. 0.15 N m is an estimate.
+- Wear of PLA on PLA at the journal and the thrust cone. A drop of grease is assumed.

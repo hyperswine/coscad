@@ -26,3 +26,6 @@
 {"date":"2026-12-08T17:44:10+1100","printer":"x2d","event":"job_sent","job":"gt2-screw-lift-tall-pulley-x2d-cool10-20261208-174341","feed":"AMS 1 slot 4","material":"PLA","colour":"A4DBE8FF","idx":"GFA19","grams":36,"remaining_g":null,"used_g":36}
 {"date":"2026-12-08T22:35:58+1100","printer":"x2d","event":"mass_set","feed":"AMS 1 slot 4","material":"PLA","colour":"A4DBE8FF","idx":"GFA19","remaining_g":964}
 {"date":"2026-12-08T22:37:38+1100","printer":"x2d","event":"job_sent","job":"gt2-screw-lift-tall-base-x2d-cool10-20261208-223706","feed":"AMS 1 slot 4","material":"PLA","colour":"A4DBE8FF","idx":"GFA19","grams":95.5,"remaining_g":868.5,"used_g":95.5}
+{"date":"2026-12-09T13:25:40+1100","printer":"x2d","event":"job_sent","job":"gt2-screw-lift-tall-cranks-x2d-cool10-20261209-132508","feed":"AMS 1 slot 4","material":"PLA","colour":"A4DBE8FF","idx":"GFA19","grams":100.7,"remaining_g":767.8,"used_g":196.2}
+{"date":"2026-12-09T14:35:18+1100","printer":"x1c","event":"mass_set","feed":"External spool","material":"PETG","colour":"0ACC38FF","idx":"GFG00","remaining_g":1000}
+{"date":"2026-12-09T14:36:17+1100","printer":"x1c","event":"job_sent","job":"agvn-sail-petg-green-x1c-cool10-20261209-143540","feed":"External spool","material":"PETG","colour":"0ACC38FF","idx":"GFG00","grams":21,"remaining_g":979,"used_g":21}

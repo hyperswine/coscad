@@ -1,0 +1,25 @@
+case jammed_turn
+material pla (E 3500.0 MPa), cell 1.0 mm, 17887 cells, 251487 unknowns, 44 iterations
+max displacement 0.65 mm at [45.151 3.009 75.889]
+peak stress 14.211 MPa von Mises at [5.651 6.509 38.389] (cell centres: 8.485 MPa)
+across layers 16.416 MPa tension at [-1.349 -8.491 15.389]
+safety factor 3.518 in plane, 2.132 across layers; requested 2.0 (ok)
+note: Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled
+note: Across-layer strength assumes layers stacked along the part's z axis
+case pull_outwards
+material pla (E 3500.0 MPa), cell 1.0 mm, 17887 cells, 251487 unknowns, 44 iterations
+max displacement 0.715 mm at [45.151 -2.991 75.889]
+peak stress 18.652 MPa von Mises at [7.651 1.509 37.389] (cell centres: 9.155 MPa)
+across layers 11.502 MPa tension at [-8.349 1.509 15.389]
+safety factor 2.681 in plane, 3.043 across layers; requested 2.0 (ok)
+note: Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled
+note: Across-layer strength assumes layers stacked along the part's z axis
+case push_in
+material pla (E 3500.0 MPa), cell 1.0 mm, 17887 cells, 251487 unknowns, 43 iterations
+max displacement 0.448 mm at [45.151 -2.991 75.889]
+peak stress 19.519 MPa von Mises at [7.651 -1.491 37.389] (cell centres: 9.662 MPa)
+across layers 7.015 MPa tension at [-8.349 1.509 15.389]
+safety factor 2.562 in plane, 4.989 across layers; requested 2.0 (ok)
+note: Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled
+note: Across-layer strength assumes layers stacked along the part's z axis
+Wrote crank-train-fine-stress.json (mesh analysed: crank-train-fine-stress.json.assets-1/mesh.stl)

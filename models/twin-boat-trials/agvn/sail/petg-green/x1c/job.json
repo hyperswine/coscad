@@ -1,0 +1,52 @@
+{
+  "name": "agvn-sail-petg-green",
+  "printer": "x1c",
+  "job": "x1c",
+  "cooldown_min": 10,
+  "package": "slice/agvn-sail-petg-green-x1c.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "#0ACC38",
+      "idx": "GFG00",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "2",
+    "sparse_infill_density": "5%",
+    "sparse_infill_pattern": "lightning",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "3",
+    "enable_support": "1",
+    "support_type": "tree(auto)",
+    "support_on_build_plate_only": "1",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "40e4fafcd162baa9582d26cc563eb7bae4f6547e8ac657092d0878a99e59dc3a",
+    "../boat.coscad": "9231bfbb7bb536359b1b8922070bf1cee19b5176e52a295f7d8e1bc7c2ae5082"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-09T14:34:58+1100",
+  "result": {
+    "hours": 1.42,
+    "grams": [
+      21
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}
