@@ -28,6 +28,11 @@
 .Op Fl -density Ar grams-per-cubic-centimetre
 .Op Fl o Ar report.json
 .Nm
+.Cm printcheck
+.Ar part.coscad | mesh.stl
+.Op Fl -gcode Ar plate.gcode Op Fl -at Ar X Y
+.Op Fl o Ar report.json
+.Nm
 .Cm gears
 .Ar mesh.json
 .Op Fl o Ar report.json
@@ -862,3 +867,22 @@ A coscad.mass-components/1 JSON input combines positive gram masses and
 assembly-frame centre coordinates, including explicit hardware. Reports use
 coscad.mass-report/1 and record the input SHA-256.
 See docs/2026-11-10-MASS-ANALYSIS.md for sliced-print estimates and schemas.
+.Sh PRINT GEOMETRY CHECK
+.Nm coscad printcheck
+reads a part or an STL mesh (ASCII or binary) in print position, with its
+lowest point on the bed, and reports for each separate body: the area it
+touches the bed with, each foot's area against its section one millimetre
+up, its height and narrowest footprint width, a tip index (contact area
+times half the width, over the height), the area of shallow undersides that
+rise from the bed, and down-facing area by angle. It flags a tip index under
+40 square millimetres, a foot that starts on under a third of what it
+becomes, a shallow start over half the contact, and a body that does not
+stand on the bed, each with what could be done about it. With
+.Fl -gcode
+it also reads the sliced plate (Bambu Studio or Orca G-code), with the mesh
+origin at
+.Fl -at
+on the plate: the first-layer brim next to each body, and how much of each
+overhang has support printed under it. There is no verdict and
+the exit status is 0: the limits are guesses. The report is
+coscad.printcheck/1. See docs/2026-12-10-PRINT-GEOMETRY-CHECK.md.

@@ -396,5 +396,11 @@
       "last_g": 21,
       "updated": "2026-12-09T14:36:17+1100"
     }
-  ]
+  ],
+  "print_outcome": {
+    "result": "poor",
+    "cause": "deck surface pitted, bits sticking out",
+    "note": "owner 2026-12-09: printed well otherwise; PETG Basic spool sliced with the PETG HF preset",
+    "recorded_at": "2026-12-10T00:30:14+1100"
+  }
 }

@@ -22,6 +22,7 @@ import Coscad.Stress.Timing (enableTimings)
 import Coscad.Assembly.Instances
 import Coscad.Stress.Assembly (processAssemblyStress, processAssemblyRegions)
 import Coscad.Mass.Command (massArgs, processMass)
+import Coscad.PrintCheck (processPrintCheckWith)
 import Coscad.Gear (processGears)
 import Coscad.Hydro (processFloat)
 import Coscad.Flight (processFlight)
@@ -66,7 +67,7 @@ runCLI = do
       [("schema",JString "coscad.capabilities/1"), ("version",JString (showVersion version))
       ,("default_backend",JString backendName)
       ,("backends",JArray [JString backendName])
-      ,("features",JArray (map JString ["validate-json", "project-buffers", "stress", "stress-view", "assembly-bonded-stress", "instances", "mass", "gears", "float", "flight", "stl", "check", "next", "plan", "image-backends", "native-images", "openscad-retired", "plan-geometry", "plan-joints", "calibrate", "functions", "repeat", "let"]))
+      ,("features",JArray (map JString ["validate-json", "project-buffers", "stress", "stress-view", "assembly-bonded-stress", "instances", "mass", "printcheck", "gears", "float", "flight", "stl", "check", "next", "plan", "image-backends", "native-images", "openscad-retired", "plan-geometry", "plan-joints", "calibrate", "functions", "repeat", "let"]))
       ,("materials",JArray [jobj [("name",JString (matName m)),("young_mpa",JNumber (matYoungMPa m))]
           | m <- materialTable])]))
     ["doctor"] -> runDoctor >>= finish
@@ -168,6 +169,26 @@ runCLI = do
     ("mass" : rest) -> do
       (f,density,out) <- either (\e -> bad e >> exitFailure) pure (massArgs rest)
       reportCommand f out (processMass f density) (const (pure ()))
+    ("printcheck" : rest) -> do
+      let use = "printcheck <part.coscad|mesh.stl> [--gcode plate.gcode [--at X Y]]"
+          pull ("--gcode" : g : more) (_, at, keep) = pull more (Just g, at, keep)
+          pull ("--at" : x : y : more) (g, _, keep) = pull more (g, Just (x, y), keep)
+          pull (a : more) (g, at, keep) = pull more (g, at, keep ++ [a])
+          pull [] acc = acc
+          (gfile, atText, plain) = pull rest (Nothing, Nothing, [])
+          real t = case reads t :: [(Double, String)] of
+            [(v, "")] -> Just v
+            _ -> Nothing
+      at <- case atText of
+        Nothing -> pure (0, 0)
+        Just (x, y) -> case (real x, real y) of
+          (Just vx, Just vy) | gfile /= Nothing -> pure (vx, vy)
+          _ -> bad ("usage: coscad " ++ use ++ " (--at takes two numbers and needs --gcode)") >> exitFailure
+      (f,out) <- either (\e -> bad e >> exitFailure) pure (reportArgs use plain)
+      reportCommand f out (processPrintCheckWith (fmap (\g -> (g, at)) gfile) f) $ \report ->
+        case lookupKey "summary" report of
+          Just (JArray ls) -> mapM_ (hPutStrLn stderr) [ l | JString l <- ls ]
+          _ -> pure ()
     ("stress" : rest) -> do
       remaining <- backendArgs "stress" rest
       let full = "--full" `elem` remaining
@@ -288,6 +309,11 @@ usage h =
     , "  coscad flight <flight.json> [-o report.json]"
     , "                                          vortex-lattice flight model: lift slope, neutral point, static margin,"
     , "                                          trim speed, induced drag, glide ratio; exit 2 unless the verdict is ok"
+    , "  coscad printcheck <part.coscad|mesh.stl> [--gcode plate.gcode [--at X Y]] [-o report.json]"
+    , "                                          a mesh in print position: per body, bed contact, growth in the first millimetre,"
+    , "                                          height against footprint (tip index) and overhang by angle; flags with what could"
+    , "                                          be done; no verdict. --gcode adds the sliced plate's brim and supports, with the"
+    , "                                          mesh origin at X Y on the plate"
     , "  coscad stress <part.coscad> [-o part_stress.json] [--full] [--view]"
     , "                                          stress and deflection of a part under its support/load lines;"
     , "                                          exit 2 when the requested safety factor is not met; --full adds every node and cell"

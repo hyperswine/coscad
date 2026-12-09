@@ -366,5 +366,11 @@
       "last_g": 91.7,
       "updated": "2026-12-08T17:25:18+1100"
     }
-  ]
+  ],
+  "print_outcome": {
+    "result": "failed",
+    "cause": "not stated",
+    "note": "owner 2026-12-10: the X1C print of 8 December failed; where and how was not said",
+    "recorded_at": "2026-12-10T01:12:54+1100"
+  }
 }

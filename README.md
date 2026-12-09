@@ -114,6 +114,7 @@ coscad float models/beach-outrigger/float.json # hydrostatics: draft, trim, righ
 coscad flight models/bolted-glider-balanced/flight.json # vortex lattice: neutral point, trim speed, glide ratio, stall check
 coscad stress bracket.coscad # deflection, peak stress and safety factor from the part's support/load lines; JSON references exact mesh
 coscad stress bracket.coscad --view # also a page that shows the stress and the deformed shape, a picture per load case, and the surface field
+coscad printcheck part.stl # a mesh in print position: what each body stands on (contact, tip index, shallow starts); no verdict
 coscad plan frame.assemble   # numbered build steps, preload sheet, BOM, step scenes
 coscad calibrate times.json  # fit the plan's cost weights to timed builds (seconds per term)
 coscad site out/ *.assemble  # phone-first static site: step images, search across builds
@@ -200,6 +201,10 @@ A line starting with `|>` continues the previous definition.
   mass and centre; `coscad mass components.json` combines explicit part/hardware masses.
   The checkout includes `scripts/slice-mass.sol` for sliced-filament mass analysis.
   See [mass analysis](docs/2026-11-10-MASS-ANALYSIS.md) for schemas and limitations.
+- **Print geometry**: `coscad printcheck part.stl` reports, for each body of a mesh in print
+  position, its bed contact, how its feet grow in the first millimetre, a tip index (contact x half
+  width / height) and shallow undersides that rise from the bed; `--gcode plate.gcode --at X Y` adds
+  the sliced brim and supports. Numbers, flags and what could be done about each; no verdict.
 - **Gear mesh**: `coscad gears mesh.json` sweeps a driver through one tooth with the
   driven part linked by a ratio, on the real meshes, and reports interference, gap,
   backlash, tooth pairs in contact and an optional Lewis root stress.
@@ -258,6 +263,8 @@ src/Coscad/Assemble.hs  .assemble design stage
 src/Coscad/Variants.hs  print variants: names, instance ids, orientation, plate packing
 src/Coscad/Next.hs      manufacturing stage (orientation, beds, manifest)
 src/Coscad/Printability.hs  bed contact, overhang, slenderness, warnings
+src/Coscad/PrintCheck.hs    printcheck: per-body bed contact, feet, tip index, shallow starts, flags
+src/Coscad/PrintCheck/Gcode.hs  the sliced plate's brim, supports and first layer, for printcheck --gcode
 src/Coscad/Check.hs     assembly interference / clearance checker
 src/Coscad/Plan.hs      `coscad plan` CLI and summaries, over:
   Plan/Model.hs         instances, fasteners and joints, requires-before relation, weights, settings
@@ -301,6 +308,8 @@ src/Coscad/Hydro.hs          hydrostatic equilibrium
 src/Coscad/Stress/Timing.hs  solver timing
 src/Coscad/Stress/Part.hs    part regions, solve and safety report
 src/Coscad/Stress/Command.hs stress CLI and report output
+src/Coscad/Stress/Field.hs   surface field export and the per-case picture (stress --view)
+src/Coscad/Stress/View.hs    the self-contained viewer page (stress --view)
 src/Coscad/Part.hs      single-part compile / stl commands
 src/Coscad/Stdlib.hs    printable connection recipes (threads, globe joints, captive hardware)
 src/Coscad/Diagnose.hs  `coscad validate`, structured diagnostics, --json output

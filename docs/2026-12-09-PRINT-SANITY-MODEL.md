@@ -2,6 +2,8 @@
 
 A proposal only. Nothing here is built, and no number in it has been fitted to a print.
 
+**2026-12-10:** the first step (checks 1 and 4 and the outcome record) is built: [PRINT-CHECKS](2026-12-10-PRINT-CHECKS.md). The geometry checks (2, 3 and the overhang bands of 5) are built as `coscad printcheck`: [PRINT-GEOMETRY-CHECK](2026-12-10-PRINT-GEOMETRY-CHECK.md).
+
 ## Why
 
 Four failures or bad results this fortnight had causes that were visible before the print started, in

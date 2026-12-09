@@ -266,5 +266,10 @@
       "last_g": 27.1,
       "updated": "2026-12-07T00:55:21+1100"
     }
-  ]
+  ],
+  "print_outcome": {
+    "result": "ok",
+    "note": "owner: cancelled at the printer at layer 0, restarted there, and it printed well (README)",
+    "recorded_at": "2026-12-10T01:25:38+1100"
+  }
 }

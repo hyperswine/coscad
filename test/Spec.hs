@@ -37,6 +37,7 @@ import Tier.Experiments
 import Tier.Geometry
 import Tier.Assembly
 import Tier.Plan
+import Tier.PrintCheck
 import Tier.Image
 import Tier.Manufacturing
 import Tier.Cli
@@ -83,6 +84,7 @@ main = do
     unless focused (coreTiers t update)
     experimentsTier t
     massTier t
+    printCheckTier t
     analysisTier t
     instancesTier t
     stressTier t

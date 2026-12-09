@@ -94,6 +94,8 @@ library
       Coscad.Plan.Calibrate
       Coscad.Plan.Render
       Coscad.Plan.Search
+      Coscad.PrintCheck
+      Coscad.PrintCheck.Gcode
       Coscad.Printability
       Coscad.Profile
       Coscad.Report
@@ -229,6 +231,7 @@ test-suite coscad-test
       Tier.Analysis
       Tier.Mass
       Tier.Instances
+      Tier.PrintCheck
       Tier.Stress
       Tier.Stdlib
       Tier.Validate

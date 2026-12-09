@@ -44,6 +44,10 @@ only, 30 degree threshold) placed support only in z 0.2-0.8 under the fan blades
 (owner, 2026-12-08), although the printer reports it as white generic PLA (`FFFFFFFF`, GFA00); the job was
 sliced with the Bambu PLA Basic preset at 220 C and `job.json` records white. Outcome not yet reported.
 
+**The X1C print failed too (owner, 2026-12-10).** Where and how was not said. It is the same mesh as the
+X2D failure, without the blade feet (shallow start 0.51 in `coscad printcheck`). Recorded with
+`print.sol outcome`.
+
 **Printing (2026-12-09):** sent to the X2D at 18:24 from `pla-pure/print.json` (`pla-pure/x2d/`), Bambu PLA
 Pure (GFA19, AMS slot 4), same process settings, 10-minute cool-down, 640 layers, printer estimate 3 h 27 m.
 Owner confirmed the bed clear. Outcome not yet reported.
@@ -71,7 +75,7 @@ Not known: what actually happened (blade lifted, support came loose, nozzle stri
 print of 2026-12-08 came out; its outcome was never reported.
 
 **Flat feet under the fan blades (2026-12-09, after the X2D failure).** The wedge between each fan blade's
-lower end face and the bed is now filled (`s_foot` in `gen.py`), so a blade stands on a strip 2.8 mm wide at
+lower end face and the bed is now filled (`sFoot` in `generate.sol`), so a blade stands on a strip 2.8 mm wide at
 the hub narrowing to 1.2 mm at the tip instead of on one corner. Measured on the new rotor: bed contact
 795 mm2 (was 372), about 53 mm2 a blade (was 6); the section is the same as before from 1.4 mm up.
 `coscad check turbofan.assemble`: 0 overlaps, minimum gap still 0.349 mm. Resliced for the X2D in PLA Pure
@@ -81,4 +85,4 @@ Sent to the X2D at 20:30 on 2026-12-09, bed confirmed clear by the owner. Outcom
 A brim must stay off: it would join the fan to the nacelle. After printing, free the rotor by pushing the
 tail cone down and twisting; clear the small supports under the fan from the front.
 
-`gen.py` wrote the three `.coscad` files (numbers at the top of it).
+`sol models/turbofan-pip/generate.sol` writes the three `.coscad` files (numbers at the top of it). It replaced `gen.py` on 2026-12-10 (the repository allows Sol scripts only) and writes the same bytes.

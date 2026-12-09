@@ -498,5 +498,11 @@
       "last_g": 100.7,
       "updated": "2026-12-09T13:25:40+1100"
     }
-  ]
+  ],
+  "print_outcome": {
+    "result": "failed",
+    "cause": "tall standing threaded pinion toppled",
+    "note": "owner 2026-12-09: failed at about 44 %; the layer was not read",
+    "recorded_at": "2026-12-10T00:30:13+1100"
+  }
 }

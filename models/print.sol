@@ -5,6 +5,10 @@
 #   sol models/print.sol slice long-tweezers --printer x2d --colour "#000000" --cooldown
 #   sol models/print.sol send  long-tweezers --printer x2d --dry-run
 #   sol models/print.sol send  long-tweezers --printer x2d --confirm-bed-clear --note "owner confirmed ..."
+#   sol models/print.sol outcome models/turbofan-pip/pla-pure/x2d --result failed --layer 12 --cause "fan blade came off the bed"
+#                                                    (how a sent job turned out: ok, failed or poor; kept in its print-run.json)
+#   sol models/print.sol outcomes [--all]          (sent jobs with their outcome and checks; --all: also those without one)
+#   sol models/print.sol outcomes --pull           (take the answers given on the dashboard into the jobs' run records)
 #   sol models/print.sol spools --printer x2d      (state and loaded spools, read-only)
 #   sol models/print.sol setspool --printer p1s --material PETG --idx GFG00 --colour "#00AE42" --temp-min 240 --temp-max 270
 #   sol models/print.sol report --printer x2d --out FILE.json   (full status report, read-only)
@@ -36,6 +40,9 @@
 #   --bed N            for an "assembly": which of next's beds to slice (default: the only one)
 # send options
 #   --printer P, --job NAME as above; --dry-run, or --confirm-bed-clear --note TEXT
+#   --accept-other-preset   send although a filament was sliced with the preset for another filament
+#                      than the spool reports (the G-code's filament_ids against the spool's id);
+#                      only when the owner chooses to; recorded in print-run.json
 #   --accept-stale-hms ATTR:CODE   send past one HMS alert the printer keeps reporting, given as
 #                      the printer's decimal attr and code (e.g. 83886592:196618), only when the
 #                      owner has looked at the printer and chosen to; accepted only if raised at
@@ -90,6 +97,13 @@
 #     drops this last check for a model whose conclusions do not rest on a solid interior.
 # --skip-analysis slices anyway and job.json says so.
 #
+# Checks (docs/2026-12-10-PRINT-CHECKS.md, docs/2026-12-10-PRINT-GEOMETRY-CHECK.md). slice runs
+# `coscad printcheck` on each mesh it slices (what every body stands on: contact, height against
+# footprint, shallow undersides that rise from the bed) and counts the layers that print faster than the
+# filament's own minimum layer time even after the slicer slowed them (models/lib/sanity.sol),
+# prints one line and keeps the figures in job.json under "checks". It reports; it does not refuse.
+# send refuses a filament sliced with the preset for another filament than its spool's.
+#
 # Filament mass. When the printer acknowledges a job, send takes the slicer's gram estimate for each
 # filament off the spool it prints from: models/printer-filament.json (see models/lib/filament.sol),
 # which the dashboard at 3dprint.cswine.cloud shows. setmass tells it what a spool weighs now.
@@ -102,6 +116,7 @@ N = use "lib/num".
 Bambu = use "lib/bambu".
 Filament = use "lib/filament".
 Bed = use "lib/bed".
+Sanity = use "lib/sanity".
 
 usage = "usage: sol models/print.sol slice|send MODEL --printer x1c|a1|p1s|x2d [options]; see the head of models/print.sol".
 printers = ["x1c", "a1", "p1s", "x2d"].
@@ -481,6 +496,13 @@ sliceJob root dir argv =
       process = "{job}/process.json", center = plan.center, filamentMap = fmap, name = package}
     else Bambu.sliceList {dir = job, tags = tags, machine = "{job}/machine.json", process = "{job}/process.json", name = package}
       (Bambu.assembleListOf package fmap (List.map (fn o -> {path = o.path, filament = o.filament, x = o.x, y = o.y, index = o.index}) plan.objects));
+  layerCheck = Sanity.layerTime "{job}/slice/plate_1.gcode";
+  ul = print (Sanity.layerLine layerCheck);
+  (centreX, centreY) = plan.center;
+  meshes = placedOnce (if assembly == "" then List.map (fn r -> {path = r.stl, x = centreX, y = centreY}) plan.rendered
+    else List.map (fn o -> {path = o.path, x = o.x, y = o.y}) plan.objects);
+  geometry = Sanity.geometry bin "{job}/slice/plate_1.gcode" meshes;
+  ug = print (Sanity.geometryLines geometry);
   checked = if assembly == "" then [] else [("placement_check", checkPlacements job (Bambu.text "package" result) plan.objects)];
   ownBed = Bambu.text "bed" own;
   jobBed = Bambu.text "bed" spec;
@@ -491,6 +513,7 @@ sliceJob root dir argv =
     ("package", J.JStr "slice/{package}.gcode.3mf"), ("bed", J.JStr (if ownBed != "" then ownBed else if jobBed != "" then jobBed else "auto")),
     ("filaments", recorded), ("options", J.JObj (fieldsOf (Bambu.get "options" spec))), ("settings", J.JObj (fieldsOf (Bambu.get "process" spec) + fieldsOf (Bambu.get "process" own) + sets)),
     ("sources", J.JObj ([("print.json", J.JStr (sha "{dir}/print.json"))] + plan.sources + analysed)), ("analysis", analysis)] + plan.extra + checked +
+    [("checks", J.JObj [("layer_time", layerCheck), ("geometry", geometry)])] +
     [("coscad", J.JStr (Bambu.out [bin, "--version"])), ("sliced_at", J.JStr (Bambu.now Unit)), ("result", J.without "package" result)]);
   u8 = Bambu.putNow "{job}/job.json" (J.pretty record + Bambu.nl);
   print (J.pretty result).
@@ -519,11 +542,95 @@ sendJob root dir argv =
   grams = List.map (fn g -> case Bambu.realOf g of Ok n -> n | Err _ -> 0.0) (Bambu.items "grams" (Bambu.get "result" record));
   remote = "{Bambu.text "name" record}-{c.jobName}{coolTag record}-{Bambu.stamp Unit}.gcode.3mf";
   staleHms = Bambu.argAfter "--accept-stale-hms" argv;
-  Bambu.dispatchAccepting (if staleHms == "" then [] else [staleHms]) (recordFilament root (Bambu.printer c.printer) (Str.replace ".gcode.3mf" "" remote) grams) {dir = job, printer = c.printer, package = "{job}/{Bambu.text "package" record}",
+  Bambu.dispatchWith (List.has "--accept-other-preset" argv) (if staleHms == "" then [] else [staleHms]) (fn pl -> noted = recordFilament root (Bambu.printer c.printer) (Str.replace ".gcode.3mf" "" remote) grams pl;
+      u = Sanity.noteSent root c.printer (Str.slice job (Str.len root + 1) (Str.len job)) (Str.replace ".gcode.3mf" "" remote) (Bambu.get "checks" record);
+      up = print (Sanity.pushChecks root);
+      noted) {dir = job, printer = c.printer, package = "{job}/{Bambu.text "package" record}",
       remote = remote,
       filaments = Bambu.filamentsOf (J.set "dir" (J.JStr dir) record), bed = Bambu.text "bed" record,
       options = fieldsOf (Bambu.get "options" record)}
     (List.has "--confirm-bed-clear" argv) (Bambu.argAfter "--note" argv) (List.has "--dry-run" argv).
+
+# ---------------------------------------------------------------- outcomes
+# How a sent job turned out, written into its print-run.json as "print_outcome" ("outcome" was
+# already used, in other shapes, by four older records). The job is the folder holding it.
+results = ["ok", "failed", "poor"].
+jobFolder root target =
+  cwd = unwrap (IO.cwd Unit);
+  tries = if Str.startsWith "/" target then [target] else ["{cwd}/{target}", "{root}/{target}", "{root}/models/{target}"];
+  case List.filter (fn d -> Bambu.pathExists "{d}/print-run.json") tries of
+    d :: _ -> d
+  | [] -> error "no print-run.json for '{target}': an outcome belongs to a job that was sent (looked in {Str.join ", " tries})".
+outcome root target argv =
+  job = jobFolder root target;
+  result = Bambu.argAfter "--result" argv;
+  layer = Bambu.argAfter "--layer" argv;
+  cause = Bambu.argAfter "--cause" argv;
+  u0 = if List.has result results then Unit else error "outcome needs --result ok|failed|poor [--layer N] [--cause TEXT] [--note TEXT]";
+  u1 = if layer == "" or Bambu.toInt layer >= 0 then Unit else error "--layer takes a layer number, not '{layer}'";
+  u2 = if result == "ok" or cause != "" then Unit else error "a {result} outcome needs --cause TEXT (a few words: what went wrong)";
+  ran = unwrap (J.parse (Bambu.readText "{job}/print-run.json"));
+  u3 = if Bambu.has "print_outcome" ran then print "replacing: {J.render (Bambu.get "print_outcome" ran)}" else Unit;
+  entry = J.JObj ([("result", J.JStr result)] + (if layer == "" then [] else [("layer", J.JNum (Bambu.toInt layer))]) +
+    (if cause == "" then [] else [("cause", J.JStr cause)]) +
+    (if Bambu.argAfter "--note" argv == "" then [] else [("note", J.JStr (Bambu.argAfter "--note" argv))]) + [("recorded_at", J.JStr (Bambu.now Unit))]);
+  u4 = Bambu.putNow "{job}/print-run.json" (J.pretty (J.set "print_outcome" entry ran) + Bambu.nl);
+  print "{job}: {J.render entry}".
+# Every sent job under models/ with what is known of how it went and its layer-time check
+# (from job.json, else worked out from the G-code when it is still there).
+# Each mesh once per place it stands on the plate.
+placedOnce ms = (kept, _) = List.fold (fn (acc, seen) m -> k = "{m.path}@{Bambu.show m.x},{Bambu.show m.y}";
+  if List.has k seen then (acc, seen) else (acc + [m], seen + [k])) ([], []) ms; kept.
+hereIn root p = i = Str.indexOf "/models/" p; if i < 0 then p else "{root}{Str.slice p i (Str.len p)}".
+# Answers given on the dashboard ("Printed well", "Poor", "Failed" under a printer's Details) are
+# written into the job's print-run.json. An answer is for the job the dashboard named: the folder
+# must still hold the run of that name. An outcome typed with `outcome` is never replaced; an
+# earlier dashboard answer is, by a later one.
+pullOutcomes root =
+  case Sanity.pullOutcomes Unit of
+      Err why -> print "outcomes: the dashboard's answers could not be read ({why})"
+    | Ok answers ->
+        lines = List.map (fn a ->
+          ref = Bambu.text "ref" a; at = Bambu.text "at" a; result = Bambu.text "result" a;
+          run = "{root}/{ref}/print-run.json";
+          if Str.indexOf "models/" ref != 0 or Str.indexOf ".." ref >= 0 or not (List.has result results) then "skipped (not a job answer): {J.render a}"
+          else if not (Bambu.pathExists run) then "skipped ({ref} has no run record here): {result}"
+          else
+            ran = unwrap (J.parse (Bambu.readText run));
+            had = Bambu.get "print_outcome" ran;
+            if Bambu.text "remote_name" ran != "{Bambu.text "job" a}.gcode.3mf" then "skipped ({ref} now holds another run than {Bambu.text "job" a}): {result}"
+            else if had != J.JNull and not (Bambu.has "dashboard_at" had) then "kept ({ref} already has a typed outcome: {Bambu.text "result" had}); dashboard said {result}"
+            else if Bambu.text "dashboard_at" had == at then "already recorded ({ref}: {result})"
+            else
+              entry = J.JObj ([("result", J.JStr result)] + (if result == "ok" then [] else [("cause", J.JStr "not stated (said on the dashboard)")]) +
+                [("note", J.JStr "said on the dashboard"), ("dashboard_at", J.JStr at), ("recorded_at", J.JStr (Bambu.now Unit))]);
+              u = Bambu.putNow run (J.pretty (J.set "print_outcome" entry ran) + Bambu.nl);
+              "recorded {ref}: {result}") answers;
+        print (if lines == [] then "outcomes: no answers on the dashboard yet" else Str.join Bambu.nl lines).
+outcomes root argv =
+  all = List.has "--all" argv;
+  runs = Str.lines (Bambu.out ["sh", "-c", "cd \"$1\" && find models -name print-run.json | sort", "print-outcomes", root]);
+  rows = List.fold (fn acc path ->
+      job = Str.slice path 0 (Str.len path - Str.len "/print-run.json");
+      ran = unwrap (J.parse (Bambu.readText "{root}/{path}"));
+      o = Bambu.get "print_outcome" ran;
+      if o == J.JNull and not all then acc else
+      gcode = "{root}/{job}/slice/plate_1.gcode";
+      record = if Bambu.pathExists "{root}/{job}/job.json" then unwrap (J.parse (Bambu.readText "{root}/{job}/job.json")) else J.JNull;
+      kept = Bambu.get "layer_time" (Bambu.get "checks" record);
+      c = if kept != J.JNull then kept else if Bambu.pathExists gcode then Sanity.layerTime gcode else J.JNull;
+      check = if c == J.JNull then "-" else "{Bambu.num "short_layers" c}/{Bambu.num "layers" c} short, ratio {Bambu.show (Bambu.real "ratio" c)}";
+      # The meshes the job was sliced from: its assemble list names them, by the path they had then.
+      listed = if Bambu.pathExists "{root}/{job}/assemble-list.json" then unwrap (J.parse (Bambu.readText "{root}/{job}/assemble-list.json")) else J.JNull;
+      first key ob = case Bambu.items key ob of v :: _ -> (case Bambu.realOf v of Ok x -> x | Err _ -> 0.0) | [] -> 0.0;
+      stls = List.filter (fn m -> Bambu.pathExists m.path) (placedOnce (List.map (fn ob -> {path = hereIn root (Bambu.text "path" ob), x = first "pos_x" ob, y = first "pos_y" ob})
+        (List.concat (List.map (fn pl -> Bambu.items "objects" pl) (Bambu.items "plates" listed)))));
+      gcodeFile = if Bambu.pathExists "{root}/{job}/slice/plate_1.gcode" then "{root}/{job}/slice/plate_1.gcode" else "";
+      keptGeo = Bambu.get "geometry" (Bambu.get "checks" record);
+      geo = if keptGeo != J.JNull then keptGeo else Sanity.geometry (coscadBin root) gcodeFile stls;
+      said = if o == J.JNull then "not recorded" else Bambu.text "result" o + (if Bambu.has "layer" o then " at layer {Bambu.num "layer" o}" else "") + (if Bambu.text "cause" o == "" then "" else ": {Bambu.text "cause" o}");
+      acc + ["{job} | {said} | layer time {check} | {Sanity.geometryBrief geo}"]) [] (List.filter (fn l -> l != "") runs);
+  print (if List.len rows == 0 then "no outcomes recorded yet: sol models/print.sol outcome JOB-FOLDER --result ok|failed|poor" else Str.join Bambu.nl rows).
 
 # ---------------------------------------------------------------- spools
 spools argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
@@ -689,7 +796,10 @@ cool argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
   root = Bambu.repoRoot Unit;
   toSlice = Bambu.argAfter "slice" argv;
   toSend = Bambu.argAfter "send" argv;
+  toNote = Bambu.argAfter "outcome" argv;
   if toSlice != "" then sliceJob root (modelDir root toSlice) argv
+  else if toNote != "" then outcome root toNote argv
+  else if List.has "outcomes" argv then (if List.has "--pull" argv then pullOutcomes root else outcomes root argv)
   else if toSend != "" then sendJob root (modelDir root toSend) argv
   else if List.has "setmass" argv then setmass False root argv
   else if List.has "reload" argv then setmass True root argv

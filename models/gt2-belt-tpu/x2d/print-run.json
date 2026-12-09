@@ -564,5 +564,10 @@
       "last_g": 4,
       "updated": "2026-12-07T17:56:37+1100"
     }
-  ]
+  ],
+  "print_outcome": {
+    "result": "ok",
+    "note": "owner 2026-12-07: it printed well (README)",
+    "recorded_at": "2026-12-10T01:25:37+1100"
+  }
 }

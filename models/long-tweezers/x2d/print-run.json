@@ -72,5 +72,10 @@
       }
     ]
   },
-  "note": "The dispatcher published project_file, then crashed collecting the acknowledgement (process capture over 1 MiB of hex-encoded X2D reports). A separate status read showed the X2D RUNNING subtask long-tweezers-x2d-20261128-231740, 60 layers. Fixed in bambu.sol (jq -c, 25 messages)."
+  "note": "The dispatcher published project_file, then crashed collecting the acknowledgement (process capture over 1 MiB of hex-encoded X2D reports). A separate status read showed the X2D RUNNING subtask long-tweezers-x2d-20261128-231740, 60 layers. Fixed in bambu.sol (jq -c, 25 messages).",
+  "print_outcome": {
+    "result": "ok",
+    "note": "owner 2026-11-28: printed well (README)",
+    "recorded_at": "2026-12-10T01:25:37+1100"
+  }
 }

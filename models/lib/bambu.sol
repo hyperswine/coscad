@@ -331,6 +331,15 @@ checkPackage p pl package filaments =
     error "the spools need filament_map '{pl.filamentMap}' but the package was sliced with '{sliced}': re-slice with the current spools"
   else Unit.
 
+# The filament each sliced preset is for (the G-code's filament_ids) against the spool it will
+# print from. A spool that reports no id cannot be compared and is left out.
+presetMismatches pl package =
+  ids = List.map Str.trim (Str.split 59 (Str.replace "," ";" (pkgSetting package "filament_ids")));
+  List.fold (fn acc i -> r = pl.rows ! i;
+      id = if i < List.len ids then ids ! i else "";
+      if id == "" or r.feed.idx == "" or id == r.feed.idx then acc
+      else acc + ["{r.key} was sliced with the preset for {id}, and the spool on {feedName r.feed} is {r.feed.idx}"]) [] (List.range 0 (List.len pl.rows - 1)).
+
 uploadFailed record r why =
   u = putNow record (J.pretty (J.set "phase" (J.JStr "upload-failed") (J.set "upload_error" (J.JStr why) r)) + nl);
   error "upload not verified ({why})".
@@ -349,7 +358,9 @@ dispatch job confirmed note dryRun = dispatchThen (fn pl -> J.JNull) job confirm
 # `started` runs once, with the spool plan, when the printer has acknowledged the start; what it
 # returns is kept in print-run.json as "filament" (models/print.sol records the filament used).
 dispatchThen started job confirmed note dryRun = dispatchAccepting [] started job confirmed note dryRun.
-dispatchAccepting accept started job confirmed note dryRun =
+dispatchAccepting accept started job confirmed note dryRun = dispatchWith False accept started job confirmed note dryRun.
+# otherPreset: the owner chose to print with a preset made for another filament than the spool's.
+dispatchWith otherPreset accept started job confirmed note dryRun =
   p = printer job.printer;
   record = "{job.dir}/print-run.json";
   _ = if pathExists record and not dryRun then error "{record} pathExists: this job was dispatched; check the printer instead of resending" else Unit;
@@ -363,6 +374,10 @@ dispatchAccepting accept started job confirmed note dryRun =
   pl = plan p report job.filaments;
   _ = checkPackage p pl job.package job.filaments;
   _ = print "spools: {J.render (planJson p pl)}";
+  wrong = presetMismatches pl job.package;
+  _ = if List.len wrong == 0 then Unit
+    else if otherPreset then print "preset: accepted by the owner: {Str.join "; " wrong}"
+    else error "wrong preset for the spool: {Str.join "; " wrong}. Slice again with the spool's preset, or pass --accept-other-preset when the owner chooses to print with this one";
   if dryRun then print "dry run: spools and package match; {p.name} is {text "gcode_state" report}; would send {J.render (startCommand p job pl job.remote (out ["md5", "-q", job.package]))}; nothing sent" else
   _ = if confirmed then Unit else error "pass --confirm-bed-clear after the owner confirms the bed is clear";
   sha = unwrap (D.sha256File job.package);
@@ -371,7 +386,8 @@ dispatchAccepting accept started job confirmed note dryRun =
   rec0 = J.JObj ([("printer", J.JStr p.name), ("serial", J.JStr p.serial), ("package", J.JStr job.package), ("package_sha256", J.JStr sha),
     ("package_md5", J.JStr md5), ("remote_name", J.JStr remote), ("bed_clear_owner_confirmed", J.JBool True), ("authorization_note", J.JStr note),
     ("before", summary report), ("plan", planJson p pl), ("phase", J.JStr "preflight"), ("dispatch_attempted", J.JBool False),
-    ("events", J.JArr []), ("created_at", J.JStr (now Unit))] + (if accepted == [] then [] else [("accepted_stale_hms", J.JArr accepted)]));
+    ("events", J.JArr []), ("created_at", J.JStr (now Unit))] + (if accepted == [] then [] else [("accepted_stale_hms", J.JArr accepted)]) +
+    (if List.len wrong == 0 then [] else [("accepted_other_preset", J.JArr (List.map (fn w -> J.JStr w) wrong))]));
   save r = putNow record (J.pretty r + nl);
   _ = save rec0;
   ProcessResult upc _ uperr = curl p code ["-T", job.package, "ftps://{p.serial}:990/{remote}"];

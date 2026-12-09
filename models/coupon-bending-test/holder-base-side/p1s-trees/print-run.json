@@ -151,5 +151,11 @@
     ],
     "reason": "success",
     "result": "success"
+  },
+  "print_outcome": {
+    "result": "poor",
+    "cause": "holder base surface looks melted",
+    "note": "owner 2026-12-09, about every P1S PETG Basic print of this part; which of the three jobs each photographed part came from is not known",
+    "recorded_at": "2026-12-10T00:30:14+1100"
   }
 }

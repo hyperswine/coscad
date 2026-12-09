@@ -296,6 +296,13 @@ is a singular point load. `coscad capabilities --json` lists materials.
 [INTEGRATION](2026-11-10-ASSEMBLY-ANALYSIS-INTEGRATION.md) and
 [FEA-STEPS](2026-11-30-ASSEMBLY-FEA-STEPS.md) (current caps, printed infill, spring joints).
 
+**Print geometry.** `coscad printcheck part.stl` (or `.coscad`; the mesh as it will sit on the bed)
+lists each body weakest first: bed contact, height, footprint width, a tip index (contact x half
+width / height, for ranking only) and flags for a foot that starts on little, a shallow underside
+rising from the bed, a tip index under 40 mm2, or a body in the air, each with a `could:` line.
+`--gcode plate.gcode --at X Y` adds the sliced brim and supports. No verdict, exit 0.
+[PRINT-GEOMETRY-CHECK](2026-12-10-PRINT-GEOMETRY-CHECK.md).
+
 **Mass.** `coscad mass part.coscad --density 1.24` (g/cm3, solid; without it
 `mass_g` is null), or explicit components in one frame:
 

@@ -364,5 +364,11 @@
       "last_g": 89.9,
       "updated": "2026-12-09T18:25:24+1100"
     }
-  ]
+  ],
+  "print_outcome": {
+    "result": "failed",
+    "cause": "fan blade on the bed came loose",
+    "note": "owner 2026-12-09: failed quite early, on the first fan; the layer was not recorded",
+    "recorded_at": "2026-12-10T00:30:14+1100"
+  }
 }
