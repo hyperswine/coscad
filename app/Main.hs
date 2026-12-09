@@ -17,7 +17,7 @@ import Coscad.Json
 import Coscad.Stress.Material (Material (..), materialTable)
 import Coscad.Report (Failure (..), runCommand, collecting, stderrEmit)
 import Coscad.Site (processSite, processSiteIndex)
-import Coscad.Stress.Command (processStress)
+import Coscad.Stress.Command (processStressView)
 import Coscad.Stress.Timing (enableTimings)
 import Coscad.Assembly.Instances
 import Coscad.Stress.Assembly (processAssemblyStress, processAssemblyRegions)
@@ -66,7 +66,7 @@ runCLI = do
       [("schema",JString "coscad.capabilities/1"), ("version",JString (showVersion version))
       ,("default_backend",JString backendName)
       ,("backends",JArray [JString backendName])
-      ,("features",JArray (map JString ["validate-json", "project-buffers", "stress", "assembly-bonded-stress", "instances", "mass", "gears", "float", "flight", "stl", "check", "next", "plan", "image-backends", "native-images", "openscad-retired", "plan-geometry", "plan-joints", "calibrate", "functions", "repeat", "let"]))
+      ,("features",JArray (map JString ["validate-json", "project-buffers", "stress", "stress-view", "assembly-bonded-stress", "instances", "mass", "gears", "float", "flight", "stl", "check", "next", "plan", "image-backends", "native-images", "openscad-retired", "plan-geometry", "plan-joints", "calibrate", "functions", "repeat", "let"]))
       ,("materials",JArray [jobj [("name",JString (matName m)),("young_mpa",JNumber (matYoungMPa m))]
           | m <- materialTable])]))
     ["doctor"] -> runDoctor >>= finish
@@ -171,8 +171,9 @@ runCLI = do
     ("stress" : rest) -> do
       remaining <- backendArgs "stress" rest
       let full = "--full" `elem` remaining
-      withInOut "stress" (filter (/= "--full") remaining)
-        (\f o -> processStress stderrEmit full f o >>= finish)
+          view = "--view" `elem` remaining
+      withInOut "stress" (filter (`notElem` ["--full", "--view"]) remaining)
+        (\f o -> processStressView stderrEmit full view f o >>= finish)
     ("check" : rest) -> do
       remaining <- backendArgs "check" rest
       let keep = "--keep-temp" `elem` remaining
@@ -287,9 +288,11 @@ usage h =
     , "  coscad flight <flight.json> [-o report.json]"
     , "                                          vortex-lattice flight model: lift slope, neutral point, static margin,"
     , "                                          trim speed, induced drag, glide ratio; exit 2 unless the verdict is ok"
-    , "  coscad stress <part.coscad> [-o part_stress.json] [--full]"
+    , "  coscad stress <part.coscad> [-o part_stress.json] [--full] [--view]"
     , "                                          stress and deflection of a part under its support/load lines;"
     , "                                          exit 2 when the requested safety factor is not met; --full adds every node and cell"
+    , "                                          --view also writes REPORT.html (a page that shows the stress and the deformed shape),"
+    , "                                          REPORT-field.json (the surface field) and one REPORT-CASE.png per load case"
     , "  coscad check <spec.assemble> [--keep-temp]"
     , "                                          interference / clearance check on real meshes"
     , "  coscad doctor                           report the linked kernel and renderer and run a native round trip"

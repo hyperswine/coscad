@@ -576,7 +576,7 @@ plate_bevel = (bracket |> move 0 0 (0 - z_servo))
 // Both crank drives on one plate: the modular pulley, servo adapter and direct crank, and the
 // right-angle crank beside them.
 plate_cranks = plate_modular |> add (plate_bevel |> x 116)
-// Split plates (2026-12-10), after plate_cranks failed at about 44 % when the pinion shaft, standing
+// Split plates (2026-12-09), after plate_cranks failed at about 44 % when the pinion shaft, standing
 // on its thread, came off. The small standing parts with threads or a narrow foot print alone:
 // pinion shaft (thread down), hub (spigot down), handle (thread up) and the arm's nut, 40 mm apart.
 plate_threads = ((pinion |> rotx 180 |> z (bv_j1 + ck_t + 8)) |> add ear10)

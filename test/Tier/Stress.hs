@@ -8,7 +8,7 @@ import Coscad.Json (JValue (..), lookupKey, asNumber, asString)
 import Coscad.Parser (parseProgramFull)
 import Coscad.Report (Failure (..), silent)
 import Coscad.Shape (Shape (..))
-import Coscad.Stress.Command (processStress)
+import Coscad.Stress.Command (processStress, processStressView)
 import Coscad.Stress.Hex20
 import Coscad.Stress.Material (materialNamed, materialTable, matName)
 import Coscad.Stress.Part
@@ -238,6 +238,60 @@ stressTier t = do
           assertT t "the report fails when any case fails" (at ["safety","pass"] many == Just (JBool False)) ""
         other -> failT t "case reports parse" (show (either id (const "") (fst other), either id (const "") (snd other)))
     (a, b) -> failT t "single run passes and the overloaded case exits 2" (show (either failExit (const 0) a, either failExit (const 0) b))
+  -- --view: the surface field, the page and one picture per case, written even
+  -- when a case misses its safety factor
+  let viewed = dir </> "viewed.coscad"
+  writeFile viewed (unlines [ bar, "support lft", "stress material=pla safety=2 cell=1"
+                            , "case down", "load rt 0 0 -2", "case overload", "load rt 0 0 -500" ])
+  rv <- processStressView silent False True viewed Nothing
+  case rv of
+    Left (Failure 2 _) -> do
+      let base = dir </> "viewed_stress"
+      present <- mapM doesFileExist [ base ++ ".html", base ++ "-field.json", base ++ "-down.png", base ++ "-overload.png" ]
+      assertT t "view writes the page, the field and a picture per case" (and present) (show present)
+      page <- readFile (base ++ ".html")
+      assertT t "the page carries the field and no placeholder" ("coscad.stress-field/1" `isInfixOf` page && not ("/*DATA*/" `isInfixOf` page)) ""
+      jf <- readJson (base ++ "-field.json")
+      jr <- readJson (base ++ ".json")
+      case (jf, jr) of
+        (Right field, Right report) -> do
+          let numbers k j = case lookupKey k j of
+                Just (JArray xs) -> [ x | JNumber x <- xs ]
+                _ -> []
+              cases k j = case lookupKey k j of
+                Just (JArray cs) -> cs
+                _ -> []
+              verts = numbers "vertices_mm" field
+              quads = numbers "quads" field
+              nVerts = length verts `div` 3
+              at path j = foldl (\acc k -> acc >>= lookupKey k) (Just j) path >>= asNumber
+              norms xs = case xs of
+                (x : y : z : rest) -> sqrt (x*x + y*y + z*z) : norms rest
+                _ -> []
+          assertT t "field schema" (lookupKey "schema" field == Just (JString "coscad.stress-field/1")) ""
+          -- a 20 x 4 x 4 bar at cell 1: 21*5*5 grid corners less the 19*3*3 inside, and 2*(80+80+16) faces
+          assertT t "the bar's surface: 354 corners, 352 quads" (nVerts == 354 && length quads == 4 * 352) (show (nVerts, length quads))
+          assertT t "quads index the corners" (all (\q -> q >= 0 && q < fromIntegral nVerts) quads) ""
+          assertT t "the clamped end is marked: 16 faces" (length (numbers "supports" field) == 16) (show (length (numbers "supports" field)))
+          case (cases "cases" field, cases "cases" report) of
+            ([down, _], [rdown, _]) -> do
+              let disp = numbers "displacement_mm" down
+                  vm = numbers "von_mises_vertex_mpa" down
+                  cellVm = numbers "von_mises_quad_mpa" down
+                  loads = cases "loads" down
+              assertT t "one displacement per corner, one value per corner and per quad"
+                (length disp == 3 * nVerts && length vm == nVerts && length cellVm == 352) (show (length disp, length vm, length cellVm))
+              assertT t "the largest corner movement is the report's, to 2 %"
+                (maybe False (\d -> abs (maximum (norms disp) / d - 1) < 0.02) (at ["result","max_displacement_mm"] rdown)) (show (maximum (norms disp)))
+              assertT t "cell values reach the report's peak; corner means do not exceed it"
+                (maybe False (\pk -> maximum cellVm <= pk + 1e-3 && maximum vm <= maximum cellVm + 1e-9 && maximum cellVm > 0.5 * pk) (at ["result","peak_von_mises_mpa"] rdown))
+                (show (maximum cellVm, maximum vm))
+              assertT t "the loaded end is marked: 16 faces, force as given"
+                (map (length . numbers "quads") loads == [16] && map (numbers "force_n") loads == [[0,0,-2]]) (show (map (numbers "force_n") loads))
+              assertT t "the summary repeats the verdict" ((lookupKey "summary" down >>= lookupKey "pass") == Just (JBool True)) ""
+            other -> failT t "two cases in the field and the report" (show (length (fst other), length (snd other)))
+        other -> failT t "field and report parse" (show (either id (const "") (fst other), either id (const "") (snd other)))
+    other -> failT t "view on an overloaded case still exits 2" (show (either failExit (const 0) other))
   writeFile multi (unlines [ bar, "support lft", "case down", "load rt 0 0 -2", "case empty" ])
   re <- processStress silent False multi Nothing
   case re of

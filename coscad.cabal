@@ -111,6 +111,8 @@ library
       Coscad.Stress.Multigrid
       Coscad.Stress.Voxel
       Coscad.Stress.Hex20
+      Coscad.Stress.Field
+      Coscad.Stress.View
       Coscad.Stress.Material
       Coscad.Stress.Part
       Coscad.Stress.Command

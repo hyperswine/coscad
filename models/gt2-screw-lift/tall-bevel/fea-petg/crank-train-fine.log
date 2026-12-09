@@ -1,0 +1,29 @@
+Error: crank-train-fine.coscad: case jammed_turn: safety factor 1.8741065844585698 is below the requested 2.0
+case jammed_turn
+material petg (E 2100.0 MPa), cell 1.0 mm, 17887 cells, 251487 unknowns, 47 iterations
+max displacement 1.09 mm at [45.151 3.009 75.889]
+peak stress 14.135 MPa von Mises at [5.651 6.509 38.389] (cell centres: 8.386 MPa)
+across layers 17.075 MPa tension at [-1.349 -8.491 15.389]
+safety factor 3.184 in plane, 1.874 across layers; requested 2.0 (NOT MET)
+note: Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled
+note: Across-layer strength assumes layers stacked along the part's z axis
+case pull_outwards
+material petg (E 2100.0 MPa), cell 1.0 mm, 17887 cells, 251487 unknowns, 47 iterations
+max displacement 1.187 mm at [45.151 -2.491 75.889]
+peak stress 18.377 MPa von Mises at [7.651 1.509 37.389] (cell centres: 9.231 MPa)
+across layers 11.958 MPa tension at [-8.349 1.509 15.389]
+safety factor 2.449 in plane, 2.676 across layers; requested 2.0 (ok)
+note: Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled
+note: Across-layer strength assumes layers stacked along the part's z axis
+case push_in
+material petg (E 2100.0 MPa), cell 1.0 mm, 17887 cells, 251487 unknowns, 46 iterations
+max displacement 0.742 mm at [45.151 -2.991 75.889]
+peak stress 19.208 MPa von Mises at [7.651 -1.491 37.389] (cell centres: 9.729 MPa)
+across layers 7.292 MPa tension at [-8.349 1.509 15.389]
+safety factor 2.343 in plane, 4.389 across layers; requested 2.0 (ok)
+note: Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled
+note: Across-layer strength assumes layers stacked along the part's z axis
+Wrote crank-train-fine-stress.json (mesh analysed: crank-train-fine-stress.json.assets-1/mesh.stl)
+real 58.88
+user 56.96
+sys 2.33

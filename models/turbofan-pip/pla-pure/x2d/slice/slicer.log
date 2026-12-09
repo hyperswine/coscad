@@ -1,0 +1,6 @@
+[2026-12-09 18:24:27.543813] [0x00000002008e5300] [trace]   Initializing StaticPrintConfigs
+[2026-12-09 18:24:27.549159] [0x00000002008e5300] [warning] cli mode, Current BambuStudio Version 02.08.02.61
+[2026-12-09 18:24:27.561759] [0x00000002008e5300] [warning] 2189: not support to slice plate 1, reset to 0
+[2026-12-09 18:24:27.568042] [0x00000002008e5300] [warning] load_nozzle_infos_with_compatibility: building nozzle list from filament map and volume types
+[2026-12-09 18:24:30.032603] [0x00000002008e5300] [error]   Invalid T command (T65279).
+[2026-12-09 18:24:30.032614] [0x00000002008e5300] [error]   Invalid T command (T65535).

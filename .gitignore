@@ -73,3 +73,8 @@ examples-next/bracket_seam.scad
 
 .env
 docs/GT2_Timing_Belt.pdf
+# `coscad stress --view` pages: megabytes each and regenerated from the source. The pictures and
+# the report stay committed; the page and the surface field stay local.
+models/**/view/*.html
+*[-_]stress.html
+*[-_]stress-field.json

@@ -1,0 +1,32 @@
+{
+  "name": "gt2-screw-lift-tall-rest-petg",
+  "model": "../lift-tall.coscad",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "#0ACC38",
+      "idx": "GFG00",
+      "preset": "petg",
+      "note": "Bambu PETG Basic, green; the owner's choice 2026-12-09"
+    }
+  ],
+  "parts": [
+    {
+      "name": "tall-rest",
+      "main": "plate_rest",
+      "filament": "petg"
+    }
+  ],
+  "supports": "petg",
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "25%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  }
+}

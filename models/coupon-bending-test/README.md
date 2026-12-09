@@ -110,6 +110,10 @@ bottom gaps, 0.35 mm from the walls, two interface layers. Supports reach from t
 27 mm, under the slot cheek and the tops of the M3 and M5 holes, so some sit inside those
 holes and need clearing after. 0.7 h. Sent to the P1S 2026-12-03.
 
+**Surface (owner, 2026-12-09):** every P1S PETG print of this holder base came out with a surface that
+looks and feels melted, more like moulded plastic. Photo and settings in
+[PETG-BASIC-OBSERVATIONS](../../docs/2026-12-09-PETG-BASIC-OBSERVATIONS.md).
+
 
 ## PLA set on the X1C (2026-12-04)
 

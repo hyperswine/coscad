@@ -44,6 +44,40 @@ only, 30 degree threshold) placed support only in z 0.2-0.8 under the fan blades
 (owner, 2026-12-08), although the printer reports it as white generic PLA (`FFFFFFFF`, GFA00); the job was
 sliced with the Bambu PLA Basic preset at 220 C and `job.json` records white. Outcome not yet reported.
 
+**Printing (2026-12-09):** sent to the X2D at 18:24 from `pla-pure/print.json` (`pla-pure/x2d/`), Bambu PLA
+Pure (GFA19, AMS slot 4), same process settings, 10-minute cool-down, 640 layers, printer estimate 3 h 27 m.
+Owner confirmed the bed clear. Outcome not yet reported.
+
+**Failed (X2D, 2026-12-09).** Owner: it failed quite early, on the first fan (the fan on the bed). The printer
+reports `FAILED` with reason code 50348044 (hex 0300-400C; meaning not looked up) and layer 0, which it
+resets on failure, so the layer it reached is not recorded. The bed was cleared before a camera frame was
+taken; there is no photo.
+
+Settings read back from the G-code in the package, all as intended: Bambu PLA Pure @BBL X2D 0.4 nozzle
+(GFA19), 220 C, textured PEI 55 C, 0.2 mm layers, 4 walls, 15 % infill, no brim, normal supports from the
+bed only (30 degree threshold), first layer 50 mm/s. Nothing in them is wrong for PLA Pure.
+
+What the model and slice show about the fan's first millimetre (measured, not the proven cause):
+
+- The rotor touches the bed over 372 mm2, of which the hub is 314 mm2. The nine blades share the other
+  58 mm2, about 6 mm2 each: a sliver at each blade's lowest corner.
+- Each blade's lower face is a strip 3 mm wide and 26 mm long lying 22 degrees from horizontal. It is
+  held by supports only in layers 1 to 4 (0.8 mm) and the slicer prints its edge as overhang wall at
+  10 mm/s in layers 2 to 6.
+- From layer 2 the other walls run at up to 147 to 159 mm/s (gap infill 250) with the part fan at 100 %,
+  beside those barely held blade starts.
+
+Not known: what actually happened (blade lifted, support came loose, nozzle strike), and how the X1C
+print of 2026-12-08 came out; its outcome was never reported.
+
+**Flat feet under the fan blades (2026-12-09, after the X2D failure).** The wedge between each fan blade's
+lower end face and the bed is now filled (`s_foot` in `gen.py`), so a blade stands on a strip 2.8 mm wide at
+the hub narrowing to 1.2 mm at the tip instead of on one corner. Measured on the new rotor: bed contact
+795 mm2 (was 372), about 53 mm2 a blade (was 6); the section is the same as before from 1.4 mm up.
+`coscad check turbofan.assemble`: 0 overlaps, minimum gap still 0.349 mm. Resliced for the X2D in PLA Pure
+(`pla-pure/x2d-foot/`): 3.42 h, no slicer warning, and the slicer now places **no supports at all**.
+Sent to the X2D at 20:30 on 2026-12-09, bed confirmed clear by the owner. Outcome not yet reported.
+
 A brim must stay off: it would join the fan to the nacelle. After printing, free the rotor by pushing the
 tail cone down and twisting; clear the small supports under the fan from the front.
 

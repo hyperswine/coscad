@@ -1,0 +1,50 @@
+{
+  "name": "gt2-screw-lift-tall-rest-petg",
+  "printer": "x1c",
+  "job": "x1c",
+  "cooldown_min": 10,
+  "package": "slice/gt2-screw-lift-tall-rest-petg-x1c.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "#0ACC38",
+      "idx": "GFG00",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "25%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "5b5b0f54bc11d28b5ad2924be377a8d4b8c3ad065cc37c70bbdbbcbd1cefb938",
+    "../lift-tall.coscad": "8b9722d3bfeb5d26860a00f280db743c0944fa38da9736c5d904c19a2b7adb45"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-09T16:52:18+1100",
+  "result": {
+    "hours": 4.67,
+    "grams": [
+      87.8
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

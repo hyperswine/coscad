@@ -70,3 +70,10 @@ It is not an export from Bambu Studio.
 `x2d/filament/tpu-ams.json` (2026-12-07) is Bambu TPU for AMS (GFU02, 230 C, 18 mm3/s): the Bambu Studio
 system profile `Bambu TPU for AMS @BBL X2D 0.4 nozzle` with its inherited values resolved, laid over
 `x2d/filament/petg.json` so every key is present. It is not an export from Bambu Studio.
+
+2026-12-09: `x1c/filament/petg.json` is now **Bambu PETG Basic** (GFG00, 255 C, first layer 245 C,
+15 mm3/s): the Bambu Studio system profile `Bambu PETG Basic @BBL X1C` with its inherited values
+resolved, laid over the old file so every key is present. Not an export from Bambu Studio. The old
+HF preset is kept as `x1c/filament/petg-hf.json` (preset name `petg-hf`). Two jobs were printed in
+Basic filament with the HF preset before this: the AGVN sail boat and the lift's `tall-rest-petg`.
+`p1s/filament/petg.json` was checked the same day against the resolved system profile: no values differ.

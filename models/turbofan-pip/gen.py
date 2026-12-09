@@ -24,6 +24,15 @@ n=7; r0,r1=9.5,35.6
 st=[(r0+(r1-r0)*i/(n-1), 68+(50-68)*i/(n-1), 20+(15-20)*i/(n-1), 3.0+(1.6-3.0)*i/(n-1)) for i in range(n)]
 f=lambda x:s_box(x[0],x[1],0.05,x[2],x[3])
 fan_blade=U(f"({f(st[i])} ⇓ {f(st[i+1])})" for i in range(n-1))
+# Flat foot (2026-12-09): the wedge between each blade's lower end face (22 to 40 degrees from the bed) and the bed is
+# filled, so a blade stands on a strip c*sin(pitch) wide (2.8 mm at the hub, 1.2 mm at the tip) instead of on one corner.
+def s_foot(x,pitch,b,c):
+    sp,cp=math.sin(math.radians(pitch)),math.cos(math.radians(pitch)); z=(b*sp+c*cp)/2
+    face=f"(χ {x:.3f} (ζ {z:.3f} (θ {pitch:.2f} (ψ {-b/2+0.01:.3f} (box 0.05 0.02 {c:.2f})))))"
+    flat=f"(χ {x:.3f} (ψ {-b/2*cp:.3f} (ζ 0.010 (box 0.05 {c*sp:.3f} 0.02))))"
+    return f"({face} ⇓ {flat})"
+g=lambda x:s_foot(x[0],x[1],x[2],x[3])
+fan_blade=fan_blade+" ⊕ "+U(f"({g(st[i])} ⇓ {g(st[i+1])})" for i in range(n-1))
 zl1=A-GC-RD; zl2=A-GC-RS            # lower cone: z = (A-GC) - r
 comp=plate([(9.5,23.3),(18.4,36.1),(12.5,42.0),(9.5,42.0)],1.6,30)
 def trow(z0): return plate([(9.5,z0),(17.0,z0+10.7),(17.0,z0+13.0),(9.5,z0+13.0)],1.6,-30)

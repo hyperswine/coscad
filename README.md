@@ -113,6 +113,7 @@ coscad gears models/sg90-rack/press-fit/gear-mesh.json # gear mesh sweep: interf
 coscad float models/beach-outrigger/float.json # hydrostatics: draft, trim, righting-arm curve, downflooding
 coscad flight models/bolted-glider-balanced/flight.json # vortex lattice: neutral point, trim speed, glide ratio, stall check
 coscad stress bracket.coscad # deflection, peak stress and safety factor from the part's support/load lines; JSON references exact mesh
+coscad stress bracket.coscad --view # also a page that shows the stress and the deformed shape, a picture per load case, and the surface field
 coscad plan frame.assemble   # numbered build steps, preload sheet, BOM, step scenes
 coscad calibrate times.json  # fit the plan's cost weights to timed builds (seconds per term)
 coscad site out/ *.assemble  # phone-first static site: step images, search across builds

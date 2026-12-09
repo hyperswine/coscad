@@ -94,3 +94,6 @@ at the first three.
 | 2026-12-06 | [SOL-PORTS-FINISHED](2026-12-06-SOL-PORTS-FINISHED.md) | the last six Python helpers ported to Sol (glider verifier, globe checks and slice preparation, FEA reference, project exporter and package reader), each checked against tracked outputs; CI in one job with `--oracle-only`; one copy of each small Sol helper |
 | 2026-12-07 | [STYLE-AUDIT](2026-12-07-STYLE-AUDIT.md) | catalogue of pre-v1 style, safety and staleness findings in this tree; no code was changed |
 | 2026-12-09 | [PRINT-DETECT](2026-12-09-PRINT-DETECT.md) | `print.sol detect`: one camera frame, or a saved picture, judged for spaghetti by Obico's open model on the Mac mini; reports only |
+| 2026-12-09 | [PETG-BASIC-OBSERVATIONS](2026-12-09-PETG-BASIC-OBSERVATIONS.md) | Owner's reports: melted-looking surfaces on P1S holder bases, pitted deck on the X1C boat (printed with the HF preset); causes not known |
+| 2026-12-09 | [PRINT-SANITY-MODEL](2026-12-09-PRINT-SANITY-MODEL.md) | Proposal: six pre-print checks (preset match, bed hold, first-layer footing, layer time, unsupported overhang, thin fins) from the mesh and G-code; nothing built |
+| 2026-12-09 | [STRESS-VIEW](2026-12-09-STRESS-VIEW.md) | `coscad stress --view`: a self-contained page (stress colours, deformed shape, supports and loads), a picture per load case, and the surface field as JSON |

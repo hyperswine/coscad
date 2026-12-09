@@ -1,0 +1,148 @@
+{
+  "schema": "coscad.stress-cases/1",
+  "source": "crank-train.coscad",
+  "geometry_backend": "native",
+  "material": {
+    "name": "petg",
+    "young_mpa": 2100,
+    "poisson": 0.38,
+    "strength_mpa": 45,
+    "across_layers_mpa": 32,
+    "printed": true
+  },
+  "mesh": {
+    "cell_mm": 1.25,
+    "grid_cells": [48, 20, 49],
+    "solid_cells": 9199,
+    "degrees_of_freedom": 134631,
+    "voxel_volume_mm3": 15830.439814814777,
+    "mesh_volume_mm3": 15864.975908551132
+  },
+  "supports": [
+    {
+      "where": "bot",
+      "faces": 134,
+      "nodes": 506
+    }
+  ],
+  "cases": [
+    {
+      "name": "jammed_turn",
+      "loads": [
+        {
+          "where": "top",
+          "faces": 62,
+          "nodes": 223,
+          "force_n": [0, 20, 0]
+        }
+      ],
+      "result": {
+        "max_displacement_mm": 1.0922704815894404,
+        "max_displacement_at_mm": [45.651431220084106, -1.9905549868165213, 76.139481661306],
+        "peak_von_mises_mpa": 16.844117421653163,
+        "peak_von_mises_at_mm": [2.526431220084106, 7.384445013183479, 38.014481661305986],
+        "max_cell_centre_von_mises_mpa": 7.810737006334905,
+        "max_across_layer_tension_mpa": 15.590091121873034,
+        "max_across_layer_tension_at_mm": [-1.2235687799158939, -8.865554986816521, 15.514481661305988],
+        "support_reaction_n": [-2.9260972145284114e-8, -19.999999965598057, -2.3997080350612876e-8],
+        "support_moment_n_mm": [1522.7896321225471, -4.837213252173456e-7, -799.7221721795452],
+        "strain_energy_n_mm": 10.55863596415159,
+        "iterations": 48,
+        "free_residual_relative": 9.204804494510727e-8,
+        "preconditioner": "multigrid"
+      },
+      "safety": {
+        "requested": 2,
+        "in_plane": 2.6715558241212665,
+        "across_layers": 2.0525858219714777,
+        "pass": true
+      },
+      "notes": ["Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled", "Across-layer strength assumes layers stacked along the part's z axis"]
+    },
+    {
+      "name": "pull_outwards",
+      "loads": [
+        {
+          "where": "top",
+          "faces": 62,
+          "nodes": 223,
+          "force_n": [20, 0, 0]
+        }
+      ],
+      "result": {
+        "max_displacement_mm": 1.2009386986105695,
+        "max_displacement_at_mm": [45.651431220084106, -1.3655549868165213, 76.139481661306],
+        "peak_von_mises_mpa": 16.583463463900195,
+        "peak_von_mises_at_mm": [7.526431220084106, 1.1344450131834787, 38.014481661305986],
+        "max_cell_centre_von_mises_mpa": 8.591160651857003,
+        "max_across_layer_tension_mpa": 10.403012933902517,
+        "max_across_layer_tension_at_mm": [5.026431220084106, 2.3844450131834787, 44.264481661305986],
+        "support_reaction_n": [-19.99999997295976, -3.6227627286944397e-9, 8.5089431056673e-9],
+        "support_moment_n_mm": [5.757483845236777e-8, -1522.7896322961114, -0.6981964899215344],
+        "strain_energy_n_mm": 9.658738354653094,
+        "iterations": 48,
+        "free_residual_relative": 8.602715874507434e-8,
+        "preconditioner": "multigrid"
+      },
+      "safety": {
+        "requested": 2,
+        "in_plane": 2.7135465458080277,
+        "across_layers": 3.0760319345287725,
+        "pass": true
+      },
+      "notes": ["Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled", "Across-layer strength assumes layers stacked along the part's z axis"]
+    },
+    {
+      "name": "push_in",
+      "loads": [
+        {
+          "where": "top",
+          "faces": 62,
+          "nodes": 223,
+          "force_n": [0, 0, -20]
+        }
+      ],
+      "result": {
+        "max_displacement_mm": 0.754123449882481,
+        "max_displacement_at_mm": [45.651431220084106, -1.9905549868165213, 76.139481661306],
+        "peak_von_mises_mpa": 17.365911497394144,
+        "peak_von_mises_at_mm": [7.526431220084106, 1.1344450131834787, 38.014481661305986],
+        "max_cell_centre_von_mises_mpa": 8.530444125560873,
+        "max_across_layer_tension_mpa": 9.834777329491894,
+        "max_across_layer_tension_at_mm": [5.026431220084106, 2.3844450131834787, 44.264481661305986],
+        "support_reaction_n": [-5.382581103052786e-9, 5.716126322274917e-10, 19.999999965269915],
+        "support_moment_n_mm": [-0.6981964459262069, -799.7221724955161, -6.818152409326927e-8],
+        "strain_energy_n_mm": 4.2749896999258015,
+        "iterations": 47,
+        "free_residual_relative": 9.172867463174135e-8,
+        "preconditioner": "multigrid"
+      },
+      "safety": {
+        "requested": 2,
+        "in_plane": 2.5912835042809306,
+        "across_layers": 3.2537594830988668,
+        "pass": true
+      },
+      "notes": ["Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled", "Across-layer strength assumes layers stacked along the part's z axis"]
+    }
+  ],
+  "safety": {
+    "requested": 2,
+    "pass": true
+  },
+  "limitations": ["Small-strain linear elasticity of a homogeneous isotropic solid; infill, layer bonding, contact, friction, buckling, fatigue and large deflection are not modelled.", "Material values are table defaults, not measurements of this spool or print.", "Supports are fully clamped faces or nodes; loads are uniform tractions over selected faces or single nodes.", "Geometry is a stair-stepped voxel grid; refine the cell and compare before trusting a peak."],
+  "artifacts": {
+    "source": {
+      "path": "crank-train-stress.json.assets-1/source.coscad",
+      "sha256": "ba7b560fd327107a943f07e71ab2d98996ca7ed6f7f947a4880fa8eff2e4e591"
+    },
+    "mesh": {
+      "path": "crank-train-stress.json.assets-1/mesh.stl",
+      "sha256": "b9e08f4a4ee01d828fe7b9f5104d719381d726f667b9e931adbbd51a89154624"
+    },
+    "scad": {
+      "path": "crank-train-stress.json.assets-1/model.scad",
+      "sha256": "ed3f62b98979bdefd8f78ce23732b99c64bfb1b2d6e65a5e983a10f797653d71"
+    }
+  }
+}

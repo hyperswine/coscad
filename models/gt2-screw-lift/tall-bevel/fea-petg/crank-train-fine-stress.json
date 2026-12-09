@@ -1,0 +1,148 @@
+{
+  "schema": "coscad.stress-cases/1",
+  "source": "crank-train-fine.coscad",
+  "geometry_backend": "native",
+  "material": {
+    "name": "petg",
+    "young_mpa": 2100,
+    "poisson": 0.38,
+    "strength_mpa": 45,
+    "across_layers_mpa": 32,
+    "printed": true
+  },
+  "mesh": {
+    "cell_mm": 1,
+    "grid_cells": [60, 24, 61],
+    "solid_cells": 17887,
+    "degrees_of_freedom": 251487,
+    "voxel_volume_mm3": 15779.666666666528,
+    "mesh_volume_mm3": 15864.975908551132
+  },
+  "supports": [
+    {
+      "where": "bot",
+      "faces": 185,
+      "nodes": 709
+    }
+  ],
+  "cases": [
+    {
+      "name": "jammed_turn",
+      "loads": [
+        {
+          "where": "top",
+          "faces": 93,
+          "nodes": 326,
+          "force_n": [0, 20, 0]
+        }
+      ],
+      "result": {
+        "max_displacement_mm": 1.0901407963179797,
+        "max_displacement_at_mm": [45.151431220084106, 3.0094450131834787, 75.889481661306],
+        "peak_von_mises_mpa": 14.135370898048457,
+        "peak_von_mises_at_mm": [5.651431220084106, 6.509445013183479, 38.389481661305986],
+        "max_cell_centre_von_mises_mpa": 8.385637282972432,
+        "max_across_layer_tension_mpa": 17.074802610143337,
+        "max_across_layer_tension_at_mm": [-1.3485687799158939, -8.490554986816521, 15.389481661305988],
+        "support_reaction_n": [-8.963405143114223e-9, -19.999999984629863, -4.797918326526762e-8],
+        "support_moment_n_mm": [1517.789632591523, -1.3457204395272981e-7, -800.5555059039507],
+        "strain_energy_n_mm": 10.558751272143635,
+        "iterations": 47,
+        "free_residual_relative": 8.723998759263201e-8,
+        "preconditioner": "multigrid"
+      },
+      "safety": {
+        "requested": 2,
+        "in_plane": 3.1835033070276735,
+        "across_layers": 1.8741065844585698,
+        "pass": false
+      },
+      "notes": ["Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled", "Across-layer strength assumes layers stacked along the part's z axis"]
+    },
+    {
+      "name": "pull_outwards",
+      "loads": [
+        {
+          "where": "top",
+          "faces": 93,
+          "nodes": 326,
+          "force_n": [20, 0, 0]
+        }
+      ],
+      "result": {
+        "max_displacement_mm": 1.187303467743423,
+        "max_displacement_at_mm": [45.151431220084106, -2.4905549868165213, 75.889481661306],
+        "peak_von_mises_mpa": 18.37665586454555,
+        "peak_von_mises_at_mm": [7.651431220084106, 1.5094450131834787, 37.389481661305986],
+        "max_cell_centre_von_mises_mpa": 9.230754617819862,
+        "max_across_layer_tension_mpa": 11.95813367694641,
+        "max_across_layer_tension_at_mm": [-8.348568779915894, 1.5094450131834787, 15.389481661305988],
+        "support_reaction_n": [-20.00000000927236, -2.020625908261131e-8, -4.68439497192108e-8],
+        "support_moment_n_mm": [4.1242471993108154e-7, -1517.7896332745895, -0.9938955376388972],
+        "strain_energy_n_mm": 9.628778984455884,
+        "iterations": 47,
+        "free_residual_relative": 8.417406106266771e-8,
+        "preconditioner": "multigrid"
+      },
+      "safety": {
+        "requested": 2,
+        "in_plane": 2.4487589217371917,
+        "across_layers": 2.676002866709165,
+        "pass": true
+      },
+      "notes": ["Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled", "Across-layer strength assumes layers stacked along the part's z axis"]
+    },
+    {
+      "name": "push_in",
+      "loads": [
+        {
+          "where": "top",
+          "faces": 93,
+          "nodes": 326,
+          "force_n": [0, 0, -20]
+        }
+      ],
+      "result": {
+        "max_displacement_mm": 0.7424083302330625,
+        "max_displacement_at_mm": [45.151431220084106, -2.9905549868165213, 75.889481661306],
+        "peak_von_mises_mpa": 19.2079481596673,
+        "peak_von_mises_at_mm": [7.651431220084106, -1.4905549868165213, 37.389481661305986],
+        "max_cell_centre_von_mises_mpa": 9.729185557917098,
+        "max_across_layer_tension_mpa": 7.291652463024906,
+        "max_across_layer_tension_at_mm": [-8.348568779915894, 1.5094450131834787, 15.389481661305988],
+        "support_reaction_n": [-8.841538473580712e-10, 5.668628663690889e-9, 19.9999999703565],
+        "support_moment_n_mm": [-0.9938954843849687, -800.5555057424681, -1.0940126171643527e-7],
+        "strain_energy_n_mm": 4.226533780402348,
+        "iterations": 46,
+        "free_residual_relative": 9.305157327981508e-8,
+        "preconditioner": "multigrid"
+      },
+      "safety": {
+        "requested": 2,
+        "in_plane": 2.3427801671440704,
+        "across_layers": 4.388579977209303,
+        "pass": true
+      },
+      "notes": ["Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled", "Across-layer strength assumes layers stacked along the part's z axis"]
+    }
+  ],
+  "safety": {
+    "requested": 2,
+    "pass": false
+  },
+  "limitations": ["Small-strain linear elasticity of a homogeneous isotropic solid; infill, layer bonding, contact, friction, buckling, fatigue and large deflection are not modelled.", "Material values are table defaults, not measurements of this spool or print.", "Supports are fully clamped faces or nodes; loads are uniform tractions over selected faces or single nodes.", "Geometry is a stair-stepped voxel grid; refine the cell and compare before trusting a peak."],
+  "artifacts": {
+    "source": {
+      "path": "crank-train-fine-stress.json.assets-1/source.coscad",
+      "sha256": "c0d50f51a3808eb2db679c7c327ac8a985659de245932f4e07be917fa9f560af"
+    },
+    "mesh": {
+      "path": "crank-train-fine-stress.json.assets-1/mesh.stl",
+      "sha256": "b9e08f4a4ee01d828fe7b9f5104d719381d726f667b9e931adbbd51a89154624"
+    },
+    "scad": {
+      "path": "crank-train-fine-stress.json.assets-1/model.scad",
+      "sha256": "ed3f62b98979bdefd8f78ce23732b99c64bfb1b2d6e65a5e983a10f797653d71"
+    }
+  }
+}

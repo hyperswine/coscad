@@ -287,7 +287,7 @@ lines: `load rt 0 0 -5`, `water fwd 10` (liquid to z = 10), `gravity`, and
 layers along z: run two cell sizes, keep at least two cells through a wall, and
 read the cell-centre peak beside the Gauss one. A load at a bare datum (no face)
 is a singular point load. `coscad capabilities --json` lists materials.
-[STRESS-COMMAND](2026-10-27-STRESS-COMMAND.md), [STRESS-CORRECTIONS](2026-11-10-STRESS-CORRECTIONS.md).
+[STRESS-COMMAND](2026-10-27-STRESS-COMMAND.md), [STRESS-CORRECTIONS](2026-11-10-STRESS-CORRECTIONS.md). Add `--view` to also get `REPORT.html` (open it: stress colours, the deformed shape with a stated exaggeration, supports, loads, the peak), one `REPORT-CASE.png` per load case and `REPORT-field.json`; they are written even when the safety factor is missed. Smoothed colours are corner means and read lower than the report's cell peak ([STRESS-VIEW](2026-12-09-STRESS-VIEW.md)).
 
 **Stress (assembly, experimental).** `coscad stress F.assemble --bonded A.json
 [--preview] [-o R.json]`. Every material, support, load and bond is explicit

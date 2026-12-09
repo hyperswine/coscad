@@ -61,18 +61,1174 @@ union() {
                               union() {
                                 union() {
                                   union() {
+                                    union() {
+                                      union() {
+                                        union() {
+                                          union() {
+                                            union() {
+                                              union() {
+                                                hull() {
+                                                  translate([9.5, 0, 0]) {
+                                                    translate([0, 0, 9.834]) {
+                                                      rotate([68, 0, 0]) {
+                                                        cuboid([5.0e-2, 20, 3]);
+                                                      }
+                                                    }
+                                                  }
+                                                  translate([13.85, 0, 0]) {
+                                                    translate([0, 0, 9.27]) {
+                                                      rotate([65, 0, 0]) {
+                                                        cuboid([5.0e-2, 19.17, 2.77]);
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                                hull() {
+                                                  translate([13.85, 0, 0]) {
+                                                    translate([0, 0, 9.27]) {
+                                                      rotate([65, 0, 0]) {
+                                                        cuboid([5.0e-2, 19.17, 2.77]);
+                                                      }
+                                                    }
+                                                  }
+                                                  translate([18.2, 0, 0]) {
+                                                    translate([0, 0, 8.688]) {
+                                                      rotate([62, 0, 0]) {
+                                                        cuboid([5.0e-2, 18.33, 2.53]);
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                              hull() {
+                                                translate([18.2, 0, 0]) {
+                                                  translate([0, 0, 8.688]) {
+                                                    rotate([62, 0, 0]) {
+                                                      cuboid([5.0e-2, 18.33, 2.53]);
+                                                    }
+                                                  }
+                                                }
+                                                translate([22.55, 0, 0]) {
+                                                  translate([0, 0, 8.093]) {
+                                                    rotate([59, 0, 0]) {
+                                                      cuboid([5.0e-2, 17.5, 2.3]);
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                            hull() {
+                                              translate([22.55, 0, 0]) {
+                                                translate([0, 0, 8.093]) {
+                                                  rotate([59, 0, 0]) {
+                                                    cuboid([5.0e-2, 17.5, 2.3]);
+                                                  }
+                                                }
+                                              }
+                                              translate([26.9, 0, 0]) {
+                                                translate([0, 0, 7.486]) {
+                                                  rotate([56, 0, 0]) {
+                                                    cuboid([5.0e-2, 16.67, 2.07]);
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                          hull() {
+                                            translate([26.9, 0, 0]) {
+                                              translate([0, 0, 7.486]) {
+                                                rotate([56, 0, 0]) {
+                                                  cuboid([5.0e-2, 16.67, 2.07]);
+                                                }
+                                              }
+                                            }
+                                            translate([31.25, 0, 0]) {
+                                              translate([0, 0, 6.874]) {
+                                                rotate([53, 0, 0]) {
+                                                  cuboid([5.0e-2, 15.83, 1.83]);
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                        hull() {
+                                          translate([31.25, 0, 0]) {
+                                            translate([0, 0, 6.874]) {
+                                              rotate([53, 0, 0]) {
+                                                cuboid([5.0e-2, 15.83, 1.83]);
+                                              }
+                                            }
+                                          }
+                                          translate([35.6, 0, 0]) {
+                                            translate([0, 0, 6.26]) {
+                                              rotate([50, 0, 0]) {
+                                                cuboid([5.0e-2, 15, 1.6]);
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                      hull() {
+                                        hull() {
+                                          translate([9.5, 0, 0]) {
+                                            translate([0, 0, 9.834]) {
+                                              rotate([68, 0, 0]) {
+                                                translate([0, -9.99, 0]) {
+                                                  cuboid([5.0e-2, 2.0e-2, 3]);
+                                                }
+                                              }
+                                            }
+                                          }
+                                          translate([9.5, 0, 0]) {
+                                            translate([0, -3.746, 0]) {
+                                              translate([0, 0, 1.0e-2]) {
+                                                cuboid([5.0e-2, 2.782, 2.0e-2]);
+                                              }
+                                            }
+                                          }
+                                        }
+                                        hull() {
+                                          translate([13.85, 0, 0]) {
+                                            translate([0, 0, 9.27]) {
+                                              rotate([65, 0, 0]) {
+                                                translate([0, -9.573, 0]) {
+                                                  cuboid([5.0e-2, 2.0e-2, 2.77]);
+                                                }
+                                              }
+                                            }
+                                          }
+                                          translate([13.85, 0, 0]) {
+                                            translate([0, -4.05, 0]) {
+                                              translate([0, 0, 1.0e-2]) {
+                                                cuboid([5.0e-2, 2.507, 2.0e-2]);
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
                                     hull() {
-                                      translate([9.5, 0, 0]) {
-                                        translate([0, 0, 9.834]) {
-                                          rotate([68, 0, 0]) {
-                                            cuboid([5.0e-2, 20, 3]);
+                                      hull() {
+                                        translate([13.85, 0, 0]) {
+                                          translate([0, 0, 9.27]) {
+                                            rotate([65, 0, 0]) {
+                                              translate([0, -9.573, 0]) {
+                                                cuboid([5.0e-2, 2.0e-2, 2.77]);
+                                              }
+                                            }
+                                          }
+                                        }
+                                        translate([13.85, 0, 0]) {
+                                          translate([0, -4.05, 0]) {
+                                            translate([0, 0, 1.0e-2]) {
+                                              cuboid([5.0e-2, 2.507, 2.0e-2]);
+                                            }
+                                          }
+                                        }
+                                      }
+                                      hull() {
+                                        translate([18.2, 0, 0]) {
+                                          translate([0, 0, 8.688]) {
+                                            rotate([62, 0, 0]) {
+                                              translate([0, -9.157, 0]) {
+                                                cuboid([5.0e-2, 2.0e-2, 2.53]);
+                                              }
+                                            }
+                                          }
+                                        }
+                                        translate([18.2, 0, 0]) {
+                                          translate([0, -4.303, 0]) {
+                                            translate([0, 0, 1.0e-2]) {
+                                              cuboid([5.0e-2, 2.237, 2.0e-2]);
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                  hull() {
+                                    hull() {
+                                      translate([18.2, 0, 0]) {
+                                        translate([0, 0, 8.688]) {
+                                          rotate([62, 0, 0]) {
+                                            translate([0, -9.157, 0]) {
+                                              cuboid([5.0e-2, 2.0e-2, 2.53]);
+                                            }
+                                          }
+                                        }
+                                      }
+                                      translate([18.2, 0, 0]) {
+                                        translate([0, -4.303, 0]) {
+                                          translate([0, 0, 1.0e-2]) {
+                                            cuboid([5.0e-2, 2.237, 2.0e-2]);
+                                          }
+                                        }
+                                      }
+                                    }
+                                    hull() {
+                                      translate([22.55, 0, 0]) {
+                                        translate([0, 0, 8.093]) {
+                                          rotate([59, 0, 0]) {
+                                            translate([0, -8.74, 0]) {
+                                              cuboid([5.0e-2, 2.0e-2, 2.3]);
+                                            }
+                                          }
+                                        }
+                                      }
+                                      translate([22.55, 0, 0]) {
+                                        translate([0, -4.507, 0]) {
+                                          translate([0, 0, 1.0e-2]) {
+                                            cuboid([5.0e-2, 1.971, 2.0e-2]);
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                                hull() {
+                                  hull() {
+                                    translate([22.55, 0, 0]) {
+                                      translate([0, 0, 8.093]) {
+                                        rotate([59, 0, 0]) {
+                                          translate([0, -8.74, 0]) {
+                                            cuboid([5.0e-2, 2.0e-2, 2.3]);
+                                          }
+                                        }
+                                      }
+                                    }
+                                    translate([22.55, 0, 0]) {
+                                      translate([0, -4.507, 0]) {
+                                        translate([0, 0, 1.0e-2]) {
+                                          cuboid([5.0e-2, 1.971, 2.0e-2]);
+                                        }
+                                      }
+                                    }
+                                  }
+                                  hull() {
+                                    translate([26.9, 0, 0]) {
+                                      translate([0, 0, 7.486]) {
+                                        rotate([56, 0, 0]) {
+                                          translate([0, -8.323, 0]) {
+                                            cuboid([5.0e-2, 2.0e-2, 2.07]);
+                                          }
+                                        }
+                                      }
+                                    }
+                                    translate([26.9, 0, 0]) {
+                                      translate([0, -4.66, 0]) {
+                                        translate([0, 0, 1.0e-2]) {
+                                          cuboid([5.0e-2, 1.713, 2.0e-2]);
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                              hull() {
+                                hull() {
+                                  translate([26.9, 0, 0]) {
+                                    translate([0, 0, 7.486]) {
+                                      rotate([56, 0, 0]) {
+                                        translate([0, -8.323, 0]) {
+                                          cuboid([5.0e-2, 2.0e-2, 2.07]);
+                                        }
+                                      }
+                                    }
+                                  }
+                                  translate([26.9, 0, 0]) {
+                                    translate([0, -4.66, 0]) {
+                                      translate([0, 0, 1.0e-2]) {
+                                        cuboid([5.0e-2, 1.713, 2.0e-2]);
+                                      }
+                                    }
+                                  }
+                                }
+                                hull() {
+                                  translate([31.25, 0, 0]) {
+                                    translate([0, 0, 6.874]) {
+                                      rotate([53, 0, 0]) {
+                                        translate([0, -7.907, 0]) {
+                                          cuboid([5.0e-2, 2.0e-2, 1.83]);
+                                        }
+                                      }
+                                    }
+                                  }
+                                  translate([31.25, 0, 0]) {
+                                    translate([0, -4.764, 0]) {
+                                      translate([0, 0, 1.0e-2]) {
+                                        cuboid([5.0e-2, 1.464, 2.0e-2]);
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                            hull() {
+                              hull() {
+                                translate([31.25, 0, 0]) {
+                                  translate([0, 0, 6.874]) {
+                                    rotate([53, 0, 0]) {
+                                      translate([0, -7.907, 0]) {
+                                        cuboid([5.0e-2, 2.0e-2, 1.83]);
+                                      }
+                                    }
+                                  }
+                                }
+                                translate([31.25, 0, 0]) {
+                                  translate([0, -4.764, 0]) {
+                                    translate([0, 0, 1.0e-2]) {
+                                      cuboid([5.0e-2, 1.464, 2.0e-2]);
+                                    }
+                                  }
+                                }
+                              }
+                              hull() {
+                                translate([35.6, 0, 0]) {
+                                  translate([0, 0, 6.26]) {
+                                    rotate([50, 0, 0]) {
+                                      translate([0, -7.49, 0]) {
+                                        cuboid([5.0e-2, 2.0e-2, 1.6]);
+                                      }
+                                    }
+                                  }
+                                }
+                                translate([35.6, 0, 0]) {
+                                  translate([0, -4.821, 0]) {
+                                    translate([0, 0, 1.0e-2]) {
+                                      cuboid([5.0e-2, 1.226, 2.0e-2]);
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                        rotate([0, 0, 40]) {
+                          union() {
+                            union() {
+                              union() {
+                                union() {
+                                  union() {
+                                    union() {
+                                      union() {
+                                        union() {
+                                          union() {
+                                            union() {
+                                              union() {
+                                                hull() {
+                                                  translate([9.5, 0, 0]) {
+                                                    translate([0, 0, 9.834]) {
+                                                      rotate([68, 0, 0]) {
+                                                        cuboid([5.0e-2, 20, 3]);
+                                                      }
+                                                    }
+                                                  }
+                                                  translate([13.85, 0, 0]) {
+                                                    translate([0, 0, 9.27]) {
+                                                      rotate([65, 0, 0]) {
+                                                        cuboid([5.0e-2, 19.17, 2.77]);
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                                hull() {
+                                                  translate([13.85, 0, 0]) {
+                                                    translate([0, 0, 9.27]) {
+                                                      rotate([65, 0, 0]) {
+                                                        cuboid([5.0e-2, 19.17, 2.77]);
+                                                      }
+                                                    }
+                                                  }
+                                                  translate([18.2, 0, 0]) {
+                                                    translate([0, 0, 8.688]) {
+                                                      rotate([62, 0, 0]) {
+                                                        cuboid([5.0e-2, 18.33, 2.53]);
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                              hull() {
+                                                translate([18.2, 0, 0]) {
+                                                  translate([0, 0, 8.688]) {
+                                                    rotate([62, 0, 0]) {
+                                                      cuboid([5.0e-2, 18.33, 2.53]);
+                                                    }
+                                                  }
+                                                }
+                                                translate([22.55, 0, 0]) {
+                                                  translate([0, 0, 8.093]) {
+                                                    rotate([59, 0, 0]) {
+                                                      cuboid([5.0e-2, 17.5, 2.3]);
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                            hull() {
+                                              translate([22.55, 0, 0]) {
+                                                translate([0, 0, 8.093]) {
+                                                  rotate([59, 0, 0]) {
+                                                    cuboid([5.0e-2, 17.5, 2.3]);
+                                                  }
+                                                }
+                                              }
+                                              translate([26.9, 0, 0]) {
+                                                translate([0, 0, 7.486]) {
+                                                  rotate([56, 0, 0]) {
+                                                    cuboid([5.0e-2, 16.67, 2.07]);
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                          hull() {
+                                            translate([26.9, 0, 0]) {
+                                              translate([0, 0, 7.486]) {
+                                                rotate([56, 0, 0]) {
+                                                  cuboid([5.0e-2, 16.67, 2.07]);
+                                                }
+                                              }
+                                            }
+                                            translate([31.25, 0, 0]) {
+                                              translate([0, 0, 6.874]) {
+                                                rotate([53, 0, 0]) {
+                                                  cuboid([5.0e-2, 15.83, 1.83]);
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                        hull() {
+                                          translate([31.25, 0, 0]) {
+                                            translate([0, 0, 6.874]) {
+                                              rotate([53, 0, 0]) {
+                                                cuboid([5.0e-2, 15.83, 1.83]);
+                                              }
+                                            }
+                                          }
+                                          translate([35.6, 0, 0]) {
+                                            translate([0, 0, 6.26]) {
+                                              rotate([50, 0, 0]) {
+                                                cuboid([5.0e-2, 15, 1.6]);
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                      hull() {
+                                        hull() {
+                                          translate([9.5, 0, 0]) {
+                                            translate([0, 0, 9.834]) {
+                                              rotate([68, 0, 0]) {
+                                                translate([0, -9.99, 0]) {
+                                                  cuboid([5.0e-2, 2.0e-2, 3]);
+                                                }
+                                              }
+                                            }
+                                          }
+                                          translate([9.5, 0, 0]) {
+                                            translate([0, -3.746, 0]) {
+                                              translate([0, 0, 1.0e-2]) {
+                                                cuboid([5.0e-2, 2.782, 2.0e-2]);
+                                              }
+                                            }
+                                          }
+                                        }
+                                        hull() {
+                                          translate([13.85, 0, 0]) {
+                                            translate([0, 0, 9.27]) {
+                                              rotate([65, 0, 0]) {
+                                                translate([0, -9.573, 0]) {
+                                                  cuboid([5.0e-2, 2.0e-2, 2.77]);
+                                                }
+                                              }
+                                            }
+                                          }
+                                          translate([13.85, 0, 0]) {
+                                            translate([0, -4.05, 0]) {
+                                              translate([0, 0, 1.0e-2]) {
+                                                cuboid([5.0e-2, 2.507, 2.0e-2]);
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                    hull() {
+                                      hull() {
+                                        translate([13.85, 0, 0]) {
+                                          translate([0, 0, 9.27]) {
+                                            rotate([65, 0, 0]) {
+                                              translate([0, -9.573, 0]) {
+                                                cuboid([5.0e-2, 2.0e-2, 2.77]);
+                                              }
+                                            }
+                                          }
+                                        }
+                                        translate([13.85, 0, 0]) {
+                                          translate([0, -4.05, 0]) {
+                                            translate([0, 0, 1.0e-2]) {
+                                              cuboid([5.0e-2, 2.507, 2.0e-2]);
+                                            }
+                                          }
+                                        }
+                                      }
+                                      hull() {
+                                        translate([18.2, 0, 0]) {
+                                          translate([0, 0, 8.688]) {
+                                            rotate([62, 0, 0]) {
+                                              translate([0, -9.157, 0]) {
+                                                cuboid([5.0e-2, 2.0e-2, 2.53]);
+                                              }
+                                            }
+                                          }
+                                        }
+                                        translate([18.2, 0, 0]) {
+                                          translate([0, -4.303, 0]) {
+                                            translate([0, 0, 1.0e-2]) {
+                                              cuboid([5.0e-2, 2.237, 2.0e-2]);
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                  hull() {
+                                    hull() {
+                                      translate([18.2, 0, 0]) {
+                                        translate([0, 0, 8.688]) {
+                                          rotate([62, 0, 0]) {
+                                            translate([0, -9.157, 0]) {
+                                              cuboid([5.0e-2, 2.0e-2, 2.53]);
+                                            }
+                                          }
+                                        }
+                                      }
+                                      translate([18.2, 0, 0]) {
+                                        translate([0, -4.303, 0]) {
+                                          translate([0, 0, 1.0e-2]) {
+                                            cuboid([5.0e-2, 2.237, 2.0e-2]);
+                                          }
+                                        }
+                                      }
+                                    }
+                                    hull() {
+                                      translate([22.55, 0, 0]) {
+                                        translate([0, 0, 8.093]) {
+                                          rotate([59, 0, 0]) {
+                                            translate([0, -8.74, 0]) {
+                                              cuboid([5.0e-2, 2.0e-2, 2.3]);
+                                            }
+                                          }
+                                        }
+                                      }
+                                      translate([22.55, 0, 0]) {
+                                        translate([0, -4.507, 0]) {
+                                          translate([0, 0, 1.0e-2]) {
+                                            cuboid([5.0e-2, 1.971, 2.0e-2]);
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                                hull() {
+                                  hull() {
+                                    translate([22.55, 0, 0]) {
+                                      translate([0, 0, 8.093]) {
+                                        rotate([59, 0, 0]) {
+                                          translate([0, -8.74, 0]) {
+                                            cuboid([5.0e-2, 2.0e-2, 2.3]);
+                                          }
+                                        }
+                                      }
+                                    }
+                                    translate([22.55, 0, 0]) {
+                                      translate([0, -4.507, 0]) {
+                                        translate([0, 0, 1.0e-2]) {
+                                          cuboid([5.0e-2, 1.971, 2.0e-2]);
+                                        }
+                                      }
+                                    }
+                                  }
+                                  hull() {
+                                    translate([26.9, 0, 0]) {
+                                      translate([0, 0, 7.486]) {
+                                        rotate([56, 0, 0]) {
+                                          translate([0, -8.323, 0]) {
+                                            cuboid([5.0e-2, 2.0e-2, 2.07]);
+                                          }
+                                        }
+                                      }
+                                    }
+                                    translate([26.9, 0, 0]) {
+                                      translate([0, -4.66, 0]) {
+                                        translate([0, 0, 1.0e-2]) {
+                                          cuboid([5.0e-2, 1.713, 2.0e-2]);
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                              hull() {
+                                hull() {
+                                  translate([26.9, 0, 0]) {
+                                    translate([0, 0, 7.486]) {
+                                      rotate([56, 0, 0]) {
+                                        translate([0, -8.323, 0]) {
+                                          cuboid([5.0e-2, 2.0e-2, 2.07]);
+                                        }
+                                      }
+                                    }
+                                  }
+                                  translate([26.9, 0, 0]) {
+                                    translate([0, -4.66, 0]) {
+                                      translate([0, 0, 1.0e-2]) {
+                                        cuboid([5.0e-2, 1.713, 2.0e-2]);
+                                      }
+                                    }
+                                  }
+                                }
+                                hull() {
+                                  translate([31.25, 0, 0]) {
+                                    translate([0, 0, 6.874]) {
+                                      rotate([53, 0, 0]) {
+                                        translate([0, -7.907, 0]) {
+                                          cuboid([5.0e-2, 2.0e-2, 1.83]);
+                                        }
+                                      }
+                                    }
+                                  }
+                                  translate([31.25, 0, 0]) {
+                                    translate([0, -4.764, 0]) {
+                                      translate([0, 0, 1.0e-2]) {
+                                        cuboid([5.0e-2, 1.464, 2.0e-2]);
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                            hull() {
+                              hull() {
+                                translate([31.25, 0, 0]) {
+                                  translate([0, 0, 6.874]) {
+                                    rotate([53, 0, 0]) {
+                                      translate([0, -7.907, 0]) {
+                                        cuboid([5.0e-2, 2.0e-2, 1.83]);
+                                      }
+                                    }
+                                  }
+                                }
+                                translate([31.25, 0, 0]) {
+                                  translate([0, -4.764, 0]) {
+                                    translate([0, 0, 1.0e-2]) {
+                                      cuboid([5.0e-2, 1.464, 2.0e-2]);
+                                    }
+                                  }
+                                }
+                              }
+                              hull() {
+                                translate([35.6, 0, 0]) {
+                                  translate([0, 0, 6.26]) {
+                                    rotate([50, 0, 0]) {
+                                      translate([0, -7.49, 0]) {
+                                        cuboid([5.0e-2, 2.0e-2, 1.6]);
+                                      }
+                                    }
+                                  }
+                                }
+                                translate([35.6, 0, 0]) {
+                                  translate([0, -4.821, 0]) {
+                                    translate([0, 0, 1.0e-2]) {
+                                      cuboid([5.0e-2, 1.226, 2.0e-2]);
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                      rotate([0, 0, 80]) {
+                        union() {
+                          union() {
+                            union() {
+                              union() {
+                                union() {
+                                  union() {
+                                    union() {
+                                      union() {
+                                        union() {
+                                          union() {
+                                            union() {
+                                              hull() {
+                                                translate([9.5, 0, 0]) {
+                                                  translate([0, 0, 9.834]) {
+                                                    rotate([68, 0, 0]) {
+                                                      cuboid([5.0e-2, 20, 3]);
+                                                    }
+                                                  }
+                                                }
+                                                translate([13.85, 0, 0]) {
+                                                  translate([0, 0, 9.27]) {
+                                                    rotate([65, 0, 0]) {
+                                                      cuboid([5.0e-2, 19.17, 2.77]);
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                              hull() {
+                                                translate([13.85, 0, 0]) {
+                                                  translate([0, 0, 9.27]) {
+                                                    rotate([65, 0, 0]) {
+                                                      cuboid([5.0e-2, 19.17, 2.77]);
+                                                    }
+                                                  }
+                                                }
+                                                translate([18.2, 0, 0]) {
+                                                  translate([0, 0, 8.688]) {
+                                                    rotate([62, 0, 0]) {
+                                                      cuboid([5.0e-2, 18.33, 2.53]);
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                            hull() {
+                                              translate([18.2, 0, 0]) {
+                                                translate([0, 0, 8.688]) {
+                                                  rotate([62, 0, 0]) {
+                                                    cuboid([5.0e-2, 18.33, 2.53]);
+                                                  }
+                                                }
+                                              }
+                                              translate([22.55, 0, 0]) {
+                                                translate([0, 0, 8.093]) {
+                                                  rotate([59, 0, 0]) {
+                                                    cuboid([5.0e-2, 17.5, 2.3]);
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                          hull() {
+                                            translate([22.55, 0, 0]) {
+                                              translate([0, 0, 8.093]) {
+                                                rotate([59, 0, 0]) {
+                                                  cuboid([5.0e-2, 17.5, 2.3]);
+                                                }
+                                              }
+                                            }
+                                            translate([26.9, 0, 0]) {
+                                              translate([0, 0, 7.486]) {
+                                                rotate([56, 0, 0]) {
+                                                  cuboid([5.0e-2, 16.67, 2.07]);
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                        hull() {
+                                          translate([26.9, 0, 0]) {
+                                            translate([0, 0, 7.486]) {
+                                              rotate([56, 0, 0]) {
+                                                cuboid([5.0e-2, 16.67, 2.07]);
+                                              }
+                                            }
+                                          }
+                                          translate([31.25, 0, 0]) {
+                                            translate([0, 0, 6.874]) {
+                                              rotate([53, 0, 0]) {
+                                                cuboid([5.0e-2, 15.83, 1.83]);
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                      hull() {
+                                        translate([31.25, 0, 0]) {
+                                          translate([0, 0, 6.874]) {
+                                            rotate([53, 0, 0]) {
+                                              cuboid([5.0e-2, 15.83, 1.83]);
+                                            }
+                                          }
+                                        }
+                                        translate([35.6, 0, 0]) {
+                                          translate([0, 0, 6.26]) {
+                                            rotate([50, 0, 0]) {
+                                              cuboid([5.0e-2, 15, 1.6]);
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                    hull() {
+                                      hull() {
+                                        translate([9.5, 0, 0]) {
+                                          translate([0, 0, 9.834]) {
+                                            rotate([68, 0, 0]) {
+                                              translate([0, -9.99, 0]) {
+                                                cuboid([5.0e-2, 2.0e-2, 3]);
+                                              }
+                                            }
+                                          }
+                                        }
+                                        translate([9.5, 0, 0]) {
+                                          translate([0, -3.746, 0]) {
+                                            translate([0, 0, 1.0e-2]) {
+                                              cuboid([5.0e-2, 2.782, 2.0e-2]);
+                                            }
+                                          }
+                                        }
+                                      }
+                                      hull() {
+                                        translate([13.85, 0, 0]) {
+                                          translate([0, 0, 9.27]) {
+                                            rotate([65, 0, 0]) {
+                                              translate([0, -9.573, 0]) {
+                                                cuboid([5.0e-2, 2.0e-2, 2.77]);
+                                              }
+                                            }
+                                          }
+                                        }
+                                        translate([13.85, 0, 0]) {
+                                          translate([0, -4.05, 0]) {
+                                            translate([0, 0, 1.0e-2]) {
+                                              cuboid([5.0e-2, 2.507, 2.0e-2]);
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                  hull() {
+                                    hull() {
+                                      translate([13.85, 0, 0]) {
+                                        translate([0, 0, 9.27]) {
+                                          rotate([65, 0, 0]) {
+                                            translate([0, -9.573, 0]) {
+                                              cuboid([5.0e-2, 2.0e-2, 2.77]);
+                                            }
                                           }
                                         }
                                       }
                                       translate([13.85, 0, 0]) {
-                                        translate([0, 0, 9.27]) {
-                                          rotate([65, 0, 0]) {
-                                            cuboid([5.0e-2, 19.17, 2.77]);
+                                        translate([0, -4.05, 0]) {
+                                          translate([0, 0, 1.0e-2]) {
+                                            cuboid([5.0e-2, 2.507, 2.0e-2]);
+                                          }
+                                        }
+                                      }
+                                    }
+                                    hull() {
+                                      translate([18.2, 0, 0]) {
+                                        translate([0, 0, 8.688]) {
+                                          rotate([62, 0, 0]) {
+                                            translate([0, -9.157, 0]) {
+                                              cuboid([5.0e-2, 2.0e-2, 2.53]);
+                                            }
+                                          }
+                                        }
+                                      }
+                                      translate([18.2, 0, 0]) {
+                                        translate([0, -4.303, 0]) {
+                                          translate([0, 0, 1.0e-2]) {
+                                            cuboid([5.0e-2, 2.237, 2.0e-2]);
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                                hull() {
+                                  hull() {
+                                    translate([18.2, 0, 0]) {
+                                      translate([0, 0, 8.688]) {
+                                        rotate([62, 0, 0]) {
+                                          translate([0, -9.157, 0]) {
+                                            cuboid([5.0e-2, 2.0e-2, 2.53]);
+                                          }
+                                        }
+                                      }
+                                    }
+                                    translate([18.2, 0, 0]) {
+                                      translate([0, -4.303, 0]) {
+                                        translate([0, 0, 1.0e-2]) {
+                                          cuboid([5.0e-2, 2.237, 2.0e-2]);
+                                        }
+                                      }
+                                    }
+                                  }
+                                  hull() {
+                                    translate([22.55, 0, 0]) {
+                                      translate([0, 0, 8.093]) {
+                                        rotate([59, 0, 0]) {
+                                          translate([0, -8.74, 0]) {
+                                            cuboid([5.0e-2, 2.0e-2, 2.3]);
+                                          }
+                                        }
+                                      }
+                                    }
+                                    translate([22.55, 0, 0]) {
+                                      translate([0, -4.507, 0]) {
+                                        translate([0, 0, 1.0e-2]) {
+                                          cuboid([5.0e-2, 1.971, 2.0e-2]);
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                              hull() {
+                                hull() {
+                                  translate([22.55, 0, 0]) {
+                                    translate([0, 0, 8.093]) {
+                                      rotate([59, 0, 0]) {
+                                        translate([0, -8.74, 0]) {
+                                          cuboid([5.0e-2, 2.0e-2, 2.3]);
+                                        }
+                                      }
+                                    }
+                                  }
+                                  translate([22.55, 0, 0]) {
+                                    translate([0, -4.507, 0]) {
+                                      translate([0, 0, 1.0e-2]) {
+                                        cuboid([5.0e-2, 1.971, 2.0e-2]);
+                                      }
+                                    }
+                                  }
+                                }
+                                hull() {
+                                  translate([26.9, 0, 0]) {
+                                    translate([0, 0, 7.486]) {
+                                      rotate([56, 0, 0]) {
+                                        translate([0, -8.323, 0]) {
+                                          cuboid([5.0e-2, 2.0e-2, 2.07]);
+                                        }
+                                      }
+                                    }
+                                  }
+                                  translate([26.9, 0, 0]) {
+                                    translate([0, -4.66, 0]) {
+                                      translate([0, 0, 1.0e-2]) {
+                                        cuboid([5.0e-2, 1.713, 2.0e-2]);
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                            hull() {
+                              hull() {
+                                translate([26.9, 0, 0]) {
+                                  translate([0, 0, 7.486]) {
+                                    rotate([56, 0, 0]) {
+                                      translate([0, -8.323, 0]) {
+                                        cuboid([5.0e-2, 2.0e-2, 2.07]);
+                                      }
+                                    }
+                                  }
+                                }
+                                translate([26.9, 0, 0]) {
+                                  translate([0, -4.66, 0]) {
+                                    translate([0, 0, 1.0e-2]) {
+                                      cuboid([5.0e-2, 1.713, 2.0e-2]);
+                                    }
+                                  }
+                                }
+                              }
+                              hull() {
+                                translate([31.25, 0, 0]) {
+                                  translate([0, 0, 6.874]) {
+                                    rotate([53, 0, 0]) {
+                                      translate([0, -7.907, 0]) {
+                                        cuboid([5.0e-2, 2.0e-2, 1.83]);
+                                      }
+                                    }
+                                  }
+                                }
+                                translate([31.25, 0, 0]) {
+                                  translate([0, -4.764, 0]) {
+                                    translate([0, 0, 1.0e-2]) {
+                                      cuboid([5.0e-2, 1.464, 2.0e-2]);
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                          hull() {
+                            hull() {
+                              translate([31.25, 0, 0]) {
+                                translate([0, 0, 6.874]) {
+                                  rotate([53, 0, 0]) {
+                                    translate([0, -7.907, 0]) {
+                                      cuboid([5.0e-2, 2.0e-2, 1.83]);
+                                    }
+                                  }
+                                }
+                              }
+                              translate([31.25, 0, 0]) {
+                                translate([0, -4.764, 0]) {
+                                  translate([0, 0, 1.0e-2]) {
+                                    cuboid([5.0e-2, 1.464, 2.0e-2]);
+                                  }
+                                }
+                              }
+                            }
+                            hull() {
+                              translate([35.6, 0, 0]) {
+                                translate([0, 0, 6.26]) {
+                                  rotate([50, 0, 0]) {
+                                    translate([0, -7.49, 0]) {
+                                      cuboid([5.0e-2, 2.0e-2, 1.6]);
+                                    }
+                                  }
+                                }
+                              }
+                              translate([35.6, 0, 0]) {
+                                translate([0, -4.821, 0]) {
+                                  translate([0, 0, 1.0e-2]) {
+                                    cuboid([5.0e-2, 1.226, 2.0e-2]);
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                    rotate([0, 0, 120]) {
+                      union() {
+                        union() {
+                          union() {
+                            union() {
+                              union() {
+                                union() {
+                                  union() {
+                                    union() {
+                                      union() {
+                                        union() {
+                                          union() {
+                                            hull() {
+                                              translate([9.5, 0, 0]) {
+                                                translate([0, 0, 9.834]) {
+                                                  rotate([68, 0, 0]) {
+                                                    cuboid([5.0e-2, 20, 3]);
+                                                  }
+                                                }
+                                              }
+                                              translate([13.85, 0, 0]) {
+                                                translate([0, 0, 9.27]) {
+                                                  rotate([65, 0, 0]) {
+                                                    cuboid([5.0e-2, 19.17, 2.77]);
+                                                  }
+                                                }
+                                              }
+                                            }
+                                            hull() {
+                                              translate([13.85, 0, 0]) {
+                                                translate([0, 0, 9.27]) {
+                                                  rotate([65, 0, 0]) {
+                                                    cuboid([5.0e-2, 19.17, 2.77]);
+                                                  }
+                                                }
+                                              }
+                                              translate([18.2, 0, 0]) {
+                                                translate([0, 0, 8.688]) {
+                                                  rotate([62, 0, 0]) {
+                                                    cuboid([5.0e-2, 18.33, 2.53]);
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                          hull() {
+                                            translate([18.2, 0, 0]) {
+                                              translate([0, 0, 8.688]) {
+                                                rotate([62, 0, 0]) {
+                                                  cuboid([5.0e-2, 18.33, 2.53]);
+                                                }
+                                              }
+                                            }
+                                            translate([22.55, 0, 0]) {
+                                              translate([0, 0, 8.093]) {
+                                                rotate([59, 0, 0]) {
+                                                  cuboid([5.0e-2, 17.5, 2.3]);
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                        hull() {
+                                          translate([22.55, 0, 0]) {
+                                            translate([0, 0, 8.093]) {
+                                              rotate([59, 0, 0]) {
+                                                cuboid([5.0e-2, 17.5, 2.3]);
+                                              }
+                                            }
+                                          }
+                                          translate([26.9, 0, 0]) {
+                                            translate([0, 0, 7.486]) {
+                                              rotate([56, 0, 0]) {
+                                                cuboid([5.0e-2, 16.67, 2.07]);
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                      hull() {
+                                        translate([26.9, 0, 0]) {
+                                          translate([0, 0, 7.486]) {
+                                            rotate([56, 0, 0]) {
+                                              cuboid([5.0e-2, 16.67, 2.07]);
+                                            }
+                                          }
+                                        }
+                                        translate([31.25, 0, 0]) {
+                                          translate([0, 0, 6.874]) {
+                                            rotate([53, 0, 0]) {
+                                              cuboid([5.0e-2, 15.83, 1.83]);
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                    hull() {
+                                      translate([31.25, 0, 0]) {
+                                        translate([0, 0, 6.874]) {
+                                          rotate([53, 0, 0]) {
+                                            cuboid([5.0e-2, 15.83, 1.83]);
+                                          }
+                                        }
+                                      }
+                                      translate([35.6, 0, 0]) {
+                                        translate([0, 0, 6.26]) {
+                                          rotate([50, 0, 0]) {
+                                            cuboid([5.0e-2, 15, 1.6]);
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                  hull() {
+                                    hull() {
+                                      translate([9.5, 0, 0]) {
+                                        translate([0, 0, 9.834]) {
+                                          rotate([68, 0, 0]) {
+                                            translate([0, -9.99, 0]) {
+                                              cuboid([5.0e-2, 2.0e-2, 3]);
+                                            }
+                                          }
+                                        }
+                                      }
+                                      translate([9.5, 0, 0]) {
+                                        translate([0, -3.746, 0]) {
+                                          translate([0, 0, 1.0e-2]) {
+                                            cuboid([5.0e-2, 2.782, 2.0e-2]);
                                           }
                                         }
                                       }
@@ -81,15 +1237,37 @@ union() {
                                       translate([13.85, 0, 0]) {
                                         translate([0, 0, 9.27]) {
                                           rotate([65, 0, 0]) {
-                                            cuboid([5.0e-2, 19.17, 2.77]);
+                                            translate([0, -9.573, 0]) {
+                                              cuboid([5.0e-2, 2.0e-2, 2.77]);
+                                            }
                                           }
                                         }
                                       }
-                                      translate([18.2, 0, 0]) {
-                                        translate([0, 0, 8.688]) {
-                                          rotate([62, 0, 0]) {
-                                            cuboid([5.0e-2, 18.33, 2.53]);
+                                      translate([13.85, 0, 0]) {
+                                        translate([0, -4.05, 0]) {
+                                          translate([0, 0, 1.0e-2]) {
+                                            cuboid([5.0e-2, 2.507, 2.0e-2]);
                                           }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                                hull() {
+                                  hull() {
+                                    translate([13.85, 0, 0]) {
+                                      translate([0, 0, 9.27]) {
+                                        rotate([65, 0, 0]) {
+                                          translate([0, -9.573, 0]) {
+                                            cuboid([5.0e-2, 2.0e-2, 2.77]);
+                                          }
+                                        }
+                                      }
+                                    }
+                                    translate([13.85, 0, 0]) {
+                                      translate([0, -4.05, 0]) {
+                                        translate([0, 0, 1.0e-2]) {
+                                          cuboid([5.0e-2, 2.507, 2.0e-2]);
                                         }
                                       }
                                     }
@@ -98,15 +1276,37 @@ union() {
                                     translate([18.2, 0, 0]) {
                                       translate([0, 0, 8.688]) {
                                         rotate([62, 0, 0]) {
-                                          cuboid([5.0e-2, 18.33, 2.53]);
+                                          translate([0, -9.157, 0]) {
+                                            cuboid([5.0e-2, 2.0e-2, 2.53]);
+                                          }
                                         }
                                       }
                                     }
-                                    translate([22.55, 0, 0]) {
-                                      translate([0, 0, 8.093]) {
-                                        rotate([59, 0, 0]) {
-                                          cuboid([5.0e-2, 17.5, 2.3]);
+                                    translate([18.2, 0, 0]) {
+                                      translate([0, -4.303, 0]) {
+                                        translate([0, 0, 1.0e-2]) {
+                                          cuboid([5.0e-2, 2.237, 2.0e-2]);
                                         }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                              hull() {
+                                hull() {
+                                  translate([18.2, 0, 0]) {
+                                    translate([0, 0, 8.688]) {
+                                      rotate([62, 0, 0]) {
+                                        translate([0, -9.157, 0]) {
+                                          cuboid([5.0e-2, 2.0e-2, 2.53]);
+                                        }
+                                      }
+                                    }
+                                  }
+                                  translate([18.2, 0, 0]) {
+                                    translate([0, -4.303, 0]) {
+                                      translate([0, 0, 1.0e-2]) {
+                                        cuboid([5.0e-2, 2.237, 2.0e-2]);
                                       }
                                     }
                                   }
@@ -115,15 +1315,37 @@ union() {
                                   translate([22.55, 0, 0]) {
                                     translate([0, 0, 8.093]) {
                                       rotate([59, 0, 0]) {
-                                        cuboid([5.0e-2, 17.5, 2.3]);
+                                        translate([0, -8.74, 0]) {
+                                          cuboid([5.0e-2, 2.0e-2, 2.3]);
+                                        }
                                       }
                                     }
                                   }
-                                  translate([26.9, 0, 0]) {
-                                    translate([0, 0, 7.486]) {
-                                      rotate([56, 0, 0]) {
-                                        cuboid([5.0e-2, 16.67, 2.07]);
+                                  translate([22.55, 0, 0]) {
+                                    translate([0, -4.507, 0]) {
+                                      translate([0, 0, 1.0e-2]) {
+                                        cuboid([5.0e-2, 1.971, 2.0e-2]);
                                       }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                            hull() {
+                              hull() {
+                                translate([22.55, 0, 0]) {
+                                  translate([0, 0, 8.093]) {
+                                    rotate([59, 0, 0]) {
+                                      translate([0, -8.74, 0]) {
+                                        cuboid([5.0e-2, 2.0e-2, 2.3]);
+                                      }
+                                    }
+                                  }
+                                }
+                                translate([22.55, 0, 0]) {
+                                  translate([0, -4.507, 0]) {
+                                    translate([0, 0, 1.0e-2]) {
+                                      cuboid([5.0e-2, 1.971, 2.0e-2]);
                                     }
                                   }
                                 }
@@ -132,15 +1354,37 @@ union() {
                                 translate([26.9, 0, 0]) {
                                   translate([0, 0, 7.486]) {
                                     rotate([56, 0, 0]) {
-                                      cuboid([5.0e-2, 16.67, 2.07]);
+                                      translate([0, -8.323, 0]) {
+                                        cuboid([5.0e-2, 2.0e-2, 2.07]);
+                                      }
                                     }
                                   }
                                 }
-                                translate([31.25, 0, 0]) {
-                                  translate([0, 0, 6.874]) {
-                                    rotate([53, 0, 0]) {
-                                      cuboid([5.0e-2, 15.83, 1.83]);
+                                translate([26.9, 0, 0]) {
+                                  translate([0, -4.66, 0]) {
+                                    translate([0, 0, 1.0e-2]) {
+                                      cuboid([5.0e-2, 1.713, 2.0e-2]);
                                     }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                          hull() {
+                            hull() {
+                              translate([26.9, 0, 0]) {
+                                translate([0, 0, 7.486]) {
+                                  rotate([56, 0, 0]) {
+                                    translate([0, -8.323, 0]) {
+                                      cuboid([5.0e-2, 2.0e-2, 2.07]);
+                                    }
+                                  }
+                                }
+                              }
+                              translate([26.9, 0, 0]) {
+                                translate([0, -4.66, 0]) {
+                                  translate([0, 0, 1.0e-2]) {
+                                    cuboid([5.0e-2, 1.713, 2.0e-2]);
                                   }
                                 }
                               }
@@ -149,21 +1393,1117 @@ union() {
                               translate([31.25, 0, 0]) {
                                 translate([0, 0, 6.874]) {
                                   rotate([53, 0, 0]) {
-                                    cuboid([5.0e-2, 15.83, 1.83]);
+                                    translate([0, -7.907, 0]) {
+                                      cuboid([5.0e-2, 2.0e-2, 1.83]);
+                                    }
                                   }
                                 }
                               }
-                              translate([35.6, 0, 0]) {
-                                translate([0, 0, 6.26]) {
-                                  rotate([50, 0, 0]) {
-                                    cuboid([5.0e-2, 15, 1.6]);
+                              translate([31.25, 0, 0]) {
+                                translate([0, -4.764, 0]) {
+                                  translate([0, 0, 1.0e-2]) {
+                                    cuboid([5.0e-2, 1.464, 2.0e-2]);
                                   }
                                 }
                               }
                             }
                           }
                         }
-                        rotate([0, 0, 40]) {
+                        hull() {
+                          hull() {
+                            translate([31.25, 0, 0]) {
+                              translate([0, 0, 6.874]) {
+                                rotate([53, 0, 0]) {
+                                  translate([0, -7.907, 0]) {
+                                    cuboid([5.0e-2, 2.0e-2, 1.83]);
+                                  }
+                                }
+                              }
+                            }
+                            translate([31.25, 0, 0]) {
+                              translate([0, -4.764, 0]) {
+                                translate([0, 0, 1.0e-2]) {
+                                  cuboid([5.0e-2, 1.464, 2.0e-2]);
+                                }
+                              }
+                            }
+                          }
+                          hull() {
+                            translate([35.6, 0, 0]) {
+                              translate([0, 0, 6.26]) {
+                                rotate([50, 0, 0]) {
+                                  translate([0, -7.49, 0]) {
+                                    cuboid([5.0e-2, 2.0e-2, 1.6]);
+                                  }
+                                }
+                              }
+                            }
+                            translate([35.6, 0, 0]) {
+                              translate([0, -4.821, 0]) {
+                                translate([0, 0, 1.0e-2]) {
+                                  cuboid([5.0e-2, 1.226, 2.0e-2]);
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                  rotate([0, 0, 160]) {
+                    union() {
+                      union() {
+                        union() {
+                          union() {
+                            union() {
+                              union() {
+                                union() {
+                                  union() {
+                                    union() {
+                                      union() {
+                                        union() {
+                                          hull() {
+                                            translate([9.5, 0, 0]) {
+                                              translate([0, 0, 9.834]) {
+                                                rotate([68, 0, 0]) {
+                                                  cuboid([5.0e-2, 20, 3]);
+                                                }
+                                              }
+                                            }
+                                            translate([13.85, 0, 0]) {
+                                              translate([0, 0, 9.27]) {
+                                                rotate([65, 0, 0]) {
+                                                  cuboid([5.0e-2, 19.17, 2.77]);
+                                                }
+                                              }
+                                            }
+                                          }
+                                          hull() {
+                                            translate([13.85, 0, 0]) {
+                                              translate([0, 0, 9.27]) {
+                                                rotate([65, 0, 0]) {
+                                                  cuboid([5.0e-2, 19.17, 2.77]);
+                                                }
+                                              }
+                                            }
+                                            translate([18.2, 0, 0]) {
+                                              translate([0, 0, 8.688]) {
+                                                rotate([62, 0, 0]) {
+                                                  cuboid([5.0e-2, 18.33, 2.53]);
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                        hull() {
+                                          translate([18.2, 0, 0]) {
+                                            translate([0, 0, 8.688]) {
+                                              rotate([62, 0, 0]) {
+                                                cuboid([5.0e-2, 18.33, 2.53]);
+                                              }
+                                            }
+                                          }
+                                          translate([22.55, 0, 0]) {
+                                            translate([0, 0, 8.093]) {
+                                              rotate([59, 0, 0]) {
+                                                cuboid([5.0e-2, 17.5, 2.3]);
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                      hull() {
+                                        translate([22.55, 0, 0]) {
+                                          translate([0, 0, 8.093]) {
+                                            rotate([59, 0, 0]) {
+                                              cuboid([5.0e-2, 17.5, 2.3]);
+                                            }
+                                          }
+                                        }
+                                        translate([26.9, 0, 0]) {
+                                          translate([0, 0, 7.486]) {
+                                            rotate([56, 0, 0]) {
+                                              cuboid([5.0e-2, 16.67, 2.07]);
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                    hull() {
+                                      translate([26.9, 0, 0]) {
+                                        translate([0, 0, 7.486]) {
+                                          rotate([56, 0, 0]) {
+                                            cuboid([5.0e-2, 16.67, 2.07]);
+                                          }
+                                        }
+                                      }
+                                      translate([31.25, 0, 0]) {
+                                        translate([0, 0, 6.874]) {
+                                          rotate([53, 0, 0]) {
+                                            cuboid([5.0e-2, 15.83, 1.83]);
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                  hull() {
+                                    translate([31.25, 0, 0]) {
+                                      translate([0, 0, 6.874]) {
+                                        rotate([53, 0, 0]) {
+                                          cuboid([5.0e-2, 15.83, 1.83]);
+                                        }
+                                      }
+                                    }
+                                    translate([35.6, 0, 0]) {
+                                      translate([0, 0, 6.26]) {
+                                        rotate([50, 0, 0]) {
+                                          cuboid([5.0e-2, 15, 1.6]);
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                                hull() {
+                                  hull() {
+                                    translate([9.5, 0, 0]) {
+                                      translate([0, 0, 9.834]) {
+                                        rotate([68, 0, 0]) {
+                                          translate([0, -9.99, 0]) {
+                                            cuboid([5.0e-2, 2.0e-2, 3]);
+                                          }
+                                        }
+                                      }
+                                    }
+                                    translate([9.5, 0, 0]) {
+                                      translate([0, -3.746, 0]) {
+                                        translate([0, 0, 1.0e-2]) {
+                                          cuboid([5.0e-2, 2.782, 2.0e-2]);
+                                        }
+                                      }
+                                    }
+                                  }
+                                  hull() {
+                                    translate([13.85, 0, 0]) {
+                                      translate([0, 0, 9.27]) {
+                                        rotate([65, 0, 0]) {
+                                          translate([0, -9.573, 0]) {
+                                            cuboid([5.0e-2, 2.0e-2, 2.77]);
+                                          }
+                                        }
+                                      }
+                                    }
+                                    translate([13.85, 0, 0]) {
+                                      translate([0, -4.05, 0]) {
+                                        translate([0, 0, 1.0e-2]) {
+                                          cuboid([5.0e-2, 2.507, 2.0e-2]);
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                              hull() {
+                                hull() {
+                                  translate([13.85, 0, 0]) {
+                                    translate([0, 0, 9.27]) {
+                                      rotate([65, 0, 0]) {
+                                        translate([0, -9.573, 0]) {
+                                          cuboid([5.0e-2, 2.0e-2, 2.77]);
+                                        }
+                                      }
+                                    }
+                                  }
+                                  translate([13.85, 0, 0]) {
+                                    translate([0, -4.05, 0]) {
+                                      translate([0, 0, 1.0e-2]) {
+                                        cuboid([5.0e-2, 2.507, 2.0e-2]);
+                                      }
+                                    }
+                                  }
+                                }
+                                hull() {
+                                  translate([18.2, 0, 0]) {
+                                    translate([0, 0, 8.688]) {
+                                      rotate([62, 0, 0]) {
+                                        translate([0, -9.157, 0]) {
+                                          cuboid([5.0e-2, 2.0e-2, 2.53]);
+                                        }
+                                      }
+                                    }
+                                  }
+                                  translate([18.2, 0, 0]) {
+                                    translate([0, -4.303, 0]) {
+                                      translate([0, 0, 1.0e-2]) {
+                                        cuboid([5.0e-2, 2.237, 2.0e-2]);
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                            hull() {
+                              hull() {
+                                translate([18.2, 0, 0]) {
+                                  translate([0, 0, 8.688]) {
+                                    rotate([62, 0, 0]) {
+                                      translate([0, -9.157, 0]) {
+                                        cuboid([5.0e-2, 2.0e-2, 2.53]);
+                                      }
+                                    }
+                                  }
+                                }
+                                translate([18.2, 0, 0]) {
+                                  translate([0, -4.303, 0]) {
+                                    translate([0, 0, 1.0e-2]) {
+                                      cuboid([5.0e-2, 2.237, 2.0e-2]);
+                                    }
+                                  }
+                                }
+                              }
+                              hull() {
+                                translate([22.55, 0, 0]) {
+                                  translate([0, 0, 8.093]) {
+                                    rotate([59, 0, 0]) {
+                                      translate([0, -8.74, 0]) {
+                                        cuboid([5.0e-2, 2.0e-2, 2.3]);
+                                      }
+                                    }
+                                  }
+                                }
+                                translate([22.55, 0, 0]) {
+                                  translate([0, -4.507, 0]) {
+                                    translate([0, 0, 1.0e-2]) {
+                                      cuboid([5.0e-2, 1.971, 2.0e-2]);
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                          hull() {
+                            hull() {
+                              translate([22.55, 0, 0]) {
+                                translate([0, 0, 8.093]) {
+                                  rotate([59, 0, 0]) {
+                                    translate([0, -8.74, 0]) {
+                                      cuboid([5.0e-2, 2.0e-2, 2.3]);
+                                    }
+                                  }
+                                }
+                              }
+                              translate([22.55, 0, 0]) {
+                                translate([0, -4.507, 0]) {
+                                  translate([0, 0, 1.0e-2]) {
+                                    cuboid([5.0e-2, 1.971, 2.0e-2]);
+                                  }
+                                }
+                              }
+                            }
+                            hull() {
+                              translate([26.9, 0, 0]) {
+                                translate([0, 0, 7.486]) {
+                                  rotate([56, 0, 0]) {
+                                    translate([0, -8.323, 0]) {
+                                      cuboid([5.0e-2, 2.0e-2, 2.07]);
+                                    }
+                                  }
+                                }
+                              }
+                              translate([26.9, 0, 0]) {
+                                translate([0, -4.66, 0]) {
+                                  translate([0, 0, 1.0e-2]) {
+                                    cuboid([5.0e-2, 1.713, 2.0e-2]);
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                        hull() {
+                          hull() {
+                            translate([26.9, 0, 0]) {
+                              translate([0, 0, 7.486]) {
+                                rotate([56, 0, 0]) {
+                                  translate([0, -8.323, 0]) {
+                                    cuboid([5.0e-2, 2.0e-2, 2.07]);
+                                  }
+                                }
+                              }
+                            }
+                            translate([26.9, 0, 0]) {
+                              translate([0, -4.66, 0]) {
+                                translate([0, 0, 1.0e-2]) {
+                                  cuboid([5.0e-2, 1.713, 2.0e-2]);
+                                }
+                              }
+                            }
+                          }
+                          hull() {
+                            translate([31.25, 0, 0]) {
+                              translate([0, 0, 6.874]) {
+                                rotate([53, 0, 0]) {
+                                  translate([0, -7.907, 0]) {
+                                    cuboid([5.0e-2, 2.0e-2, 1.83]);
+                                  }
+                                }
+                              }
+                            }
+                            translate([31.25, 0, 0]) {
+                              translate([0, -4.764, 0]) {
+                                translate([0, 0, 1.0e-2]) {
+                                  cuboid([5.0e-2, 1.464, 2.0e-2]);
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                      hull() {
+                        hull() {
+                          translate([31.25, 0, 0]) {
+                            translate([0, 0, 6.874]) {
+                              rotate([53, 0, 0]) {
+                                translate([0, -7.907, 0]) {
+                                  cuboid([5.0e-2, 2.0e-2, 1.83]);
+                                }
+                              }
+                            }
+                          }
+                          translate([31.25, 0, 0]) {
+                            translate([0, -4.764, 0]) {
+                              translate([0, 0, 1.0e-2]) {
+                                cuboid([5.0e-2, 1.464, 2.0e-2]);
+                              }
+                            }
+                          }
+                        }
+                        hull() {
+                          translate([35.6, 0, 0]) {
+                            translate([0, 0, 6.26]) {
+                              rotate([50, 0, 0]) {
+                                translate([0, -7.49, 0]) {
+                                  cuboid([5.0e-2, 2.0e-2, 1.6]);
+                                }
+                              }
+                            }
+                          }
+                          translate([35.6, 0, 0]) {
+                            translate([0, -4.821, 0]) {
+                              translate([0, 0, 1.0e-2]) {
+                                cuboid([5.0e-2, 1.226, 2.0e-2]);
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+                rotate([0, 0, 200]) {
+                  union() {
+                    union() {
+                      union() {
+                        union() {
+                          union() {
+                            union() {
+                              union() {
+                                union() {
+                                  union() {
+                                    union() {
+                                      union() {
+                                        hull() {
+                                          translate([9.5, 0, 0]) {
+                                            translate([0, 0, 9.834]) {
+                                              rotate([68, 0, 0]) {
+                                                cuboid([5.0e-2, 20, 3]);
+                                              }
+                                            }
+                                          }
+                                          translate([13.85, 0, 0]) {
+                                            translate([0, 0, 9.27]) {
+                                              rotate([65, 0, 0]) {
+                                                cuboid([5.0e-2, 19.17, 2.77]);
+                                              }
+                                            }
+                                          }
+                                        }
+                                        hull() {
+                                          translate([13.85, 0, 0]) {
+                                            translate([0, 0, 9.27]) {
+                                              rotate([65, 0, 0]) {
+                                                cuboid([5.0e-2, 19.17, 2.77]);
+                                              }
+                                            }
+                                          }
+                                          translate([18.2, 0, 0]) {
+                                            translate([0, 0, 8.688]) {
+                                              rotate([62, 0, 0]) {
+                                                cuboid([5.0e-2, 18.33, 2.53]);
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                      hull() {
+                                        translate([18.2, 0, 0]) {
+                                          translate([0, 0, 8.688]) {
+                                            rotate([62, 0, 0]) {
+                                              cuboid([5.0e-2, 18.33, 2.53]);
+                                            }
+                                          }
+                                        }
+                                        translate([22.55, 0, 0]) {
+                                          translate([0, 0, 8.093]) {
+                                            rotate([59, 0, 0]) {
+                                              cuboid([5.0e-2, 17.5, 2.3]);
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                    hull() {
+                                      translate([22.55, 0, 0]) {
+                                        translate([0, 0, 8.093]) {
+                                          rotate([59, 0, 0]) {
+                                            cuboid([5.0e-2, 17.5, 2.3]);
+                                          }
+                                        }
+                                      }
+                                      translate([26.9, 0, 0]) {
+                                        translate([0, 0, 7.486]) {
+                                          rotate([56, 0, 0]) {
+                                            cuboid([5.0e-2, 16.67, 2.07]);
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                  hull() {
+                                    translate([26.9, 0, 0]) {
+                                      translate([0, 0, 7.486]) {
+                                        rotate([56, 0, 0]) {
+                                          cuboid([5.0e-2, 16.67, 2.07]);
+                                        }
+                                      }
+                                    }
+                                    translate([31.25, 0, 0]) {
+                                      translate([0, 0, 6.874]) {
+                                        rotate([53, 0, 0]) {
+                                          cuboid([5.0e-2, 15.83, 1.83]);
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                                hull() {
+                                  translate([31.25, 0, 0]) {
+                                    translate([0, 0, 6.874]) {
+                                      rotate([53, 0, 0]) {
+                                        cuboid([5.0e-2, 15.83, 1.83]);
+                                      }
+                                    }
+                                  }
+                                  translate([35.6, 0, 0]) {
+                                    translate([0, 0, 6.26]) {
+                                      rotate([50, 0, 0]) {
+                                        cuboid([5.0e-2, 15, 1.6]);
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                              hull() {
+                                hull() {
+                                  translate([9.5, 0, 0]) {
+                                    translate([0, 0, 9.834]) {
+                                      rotate([68, 0, 0]) {
+                                        translate([0, -9.99, 0]) {
+                                          cuboid([5.0e-2, 2.0e-2, 3]);
+                                        }
+                                      }
+                                    }
+                                  }
+                                  translate([9.5, 0, 0]) {
+                                    translate([0, -3.746, 0]) {
+                                      translate([0, 0, 1.0e-2]) {
+                                        cuboid([5.0e-2, 2.782, 2.0e-2]);
+                                      }
+                                    }
+                                  }
+                                }
+                                hull() {
+                                  translate([13.85, 0, 0]) {
+                                    translate([0, 0, 9.27]) {
+                                      rotate([65, 0, 0]) {
+                                        translate([0, -9.573, 0]) {
+                                          cuboid([5.0e-2, 2.0e-2, 2.77]);
+                                        }
+                                      }
+                                    }
+                                  }
+                                  translate([13.85, 0, 0]) {
+                                    translate([0, -4.05, 0]) {
+                                      translate([0, 0, 1.0e-2]) {
+                                        cuboid([5.0e-2, 2.507, 2.0e-2]);
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                            hull() {
+                              hull() {
+                                translate([13.85, 0, 0]) {
+                                  translate([0, 0, 9.27]) {
+                                    rotate([65, 0, 0]) {
+                                      translate([0, -9.573, 0]) {
+                                        cuboid([5.0e-2, 2.0e-2, 2.77]);
+                                      }
+                                    }
+                                  }
+                                }
+                                translate([13.85, 0, 0]) {
+                                  translate([0, -4.05, 0]) {
+                                    translate([0, 0, 1.0e-2]) {
+                                      cuboid([5.0e-2, 2.507, 2.0e-2]);
+                                    }
+                                  }
+                                }
+                              }
+                              hull() {
+                                translate([18.2, 0, 0]) {
+                                  translate([0, 0, 8.688]) {
+                                    rotate([62, 0, 0]) {
+                                      translate([0, -9.157, 0]) {
+                                        cuboid([5.0e-2, 2.0e-2, 2.53]);
+                                      }
+                                    }
+                                  }
+                                }
+                                translate([18.2, 0, 0]) {
+                                  translate([0, -4.303, 0]) {
+                                    translate([0, 0, 1.0e-2]) {
+                                      cuboid([5.0e-2, 2.237, 2.0e-2]);
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                          hull() {
+                            hull() {
+                              translate([18.2, 0, 0]) {
+                                translate([0, 0, 8.688]) {
+                                  rotate([62, 0, 0]) {
+                                    translate([0, -9.157, 0]) {
+                                      cuboid([5.0e-2, 2.0e-2, 2.53]);
+                                    }
+                                  }
+                                }
+                              }
+                              translate([18.2, 0, 0]) {
+                                translate([0, -4.303, 0]) {
+                                  translate([0, 0, 1.0e-2]) {
+                                    cuboid([5.0e-2, 2.237, 2.0e-2]);
+                                  }
+                                }
+                              }
+                            }
+                            hull() {
+                              translate([22.55, 0, 0]) {
+                                translate([0, 0, 8.093]) {
+                                  rotate([59, 0, 0]) {
+                                    translate([0, -8.74, 0]) {
+                                      cuboid([5.0e-2, 2.0e-2, 2.3]);
+                                    }
+                                  }
+                                }
+                              }
+                              translate([22.55, 0, 0]) {
+                                translate([0, -4.507, 0]) {
+                                  translate([0, 0, 1.0e-2]) {
+                                    cuboid([5.0e-2, 1.971, 2.0e-2]);
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                        hull() {
+                          hull() {
+                            translate([22.55, 0, 0]) {
+                              translate([0, 0, 8.093]) {
+                                rotate([59, 0, 0]) {
+                                  translate([0, -8.74, 0]) {
+                                    cuboid([5.0e-2, 2.0e-2, 2.3]);
+                                  }
+                                }
+                              }
+                            }
+                            translate([22.55, 0, 0]) {
+                              translate([0, -4.507, 0]) {
+                                translate([0, 0, 1.0e-2]) {
+                                  cuboid([5.0e-2, 1.971, 2.0e-2]);
+                                }
+                              }
+                            }
+                          }
+                          hull() {
+                            translate([26.9, 0, 0]) {
+                              translate([0, 0, 7.486]) {
+                                rotate([56, 0, 0]) {
+                                  translate([0, -8.323, 0]) {
+                                    cuboid([5.0e-2, 2.0e-2, 2.07]);
+                                  }
+                                }
+                              }
+                            }
+                            translate([26.9, 0, 0]) {
+                              translate([0, -4.66, 0]) {
+                                translate([0, 0, 1.0e-2]) {
+                                  cuboid([5.0e-2, 1.713, 2.0e-2]);
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                      hull() {
+                        hull() {
+                          translate([26.9, 0, 0]) {
+                            translate([0, 0, 7.486]) {
+                              rotate([56, 0, 0]) {
+                                translate([0, -8.323, 0]) {
+                                  cuboid([5.0e-2, 2.0e-2, 2.07]);
+                                }
+                              }
+                            }
+                          }
+                          translate([26.9, 0, 0]) {
+                            translate([0, -4.66, 0]) {
+                              translate([0, 0, 1.0e-2]) {
+                                cuboid([5.0e-2, 1.713, 2.0e-2]);
+                              }
+                            }
+                          }
+                        }
+                        hull() {
+                          translate([31.25, 0, 0]) {
+                            translate([0, 0, 6.874]) {
+                              rotate([53, 0, 0]) {
+                                translate([0, -7.907, 0]) {
+                                  cuboid([5.0e-2, 2.0e-2, 1.83]);
+                                }
+                              }
+                            }
+                          }
+                          translate([31.25, 0, 0]) {
+                            translate([0, -4.764, 0]) {
+                              translate([0, 0, 1.0e-2]) {
+                                cuboid([5.0e-2, 1.464, 2.0e-2]);
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                    hull() {
+                      hull() {
+                        translate([31.25, 0, 0]) {
+                          translate([0, 0, 6.874]) {
+                            rotate([53, 0, 0]) {
+                              translate([0, -7.907, 0]) {
+                                cuboid([5.0e-2, 2.0e-2, 1.83]);
+                              }
+                            }
+                          }
+                        }
+                        translate([31.25, 0, 0]) {
+                          translate([0, -4.764, 0]) {
+                            translate([0, 0, 1.0e-2]) {
+                              cuboid([5.0e-2, 1.464, 2.0e-2]);
+                            }
+                          }
+                        }
+                      }
+                      hull() {
+                        translate([35.6, 0, 0]) {
+                          translate([0, 0, 6.26]) {
+                            rotate([50, 0, 0]) {
+                              translate([0, -7.49, 0]) {
+                                cuboid([5.0e-2, 2.0e-2, 1.6]);
+                              }
+                            }
+                          }
+                        }
+                        translate([35.6, 0, 0]) {
+                          translate([0, -4.821, 0]) {
+                            translate([0, 0, 1.0e-2]) {
+                              cuboid([5.0e-2, 1.226, 2.0e-2]);
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+              rotate([0, 0, 240]) {
+                union() {
+                  union() {
+                    union() {
+                      union() {
+                        union() {
+                          union() {
+                            union() {
+                              union() {
+                                union() {
+                                  union() {
+                                    union() {
+                                      hull() {
+                                        translate([9.5, 0, 0]) {
+                                          translate([0, 0, 9.834]) {
+                                            rotate([68, 0, 0]) {
+                                              cuboid([5.0e-2, 20, 3]);
+                                            }
+                                          }
+                                        }
+                                        translate([13.85, 0, 0]) {
+                                          translate([0, 0, 9.27]) {
+                                            rotate([65, 0, 0]) {
+                                              cuboid([5.0e-2, 19.17, 2.77]);
+                                            }
+                                          }
+                                        }
+                                      }
+                                      hull() {
+                                        translate([13.85, 0, 0]) {
+                                          translate([0, 0, 9.27]) {
+                                            rotate([65, 0, 0]) {
+                                              cuboid([5.0e-2, 19.17, 2.77]);
+                                            }
+                                          }
+                                        }
+                                        translate([18.2, 0, 0]) {
+                                          translate([0, 0, 8.688]) {
+                                            rotate([62, 0, 0]) {
+                                              cuboid([5.0e-2, 18.33, 2.53]);
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                    hull() {
+                                      translate([18.2, 0, 0]) {
+                                        translate([0, 0, 8.688]) {
+                                          rotate([62, 0, 0]) {
+                                            cuboid([5.0e-2, 18.33, 2.53]);
+                                          }
+                                        }
+                                      }
+                                      translate([22.55, 0, 0]) {
+                                        translate([0, 0, 8.093]) {
+                                          rotate([59, 0, 0]) {
+                                            cuboid([5.0e-2, 17.5, 2.3]);
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                  hull() {
+                                    translate([22.55, 0, 0]) {
+                                      translate([0, 0, 8.093]) {
+                                        rotate([59, 0, 0]) {
+                                          cuboid([5.0e-2, 17.5, 2.3]);
+                                        }
+                                      }
+                                    }
+                                    translate([26.9, 0, 0]) {
+                                      translate([0, 0, 7.486]) {
+                                        rotate([56, 0, 0]) {
+                                          cuboid([5.0e-2, 16.67, 2.07]);
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                                hull() {
+                                  translate([26.9, 0, 0]) {
+                                    translate([0, 0, 7.486]) {
+                                      rotate([56, 0, 0]) {
+                                        cuboid([5.0e-2, 16.67, 2.07]);
+                                      }
+                                    }
+                                  }
+                                  translate([31.25, 0, 0]) {
+                                    translate([0, 0, 6.874]) {
+                                      rotate([53, 0, 0]) {
+                                        cuboid([5.0e-2, 15.83, 1.83]);
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                              hull() {
+                                translate([31.25, 0, 0]) {
+                                  translate([0, 0, 6.874]) {
+                                    rotate([53, 0, 0]) {
+                                      cuboid([5.0e-2, 15.83, 1.83]);
+                                    }
+                                  }
+                                }
+                                translate([35.6, 0, 0]) {
+                                  translate([0, 0, 6.26]) {
+                                    rotate([50, 0, 0]) {
+                                      cuboid([5.0e-2, 15, 1.6]);
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                            hull() {
+                              hull() {
+                                translate([9.5, 0, 0]) {
+                                  translate([0, 0, 9.834]) {
+                                    rotate([68, 0, 0]) {
+                                      translate([0, -9.99, 0]) {
+                                        cuboid([5.0e-2, 2.0e-2, 3]);
+                                      }
+                                    }
+                                  }
+                                }
+                                translate([9.5, 0, 0]) {
+                                  translate([0, -3.746, 0]) {
+                                    translate([0, 0, 1.0e-2]) {
+                                      cuboid([5.0e-2, 2.782, 2.0e-2]);
+                                    }
+                                  }
+                                }
+                              }
+                              hull() {
+                                translate([13.85, 0, 0]) {
+                                  translate([0, 0, 9.27]) {
+                                    rotate([65, 0, 0]) {
+                                      translate([0, -9.573, 0]) {
+                                        cuboid([5.0e-2, 2.0e-2, 2.77]);
+                                      }
+                                    }
+                                  }
+                                }
+                                translate([13.85, 0, 0]) {
+                                  translate([0, -4.05, 0]) {
+                                    translate([0, 0, 1.0e-2]) {
+                                      cuboid([5.0e-2, 2.507, 2.0e-2]);
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                          hull() {
+                            hull() {
+                              translate([13.85, 0, 0]) {
+                                translate([0, 0, 9.27]) {
+                                  rotate([65, 0, 0]) {
+                                    translate([0, -9.573, 0]) {
+                                      cuboid([5.0e-2, 2.0e-2, 2.77]);
+                                    }
+                                  }
+                                }
+                              }
+                              translate([13.85, 0, 0]) {
+                                translate([0, -4.05, 0]) {
+                                  translate([0, 0, 1.0e-2]) {
+                                    cuboid([5.0e-2, 2.507, 2.0e-2]);
+                                  }
+                                }
+                              }
+                            }
+                            hull() {
+                              translate([18.2, 0, 0]) {
+                                translate([0, 0, 8.688]) {
+                                  rotate([62, 0, 0]) {
+                                    translate([0, -9.157, 0]) {
+                                      cuboid([5.0e-2, 2.0e-2, 2.53]);
+                                    }
+                                  }
+                                }
+                              }
+                              translate([18.2, 0, 0]) {
+                                translate([0, -4.303, 0]) {
+                                  translate([0, 0, 1.0e-2]) {
+                                    cuboid([5.0e-2, 2.237, 2.0e-2]);
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                        hull() {
+                          hull() {
+                            translate([18.2, 0, 0]) {
+                              translate([0, 0, 8.688]) {
+                                rotate([62, 0, 0]) {
+                                  translate([0, -9.157, 0]) {
+                                    cuboid([5.0e-2, 2.0e-2, 2.53]);
+                                  }
+                                }
+                              }
+                            }
+                            translate([18.2, 0, 0]) {
+                              translate([0, -4.303, 0]) {
+                                translate([0, 0, 1.0e-2]) {
+                                  cuboid([5.0e-2, 2.237, 2.0e-2]);
+                                }
+                              }
+                            }
+                          }
+                          hull() {
+                            translate([22.55, 0, 0]) {
+                              translate([0, 0, 8.093]) {
+                                rotate([59, 0, 0]) {
+                                  translate([0, -8.74, 0]) {
+                                    cuboid([5.0e-2, 2.0e-2, 2.3]);
+                                  }
+                                }
+                              }
+                            }
+                            translate([22.55, 0, 0]) {
+                              translate([0, -4.507, 0]) {
+                                translate([0, 0, 1.0e-2]) {
+                                  cuboid([5.0e-2, 1.971, 2.0e-2]);
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                      hull() {
+                        hull() {
+                          translate([22.55, 0, 0]) {
+                            translate([0, 0, 8.093]) {
+                              rotate([59, 0, 0]) {
+                                translate([0, -8.74, 0]) {
+                                  cuboid([5.0e-2, 2.0e-2, 2.3]);
+                                }
+                              }
+                            }
+                          }
+                          translate([22.55, 0, 0]) {
+                            translate([0, -4.507, 0]) {
+                              translate([0, 0, 1.0e-2]) {
+                                cuboid([5.0e-2, 1.971, 2.0e-2]);
+                              }
+                            }
+                          }
+                        }
+                        hull() {
+                          translate([26.9, 0, 0]) {
+                            translate([0, 0, 7.486]) {
+                              rotate([56, 0, 0]) {
+                                translate([0, -8.323, 0]) {
+                                  cuboid([5.0e-2, 2.0e-2, 2.07]);
+                                }
+                              }
+                            }
+                          }
+                          translate([26.9, 0, 0]) {
+                            translate([0, -4.66, 0]) {
+                              translate([0, 0, 1.0e-2]) {
+                                cuboid([5.0e-2, 1.713, 2.0e-2]);
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                    hull() {
+                      hull() {
+                        translate([26.9, 0, 0]) {
+                          translate([0, 0, 7.486]) {
+                            rotate([56, 0, 0]) {
+                              translate([0, -8.323, 0]) {
+                                cuboid([5.0e-2, 2.0e-2, 2.07]);
+                              }
+                            }
+                          }
+                        }
+                        translate([26.9, 0, 0]) {
+                          translate([0, -4.66, 0]) {
+                            translate([0, 0, 1.0e-2]) {
+                              cuboid([5.0e-2, 1.713, 2.0e-2]);
+                            }
+                          }
+                        }
+                      }
+                      hull() {
+                        translate([31.25, 0, 0]) {
+                          translate([0, 0, 6.874]) {
+                            rotate([53, 0, 0]) {
+                              translate([0, -7.907, 0]) {
+                                cuboid([5.0e-2, 2.0e-2, 1.83]);
+                              }
+                            }
+                          }
+                        }
+                        translate([31.25, 0, 0]) {
+                          translate([0, -4.764, 0]) {
+                            translate([0, 0, 1.0e-2]) {
+                              cuboid([5.0e-2, 1.464, 2.0e-2]);
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                  hull() {
+                    hull() {
+                      translate([31.25, 0, 0]) {
+                        translate([0, 0, 6.874]) {
+                          rotate([53, 0, 0]) {
+                            translate([0, -7.907, 0]) {
+                              cuboid([5.0e-2, 2.0e-2, 1.83]);
+                            }
+                          }
+                        }
+                      }
+                      translate([31.25, 0, 0]) {
+                        translate([0, -4.764, 0]) {
+                          translate([0, 0, 1.0e-2]) {
+                            cuboid([5.0e-2, 1.464, 2.0e-2]);
+                          }
+                        }
+                      }
+                    }
+                    hull() {
+                      translate([35.6, 0, 0]) {
+                        translate([0, 0, 6.26]) {
+                          rotate([50, 0, 0]) {
+                            translate([0, -7.49, 0]) {
+                              cuboid([5.0e-2, 2.0e-2, 1.6]);
+                            }
+                          }
+                        }
+                      }
+                      translate([35.6, 0, 0]) {
+                        translate([0, -4.821, 0]) {
+                          translate([0, 0, 1.0e-2]) {
+                            cuboid([5.0e-2, 1.226, 2.0e-2]);
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            rotate([0, 0, 280]) {
+              union() {
+                union() {
+                  union() {
+                    union() {
+                      union() {
+                        union() {
                           union() {
                             union() {
                               union() {
@@ -270,9 +2610,249 @@ union() {
                               }
                             }
                           }
+                          hull() {
+                            hull() {
+                              translate([9.5, 0, 0]) {
+                                translate([0, 0, 9.834]) {
+                                  rotate([68, 0, 0]) {
+                                    translate([0, -9.99, 0]) {
+                                      cuboid([5.0e-2, 2.0e-2, 3]);
+                                    }
+                                  }
+                                }
+                              }
+                              translate([9.5, 0, 0]) {
+                                translate([0, -3.746, 0]) {
+                                  translate([0, 0, 1.0e-2]) {
+                                    cuboid([5.0e-2, 2.782, 2.0e-2]);
+                                  }
+                                }
+                              }
+                            }
+                            hull() {
+                              translate([13.85, 0, 0]) {
+                                translate([0, 0, 9.27]) {
+                                  rotate([65, 0, 0]) {
+                                    translate([0, -9.573, 0]) {
+                                      cuboid([5.0e-2, 2.0e-2, 2.77]);
+                                    }
+                                  }
+                                }
+                              }
+                              translate([13.85, 0, 0]) {
+                                translate([0, -4.05, 0]) {
+                                  translate([0, 0, 1.0e-2]) {
+                                    cuboid([5.0e-2, 2.507, 2.0e-2]);
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                        hull() {
+                          hull() {
+                            translate([13.85, 0, 0]) {
+                              translate([0, 0, 9.27]) {
+                                rotate([65, 0, 0]) {
+                                  translate([0, -9.573, 0]) {
+                                    cuboid([5.0e-2, 2.0e-2, 2.77]);
+                                  }
+                                }
+                              }
+                            }
+                            translate([13.85, 0, 0]) {
+                              translate([0, -4.05, 0]) {
+                                translate([0, 0, 1.0e-2]) {
+                                  cuboid([5.0e-2, 2.507, 2.0e-2]);
+                                }
+                              }
+                            }
+                          }
+                          hull() {
+                            translate([18.2, 0, 0]) {
+                              translate([0, 0, 8.688]) {
+                                rotate([62, 0, 0]) {
+                                  translate([0, -9.157, 0]) {
+                                    cuboid([5.0e-2, 2.0e-2, 2.53]);
+                                  }
+                                }
+                              }
+                            }
+                            translate([18.2, 0, 0]) {
+                              translate([0, -4.303, 0]) {
+                                translate([0, 0, 1.0e-2]) {
+                                  cuboid([5.0e-2, 2.237, 2.0e-2]);
+                                }
+                              }
+                            }
+                          }
                         }
                       }
-                      rotate([0, 0, 80]) {
+                      hull() {
+                        hull() {
+                          translate([18.2, 0, 0]) {
+                            translate([0, 0, 8.688]) {
+                              rotate([62, 0, 0]) {
+                                translate([0, -9.157, 0]) {
+                                  cuboid([5.0e-2, 2.0e-2, 2.53]);
+                                }
+                              }
+                            }
+                          }
+                          translate([18.2, 0, 0]) {
+                            translate([0, -4.303, 0]) {
+                              translate([0, 0, 1.0e-2]) {
+                                cuboid([5.0e-2, 2.237, 2.0e-2]);
+                              }
+                            }
+                          }
+                        }
+                        hull() {
+                          translate([22.55, 0, 0]) {
+                            translate([0, 0, 8.093]) {
+                              rotate([59, 0, 0]) {
+                                translate([0, -8.74, 0]) {
+                                  cuboid([5.0e-2, 2.0e-2, 2.3]);
+                                }
+                              }
+                            }
+                          }
+                          translate([22.55, 0, 0]) {
+                            translate([0, -4.507, 0]) {
+                              translate([0, 0, 1.0e-2]) {
+                                cuboid([5.0e-2, 1.971, 2.0e-2]);
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                    hull() {
+                      hull() {
+                        translate([22.55, 0, 0]) {
+                          translate([0, 0, 8.093]) {
+                            rotate([59, 0, 0]) {
+                              translate([0, -8.74, 0]) {
+                                cuboid([5.0e-2, 2.0e-2, 2.3]);
+                              }
+                            }
+                          }
+                        }
+                        translate([22.55, 0, 0]) {
+                          translate([0, -4.507, 0]) {
+                            translate([0, 0, 1.0e-2]) {
+                              cuboid([5.0e-2, 1.971, 2.0e-2]);
+                            }
+                          }
+                        }
+                      }
+                      hull() {
+                        translate([26.9, 0, 0]) {
+                          translate([0, 0, 7.486]) {
+                            rotate([56, 0, 0]) {
+                              translate([0, -8.323, 0]) {
+                                cuboid([5.0e-2, 2.0e-2, 2.07]);
+                              }
+                            }
+                          }
+                        }
+                        translate([26.9, 0, 0]) {
+                          translate([0, -4.66, 0]) {
+                            translate([0, 0, 1.0e-2]) {
+                              cuboid([5.0e-2, 1.713, 2.0e-2]);
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                  hull() {
+                    hull() {
+                      translate([26.9, 0, 0]) {
+                        translate([0, 0, 7.486]) {
+                          rotate([56, 0, 0]) {
+                            translate([0, -8.323, 0]) {
+                              cuboid([5.0e-2, 2.0e-2, 2.07]);
+                            }
+                          }
+                        }
+                      }
+                      translate([26.9, 0, 0]) {
+                        translate([0, -4.66, 0]) {
+                          translate([0, 0, 1.0e-2]) {
+                            cuboid([5.0e-2, 1.713, 2.0e-2]);
+                          }
+                        }
+                      }
+                    }
+                    hull() {
+                      translate([31.25, 0, 0]) {
+                        translate([0, 0, 6.874]) {
+                          rotate([53, 0, 0]) {
+                            translate([0, -7.907, 0]) {
+                              cuboid([5.0e-2, 2.0e-2, 1.83]);
+                            }
+                          }
+                        }
+                      }
+                      translate([31.25, 0, 0]) {
+                        translate([0, -4.764, 0]) {
+                          translate([0, 0, 1.0e-2]) {
+                            cuboid([5.0e-2, 1.464, 2.0e-2]);
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+                hull() {
+                  hull() {
+                    translate([31.25, 0, 0]) {
+                      translate([0, 0, 6.874]) {
+                        rotate([53, 0, 0]) {
+                          translate([0, -7.907, 0]) {
+                            cuboid([5.0e-2, 2.0e-2, 1.83]);
+                          }
+                        }
+                      }
+                    }
+                    translate([31.25, 0, 0]) {
+                      translate([0, -4.764, 0]) {
+                        translate([0, 0, 1.0e-2]) {
+                          cuboid([5.0e-2, 1.464, 2.0e-2]);
+                        }
+                      }
+                    }
+                  }
+                  hull() {
+                    translate([35.6, 0, 0]) {
+                      translate([0, 0, 6.26]) {
+                        rotate([50, 0, 0]) {
+                          translate([0, -7.49, 0]) {
+                            cuboid([5.0e-2, 2.0e-2, 1.6]);
+                          }
+                        }
+                      }
+                    }
+                    translate([35.6, 0, 0]) {
+                      translate([0, -4.821, 0]) {
+                        translate([0, 0, 1.0e-2]) {
+                          cuboid([5.0e-2, 1.226, 2.0e-2]);
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+          rotate([0, 0, 320]) {
+            union() {
+              union() {
+                union() {
+                  union() {
+                    union() {
+                      union() {
                         union() {
                           union() {
                             union() {
@@ -379,353 +2959,21 @@ union() {
                             }
                           }
                         }
-                      }
-                    }
-                    rotate([0, 0, 120]) {
-                      union() {
-                        union() {
-                          union() {
-                            union() {
-                              union() {
-                                hull() {
-                                  translate([9.5, 0, 0]) {
-                                    translate([0, 0, 9.834]) {
-                                      rotate([68, 0, 0]) {
-                                        cuboid([5.0e-2, 20, 3]);
-                                      }
-                                    }
-                                  }
-                                  translate([13.85, 0, 0]) {
-                                    translate([0, 0, 9.27]) {
-                                      rotate([65, 0, 0]) {
-                                        cuboid([5.0e-2, 19.17, 2.77]);
-                                      }
-                                    }
-                                  }
-                                }
-                                hull() {
-                                  translate([13.85, 0, 0]) {
-                                    translate([0, 0, 9.27]) {
-                                      rotate([65, 0, 0]) {
-                                        cuboid([5.0e-2, 19.17, 2.77]);
-                                      }
-                                    }
-                                  }
-                                  translate([18.2, 0, 0]) {
-                                    translate([0, 0, 8.688]) {
-                                      rotate([62, 0, 0]) {
-                                        cuboid([5.0e-2, 18.33, 2.53]);
-                                      }
-                                    }
-                                  }
-                                }
-                              }
-                              hull() {
-                                translate([18.2, 0, 0]) {
-                                  translate([0, 0, 8.688]) {
-                                    rotate([62, 0, 0]) {
-                                      cuboid([5.0e-2, 18.33, 2.53]);
-                                    }
-                                  }
-                                }
-                                translate([22.55, 0, 0]) {
-                                  translate([0, 0, 8.093]) {
-                                    rotate([59, 0, 0]) {
-                                      cuboid([5.0e-2, 17.5, 2.3]);
-                                    }
-                                  }
-                                }
-                              }
-                            }
-                            hull() {
-                              translate([22.55, 0, 0]) {
-                                translate([0, 0, 8.093]) {
-                                  rotate([59, 0, 0]) {
-                                    cuboid([5.0e-2, 17.5, 2.3]);
-                                  }
-                                }
-                              }
-                              translate([26.9, 0, 0]) {
-                                translate([0, 0, 7.486]) {
-                                  rotate([56, 0, 0]) {
-                                    cuboid([5.0e-2, 16.67, 2.07]);
-                                  }
-                                }
-                              }
-                            }
-                          }
-                          hull() {
-                            translate([26.9, 0, 0]) {
-                              translate([0, 0, 7.486]) {
-                                rotate([56, 0, 0]) {
-                                  cuboid([5.0e-2, 16.67, 2.07]);
-                                }
-                              }
-                            }
-                            translate([31.25, 0, 0]) {
-                              translate([0, 0, 6.874]) {
-                                rotate([53, 0, 0]) {
-                                  cuboid([5.0e-2, 15.83, 1.83]);
-                                }
-                              }
-                            }
-                          }
-                        }
                         hull() {
-                          translate([31.25, 0, 0]) {
-                            translate([0, 0, 6.874]) {
-                              rotate([53, 0, 0]) {
-                                cuboid([5.0e-2, 15.83, 1.83]);
-                              }
-                            }
-                          }
-                          translate([35.6, 0, 0]) {
-                            translate([0, 0, 6.26]) {
-                              rotate([50, 0, 0]) {
-                                cuboid([5.0e-2, 15, 1.6]);
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                  rotate([0, 0, 160]) {
-                    union() {
-                      union() {
-                        union() {
-                          union() {
-                            union() {
-                              hull() {
-                                translate([9.5, 0, 0]) {
-                                  translate([0, 0, 9.834]) {
-                                    rotate([68, 0, 0]) {
-                                      cuboid([5.0e-2, 20, 3]);
-                                    }
-                                  }
-                                }
-                                translate([13.85, 0, 0]) {
-                                  translate([0, 0, 9.27]) {
-                                    rotate([65, 0, 0]) {
-                                      cuboid([5.0e-2, 19.17, 2.77]);
-                                    }
-                                  }
-                                }
-                              }
-                              hull() {
-                                translate([13.85, 0, 0]) {
-                                  translate([0, 0, 9.27]) {
-                                    rotate([65, 0, 0]) {
-                                      cuboid([5.0e-2, 19.17, 2.77]);
-                                    }
-                                  }
-                                }
-                                translate([18.2, 0, 0]) {
-                                  translate([0, 0, 8.688]) {
-                                    rotate([62, 0, 0]) {
-                                      cuboid([5.0e-2, 18.33, 2.53]);
-                                    }
-                                  }
-                                }
-                              }
-                            }
-                            hull() {
-                              translate([18.2, 0, 0]) {
-                                translate([0, 0, 8.688]) {
-                                  rotate([62, 0, 0]) {
-                                    cuboid([5.0e-2, 18.33, 2.53]);
-                                  }
-                                }
-                              }
-                              translate([22.55, 0, 0]) {
-                                translate([0, 0, 8.093]) {
-                                  rotate([59, 0, 0]) {
-                                    cuboid([5.0e-2, 17.5, 2.3]);
-                                  }
-                                }
-                              }
-                            }
-                          }
-                          hull() {
-                            translate([22.55, 0, 0]) {
-                              translate([0, 0, 8.093]) {
-                                rotate([59, 0, 0]) {
-                                  cuboid([5.0e-2, 17.5, 2.3]);
-                                }
-                              }
-                            }
-                            translate([26.9, 0, 0]) {
-                              translate([0, 0, 7.486]) {
-                                rotate([56, 0, 0]) {
-                                  cuboid([5.0e-2, 16.67, 2.07]);
-                                }
-                              }
-                            }
-                          }
-                        }
-                        hull() {
-                          translate([26.9, 0, 0]) {
-                            translate([0, 0, 7.486]) {
-                              rotate([56, 0, 0]) {
-                                cuboid([5.0e-2, 16.67, 2.07]);
-                              }
-                            }
-                          }
-                          translate([31.25, 0, 0]) {
-                            translate([0, 0, 6.874]) {
-                              rotate([53, 0, 0]) {
-                                cuboid([5.0e-2, 15.83, 1.83]);
-                              }
-                            }
-                          }
-                        }
-                      }
-                      hull() {
-                        translate([31.25, 0, 0]) {
-                          translate([0, 0, 6.874]) {
-                            rotate([53, 0, 0]) {
-                              cuboid([5.0e-2, 15.83, 1.83]);
-                            }
-                          }
-                        }
-                        translate([35.6, 0, 0]) {
-                          translate([0, 0, 6.26]) {
-                            rotate([50, 0, 0]) {
-                              cuboid([5.0e-2, 15, 1.6]);
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-                rotate([0, 0, 200]) {
-                  union() {
-                    union() {
-                      union() {
-                        union() {
-                          union() {
-                            hull() {
-                              translate([9.5, 0, 0]) {
-                                translate([0, 0, 9.834]) {
-                                  rotate([68, 0, 0]) {
-                                    cuboid([5.0e-2, 20, 3]);
-                                  }
-                                }
-                              }
-                              translate([13.85, 0, 0]) {
-                                translate([0, 0, 9.27]) {
-                                  rotate([65, 0, 0]) {
-                                    cuboid([5.0e-2, 19.17, 2.77]);
-                                  }
-                                }
-                              }
-                            }
-                            hull() {
-                              translate([13.85, 0, 0]) {
-                                translate([0, 0, 9.27]) {
-                                  rotate([65, 0, 0]) {
-                                    cuboid([5.0e-2, 19.17, 2.77]);
-                                  }
-                                }
-                              }
-                              translate([18.2, 0, 0]) {
-                                translate([0, 0, 8.688]) {
-                                  rotate([62, 0, 0]) {
-                                    cuboid([5.0e-2, 18.33, 2.53]);
-                                  }
-                                }
-                              }
-                            }
-                          }
-                          hull() {
-                            translate([18.2, 0, 0]) {
-                              translate([0, 0, 8.688]) {
-                                rotate([62, 0, 0]) {
-                                  cuboid([5.0e-2, 18.33, 2.53]);
-                                }
-                              }
-                            }
-                            translate([22.55, 0, 0]) {
-                              translate([0, 0, 8.093]) {
-                                rotate([59, 0, 0]) {
-                                  cuboid([5.0e-2, 17.5, 2.3]);
-                                }
-                              }
-                            }
-                          }
-                        }
-                        hull() {
-                          translate([22.55, 0, 0]) {
-                            translate([0, 0, 8.093]) {
-                              rotate([59, 0, 0]) {
-                                cuboid([5.0e-2, 17.5, 2.3]);
-                              }
-                            }
-                          }
-                          translate([26.9, 0, 0]) {
-                            translate([0, 0, 7.486]) {
-                              rotate([56, 0, 0]) {
-                                cuboid([5.0e-2, 16.67, 2.07]);
-                              }
-                            }
-                          }
-                        }
-                      }
-                      hull() {
-                        translate([26.9, 0, 0]) {
-                          translate([0, 0, 7.486]) {
-                            rotate([56, 0, 0]) {
-                              cuboid([5.0e-2, 16.67, 2.07]);
-                            }
-                          }
-                        }
-                        translate([31.25, 0, 0]) {
-                          translate([0, 0, 6.874]) {
-                            rotate([53, 0, 0]) {
-                              cuboid([5.0e-2, 15.83, 1.83]);
-                            }
-                          }
-                        }
-                      }
-                    }
-                    hull() {
-                      translate([31.25, 0, 0]) {
-                        translate([0, 0, 6.874]) {
-                          rotate([53, 0, 0]) {
-                            cuboid([5.0e-2, 15.83, 1.83]);
-                          }
-                        }
-                      }
-                      translate([35.6, 0, 0]) {
-                        translate([0, 0, 6.26]) {
-                          rotate([50, 0, 0]) {
-                            cuboid([5.0e-2, 15, 1.6]);
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-              rotate([0, 0, 240]) {
-                union() {
-                  union() {
-                    union() {
-                      union() {
-                        union() {
                           hull() {
                             translate([9.5, 0, 0]) {
                               translate([0, 0, 9.834]) {
                                 rotate([68, 0, 0]) {
-                                  cuboid([5.0e-2, 20, 3]);
+                                  translate([0, -9.99, 0]) {
+                                    cuboid([5.0e-2, 2.0e-2, 3]);
+                                  }
                                 }
                               }
                             }
-                            translate([13.85, 0, 0]) {
-                              translate([0, 0, 9.27]) {
-                                rotate([65, 0, 0]) {
-                                  cuboid([5.0e-2, 19.17, 2.77]);
+                            translate([9.5, 0, 0]) {
+                              translate([0, -3.746, 0]) {
+                                translate([0, 0, 1.0e-2]) {
+                                  cuboid([5.0e-2, 2.782, 2.0e-2]);
                                 }
                               }
                             }
@@ -734,15 +2982,37 @@ union() {
                             translate([13.85, 0, 0]) {
                               translate([0, 0, 9.27]) {
                                 rotate([65, 0, 0]) {
-                                  cuboid([5.0e-2, 19.17, 2.77]);
+                                  translate([0, -9.573, 0]) {
+                                    cuboid([5.0e-2, 2.0e-2, 2.77]);
+                                  }
                                 }
                               }
                             }
-                            translate([18.2, 0, 0]) {
-                              translate([0, 0, 8.688]) {
-                                rotate([62, 0, 0]) {
-                                  cuboid([5.0e-2, 18.33, 2.53]);
+                            translate([13.85, 0, 0]) {
+                              translate([0, -4.05, 0]) {
+                                translate([0, 0, 1.0e-2]) {
+                                  cuboid([5.0e-2, 2.507, 2.0e-2]);
                                 }
+                              }
+                            }
+                          }
+                        }
+                      }
+                      hull() {
+                        hull() {
+                          translate([13.85, 0, 0]) {
+                            translate([0, 0, 9.27]) {
+                              rotate([65, 0, 0]) {
+                                translate([0, -9.573, 0]) {
+                                  cuboid([5.0e-2, 2.0e-2, 2.77]);
+                                }
+                              }
+                            }
+                          }
+                          translate([13.85, 0, 0]) {
+                            translate([0, -4.05, 0]) {
+                              translate([0, 0, 1.0e-2]) {
+                                cuboid([5.0e-2, 2.507, 2.0e-2]);
                               }
                             }
                           }
@@ -751,283 +3021,173 @@ union() {
                           translate([18.2, 0, 0]) {
                             translate([0, 0, 8.688]) {
                               rotate([62, 0, 0]) {
-                                cuboid([5.0e-2, 18.33, 2.53]);
-                              }
-                            }
-                          }
-                          translate([22.55, 0, 0]) {
-                            translate([0, 0, 8.093]) {
-                              rotate([59, 0, 0]) {
-                                cuboid([5.0e-2, 17.5, 2.3]);
-                              }
-                            }
-                          }
-                        }
-                      }
-                      hull() {
-                        translate([22.55, 0, 0]) {
-                          translate([0, 0, 8.093]) {
-                            rotate([59, 0, 0]) {
-                              cuboid([5.0e-2, 17.5, 2.3]);
-                            }
-                          }
-                        }
-                        translate([26.9, 0, 0]) {
-                          translate([0, 0, 7.486]) {
-                            rotate([56, 0, 0]) {
-                              cuboid([5.0e-2, 16.67, 2.07]);
-                            }
-                          }
-                        }
-                      }
-                    }
-                    hull() {
-                      translate([26.9, 0, 0]) {
-                        translate([0, 0, 7.486]) {
-                          rotate([56, 0, 0]) {
-                            cuboid([5.0e-2, 16.67, 2.07]);
-                          }
-                        }
-                      }
-                      translate([31.25, 0, 0]) {
-                        translate([0, 0, 6.874]) {
-                          rotate([53, 0, 0]) {
-                            cuboid([5.0e-2, 15.83, 1.83]);
-                          }
-                        }
-                      }
-                    }
-                  }
-                  hull() {
-                    translate([31.25, 0, 0]) {
-                      translate([0, 0, 6.874]) {
-                        rotate([53, 0, 0]) {
-                          cuboid([5.0e-2, 15.83, 1.83]);
-                        }
-                      }
-                    }
-                    translate([35.6, 0, 0]) {
-                      translate([0, 0, 6.26]) {
-                        rotate([50, 0, 0]) {
-                          cuboid([5.0e-2, 15, 1.6]);
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-            rotate([0, 0, 280]) {
-              union() {
-                union() {
-                  union() {
-                    union() {
-                      union() {
-                        hull() {
-                          translate([9.5, 0, 0]) {
-                            translate([0, 0, 9.834]) {
-                              rotate([68, 0, 0]) {
-                                cuboid([5.0e-2, 20, 3]);
-                              }
-                            }
-                          }
-                          translate([13.85, 0, 0]) {
-                            translate([0, 0, 9.27]) {
-                              rotate([65, 0, 0]) {
-                                cuboid([5.0e-2, 19.17, 2.77]);
-                              }
-                            }
-                          }
-                        }
-                        hull() {
-                          translate([13.85, 0, 0]) {
-                            translate([0, 0, 9.27]) {
-                              rotate([65, 0, 0]) {
-                                cuboid([5.0e-2, 19.17, 2.77]);
+                                translate([0, -9.157, 0]) {
+                                  cuboid([5.0e-2, 2.0e-2, 2.53]);
+                                }
                               }
                             }
                           }
                           translate([18.2, 0, 0]) {
-                            translate([0, 0, 8.688]) {
-                              rotate([62, 0, 0]) {
-                                cuboid([5.0e-2, 18.33, 2.53]);
+                            translate([0, -4.303, 0]) {
+                              translate([0, 0, 1.0e-2]) {
+                                cuboid([5.0e-2, 2.237, 2.0e-2]);
                               }
                             }
                           }
                         }
                       }
+                    }
+                    hull() {
                       hull() {
                         translate([18.2, 0, 0]) {
                           translate([0, 0, 8.688]) {
                             rotate([62, 0, 0]) {
-                              cuboid([5.0e-2, 18.33, 2.53]);
+                              translate([0, -9.157, 0]) {
+                                cuboid([5.0e-2, 2.0e-2, 2.53]);
+                              }
+                            }
+                          }
+                        }
+                        translate([18.2, 0, 0]) {
+                          translate([0, -4.303, 0]) {
+                            translate([0, 0, 1.0e-2]) {
+                              cuboid([5.0e-2, 2.237, 2.0e-2]);
+                            }
+                          }
+                        }
+                      }
+                      hull() {
+                        translate([22.55, 0, 0]) {
+                          translate([0, 0, 8.093]) {
+                            rotate([59, 0, 0]) {
+                              translate([0, -8.74, 0]) {
+                                cuboid([5.0e-2, 2.0e-2, 2.3]);
+                              }
                             }
                           }
                         }
                         translate([22.55, 0, 0]) {
-                          translate([0, 0, 8.093]) {
-                            rotate([59, 0, 0]) {
-                              cuboid([5.0e-2, 17.5, 2.3]);
+                          translate([0, -4.507, 0]) {
+                            translate([0, 0, 1.0e-2]) {
+                              cuboid([5.0e-2, 1.971, 2.0e-2]);
                             }
                           }
                         }
                       }
                     }
+                  }
+                  hull() {
                     hull() {
                       translate([22.55, 0, 0]) {
                         translate([0, 0, 8.093]) {
                           rotate([59, 0, 0]) {
-                            cuboid([5.0e-2, 17.5, 2.3]);
+                            translate([0, -8.74, 0]) {
+                              cuboid([5.0e-2, 2.0e-2, 2.3]);
+                            }
+                          }
+                        }
+                      }
+                      translate([22.55, 0, 0]) {
+                        translate([0, -4.507, 0]) {
+                          translate([0, 0, 1.0e-2]) {
+                            cuboid([5.0e-2, 1.971, 2.0e-2]);
+                          }
+                        }
+                      }
+                    }
+                    hull() {
+                      translate([26.9, 0, 0]) {
+                        translate([0, 0, 7.486]) {
+                          rotate([56, 0, 0]) {
+                            translate([0, -8.323, 0]) {
+                              cuboid([5.0e-2, 2.0e-2, 2.07]);
+                            }
                           }
                         }
                       }
                       translate([26.9, 0, 0]) {
-                        translate([0, 0, 7.486]) {
-                          rotate([56, 0, 0]) {
-                            cuboid([5.0e-2, 16.67, 2.07]);
+                        translate([0, -4.66, 0]) {
+                          translate([0, 0, 1.0e-2]) {
+                            cuboid([5.0e-2, 1.713, 2.0e-2]);
                           }
                         }
                       }
                     }
                   }
+                }
+                hull() {
                   hull() {
                     translate([26.9, 0, 0]) {
                       translate([0, 0, 7.486]) {
                         rotate([56, 0, 0]) {
-                          cuboid([5.0e-2, 16.67, 2.07]);
+                          translate([0, -8.323, 0]) {
+                            cuboid([5.0e-2, 2.0e-2, 2.07]);
+                          }
+                        }
+                      }
+                    }
+                    translate([26.9, 0, 0]) {
+                      translate([0, -4.66, 0]) {
+                        translate([0, 0, 1.0e-2]) {
+                          cuboid([5.0e-2, 1.713, 2.0e-2]);
+                        }
+                      }
+                    }
+                  }
+                  hull() {
+                    translate([31.25, 0, 0]) {
+                      translate([0, 0, 6.874]) {
+                        rotate([53, 0, 0]) {
+                          translate([0, -7.907, 0]) {
+                            cuboid([5.0e-2, 2.0e-2, 1.83]);
+                          }
                         }
                       }
                     }
                     translate([31.25, 0, 0]) {
-                      translate([0, 0, 6.874]) {
-                        rotate([53, 0, 0]) {
-                          cuboid([5.0e-2, 15.83, 1.83]);
+                      translate([0, -4.764, 0]) {
+                        translate([0, 0, 1.0e-2]) {
+                          cuboid([5.0e-2, 1.464, 2.0e-2]);
                         }
-                      }
-                    }
-                  }
-                }
-                hull() {
-                  translate([31.25, 0, 0]) {
-                    translate([0, 0, 6.874]) {
-                      rotate([53, 0, 0]) {
-                        cuboid([5.0e-2, 15.83, 1.83]);
-                      }
-                    }
-                  }
-                  translate([35.6, 0, 0]) {
-                    translate([0, 0, 6.26]) {
-                      rotate([50, 0, 0]) {
-                        cuboid([5.0e-2, 15, 1.6]);
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-          rotate([0, 0, 320]) {
-            union() {
-              union() {
-                union() {
-                  union() {
-                    union() {
-                      hull() {
-                        translate([9.5, 0, 0]) {
-                          translate([0, 0, 9.834]) {
-                            rotate([68, 0, 0]) {
-                              cuboid([5.0e-2, 20, 3]);
-                            }
-                          }
-                        }
-                        translate([13.85, 0, 0]) {
-                          translate([0, 0, 9.27]) {
-                            rotate([65, 0, 0]) {
-                              cuboid([5.0e-2, 19.17, 2.77]);
-                            }
-                          }
-                        }
-                      }
-                      hull() {
-                        translate([13.85, 0, 0]) {
-                          translate([0, 0, 9.27]) {
-                            rotate([65, 0, 0]) {
-                              cuboid([5.0e-2, 19.17, 2.77]);
-                            }
-                          }
-                        }
-                        translate([18.2, 0, 0]) {
-                          translate([0, 0, 8.688]) {
-                            rotate([62, 0, 0]) {
-                              cuboid([5.0e-2, 18.33, 2.53]);
-                            }
-                          }
-                        }
-                      }
-                    }
-                    hull() {
-                      translate([18.2, 0, 0]) {
-                        translate([0, 0, 8.688]) {
-                          rotate([62, 0, 0]) {
-                            cuboid([5.0e-2, 18.33, 2.53]);
-                          }
-                        }
-                      }
-                      translate([22.55, 0, 0]) {
-                        translate([0, 0, 8.093]) {
-                          rotate([59, 0, 0]) {
-                            cuboid([5.0e-2, 17.5, 2.3]);
-                          }
-                        }
-                      }
-                    }
-                  }
-                  hull() {
-                    translate([22.55, 0, 0]) {
-                      translate([0, 0, 8.093]) {
-                        rotate([59, 0, 0]) {
-                          cuboid([5.0e-2, 17.5, 2.3]);
-                        }
-                      }
-                    }
-                    translate([26.9, 0, 0]) {
-                      translate([0, 0, 7.486]) {
-                        rotate([56, 0, 0]) {
-                          cuboid([5.0e-2, 16.67, 2.07]);
-                        }
-                      }
-                    }
-                  }
-                }
-                hull() {
-                  translate([26.9, 0, 0]) {
-                    translate([0, 0, 7.486]) {
-                      rotate([56, 0, 0]) {
-                        cuboid([5.0e-2, 16.67, 2.07]);
-                      }
-                    }
-                  }
-                  translate([31.25, 0, 0]) {
-                    translate([0, 0, 6.874]) {
-                      rotate([53, 0, 0]) {
-                        cuboid([5.0e-2, 15.83, 1.83]);
                       }
                     }
                   }
                 }
               }
               hull() {
-                translate([31.25, 0, 0]) {
-                  translate([0, 0, 6.874]) {
-                    rotate([53, 0, 0]) {
-                      cuboid([5.0e-2, 15.83, 1.83]);
+                hull() {
+                  translate([31.25, 0, 0]) {
+                    translate([0, 0, 6.874]) {
+                      rotate([53, 0, 0]) {
+                        translate([0, -7.907, 0]) {
+                          cuboid([5.0e-2, 2.0e-2, 1.83]);
+                        }
+                      }
+                    }
+                  }
+                  translate([31.25, 0, 0]) {
+                    translate([0, -4.764, 0]) {
+                      translate([0, 0, 1.0e-2]) {
+                        cuboid([5.0e-2, 1.464, 2.0e-2]);
+                      }
                     }
                   }
                 }
-                translate([35.6, 0, 0]) {
-                  translate([0, 0, 6.26]) {
-                    rotate([50, 0, 0]) {
-                      cuboid([5.0e-2, 15, 1.6]);
+                hull() {
+                  translate([35.6, 0, 0]) {
+                    translate([0, 0, 6.26]) {
+                      rotate([50, 0, 0]) {
+                        translate([0, -7.49, 0]) {
+                          cuboid([5.0e-2, 2.0e-2, 1.6]);
+                        }
+                      }
+                    }
+                  }
+                  translate([35.6, 0, 0]) {
+                    translate([0, -4.821, 0]) {
+                      translate([0, 0, 1.0e-2]) {
+                        cuboid([5.0e-2, 1.226, 2.0e-2]);
+                      }
                     }
                   }
                 }

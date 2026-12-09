@@ -1,0 +1,187 @@
+{
+  "printer": "p1s",
+  "serial": "01P00A442400974",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad/models/gt2-screw-lift/tall-threads-petg/p1s/slice/gt2-screw-lift-tall-threads-petg-p1s.gcode.3mf",
+  "package_sha256": "2914dfc58217ea3ef35e18fe9bbb94e5470897035d5ad68e61f5be2c7e4758fe",
+  "package_md5": "8b11f8685bc17953b6bdd2ae5df46fa4",
+  "remote_name": "gt2-screw-lift-tall-threads-petg-p1s-cool10-20261209-165300.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "Owner said in chat 2026-12-09: P1S and X1C have PETG loaded, both beds clear, print the two split beds on them",
+  "before": {
+    "gcode_state": "IDLE",
+    "mc_percent": 0,
+    "layer_num": 0,
+    "total_layer_num": 0,
+    "mc_remaining_time": 0,
+    "subtask_name": "",
+    "print_error": 0,
+    "fail_reason": null,
+    "stg_cur": 0,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": false,
+    "ams_mapping": [
+      254
+    ],
+    "spools": [
+      {
+        "filament": "petg",
+        "feed": "external spool (254): PETG 00AE42FF GFG00",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "attention",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-09T16:55:11+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 196,
+        "mc_remaining_time": 70,
+        "subtask_name": "gt2-screw-lift-tall-threads-petg-p1s-cool10-20261209-165300",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T16:55:44+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 196,
+        "mc_remaining_time": 70,
+        "subtask_name": "gt2-screw-lift-tall-threads-petg-p1s-cool10-20261209-165300",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T16:56:17+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 196,
+        "mc_remaining_time": 69,
+        "subtask_name": "gt2-screw-lift-tall-threads-petg-p1s-cool10-20261209-165300",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T16:56:51+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 7,
+        "layer_num": 0,
+        "total_layer_num": 196,
+        "mc_remaining_time": 65,
+        "subtask_name": "gt2-screw-lift-tall-threads-petg-p1s-cool10-20261209-165300",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T16:57:26+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 7,
+        "layer_num": 0,
+        "total_layer_num": 196,
+        "mc_remaining_time": 64,
+        "subtask_name": "gt2-screw-lift-tall-threads-petg-p1s-cool10-20261209-165300",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 14,
+        "hms": [
+          {
+            "attr": 50344192,
+            "code": 65537,
+            "action": 0,
+            "timestamp": 1788697410
+          }
+        ]
+      }
+    }
+  ],
+  "created_at": "2026-12-09T16:53:22+1100",
+  "remote_content_sha256": "2914dfc58217ea3ef35e18fe9bbb94e5470897035d5ad68e61f5be2c7e4758fe",
+  "command": {
+    "sequence_id": "1796795645",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/gt2-screw-lift-tall-threads-petg-p1s-cool10-20261209-165300.gcode.3mf",
+    "subtask_name": "gt2-screw-lift-tall-threads-petg-p1s-cool10-20261209-165300",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": [
+      254
+    ]
+  },
+  "reply": {
+    "sequence_id": "1796795645",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/gt2-screw-lift-tall-threads-petg-p1s-cool10-20261209-165300.gcode.3mf",
+    "subtask_name": "gt2-screw-lift-tall-threads-petg-p1s-cool10-20261209-165300",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": [
+      254
+    ],
+    "reason": "success",
+    "result": "success"
+  },
+  "filament": [
+    {
+      "feed": "External spool",
+      "unit": 254,
+      "slot": 0,
+      "external": true,
+      "material": "PETG",
+      "colour": "00AE42FF",
+      "idx": "GFG00",
+      "remaining_g": null,
+      "used_g": 14.1,
+      "since": "2026-12-09T16:54:35+1100",
+      "last_job": "gt2-screw-lift-tall-threads-petg-p1s-cool10-20261209-165300",
+      "last_g": 14.1,
+      "updated": "2026-12-09T16:54:35+1100"
+    }
+  ]
+}

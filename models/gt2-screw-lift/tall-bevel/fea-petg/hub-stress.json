@@ -1,0 +1,115 @@
+{
+  "schema": "coscad.stress-cases/1",
+  "source": "hub.coscad",
+  "geometry_backend": "native",
+  "material": {
+    "name": "petg",
+    "young_mpa": 2100,
+    "poisson": 0.38,
+    "strength_mpa": 45,
+    "across_layers_mpa": 32,
+    "printed": true
+  },
+  "mesh": {
+    "cell_mm": 0.8,
+    "grid_cells": [25, 25, 50],
+    "solid_cells": 10357,
+    "degrees_of_freedom": 144624,
+    "voxel_volume_mm3": 4910.819555555533,
+    "mesh_volume_mm3": 4947.827092065696
+  },
+  "supports": [
+    {
+      "where": "bot",
+      "faces": 137,
+      "nodes": 464
+    }
+  ],
+  "cases": [
+    {
+      "name": "belt_pull",
+      "loads": [
+        {
+          "where": "top",
+          "faces": 137,
+          "nodes": 464,
+          "force_n": [10, 0, 0]
+        }
+      ],
+      "result": {
+        "max_displacement_mm": 0.26374291667378447,
+        "max_displacement_at_mm": [-5.199999999999999, 1.6197327157172854, 14.500000000000004],
+        "peak_von_mises_mpa": 11.897714370358129,
+        "peak_von_mises_at_mm": [-3.1999999999999997, 1.619732715717285, -14.699999999999998],
+        "max_cell_centre_von_mises_mpa": 7.372447092610827,
+        "max_across_layer_tension_mpa": 16.433233355007133,
+        "max_across_layer_tension_at_mm": [-3.1999999999999997, 1.619732715717285, -14.699999999999998],
+        "support_reaction_n": [-10.00000000719668, -5.154928151007709e-10, -1.396953891452668e-8],
+        "support_moment_n_mm": [-3.24152089614671e-8, -144.99999993212262, 0.19732717303716227],
+        "strain_energy_n_mm": 1.2979297036329365,
+        "iterations": 43,
+        "free_residual_relative": 7.779053882532354e-8,
+        "preconditioner": "multigrid"
+      },
+      "safety": {
+        "requested": 2,
+        "in_plane": 3.7822390586306764,
+        "across_layers": 1.9472735102523049,
+        "pass": false
+      },
+      "notes": ["Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled", "Across-layer strength assumes layers stacked along the part's z axis"]
+    },
+    {
+      "name": "gear_push",
+      "loads": [
+        {
+          "where": "top",
+          "faces": 137,
+          "nodes": 464,
+          "force_n": [0, 0, 5]
+        }
+      ],
+      "result": {
+        "max_displacement_mm": 1.0603831668607284e-3,
+        "max_displacement_at_mm": [2, 5.219732715717285, 14.500000000000004],
+        "peak_von_mises_mpa": 0.22722389740199603,
+        "peak_von_mises_at_mm": [1.600000000000001, 3.2197327157172846, -14.699999999999998],
+        "max_cell_centre_von_mises_mpa": 0.15129341141340655,
+        "max_across_layer_tension_mpa": 0.31196699026252406,
+        "max_across_layer_tension_at_mm": [1.600000000000001, 3.2197327157172846, -14.699999999999998],
+        "support_reaction_n": [-5.358587813926452e-11, 1.128685060886904e-9, -5.0000000052945754],
+        "support_moment_n_mm": [-9.866354812187658e-2, 2.9229139976438834e-9, 1.316187592942386e-10],
+        "strain_energy_n_mm": 2.5737617286166327e-3,
+        "iterations": 38,
+        "free_residual_relative": 9.963146656809118e-8,
+        "preconditioner": "multigrid"
+      },
+      "safety": {
+        "requested": 2,
+        "in_plane": 198.04254972525044,
+        "across_layers": 102.57495503954314,
+        "pass": true
+      },
+      "notes": ["Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled", "Across-layer strength assumes layers stacked along the part's z axis"]
+    }
+  ],
+  "safety": {
+    "requested": 2,
+    "pass": false
+  },
+  "limitations": ["Small-strain linear elasticity of a homogeneous isotropic solid; infill, layer bonding, contact, friction, buckling, fatigue and large deflection are not modelled.", "Material values are table defaults, not measurements of this spool or print.", "Supports are fully clamped faces or nodes; loads are uniform tractions over selected faces or single nodes.", "Geometry is a stair-stepped voxel grid; refine the cell and compare before trusting a peak."],
+  "artifacts": {
+    "source": {
+      "path": "hub-stress.json.assets-1/source.coscad",
+      "sha256": "5d1828eec4ad0debb2670bc8cdd4ca85ab87548f7ee8b8f53533d292df9082e8"
+    },
+    "mesh": {
+      "path": "hub-stress.json.assets-1/mesh.stl",
+      "sha256": "39204a52a784592a1c6fc465cbb3f152dd21a86a828d3415f166c2f828147a86"
+    },
+    "scad": {
+      "path": "hub-stress.json.assets-1/model.scad",
+      "sha256": "60e2c99eb34f8518235e2d83096ceb74abc493bc7d753989f2dedb85bf0cd39f"
+    }
+  }
+}

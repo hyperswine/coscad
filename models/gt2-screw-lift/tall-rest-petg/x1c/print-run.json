@@ -1,0 +1,280 @@
+{
+  "printer": "x1c",
+  "serial": "00M09D550701167",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad/models/gt2-screw-lift/tall-rest-petg/x1c/slice/gt2-screw-lift-tall-rest-petg-x1c.gcode.3mf",
+  "package_sha256": "170eacaf004960a85b8712d1d423ccbee52e13c1a62a5466c3e4762ce2c3aa40",
+  "package_md5": "b4d4616d5cae6a6a6bbff5985183eb40",
+  "remote_name": "gt2-screw-lift-tall-rest-petg-x1c-cool10-20261209-165726.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "Owner said in chat 2026-12-09: P1S and X1C have PETG loaded, both beds clear, print the two split beds on them",
+  "before": {
+    "gcode_state": "FINISH",
+    "mc_percent": 100,
+    "layer_num": 475,
+    "total_layer_num": 475,
+    "mc_remaining_time": 0,
+    "subtask_name": "agvn-sail-petg-green-x1c-cool10-20261209-143540",
+    "print_error": 0,
+    "fail_reason": "0",
+    "stg_cur": -1,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": false,
+    "ams_mapping": [],
+    "spools": [
+      {
+        "filament": "petg",
+        "feed": "external spool (255): PETG 0ACC38FF GFG00",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "acknowledged",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-09T16:59:00+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 280,
+        "subtask_name": "gt2-screw-lift-tall-rest-petg-x1c-cool10-20261209-165726",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T16:59:25+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 280,
+        "subtask_name": "gt2-screw-lift-tall-rest-petg-x1c-cool10-20261209-165726",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T16:59:49+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 279,
+        "subtask_name": "gt2-screw-lift-tall-rest-petg-x1c-cool10-20261209-165726",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T17:00:14+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 279,
+        "subtask_name": "gt2-screw-lift-tall-rest-petg-x1c-cool10-20261209-165726",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T17:00:40+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 275,
+        "subtask_name": "gt2-screw-lift-tall-rest-petg-x1c-cool10-20261209-165726",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T17:01:04+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 274,
+        "subtask_name": "gt2-screw-lift-tall-rest-petg-x1c-cool10-20261209-165726",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T17:01:29+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 274,
+        "subtask_name": "gt2-screw-lift-tall-rest-petg-x1c-cool10-20261209-165726",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T17:01:53+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 274,
+        "subtask_name": "gt2-screw-lift-tall-rest-petg-x1c-cool10-20261209-165726",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T17:02:20+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 274,
+        "subtask_name": "gt2-screw-lift-tall-rest-petg-x1c-cool10-20261209-165726",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T17:02:42+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 274,
+        "subtask_name": "gt2-screw-lift-tall-rest-petg-x1c-cool10-20261209-165726",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T17:03:07+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 274,
+        "subtask_name": "gt2-screw-lift-tall-rest-petg-x1c-cool10-20261209-165726",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-09T17:03:32+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 274,
+        "subtask_name": "gt2-screw-lift-tall-rest-petg-x1c-cool10-20261209-165726",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    }
+  ],
+  "created_at": "2026-12-09T16:57:40+1100",
+  "remote_content_sha256": "170eacaf004960a85b8712d1d423ccbee52e13c1a62a5466c3e4762ce2c3aa40",
+  "command": {
+    "sequence_id": "1796795885",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/gt2-screw-lift-tall-rest-petg-x1c-cool10-20261209-165726.gcode.3mf",
+    "subtask_name": "gt2-screw-lift-tall-rest-petg-x1c-cool10-20261209-165726",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "b4d4616d5cae6a6a6bbff5985183eb40",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": []
+  },
+  "reply": {
+    "ams_mapping": [],
+    "bed_levelling": true,
+    "bed_type": "auto",
+    "command": "project_file",
+    "err_code": 0,
+    "flow_cali": true,
+    "layer_inspect": true,
+    "md5": "b4d4616d5cae6a6a6bbff5985183eb40",
+    "param": "Metadata/plate_1.gcode",
+    "profile_id": "0",
+    "project_id": "0",
+    "reason": "SUCCESS",
+    "result": "SUCCESS",
+    "sequence_id": "1796795885",
+    "subtask_id": "0",
+    "subtask_name": "gt2-screw-lift-tall-rest-petg-x1c-cool10-20261209-165726",
+    "task_id": "0",
+    "timelapse": false,
+    "url": "file:///sdcard/gt2-screw-lift-tall-rest-petg-x1c-cool10-20261209-165726.gcode.3mf",
+    "use_ams": false,
+    "vibration_cali": true
+  },
+  "filament": [
+    {
+      "feed": "External spool",
+      "unit": 255,
+      "slot": 0,
+      "external": true,
+      "material": "PETG",
+      "colour": "0ACC38FF",
+      "idx": "GFG00",
+      "remaining_g": 891.2,
+      "used_g": 108.8,
+      "since": "2026-12-09T14:35:18+1100",
+      "last_job": "gt2-screw-lift-tall-rest-petg-x1c-cool10-20261209-165726",
+      "last_g": 87.8,
+      "updated": "2026-12-09T16:58:36+1100"
+    }
+  ]
+}

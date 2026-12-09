@@ -35,6 +35,7 @@ data StressSetup = StressSetup
 data RegionReport = RegionReport
   { rrWhere :: Where
   , rrFaces :: Int        -- ^ exterior cell faces selected (0 for a point)
+  , rrFaceList :: [Face]  -- ^ those faces, for a viewer
   , rrNodes :: Int
   , rrForce :: Maybe V3
   } deriving (Eq, Show)
@@ -258,7 +259,7 @@ caseReport setup grid h meshVol ratio supports clamped loadSel result =
            ++ [ "The solve stalled at relative residual " ++ showEFloat (Just 1) (hrResidual result) "" ++ ", above the usual " ++ showEFloat (Just 0) solveTolerance ""
                 ++ ": the part is too slender for double precision to do better at this cell. The result is accepted (limit " ++ showEFloat (Just 0) stalledTolerance "" ++ ") and good to several digits"
               | hrResidual result > solveTolerance ]
-      regionReport w fs ns force = RegionReport w (length fs) (length (Set.fromList (map fst ns))) force
+      regionReport w fs ns force = RegionReport w (length fs) fs (length (Set.fromList (map fst ns))) force
   in StressReport
     { srSetup = setup, srCell = h, srGrid = grid, srMeshVolume = meshVol
     , srSupports = [ regionReport w fs ns Nothing | (w, (fs, ns)) <- supports ]

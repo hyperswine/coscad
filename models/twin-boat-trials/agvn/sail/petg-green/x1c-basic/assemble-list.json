@@ -1,0 +1,31 @@
+{
+  "plates": [
+    {
+      "plate_name": "agvn-sail-petg-green-x1c-basic",
+      "need_arrange": false,
+      "plate_params": {},
+      "objects": [
+        {
+          "path": "/Users/jasonqin/Documents/GitHub/coscad/models/twin-boat-trials/agvn/sail/petg-green/x1c-basic/boat.stl",
+          "count": 1,
+          "subtype": "normal_part",
+          "filaments": [
+            1
+          ],
+          "assemble_index": [
+            1
+          ],
+          "pos_x": [
+            128
+          ],
+          "pos_y": [
+            128
+          ],
+          "pos_z": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

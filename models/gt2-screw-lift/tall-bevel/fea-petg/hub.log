@@ -1,0 +1,21 @@
+Error: hub.coscad: case belt_pull: safety factor 1.9472735102523049 is below the requested 2.0
+case belt_pull
+material petg (E 2100.0 MPa), cell 0.8 mm, 10357 cells, 144624 unknowns, 43 iterations
+max displacement 0.264 mm at [-5.2 1.62 14.5]
+peak stress 11.898 MPa von Mises at [-3.2 1.62 -14.7] (cell centres: 7.372 MPa)
+across layers 16.433 MPa tension at [-3.2 1.62 -14.7]
+safety factor 3.782 in plane, 1.947 across layers; requested 2.0 (NOT MET)
+note: Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled
+note: Across-layer strength assumes layers stacked along the part's z axis
+case gear_push
+material petg (E 2100.0 MPa), cell 0.8 mm, 10357 cells, 144624 unknowns, 38 iterations
+max displacement 1.0e-3 mm at [2.0 5.22 14.5]
+peak stress 0.227 MPa von Mises at [1.6 3.22 -14.7] (cell centres: 0.151 MPa)
+across layers 0.312 MPa tension at [1.6 3.22 -14.7]
+safety factor 198.043 in plane, 102.575 across layers; requested 2.0 (ok)
+note: Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled
+note: Across-layer strength assumes layers stacked along the part's z axis
+Wrote hub-stress.json (mesh analysed: hub-stress.json.assets-1/mesh.stl)
+real 25.31
+user 24.26
+sys 1.16

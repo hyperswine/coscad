@@ -1,6 +1,6 @@
 -- | Analyse before publishing. A stable JSON report references immutable
 -- generation files; replacing that one JSON file is the publication point.
-module Coscad.Stress.Command (processStress) where
+module Coscad.Stress.Command (processStress, processStressView) where
 
 import Control.Exception (mask, onException, try, throwIO)
 import qualified Crypto.Hash.SHA256 as SHA256
@@ -11,7 +11,10 @@ import Numeric (showHex)
 import Coscad.Backend (backendName, renderShape)
 import Coscad.Geometry (anchorWarnings, formatAnchorWarning)
 import Coscad.IO (writeFileUtf8)
-import Coscad.Json (JValue (..), encodePretty)
+import Codec.Picture (writePng)
+import Coscad.Json (JValue (..), encode, encodePretty)
+import Coscad.Stress.Field (casePicture, fieldJson)
+import Coscad.Stress.View (viewHtml)
 import Coscad.Parser (parseProgramFull)
 import Coscad.Report (Emit, Diag (..), Failure, abort, designFailures, inputFailure, runCommand)
 import Coscad.Stress.Part
@@ -21,7 +24,15 @@ import System.FilePath (dropExtension, takeDirectory, takeExtension, takeFileNam
 import System.IO.Error (isAlreadyExistsError)
 
 processStress :: Emit -> Bool -> FilePath -> Maybe FilePath -> IO (Either Failure ())
-processStress emit full input out = runCommand $ do
+processStress emit full = processStressView emit full False
+
+-- | As `processStress`; with `view`, also write, beside the report, the
+-- surface field (`NAME-field.json`), a page that shows it (`NAME.html`) and
+-- one picture per load case (`NAME-CASE.png`, or `NAME.png` for a part
+-- without cases). They are written after the report is published and before
+-- the safety verdict, so a part that misses its safety factor still gets them.
+processStressView :: Emit -> Bool -> Bool -> FilePath -> Maybe FilePath -> IO (Either Failure ())
+processStressView emit full view input out = runCommand $ do
   exists <- doesFileExist input
   if exists then return () else die ("file not found: " ++ input)
   if takeExtension input == ".coscad" then return () else die ("expected a .coscad file, got " ++ input)
@@ -74,6 +85,21 @@ processStress emit full input out = runCommand $ do
            maybe (return ()) (\n -> putStrLn ("case " ++ n)) name
            mapM_ putStrLn (reportSummary report)) reports
   putStrLn ("Wrote " ++ jsonF ++ " (mesh analysed: " ++ stlF ++ ")")
+  if not view then return () else do
+    let base = dropExtension jsonF
+        named = [ (maybe "" id name, report) | (name, report) <- reports ]
+        field = encode (fieldJson input named)
+    writeFileUtf8 (base ++ "-field.json") (field ++ "\n")
+    writeFileUtf8 (base ++ ".html") (viewHtml field)
+    putStrLn ("Wrote " ++ base ++ ".html (open it in a browser) and " ++ base ++ "-field.json")
+    mapM_ (\(name, report) -> do
+             let png = base ++ (if null name then "" else "-" ++ name) ++ ".png"
+             case casePicture report of
+               Left e -> die ("stress: picture " ++ png ++ ": " ++ e)
+               Right (image, top, factor) -> do
+                 writePng png image
+                 putStrLn ("Wrote " ++ png ++ " (colours 0 to " ++ show (fromIntegral (round (top * 100) :: Integer) / 100 :: Double)
+                           ++ " MPa of corner-mean von Mises; shape exaggerated x" ++ show (round factor :: Integer) ++ ")")) named
   case [ input ++ ": " ++ caseLabel name ++ "safety factor " ++ show (minimum [srSafetyInPlane report, srSafetyAcross report]) ++ " is below the requested " ++ show (suSafety (srSetup report))
        | (name, report) <- reports, not (passes report) ] of
     [] -> return ()

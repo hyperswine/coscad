@@ -464,6 +464,44 @@ The bracket is clamped at the foot of its socket block only, which overstates th
 socket walls really hold its sides). Peak values move by up to 30% between the two mesh sizes, so
 treat the factors as rough.
 
+### Stress analysis in PETG (2026-12-09)
+
+The same five runs with `material=petg` (E 2100 MPa against PLA's 3500), in `tall-bevel/fea-petg/`.
+Lower of the two mesh sizes, PLA beside it:
+
+| part | case | PETG in plane | PETG across layers | PLA (in plane / across) |
+|---|---|---|---|---|
+| bracket | hand down | 2.8 | 3.2 | 3.1 / 3.6 |
+| bracket | hand up | 2.8 | 2.2 | 3.1 / 2.5 |
+| bracket | hand sideways | 3.6 | 4.0 | 4.0 / 4.9 |
+| bracket | hand pushes in | 24 | 24 | 27 / 28 |
+| shaft + arm + handle | lift jammed, hand turns | 2.7 | **1.9** | 2.9 / 2.1 |
+| shaft + arm + handle | pull outwards | 2.4 | 2.7 | 2.7 / 3.0 |
+| shaft + arm + handle | push in | 2.3 | 3.3 | 2.6 / 4.0 |
+| hub | belt pull 10 N | 3.8 | **1.9** | 4.1 / 2.2 |
+| hub | gear push 5 N | over 100 | over 100 | over 100 |
+
+Two cases miss the requested factor of 2 (1.87 and 1.95), both across layers; `coscad stress`
+exits 2 for them. The loads are the same overstated ones (20 N at the handle, about ten times what
+the crank needs), so nothing is predicted to break in use, but PETG has roughly a tenth less margin
+than PLA everywhere and bends about 1.7 times as far (handle tip 1.2 mm against 0.7 mm at 20 N).
+The same limits apply: solid, linear, peaks moving up to 30 % between mesh sizes.
+
+**Pictures.** `tall-bevel/fea-petg/view/` holds one picture per load case for the coarse run of each
+part, written by `coscad stress --view`. The same command writes a page to open in a browser
+(stress colours, the deformed shape, supports and loads); the pages are not committed (git-ignored,
+1 to 2 MB each). To make one: `coscad stress tall-bevel/fea-petg/bracket.coscad -o tall-bevel/fea-petg/view/bracket.json --view`
+([STRESS-VIEW](../../docs/2026-12-09-STRESS-VIEW.md)). Colours are corner means and read lower than the
+table's peaks.
+
+![bracket, hand pushing down](tall-bevel/fea-petg/view/bracket-hand_down.png)
+
+**Sent in PETG Basic (green) on 2026-12-09, owner's request, beds confirmed clear:**
+`tall-threads-petg/` to the P1S at 16:53 (1.17 h, 14.1 g, bed-only tree supports) and
+`tall-rest-petg/` to the X1C at 16:57 (4.67 h, 87.8 g). Both reached their first layers. The P1S
+shows HMS 0300-3100-0001-0001 beside the job (not a print error; its meaning was not looked up).
+How the parts came out is not recorded here yet.
+
 ### Print failure, 2026-12-09 (X2D, both crank drives on one plate)
 
 `tall-cranks/` (plate `plate_cranks`, PLA Pure, sent 13:25 as
@@ -483,7 +521,7 @@ neither was tested.
 **Owner's decision for next time:** print the threaded parts as their own job, and everything else
 as another, so that a toppled thread cannot spoil the rest.
 
-**Split plates, drawn 2026-12-10, not sent:**
+**Split plates, drawn 2026-12-09, not sent:**
 
 | job | plate | parts | X2D, PLA Pure |
 |---|---|---|---|
