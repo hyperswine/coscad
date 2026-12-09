@@ -149,7 +149,8 @@ A dashboard answer of poor or failed has no cause; add one with `print.sol outco
 - A brim is counted as if it held like the part's own first layer. No surveyed job tests that.
 - The dashboard's new rows and buttons have not been seen in a browser, and no answer has yet made
   the round trip from a button to a run record.
-- No send has run since this was built, so the copy of the checks file at send is untried.
+- No send has run since this was built. The checks file was written and copied by hand for the last job on the
+  X2D, X1C and P1S, and the deployed dashboard host logged reading it.
 - A part that is one of several registered meshes (a multi-colour model) is checked alone, with its
   own lowest point as the bed.
 - Thin tall features above the bed (the proposal's sixth check) are not built.
