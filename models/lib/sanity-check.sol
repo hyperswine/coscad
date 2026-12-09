@@ -53,7 +53,9 @@ planOf rows = {rows = rows, useAms = True, mapping = [0, 1], filamentMap = "1 1"
   other = Bambu.presetMismatches (planOf [row "petg" "GFG00" 0, row "pla" "GFA00" 1]) package;
   blank = Bambu.presetMismatches (planOf [row "petg" "" 0, row "pla" "GFA00" 1]) package;
   u10 = expect "matching ids pass" (List.len same == 0);
-  u11 = expect "PETG HF preset on a PETG Basic spool is named: {Str.join "; " other}" (List.len other == 1 and Str.contains "GFG02" (other ! 0) and Str.contains "GFG00" (other ! 0) and Str.contains "petg" (other ! 0));
+  # Packing and reading the package need zip and unzip, which a bare CI image may not have.
+  ProcessResult tools _ _ = Bambu.runCmd ["sh", "-c", "command -v zip >/dev/null && command -v unzip >/dev/null"];
+  u11 = if tools != 0 then Unit else expect "PETG HF preset on a PETG Basic spool is named: {Str.join "; " other}" (List.len other == 1 and Str.contains "GFG02" (other ! 0) and Str.contains "GFG00" (other ! 0) and Str.contains "petg" (other ! 0));
   u12 = expect "a spool without an id is not compared" (List.len blank == 0);
   u13 = Bambu.runCmd ["rm", "-rf", root];
-  print "sanity-check: ok".
+  print (if tools == 0 then "sanity-check: ok" else "sanity-check: ok (the preset check was not run: zip or unzip is not installed)").
