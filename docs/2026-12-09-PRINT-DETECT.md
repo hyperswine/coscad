@@ -33,3 +33,11 @@ small wrapper, `~/obico-ml/serve.py` on the mini, launchd agent `cloud.cswine.pr
 - Behaviour on a real failure on these printers, and the false-alarm rate over a whole print.
 - Failures that are not stringy (a loose part, a nozzle blob).
 - The two cut-offs are a first guess.
+
+## A real failure it missed (same day)
+
+The X2D crank plate failed at about 44 % with a small tangle beside a toppled part
+(`models/gt2-screw-lift/tall-cranks/failure-20261209/`). Both of the owner's phone photos of it,
+the whole bed and a close-up of the tangle, came back "ok" with no boxes. So a small, pale tangle
+on a mostly good bed is not caught, at least from a phone's angle; the printer's own camera view of
+it was not tried. "Looks right" from this check is not evidence that a print is fine.

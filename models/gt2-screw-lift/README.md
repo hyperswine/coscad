@@ -464,6 +464,37 @@ The bracket is clamped at the foot of its socket block only, which overstates th
 socket walls really hold its sides). Peak values move by up to 30% between the two mesh sizes, so
 treat the factors as rough.
 
+### Print failure, 2026-12-09 (X2D, both crank drives on one plate)
+
+`tall-cranks/` (plate `plate_cranks`, PLA Pure, sent 13:25 as
+`gt2-screw-lift-tall-cranks-x2d-cool10-20261209-132508`) **failed at about 44 %** (owner's report and
+photos, [bed](tall-cranks/failure-20261209/bed.jpg),
+[close-up](tall-cranks/failure-20261209/toppled-pinion.jpg)). One of the two small standing parts at
+the front right of the bed (the south-east corner), each on a 10 mm-radius, 0.2 mm ear, came off
+its ear and the nozzle then laid loose strands beside it. From the plate layout these two are the
+pinion shaft, which stands on its thread, and the gear hub, which stands on its spigot; the one that
+failed looks like the pinion shaft (a threaded stub on its disc). The other parts looked sound at
+the point the print stopped but are unfinished.
+
+The owner thinks a threaded part has failed this way before. Why it happens is not known: a
+narrow, threaded foot is a small and uneven first contact, and that corner may matter too, but
+neither was tested.
+
+**Owner's decision for next time:** print the threaded parts as their own job, and everything else
+as another, so that a toppled thread cannot spoil the rest.
+
+**Split plates, drawn 2026-12-10, not sent:**
+
+| job | plate | parts | X2D, PLA Pure |
+|---|---|---|---|
+| `tall-threads/` | `plate_threads` ([picture](plate-tall-threads.png)) | pinion shaft (thread down), hub (spigot down), handle (thread up), arm nut; 40 mm apart, a 10 mm ear under each standing part | 0.86 h, 14.4 g |
+| `tall-rest/` | `plate_rest` ([picture](plate-tall-rest.png)) | pulley, servo adapter, crank pivot, crank, bracket, 30-tooth gear, key, crank arm, where `plate_cranks` had them | 4.33 h, 87.5 g |
+
+`coscad check` finds 4 and 8 separate pieces, none touching. The threads job turns on tree supports
+from the bed only, which the failed plate did not have: the pinion shaft stands on its 8 mm thread
+and its hexagon steps out above it over nothing. That step and the narrow foot are my guess at the
+cause, not a finding, and whether the supports cure it is not known until it is printed.
+
 ### Print
 
 `tall-bevel/print.json`, plain PLA, no supports. Sliced for the X2D: 1.93 h, 46.8 g. Not printed.
