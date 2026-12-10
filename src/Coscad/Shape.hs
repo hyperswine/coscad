@@ -65,6 +65,7 @@ data Shape
   | Revolve D Shape -- angle deg, 2D profile revolved around Y (Manifold: +X half kept)
   | RevolveSeg D I Shape -- angle deg, circularSegments, profile
   | Loft [(D, Shape)] -- (z, 2D profile) pairs, skinned bottom to top (BOSL2 skin)
+  | Sweep Shape [(D, D, D)] -- 2D profile carried along a 3D polyline (Coscad.Sweep)
   | Tag String Shape -- named subtree (an assembly part instance); identity for geometry
   | Datum String (D, D, D) Shape -- named construction point in this subtree's coordinates
   | Frame String (D, D, D) Matrix3 Shape -- origin and right-handed local axes
@@ -99,6 +100,7 @@ shapeChildren s = case s of
   Revolve _ x -> [x]
   RevolveSeg _ _ x -> [x]
   Loft ps -> map snd ps
+  Sweep p _ -> [p]
   Tag _ x -> [x]
   Datum _ _ x -> [x]
   Frame _ _ _ x -> [x]

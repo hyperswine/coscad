@@ -82,6 +82,13 @@ the hub narrowing to 1.2 mm at the tip instead of on one corner. Measured on the
 (`pla-pure/x2d-foot/`): 3.42 h, no slicer warning, and the slicer now places **no supports at all**.
 Sent to the X2D at 20:30 on 2026-12-09, bed confirmed clear by the owner. Outcome not yet reported.
 
+**The footed print failed too (owner, 2026-12-10;** [photo](pla-pure/x2d-foot/failure-20261210/first-layers.jpg)**).** It
+stopped in the first few millimetres: the ring, the hub and the nine feet are down, and three or four blades
+on one side carry loose strands. So widening the footprint did not cure it. Not known: whether those blades
+left the bed or the strands began on blades that stayed stuck, and so whether the cause is bed hold at all
+(the other candidates are the overhanging blade edge printed at speed with the fan on, and a nozzle strike on
+a curled edge). `coscad printcheck` did not flag this job.
+
 A brim must stay off: it would join the fan to the nacelle. After printing, free the rotor by pushing the
 tail cone down and twisting; clear the small supports under the fan from the front.
 

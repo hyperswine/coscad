@@ -71,7 +71,7 @@ found by joining triangles across edges that reach into the first millimetre. Co
 ## What the past jobs say
 
 36 of the 133 sent jobs still have the mesh they were sliced from on this machine. Outcomes are
-recorded for 8 of the 36: three failures, one poor surface and four that printed well.
+recorded for 9 of the 36: four failures, one poor surface and four that printed well.
 
 **Flags against outcomes.** Eight jobs are flagged:
 
@@ -85,7 +85,11 @@ recorded for 8 of the 36: three failures, one poor surface and four that printed
 | tall lift, X1C | weak hold | 37.1 mm2 (two bodies) | not recorded |
 | tilted globe, two jobs | off bed | a body starts 25 mm up, by design, on supports | not recorded |
 
-All three failures are flagged. Of the four jobs known to have printed well, one is flagged: the
+Three of the four failures are flagged. **The fourth is a miss:** the turbofan with flat feet under its
+blades (X2D, `x2d-foot`) failed in its first few millimetres with no flag: the feet take its shallow start to
+0 and its contact to 794 mm2. Either the cause is not bed hold (the blade's overhanging edge, a nozzle
+strike), or contact area is the wrong measure for a thin blade. The owner's photo shows strands on three or
+four blades and does not settle which. Of the four jobs known to have printed well, one is flagged: the
 TPU liner, whose tip index is as low as the plate that toppled. It is TPU on a different plate
 surface, which is the adhesion this check does not know. The poor surface (the boat deck, wrong
 preset) is not a geometry matter and is not flagged.
@@ -108,8 +112,9 @@ nothing in this survey.
 
 **Foot growth.** No sent job has a foot under the limit.
 
-Three failures (two of one mesh) and four passes do not place a limit. They show that both
-measures point at the right jobs, and that material matters for the tip index.
+Four failures (three of one design) and four passes do not place a limit. The measures point at
+three of the failures; the footed turbofan shows that clearing a flag is not the same as fixing the print,
+and that the suggestion "give those faces a flat foot" is not proven.
 
 ## The dashboard
 
@@ -145,7 +150,8 @@ A dashboard answer of poor or failed has no cause; add one with `print.sol outco
 
 - Bed adhesion per material and plate, and the nozzle's sideways force: without them the tip index
   cannot say pass or fail.
-- Outcomes for 28 of the 36 surveyed jobs. Passes are needed as much as failures.
+- Why the footed turbofan failed. Until that is known the shallow-start suggestion should be read as a guess.
+- Outcomes for 27 of the 36 surveyed jobs. Passes are needed as much as failures.
 - A brim is counted as if it held like the part's own first layer. No surveyed job tests that.
 - The dashboard's new rows and buttons have not been seen in a browser, and no answer has yet made
   the round trip from a button to a run record.

@@ -31,6 +31,11 @@ dimOf s = case s of
         if D3 `elem` ds
           then Left "loft profiles must be 2D outlines (△ ⬠ ⭘ ✎ ...), not 3D solids"
           else Right D3
+  Sweep p _ -> do
+    d <- dimOf p
+    case d of
+      D3 -> Left "sweep needs a 2D profile to carry along the path, but was given a 3D solid"
+      _ -> Right D3
   Offset _ x -> do
     d <- dimOf x
     case d of

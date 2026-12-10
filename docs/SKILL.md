@@ -21,7 +21,7 @@ this page, and `--version` does not separate builds: unreleased checkouts still
 say 1.6.0.0. Check the features, not the version:
 
 ```sh
-coscad capabilities --json     # features must include gears, float, flight, mass, plan-joints, calibrate, functions, repeat, let
+coscad capabilities --json     # features must include gears, float, flight, mass, plan-joints, calibrate, functions, repeat, let, shape-defs, sweep
 coscad --help | grep layout    # must mention --layout=shelf|compact|removable|elegant
 coscad doctor                  # linked kernel + a native round trip; ends "all good", exit 0
 ```
@@ -75,12 +75,23 @@ coscad words plate.coscad               # rewrite as !simple words (see limits i
   polygon. Worked examples: `models/*/in-language/`. The count is a whole
   number, 1 or more; the index is a number only inside the body and must not
   be a name the file defines. `coscad words` writes both out expanded.
+- Shape definitions: `rib = shape (span, h) box span 3 h |> z (h / 2)`, called
+  as a built-in shape is: `rib 40 (w - 2)`, one atom for each parameter, the
+  name alone for none. The body sees the file's numbers and shapes and its parameters,
+  not the caller's `repeat` index or `let` names. A parameter must be a new
+  name; a definition cannot call itself. `coscad words` expands calls.
+- Sweep: `sweep PROFILE x y z x y z ...` or `PROFILE |> sweep ...` carries one
+  closed 2D outline along a path of at least two points (`each i n { x y z }`
+  works). Profile +Y starts as near world +Z as the path allows (+X on world
+  +X when the path starts along Z); no twist; corners mitred. Refused: equal
+  neighbouring points, a 180 degree turn, a turn tighter than the profile is
+  wide. A self-crossing path is not detected. No closed paths.
 - Local names: `let NAME VALUE SHAPE` (`repeat i 12 (let a (i * 30) (tooth |> rotz a))`),
   and inside `poly` or an `each` group `let NAME VALUE` names a number for the
   items after it up to the end of that group. The value is one atom, may use
   indices and earlier locals, and the name must be new, like an index.
 - Shape keywords are reserved as names, for definitions and for `.assemble` part
-  aliases (`block`, `box`, `prism`, `globe_socket`, ...). Stage and anchor words
+  aliases (`block`, `box`, `prism`, `sweep`, `globe_socket`, ...). Stage and anchor words
   (`x`, `top`) are not.
 
 Glyphs and words are the same language and mix freely. Prefer words in new

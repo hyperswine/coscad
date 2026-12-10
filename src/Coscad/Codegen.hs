@@ -19,7 +19,7 @@ where
 import Coscad.Format (showD)
 import Coscad.Geometry
 import Coscad.IO (writeFileUtf8)
-import Coscad.Loft (loftMethod)
+import Coscad.Loft (loftMethod, profilePath, sweepTriangles)
 import Coscad.Shape
 import Data.List (intercalate)
 
@@ -124,6 +124,14 @@ gen (RevolveSeg a n s) = rotateExtrude ("angle = " ++ showD a ++ ", $fn = " ++ s
 gen (Loft ps) =
   "skin([" ++ intercalate ", " (map (either error id . pathOf . snd) ps) ++ "], z = ["
     ++ intercalate ", " (map (showD . fst) ps) ++ "], slices = 0, method = \"" ++ loftMethod (map snd ps) ++ "\");"
+-- A sweep has no OpenSCAD primitive: the export is the same triangles the
+-- kernel is given, as a polyhedron (faces listed clockwise from outside).
+gen (Sweep p path) =
+  let tris = either error id (profilePath p >>= \outline -> sweepTriangles outline path)
+      pt (x, y, z) = "[" ++ intercalate ", " (map showD [x, y, z]) ++ "]"
+      face i = "[" ++ intercalate ", " (map show [3 * i, 3 * i + 2, 3 * i + 1]) ++ "]"
+   in "polyhedron(points = [" ++ intercalate ", " (concat [[pt a, pt b, pt c] | (a, b, c) <- tris])
+        ++ "], faces = [" ++ intercalate ", " (map face [0 .. length tris - 1 :: Int]) ++ "]);"
 gen (Diff a b) =
   "difference() {\n" ++ indent (gen a) ++ indent (gen b) ++ "}"
 gen (Union shapes) =
@@ -235,6 +243,7 @@ usesBosl2 s = case s of
   Revolve _ x -> usesBosl2 x
   RevolveSeg _ _ x -> usesBosl2 x
   Loft _ -> True
+  Sweep _ _ -> False
   Offset _ x -> usesBosl2 x
   Diff a b -> usesBosl2 a || usesBosl2 b
   Union xs -> any usesBosl2 xs

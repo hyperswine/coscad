@@ -51,64 +51,16 @@ data Failure
   | FMissing VarName String -- refers to a variable not (yet) in the table; rendered message
   deriving (Show)
 
--- | If a parse failed only because an identifier was not in the table,
--- return that identifier.
-undefinedVarIn :: ParseErrorBundle String Void -> Maybe VarName
-undefinedVarIn b =
-  listToMaybe
-    [ takeWhile (/= '\'') (drop (length undefPfx + 1) m)
-    | FancyError _ fs <- NE.toList (bundleErrors b)
-    , ErrorFail m <- Set.toList fs
-    , undefPfx `isPrefixOf` m
-    ]
-
--- | Run a parser on a fragment of source text as if it sat at `pos` in
--- the original file, so error positions and the quoted line are right.
-runAt :: SourcePos -> String -> String -> Parser a -> Either (ParseErrorBundle String Void) a
-runAt pos prefix input p = snd (runParser' p st)
-  where
-    st =
-      State
-        { stateInput = input
-        , stateOffset = 0
-        , statePosState =
-            PosState
-              { pstateInput = input
-              , pstateOffset = 0
-              , pstateSourcePos = pos
-              , pstateTabWidth = defaultTabWidth
-              , pstateLinePrefix = prefix
-              }
-        , stateParseErrors = []
-        }
-
 -- Try to resolve a single definition against the current table
-tryResolveVar :: SynMode -> Set.Set VarName -> VarTable -> NumTable -> Def -> Either (Def, Failure) (VarName, Shape)
-tryResolveVar mode own table nums d =
-  case runAt (defPos d) (defPrefix d) (defExpr d) (sc *> expression (Ctx mode table nums own) <* eof) of
+tryResolveVar :: SynMode -> Map.Map VarName ShapeFun -> Set.Set VarName -> VarTable -> NumTable -> Def -> Either (Def, Failure) (VarName, Shape)
+tryResolveVar mode funs own table nums d =
+  case runAt (defPos d) (defPrefix d) (defExpr d) (sc *> expression (topCtx mode table nums own funs) <* eof) of
     Right shape -> case dimOf shape >> loftErrors shape >> validateShape shape of
       Right _ -> Right (defName d, shape)
       Left msg -> Left (d, FSyntax (sourcePosPretty (defPos d) ++ ": in '" ++ defName d ++ "': " ++ msg))
     Left err -> case undefinedVarIn err of
       Just v -> Left (d, FMissing v (prettyBundle err))
       Nothing -> Left (d, FSyntax (prettyBundle err))
-
--- | Render a parse error as `file:line:col: message` on the first line,
--- followed by the source excerpt and caret. Every CoScad diagnostic
--- therefore starts with a position and the reason on one line, which is
--- what editors and pipelines match on; the excerpt is for humans.
-prettyBundle :: ParseErrorBundle String Void -> String
-prettyBundle bundle =
-  case lines (errorBundlePretty bundle) of
-    (header : rest) ->
-      let (excerpt, msg) = span isExcerpt rest
-          reason = intercalate "; " (filter (not . null) (map (dropWhileEnd isSpace) msg))
-       in dropWhileEnd isSpace (unlines ((header ++ " " ++ reason) : excerpt))
-    [] -> ""
-  where
-    isExcerpt l = case dropWhile isSpace l of
-      '|' : _ -> True
-      cs -> let (digits, after) = span (`elem` "0123456789") cs in not (null digits) && take 1 (dropWhile isSpace after) == "|"
 
 hasUnsupportedOp :: ParseErrorBundle String Void -> Bool
 hasUnsupportedOp b =
@@ -181,12 +133,14 @@ splitPragma input = go [] (lines input)
 -- Parse the entire program
 program :: FilePath -> SynMode -> Parser (Either String (VarTable, Shape, Analysis, [(VarName, Either Double Shape)]))
 program file mode = do
-  items <- many ((Left <$> directive) <|> (Right <$> variableDefinition))
-  let varDefs = rights items
-      analysis = foldl' addDirective emptyAnalysis (lefts items)
+  items <- many ((IDirective <$> directive) <|> (IShape <$> shapeDefinition) <|> (IVar <$> variableDefinition))
+  let varDefs = [d | IVar d <- items]
+      shapeDefs = [f | IShape f <- items]
+      directives = [d | IDirective d <- items]
+      analysis = foldl' addDirective emptyAnalysis directives
   return $ do
-    checkCases file (lefts items)
-    (varTable, nums) <- resolveVariables mode varDefs Map.empty
+    checkCases file directives
+    (varTable, nums) <- resolveProgram mode shapeDefs varDefs Map.empty
     let defOf n = maybe (Right (varTable Map.! n)) Left (Map.lookup n nums)
     case Map.lookup "main" varTable of
       Nothing
@@ -197,6 +151,29 @@ program file mode = do
           let at = maybe file (sourcePosPretty . defPos) (listToMaybe [d | d <- varDefs, defName d == "main"])
            in Left (at ++ ": 'main' is a 2D profile; extrude it to get a solid (⮕ h main, or |> extrude h)")
         _ -> Right (varTable, mainShape, analysis, [(defName d, defOf (defName d)) | d <- varDefs])
+
+data Item = IDirective Directive | IShape (VarName, [VarName], Def) | IVar Def
+
+-- | `NAME = shape (a, b) BODY`: a shape with numeric parameters, called as
+-- NAME(1, 2). The body is everything after the parameter list. `shape` is
+-- a word only here, straight after the `=` and before a parenthesis, so a
+-- binding named shape (`shape = box 1 2 3`, `main = shape`) still parses.
+shapeDefinition :: Parser (VarName, [VarName], Def)
+shapeDefinition = do
+  start <- getSourcePos
+  (pre, (name, params)) <- match $ do
+    name <- try (identifier <* char '=' <* hspace <* keyword "shape" <* lookAhead (char '('))
+    _ <- symbol "("
+    params <- (identifier <?> "a parameter name") `sepBy` symbol ","
+    _ <- (char ')' <?> "',' or ')' after a parameter") <* hspace
+    return (name, params)
+  pos <- getSourcePos
+  emptyExpr <- optional (lookAhead (void newline <|> eof <|> void (string "//")))
+  case emptyExpr of
+    Just _ -> fail ("missing body in shape definition '" ++ name ++ "'; write " ++ name ++ " = shape (" ++ intercalate ", " params ++ ") <shape>")
+    Nothing -> return ()
+  expr <- expressionString
+  return (name, params, Def name expr pos (linePrefix start pre))
 
 -- ANALYSIS DIRECTIVES -------------------------------------------
 -- `support WHERE`, `load WHERE fx fy fz`, `water FACE level [density]`, `gravity [gx gy gz]`,
@@ -361,16 +338,21 @@ parseExpression ctx input =
 -- resolve first, in dependency order. A non-finite value is an error at
 -- its definition.
 numericPhase :: SynMode -> [Def] -> VarTable -> Either String (NumTable, [Def])
-numericPhase mode defs table0 = go Map.empty Nothing (map withTokens defs)
+numericPhase mode = numericPhaseOwn mode Set.empty
+
+-- | 'numericPhase' in a file that also defines the names @extra@ (its
+-- shape definitions), which are not numbers.
+numericPhaseOwn :: SynMode -> Set.Set VarName -> [Def] -> VarTable -> Either String (NumTable, [Def])
+numericPhaseOwn mode extra defs table0 = go Map.empty Nothing (map withTokens defs)
   where
-    own = Set.fromList (map defName defs ++ Map.keys table0)
+    own = Set.unions [extra, Set.fromList (map defName defs), Map.keysSet table0]
     -- `fresh` is what the previous round resolved (Nothing: the first
     -- round). A definition is parsed again only when its text mentions a
     -- freshly resolved name; otherwise it would fail exactly as before.
     go nums fresh remaining =
       let step (d, toks)
             | not (retry fresh toks) = (Left (d, toks), Nothing)
-            | otherwise = case runAt (defPos d) (defPrefix d) (defExpr d) (sc *> numExpr (Ctx mode table0 nums own) <* eof) of
+            | otherwise = case runAt (defPos d) (defPrefix d) (defExpr d) (sc *> numExpr (topCtx mode table0 nums own Map.empty) <* eof) of
                 Right v -> (Right (defName d, v), Nothing)
                 -- a numeric definition using ^ or ** is reported as such, not
                 -- retried as a shape (which would say "expecting a shape")
@@ -382,7 +364,7 @@ numericPhase mode defs table0 = go Map.empty Nothing (map withTokens defs)
        in case misusedOp of
           (e : _) -> Left (prettyBundle e)
           [] -> if null found
-            then case [e | (d, _) <- remaining, callsFunction d, Left e <- [runAt (defPos d) (defPrefix d) (defExpr d) (sc *> numExpr (Ctx mode table0 nums own) <* eof)]] of
+            then case [e | (d, _) <- remaining, callsFunction d, Left e <- [runAt (defPos d) (defPrefix d) (defExpr d) (sc *> numExpr (topCtx mode table0 nums own Map.empty) <* eof)]] of
               -- a definition that opens with a function call is a number; its
               -- own error is the one to show, not "undefined variable 'sqrt'"
               (e : _) -> Left (prettyBundle e)
@@ -429,17 +411,46 @@ retry (Just fresh) toks = not (Set.disjoint fresh toks)
 -- | Also returns the resolved numeric bindings, so callers that
 -- re-emit definitions (the words renderer) can print them.
 resolveVariables :: SynMode -> [Def] -> VarTable -> Either String (VarTable, NumTable)
-resolveVariables mode defs table0 = do
+resolveVariables mode = resolveProgram mode []
+
+-- | 'resolveVariables' for a file that also has shape definitions. Their
+-- bodies are not parsed here: a body is read at each call, with that
+-- call's arguments.
+resolveProgram :: SynMode -> [(VarName, [VarName], Def)] -> [Def] -> VarTable -> Either String (VarTable, NumTable)
+resolveProgram mode shapes varDefs table0 = do
   checkDuplicates
   checkReserved
-  (nums, shapeDefs) <- numericPhase mode defs table0
-  go [(d, toks, Nothing) | (d, toks) <- map withTokens shapeDefs] table0 nums Nothing
+  checkParams
+  (nums, shapeValued) <- numericPhaseOwn mode (Set.fromList (Map.keys funs)) varDefs table0
+  go [(d, toks, Nothing) | (d, toks) <- map scheduled shapeValued] table0 nums Nothing
   where
+    -- shape definitions take part in the name checks as definitions do
+    defs = varDefs ++ [d | (_, _, d) <- shapes]
+    funs = Map.fromList [(n, ShapeFun ps (defExpr d) (defPos d) (defPrefix d)) | (n, ps, d) <- shapes]
     known = Set.fromList (map defName defs ++ Map.keys table0)
+
+    -- A definition that calls a shape definition depends on every name the
+    -- body reads too, through any definitions that body calls.
+    bodyTokens = closure (Map.fromList [(n, identTokens (defExpr d)) | (n, _, d) <- shapes])
+    closure m =
+      let grow toks = Set.unions (toks : [t | n <- Set.toList toks, Just t <- [Map.lookup n m]])
+          m' = Map.map grow m
+       in if m' == m then m else closure m'
+    scheduled d =
+      let (_, toks) = withTokens d
+       in (d, Set.unions (toks : [t | n <- Set.toList toks, Just t <- [Map.lookup n bodyTokens]]))
+
+    checkParams = case [ (d, msg) | (n, ps, d) <- shapes, Just msg <- [paramProblem n ps]] of
+      ((d, msg) : _) -> Left (sourcePosPretty (defPos d) ++ ": in shape '" ++ defName d ++ "': " ++ msg)
+      [] -> Right ()
+    paramProblem _ ps = listToMaybe $
+      [ "parameter '" ++ p ++ "' is listed twice" | (i, p) <- zip [(0 :: Int) ..] ps, p `elem` take i ps ]
+        ++ [ "parameter '" ++ p ++ "' is already a name in this file; pick another name" | p <- ps, p `Set.member` known ]
+        ++ [ "parameter '" ++ p ++ "' is a reserved word; pick another name" | p <- ps, p `elem` reservedNames mode || p `elem` map fst mathFunctions ]
 
     -- Only names dispatched as prefix expressions are reserved. Pipeline
     -- stages and anchor words remain usable as bindings (e.g. x, top).
-    checkReserved = case [d | d <- defs, defName d `elem` reservedNames mode] of
+    checkReserved = case [d | d <- defs, defName d `elem` reservedNames mode || (defName d `Map.member` funs && defName d `elem` map fst mathFunctions)] of
       (d : _) -> Left (sourcePosPretty (defPos d) ++ ": reserved word '" ++ defName d ++ "' cannot be a definition name; pick another name")
       [] -> Right ()
 
@@ -458,7 +469,7 @@ resolveVariables mode defs table0 = do
     go remaining table nums fresh =
       let attempt (d, toks, lastFail) = case lastFail of
             Just f | not (retry fresh toks) -> Left (d, toks, f)
-            _ -> case tryResolveVar mode known table nums d of
+            _ -> case tryResolveVar mode funs known table nums d of
               Right r -> Right r
               Left (_, f) -> Left (d, toks, f)
           results = map attempt remaining

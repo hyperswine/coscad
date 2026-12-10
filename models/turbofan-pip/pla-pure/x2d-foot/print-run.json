@@ -349,5 +349,11 @@
       "last_g": 89.9,
       "updated": "2026-12-09T20:31:04+1100"
     }
-  ]
+  ],
+  "print_outcome": {
+    "result": "failed",
+    "cause": "failed in the first few millimetres despite the blade feet; strands on three or four blades",
+    "note": "owner 2026-12-10, with a photo: the turbofan on the X2D failed although it had the new feet. Whether the blades left the bed was not said. Not flagged by printcheck (shallow start 0, contact 794 mm2).",
+    "recorded_at": "2026-12-10T03:27:22+1100"
+  }
 }

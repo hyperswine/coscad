@@ -3,6 +3,7 @@
 -- continuation. Also the variable-resolution pass.
 module Coscad.Parser
   ( Ctx (..)
+  , topCtx
   , Def (..)
   , Parser
   , SynMode (..)
@@ -29,6 +30,6 @@ module Coscad.Parser
   , variableDefinition
   ) where
 
-import Coscad.Parser.Core (Ctx (..), Parser, SynMode (..), VarTable, anchorVec, double, frameRef, identifier, lexeme, num, reservedNames, sc, symbol, trim)
+import Coscad.Parser.Core (Ctx (..), topCtx, Parser, SynMode (..), VarTable, anchorVec, double, frameRef, identifier, lexeme, num, reservedNames, sc, symbol, trim)
 import Coscad.Parser.Program (Def (..), checkedPragma, expressionString, numericPhase, parseExpression, parseProgram, parseProgramNamed, parseProgramFull, prettyBundle, resolveVariables, variableDefinition)
 

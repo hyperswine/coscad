@@ -31,6 +31,7 @@ where
 
 import Coscad.Linalg
 import Coscad.Shape
+import Coscad.Sweep (sweepPathErrors, sweepStations)
 import Data.List (intercalate, isSuffixOf, nub)
 import qualified Data.Map.Strict as Map
 
@@ -82,6 +83,10 @@ datumPoints = Map.fromListWith (++) . map (\(n, p) -> (n, [p])) . go . resolve
       Scale v x -> moved (vmul v) (go x)
       Mirror n x -> moved (mApply (mirrorMat n)) (go x)
       Loft ps -> concat [moved (\(a, b, _) -> (a, b, z)) (go p) | (z, p) <- ps]
+      -- A swept profile's datums sit on the section at the start of the path.
+      Sweep p path -> case (sweepPathErrors path, sweepStations path) of
+        (Right (), place : _) -> moved (\(a, b, _) -> place (a, b)) (go p)
+        _ -> []
       -- Revolve keeps the profile's datums on the angle-zero radial face.
       Revolve _ x -> moved (\(a, b, _) -> (a, 0, b)) (go x)
       RevolveSeg _ _ x -> moved (\(a, b, _) -> (a, 0, b)) (go x)
@@ -246,6 +251,11 @@ bbox s = case s of
   Revolve a x -> revolveBBox a (bbox x)
   RevolveSeg a _ x -> revolveBBox a (bbox x)
   Loft ps -> fromCorners [(px, py, z) | (z, p) <- ps, (px, py, _) <- bcorners (bbox p)]
+  -- The profile's box carried to every path point; a mitred corner can
+  -- reach a little past a curved profile, never short of it.
+  Sweep p path -> case sweepPathErrors path of
+    Right () -> fromCorners [place (px, py) | place <- sweepStations path, (px, py, _) <- bcorners (bbox p)]
+    Left _ -> fromCorners path
   Tag _ x -> bbox x
   Datum _ _ x -> bbox x
   Frame _ _ _ x -> bbox x
@@ -324,6 +334,7 @@ resolve s = case s of
   Revolve a x -> Revolve a (resolve x)
   RevolveSeg a n x -> RevolveSeg a n (resolve x)
   Loft ps -> Loft [(z, resolve p) | (z, p) <- ps]
+  Sweep p path -> Sweep (resolve p) path
   Tag n x -> Tag n (resolve x)
   Datum n p x -> Datum n p (resolve x)
   Frame n p b x -> Frame n p b (resolve x)

@@ -547,7 +547,7 @@ loadAssemblyFrom reader emit visited path contents =
                         tol = last (defaultTolerance : [t | ATolerance t <- stmts])
                         evaluated = do
                           (nums, _) <- either (Left . InputError) Right (numericPhase fmode defs table0)
-                          let env = NumEnv path fbody (Ctx fmode table0 nums (Set.fromList (map defName defs ++ Map.keys table0)))
+                          let env = NumEnv path fbody (topCtx fmode table0 nums (Set.fromList (map defName defs ++ Map.keys table0)) Map.empty)
                           mapM (\c -> either (Left . InputError . prettyBundle) Right (c env)) [c | AConstraint c <- stmts]
                     case evaluated >>= \constraints -> (,) constraints <$> resolveWithConstraints fmode tol defs meta positions constraints table0 of
                       Left err -> return (Left err)

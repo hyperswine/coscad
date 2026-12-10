@@ -8,6 +8,14 @@ and this project adheres to the
 
 ## Unreleased
 
+- **Shape definitions and `sweep`.** `NAME = shape (a, b) BODY` defines a shape
+  with numeric parameters, called like a built-in shape, `NAME 1 (w - 2)`; the body sees the
+  file's numbers and shapes and its parameters. `sweep PROFILE x y z ...`
+  (or `PROFILE |> sweep ...`) carries a 2D outline along a path of points,
+  mitred at corners and without twist; a path too tight for its profile is
+  refused. `sweep` is now a reserved name. `capabilities` lists `shape-defs`
+  and `sweep`. See `docs/2026-12-10-SHAPE-DEFS-AND-SWEEP.md`.
+
 - **One captive-spring checker.** `models/lib/spring-check.sol` takes the
   spiral scale and the model directory. The two `check-spring.sol` files
   only pass their numbers. The v1.6.0.0 ARM64 backfill workflow is gone;

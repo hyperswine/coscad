@@ -1,6 +1,52 @@
 # Parameterized shape definitions and local imports
 
-**Status** Proposed for review against `main` at `f00642c`. The examples below use proposed syntax.
+**Status** Proposed against `main` at `f00642c`; **amended 2026-12-10** (next section). Stage 1, shape definitions in one file, was built that day: [SHAPE-DEFS-AND-SWEEP](2026-12-10-SHAPE-DEFS-AND-SWEEP.md). Imports are not built.
+
+## Amendment, 2026-12-10
+
+Three decisions by the owner replace parts of the text below. Where the two disagree, this section is right.
+
+1. **Definition and call syntax.** A shape definition is written like every other line, name first: `stud = shape (depth) thread_male ...`. A call is written like a built-in shape, the name and then one atom for each parameter: `stud 8`, `rib 40 (w - 2)`. The original `shape stud(depth) = ...` and `stud(8)` are not accepted.
+2. **No `export`.** Everything a file defines is public to a file that imports it: its numbers, its shapes and its shape definitions. `joint.pitch` is a number, `joint.blank` a shape, `joint.stud 8` a call.
+3. **No `.coscadlib`.** Any `.coscad` file can be imported: `import "./joints.coscad" as joint`. There is no second file type.
+
+The worked example under these decisions:
+
+```coscad
+// joints.coscad
+pitch = 3
+root_r = 4.05
+major_r = 5
+root_w = 2.2
+crest_w = 0.2
+facets = 24
+radial_gap = 0.35
+flank_gap = 0.18
+
+stud = shape (depth) thread_male root_r major_r pitch depth root_w crest_w facets
+socket_tool = shape (depth) thread_female root_r major_r pitch depth root_w crest_w facets radial_gap flank_gap
+  |> frame root top bot bak 0 0 -0.4
+```
+
+```coscad
+// screw-coupon.coscad
+import "./joints.coscad" as joint
+head = zcyl 9 3 |> anchor bot
+main = head ⊕ joint.stud 8
+```
+
+What follows from the decisions, and is my reading of them, not the owner's words:
+
+- **`main` in an imported file.** A `.coscad` file needs a `main` to be rendered. A file that is only imported should not need one, or a file of definitions would have to carry a dummy part. So `main` is required by the command that renders a file, not by the import. If the imported file has one, it is `joint.main`, a shape like any other; a part can then build on another part.
+- **Analysis lines.** `support`, `load`, `stress` and `case` lines in an imported file are not carried into the importer. They describe that file's own part.
+- **Names stay qualified.** An import adds one name, the alias. Nothing is brought in unqualified, so a file's own names never change meaning when a library adds a definition. Aliases do not pass through: a file that imports `joints.coscad` does not see what `joints.coscad` itself imports.
+- **Private helpers.** There are none. A name a library would rather keep to itself is still reachable; by convention only.
+- **Syntax mode.** Each file keeps its own `!simple` or `!glyph` line; a body is read in its own file's mode.
+
+Unchanged from the original: lexical scope (a body sees its own file, never the caller's), relative quoted paths with an explicit extension, no absolute paths or URLs, cycle detection with the chain of import sites, one module identity for a diamond, the loader shared by the CLI and the editor with unsaved buffers first, transitive content in every hash that claims to identify a design, and the implementation sequence and acceptance gates, read with `.coscad` for `.coscadlib` and without the export checks.
+
+The original text follows, unedited.
+
 
 A designer should be able to define a fitting once, instantiate it with different dimensions, and use the same definition from two independently printable parts. Today CoScad already provides parameterized [thread constructors](../stdlib/README.md). The missing feature is the ability for a model author to give a particular family of fittings a name, share its dimensions, and preserve its mating frames without extending the compiler.
 

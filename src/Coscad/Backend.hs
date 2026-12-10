@@ -18,7 +18,7 @@ import Coscad.Codegen (renderScad)
 import Coscad.Geometry (resolve)
 import Coscad.IO (writeFileUtf8)
 import Coscad.Linalg
-import Coscad.Loft (loftMethod, loftTriangles, profilePath)
+import Coscad.Loft (loftMethod, loftTriangles, profilePath, sweepTriangles)
 import Coscad.Profile (Primitive (..), Refusal (..), contour, refusalName)
 import Coscad.Mesh (Tri, meshMap, stlAscii, triArea)
 import Coscad.Manifold
@@ -349,6 +349,7 @@ nativeMesh shape = do
       Loft layers -> do
         paths <- mapM (\(z,p) -> (,) z <$> either (Left . ("native: in loft profile: "++)) Right (profilePath p)) layers
         loftTriangles (loftMethod (map snd layers)) paths
+      Sweep p path -> either (Left . ("native: in sweep profile: "++)) Right (profilePath p) >>= \outline -> sweepTriangles outline path
       _ -> Left ("native: unsupported " ++ takeWhile (/= ' ') (show s)
                  ++ "")
     orient False = id

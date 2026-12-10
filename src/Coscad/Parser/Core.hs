@@ -5,6 +5,12 @@ module Coscad.Parser.Core
   ( Parser
   , SynMode (..)
   , Ctx (..)
+  , ShapeFun (..)
+  , topCtx
+  , maxShapeDepth
+  , runAt
+  , undefinedVarIn
+  , prettyBundle
   , glyphOK
   , simpleOK
   , VarName
@@ -42,7 +48,9 @@ import Coscad.Stdlib (standardNames)
 import Coscad.Validate (maxSides)
 import Control.Monad (when)
 import Data.Char (isSpace)
-import Data.List (intercalate, isInfixOf, isPrefixOf)
+import Data.List (dropWhileEnd, intercalate, isInfixOf, isPrefixOf)
+import qualified Data.List.NonEmpty as NE
+import Data.Maybe (listToMaybe)
 import qualified Data.Set as Set
 import qualified Data.Map as Map
 import Data.Void (Void)
@@ -61,7 +69,88 @@ data SynMode = ModeLegacy | ModeGlyph | ModeSimple deriving (Eq, Show)
 
 -- | @cOwn@ is every name the file defines (resolved yet or not), so that
 -- a name's meaning never depends on the order definitions resolve in.
-data Ctx = Ctx {cMode :: SynMode, cVars :: VarTable, cNums :: NumTable, cOwn :: Set.Set VarName}
+-- @cNums@ is what a number's name means here: the file's numbers plus any
+-- index or local in scope. @cFile@ is the file's numbers alone, which is
+-- all a shape definition's body sees besides its own parameters.
+-- @cDepth@ counts shape definitions being expanded around this point.
+data Ctx = Ctx
+  { cMode :: SynMode
+  , cVars :: VarTable
+  , cNums :: NumTable
+  , cOwn :: Set.Set VarName
+  , cFile :: NumTable
+  , cFuns :: Map.Map VarName ShapeFun
+  , cDepth :: Int
+  }
+
+-- | A shape definition, `NAME = shape (a, b) BODY`: its parameters and
+-- the body's source text. Numbers are evaluated while parsing, so a call
+-- is the body read again with the parameters bound, as `repeat` reads its
+-- body once per index.
+data ShapeFun = ShapeFun
+  { sfParams :: [VarName]
+  , sfBody :: String
+  , sfPos :: SourcePos -- of the body's first character
+  , sfPrefix :: String -- text before the body on its first line (error display)
+  }
+
+-- | The context at the top of a definition: no index or local in scope.
+topCtx :: SynMode -> VarTable -> NumTable -> Set.Set VarName -> Map.Map VarName ShapeFun -> Ctx
+topCtx mode vars nums own funs = Ctx mode vars nums own nums funs 0
+
+-- | How deep shape definitions may call one another. A definition has no
+-- way to stop calling itself, so reaching this depth means a cycle.
+maxShapeDepth :: Int
+maxShapeDepth = 64
+
+-- | If a parse failed only because an identifier was not in the table,
+-- return that identifier.
+undefinedVarIn :: ParseErrorBundle String Void -> Maybe VarName
+undefinedVarIn b =
+  listToMaybe
+    [ takeWhile (/= '\'') (drop (length undefPfx + 1) m)
+    | FancyError _ fs <- NE.toList (bundleErrors b)
+    , ErrorFail m <- Set.toList fs
+    , undefPfx `isPrefixOf` m
+    ]
+
+-- | Run a parser on a fragment of source text as if it sat at `pos` in
+-- the original file, so error positions and the quoted line are right.
+runAt :: SourcePos -> String -> String -> Parser a -> Either (ParseErrorBundle String Void) a
+runAt pos prefix input p = snd (runParser' p st)
+  where
+    st =
+      State
+        { stateInput = input
+        , stateOffset = 0
+        , statePosState =
+            PosState
+              { pstateInput = input
+              , pstateOffset = 0
+              , pstateSourcePos = pos
+              , pstateTabWidth = defaultTabWidth
+              , pstateLinePrefix = prefix
+              }
+        , stateParseErrors = []
+        }
+
+-- | Render a parse error as `file:line:col: message` on the first line,
+-- followed by the source excerpt and caret. Every CoScad diagnostic
+-- therefore starts with a position and the reason on one line, which is
+-- what editors and pipelines match on; the excerpt is for humans.
+prettyBundle :: ParseErrorBundle String Void -> String
+prettyBundle bundle =
+  case lines (errorBundlePretty bundle) of
+    (header : rest) ->
+      let (excerpt, msg) = span isExcerpt rest
+          reason = intercalate "; " (filter (not . null) (map (dropWhileEnd isSpace) msg))
+       in dropWhileEnd isSpace (unlines ((header ++ " " ++ reason) : excerpt))
+    [] -> ""
+  where
+    isExcerpt l = case dropWhile isSpace l of
+      '|' : _ -> True
+      cs -> let (digits, after) = span (`elem` "0123456789") cs in not (null digits) && take 1 (dropWhile isSpace after) == "|"
+
 
 glyphOK, simpleOK :: Ctx -> Bool
 glyphOK c = cMode c /= ModeSimple
@@ -363,7 +452,7 @@ tuple3 ctx = between (symbol "(") (symbol ")") $ do
 -- | Keywords that take precedence over variable lookup in this mode.
 reservedNames :: SynMode -> [String]
 reservedNames mode =
-  standardNames ++ ["pi", "repeat", "let", "cube", "box", "sphere", "cyl", "tube", "torus", "wedge", "xcyl", "ycyl", "zcyl", "frustum", "pillar", "spike", "prism", "block", "poly", "loft"]
+  standardNames ++ ["pi", "repeat", "let", "sweep", "cube", "box", "sphere", "cyl", "tube", "torus", "wedge", "xcyl", "ycyl", "zcyl", "frustum", "pillar", "spike", "prism", "block", "poly", "loft"]
     ++ if mode == ModeGlyph then [] else
       [ "Sphere", "Cube", "Box", "Cylinder", "Cone", "Tube", "Torus", "Wedge"
       , "Prismoid", "Circle", "Triangle", "Pentagon", "Bezier"

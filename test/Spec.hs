@@ -37,6 +37,7 @@ import Tier.Experiments
 import Tier.Geometry
 import Tier.Assembly
 import Tier.Plan
+import Tier.Language
 import Tier.PrintCheck
 import Tier.Image
 import Tier.Manufacturing
@@ -85,6 +86,7 @@ main = do
     experimentsTier t
     massTier t
     printCheckTier t
+    languageTier t
     analysisTier t
     instancesTier t
     stressTier t

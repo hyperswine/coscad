@@ -5,6 +5,7 @@ import Control.Monad (unless, when)
 import Coscad.Dim (Dim (D2), dimOf)
 import Coscad.Geometry (bbox, rigidFrameBasis)
 import Coscad.Shape
+import Coscad.Sweep (sweepPathErrors)
 import Data.List (sortOn)
 
 finite :: Double -> Bool
@@ -96,6 +97,7 @@ validateShape s = do
         nums "loft heights" (map fst ps)
         unless (and (zipWith (<) (map fst ps) (drop 1 (map fst ps)))) (Left "loft heights must be strictly increasing; give each profile a higher Z than the previous one")
         mapM_ (check . snd) ps
+      Sweep p path -> sweepPathErrors path >> check p
       Tx v x -> nums "translation" [v] >> check x
       Ty v x -> nums "translation" [v] >> check x
       Tz v x -> nums "translation" [v] >> check x

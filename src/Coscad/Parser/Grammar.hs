@@ -15,8 +15,12 @@ import Coscad.Parser.Core
 import Coscad.Shape
 import Coscad.Stdlib (standardShape)
 import Coscad.Validate (maxQuantity, maxSides, suggestion, validateShape)
+import Data.List (intercalate, isPrefixOf)
+import qualified Data.List.NonEmpty as NE
+import Data.Maybe (listToMaybe)
 import qualified Data.Map as Map
 import Text.Megaparsec
+import qualified Data.Set as Set
 import Text.Megaparsec.Char (letterChar)
 
 -- Parse an expression (pipelines bind loosest)
@@ -79,6 +83,7 @@ pipeStage ctx = choice
       , num3 "scale" Scale
       , num3 "mirror" Mirror
       , keyword "loft" *> (loftStage <$> num ctx <*> primaryExpression ctx)
+      , keyword "sweep" *> (flip Sweep <$> sweepPath ctx)
       , rel "at" Position
       , rel "on" AttachTo
       , rel "cutat" CutAt
@@ -95,7 +100,7 @@ pipeStage ctx = choice
           name <- identifier
           setOffset off *> fail ("unknown pipeline stage '" ++ name ++ "'" ++ suggestion stages name ++ "; use e.g. |> move x y z")
       ]
-    stages = ["x", "y", "z", "rotx", "roty", "rotz", "extrude", "revolve", "move", "scale", "mirror", "anchor", "datum", "frame", "mate", "place", "grid", "loft", "at", "on", "cutat", "add", "cut", "isect", "hull", "mink"]
+    stages = ["x", "y", "z", "rotx", "roty", "rotz", "extrude", "revolve", "move", "scale", "mirror", "anchor", "datum", "frame", "mate", "place", "grid", "loft", "sweep", "at", "on", "cutat", "add", "cut", "isect", "hull", "mink"]
     anchorStage = do
       at <- srcPos
       _ <- keyword "anchor"
@@ -308,7 +313,8 @@ transformation ctx =
       if length ps < 2
         then fail "loft needs at least two profiles: loft z0 profile0 z1 profile1 ..."
         else return (Loft ps)
-    wordTs = [keyword "loft" *> loftPairs]
+    -- sweep PROFILE x y z x y z ... : carry a 2D profile along a 3D path
+    wordTs = [keyword "loft" *> loftPairs, keyword "sweep" *> (Sweep <$> primaryExpression ctx <*> sweepPath ctx)]
     glyphTs
       | glyphOK ctx =
           [ g1 "χ" Tx, g1 "ψ" Ty, g1 "ζ" Tz
@@ -423,6 +429,7 @@ primaryExpression ctx =
       case Map.lookup name varTable of
         Just shape -> return shape
         Nothing
+          | Just fun <- Map.lookup name (cFuns ctx) -> shapeCall ctx o name fun
           | Map.member name (cNums ctx) -> setOffset o *> fail ("'" ++ name ++ "' is a number, not a shape (numbers are used as arguments: ● " ++ name ++ ", box " ++ name ++ " ...)")
           | otherwise -> setOffset o *> fail (undefPfx ++ "'" ++ name ++ "'" ++ suggestion (Map.keys varTable ++ reservedNames (cMode ctx)) name)
 
@@ -620,6 +627,59 @@ primaryExpression ctx =
     circle = do
       _ <- symbol "⭘"
       Shape2D 100 <$> num ctx
+
+-- | A call of a shape definition, written like a built-in shape: the
+-- name and then one atom for each parameter (`rib 40 (w - 2)`). The
+-- arguments are read where the call is written; the body is then read
+-- where it was defined, seeing the file's numbers and shapes and its own
+-- parameters, never the caller's indices or locals.
+shapeCall :: Ctx -> Int -> VarName -> ShapeFun -> Parser Shape
+shapeCall ctx o name fun = do
+  let params = sfParams fun
+      usage = unwords (name : params)
+      form = "shape '" ++ name ++ "' (" ++ usage ++ ")"
+  -- the form of a call before 2026-12-10's change, or of other languages
+  old <- optional (lookAhead (try (symbol "(" *> numExpr ctx *> symbol ",")))
+  case old of
+    Just _ -> fail ("a shape definition is called like a built-in shape, without commas: " ++ usage)
+    Nothing -> return ()
+  args <- mapM (\p -> arg ctx form ("'" ++ p ++ "'")) params
+  extra <- optional (lookAhead (try (num ctx)))
+  case extra of
+    Just _ -> fail ("shape '" ++ name ++ "' takes " ++ plural (length params) ++ " (" ++ usage ++ "), and another number follows")
+    Nothing -> return ()
+  when (cDepth ctx >= maxShapeDepth)
+    (setOffset o *> fail ("shape definitions are nested more than " ++ show maxShapeDepth ++ " deep at '" ++ name ++ "': a shape definition cannot call itself, directly or through another"))
+  let inner = ctx {cNums = foldr (uncurry Map.insert) (cFile ctx) (zip params args), cDepth = cDepth ctx + 1}
+      at = sourcePosPretty (sfPos fun)
+  case runAt (sfPos fun) (sfPrefix fun) (sfBody fun) (sc *> expression inner <* eof) of
+    Right s -> return s
+    Left err -> case undefinedVarIn err of
+      -- the body may only be waiting for a definition not resolved yet
+      Just v
+        | Set.member v (cOwn ctx) -> setOffset o *> fail (undefPfx ++ "'" ++ v ++ "'")
+        | otherwise -> setOffset o *> fail (undefPfx ++ "'" ++ v ++ "' in shape '" ++ name ++ "' (" ++ at ++ ")")
+      Nothing -> setOffset o *> fail (case nestedFailure err of
+        -- an error from a definition this body calls already says where it is
+        Just m -> m
+        Nothing -> "in shape '" ++ name ++ "': " ++ takeWhile (/= '\n') (prettyBundle err))
+  where
+    plural n = show n ++ (if n == 1 then " argument" else " arguments")
+    nestedFailure b = listToMaybe [m | FancyError _ fs <- NE.toList (bundleErrors b), ErrorFail m <- Set.toList fs, "in shape '" `isPrefixOf` m || "shape definitions are nested" `isPrefixOf` m]
+
+-- | The path of a sweep: x y z triples, at least two points. Like a
+-- polygon's points it may use `each NAME COUNT { x y z }` and `let`.
+sweepPath :: Ctx -> Parser [(Double, Double, Double)]
+sweepPath ctx = do
+  o <- getOffset
+  ns <- polyItems ctx
+  let n = length ns
+  if n `mod` 3 /= 0 || n < 6
+    then setOffset o *> fail ("sweep needs a path of at least two points as x y z triples (got " ++ show n ++ " numbers)")
+    else return (triples ns)
+  where
+    triples (a : b : c : r) = (a, b, c) : triples r
+    triples _ = []
 
 -- | Shared body for ✎ / Bezier: 3k+1 control points as x y pairs
 -- | Word prism: the bed-anchored n-sided prism, the same side-count

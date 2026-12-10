@@ -112,6 +112,7 @@ go s = case s of
         pairs <- mapM (\(z, p) -> (\(t, f) -> showD z ++ " " ++ (t <<+ f)) <$> go p) ps
         Right ("loft " ++ unwords pairs, Tight)
     | otherwise -> Left "a loft needs at least two profiles"
+  Sweep p path -> (\(t, f) -> ("sweep " ++ (t <<+ f) ++ concat [" " ++ d3 x y z | (x, y, z) <- path], Tight)) <$> go p
   Offset r x -> (\(t, f) -> ("Offset " ++ showD r ++ " " ++ (t <<+ f), Tight)) <$> go x
   -- booleans: a flat chain reparses left-nested, exactly the nesting the
   -- glyph operators build; anything else on a right-hand side gets parens

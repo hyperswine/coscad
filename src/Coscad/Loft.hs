@@ -11,6 +11,7 @@ module Coscad.Loft
   , loftMethod
   , loftErrors
   , loftTriangles
+  , sweepTriangles
   , reindexPolygon
   , distanceMatch
   , triangulatePolygon
@@ -25,6 +26,7 @@ import Coscad.Linalg (V3, cross, dot3, vlen, vsub)
 import Coscad.Mesh (Tri)
 import Coscad.Profile (Path2, Primitive (..), Refusal (..), contour, cosD, sinD)
 import Coscad.Shape
+import Coscad.Sweep (sweepPathErrors, sweepStations)
 import Coscad.Validate (finite)
 
 -- | A loft profile as the list of 2D points BOSL2's path expression for it
@@ -93,6 +95,9 @@ loftMethod ps = case mapM profileVerts ps of
 loftErrors :: Shape -> Either String ()
 loftErrors s = case s of
   Loft ps -> mapM_ (\(_, p) -> either (\e -> Left ("in loft profile: " ++ e)) (const (Right ())) (profilePath p)) ps
+  -- the whole sweep is built here, so a path its profile cannot follow is
+  -- reported at the definition, not when the part is rendered
+  Sweep p path -> either (\e -> Left ("in sweep profile: " ++ sweepWording e)) Right (profilePath p) >>= \outline -> () <$ sweepTriangles outline path
   Tx _ x -> loftErrors x
   Ty _ x -> loftErrors x
   Tz _ x -> loftErrors x
@@ -260,6 +265,58 @@ loftTriangles method layers = do
   when (null tris) (Left "native: loft produced no triangles")
   let volume = sum [dot3 a (cross bb c) | (a, bb, c) <- tris] / 6
   return (if volume < 0 then map (\(a, bb, c) -> (a, c, bb)) tris else tris)
+
+-- | A profile refusal, worded for a sweep ('profilePath' words them for lofts).
+sweepWording :: String -> String
+sweepWording = go
+  where
+    go [] = []
+    go s@(c : r)
+      | take 14 s == "a loft profile" = "a sweep profile" ++ go (drop 14 s)
+      | take 8 s == "the loft" = "the sweep" ++ go (drop 8 s)
+      | take 6 s == "a loft" = "a sweep" ++ go (drop 6 s)
+      | otherwise = c : go r
+
+-- | Triangles of a profile outline carried along a path: one ring of the
+-- outline's points at every path point ('sweepStations'), quads between
+-- neighbouring rings, and a cap at each end. Closed and oriented outward.
+sweepTriangles :: Path2 -> [V3] -> Either String [Tri]
+sweepTriangles outline path = do
+  sweepPathErrors path
+  unless (all (\(x, y) -> finite x && finite y) outline) (Left "a sweep profile must be finite")
+  let area2 = sum [x0 * y1 - x1 * y0 | ((x0, y0), (x1, y1)) <- zip outline (drop 1 outline ++ take 1 outline)]
+  when (length outline < 3 || area2 == 0) (Left "a sweep profile needs an outline with an area")
+  let ccw = if area2 > 0 then outline else reverse outline
+      n = length ccw
+      stations = sweepStations path
+      rings = [A.listArray (0, n - 1) (map place ccw) :: A.Array Int V3 | place <- stations]
+      -- the outline runs counter-clockwise seen from ahead on the path, so
+      -- edge x direction points out of the solid
+      side lower upper = concat
+        [ [(a, b, c), (a, c, d)]
+        | k <- [0 .. n - 1]
+        , let k' = (k + 1) `mod` n
+              a = lower A.! k; b = lower A.! k'; c = upper A.! k'; d = upper A.! k
+        ]
+  -- Between two path points every profile point must move forward along
+  -- the segment. Where one does not, the mitres at the two ends cross
+  -- inside the profile and the surface would turn inside out there.
+  let dirs = [vsub q p' | (p', q) <- zip path (drop 1 path)]
+      folded = [i | (i, (lower, upper, d)) <- zip [1 :: Int ..] (zip3 rings (drop 1 rings) dirs)
+                  , any (\k -> dot3 (vsub (upper A.! k) (lower A.! k)) d <= 0) [0 .. n - 1]]
+  case folded of
+    i : _ -> Left ("sweep folds over itself between path points " ++ show i ++ " and " ++ show (i + 1) ++ ": the path turns more tightly there than the profile is wide; widen the turn, shorten the profile on the inside of it, or use fewer, longer segments")
+    [] -> Right ()
+  flat <- triangulatePolygon ccw
+  (start, end) <- case stations of
+    st : _ -> Right (st, last stations)
+    [] -> Left "sweep needs a path of at least two points (x y z x y z ...)"
+  let tris = [(start a, start c, start b) | (a, b, c) <- flat]
+        ++ [(end a, end b, end c) | (a, b, c) <- flat]
+        ++ concat (zipWith side rings (drop 1 rings))
+      volume = sum [dot3 a (cross bb c) | (a, bb, c) <- tris] / 6
+  when (volume <= 0) (Left "sweep encloses no volume: the path crosses itself")
+  return tris
 
 -- | BOSL2 @vnf_vertex_array(rows, cap1, cap2, col_wrap=true, style="min_edge")@
 -- as triangles; cap polygons are ear-clipped in their plane.
