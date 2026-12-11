@@ -451,6 +451,33 @@ Not known:
 
 No change has been drawn.
 
+### The tight screw is the screw, not its place (owner's test, 2026-12-11)
+
+The tight screw was the one **next to the idler**. The owner then swapped parts:
+
+- the other two screws, tried on that post in the base, were smooth;
+- the tight screw, tried on all three posts, was noticeably more resistant on each.
+
+So the fault travels with that one printed screw, in its bore, and the base's posts are cleared.
+The owner looked at the screw's mating surface and saw nothing noticeable.
+
+Nothing in the drawing separates it: all three screws are one part placed three times (bore
+10.3 mm on a 10 mm post, 0.15 mm radial; thread cut 0.35 mm radial and 0.18 mm per flank under the
+platform's). The three were printed standing on one plate, so one of three came out tighter under
+the same settings. Its place made it worse: that corner has the fewest teeth in mesh (5.2).
+
+Not known: by how much the bore is tight and why this one differs. No dimension was measured. The
+test was on the posts; the screw's thread in the platform was not part of it.
+
+**For next time** (the owner's point: tolerance and checking the parts):
+
+- 0.15 mm radial on a turning fit leaves no room for the spread between three prints of the same
+  part. A looser bore, or a short land in place of a full-length one, is the change to consider.
+- Check each turning part by hand before assembly, and swap parts between places when one drags.
+  This test took minutes and settled what the photos and the belt analysis could not.
+- The belt analysis below puts a number on it: about 130 N mm of drag on this screw leaves no
+  belt tension that works.
+
 ### Belt analysis of the crank build (2026-12-11)
 
 `belt-crank.json` is the crank build's belt for `coscad belt`

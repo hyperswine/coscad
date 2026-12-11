@@ -601,5 +601,7 @@ plate_tall = screw_e
   |> add (screw_e |> x 80)
   |> add (rod_e |> move 20 40 0)
   |> add (rod_e |> move 60 40 0)
+// Two more screws, standing, after one of the first three came out tight on the posts (2026-12-11).
+plate_screws2 = screw_e |> add (screw_e |> x 40)
 // Check solid: a seated rod against the base; should be empty.
 rod_clash = base ∩ (rod |> move (s / 2) rod_in 0)
