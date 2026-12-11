@@ -314,5 +314,10 @@
       "last_g": 88.9,
       "updated": "2026-12-10T19:18:33+1100"
     }
-  ]
+  ],
+  "print_outcome": {
+    "result": "ok",
+    "note": "owner's report 2026-12-11: the lift printed and assembled. The parts went together; in use the hand crank slips the belt (see the README, First assembly).",
+    "recorded_at": "2026-12-11T17:44:56+1100"
+  }
 }

@@ -316,8 +316,9 @@ whether the rod feet are a good fit in sockets with 0.15 mm radial clearance (no
 
 The owner asked for a drive pulley that can take a hand crank in place of the servo. The tall
 pulley printed on 2026-12-08 cannot: its only drive feature is the spline socket. So the pulley is
-redrawn in `lift-tall.coscad` and the drive is now five small parts. **Designed and sliced, not
-printed.** The base, screws, rods and platform are unchanged.
+redrawn in `lift-tall.coscad` and the drive is now five small parts. The base, screws, rods and
+platform are unchanged. Printed and assembled since; **the crank slips the belt** (see First
+assembly below).
 
 ![crank build](tall-crank.png)
 
@@ -404,6 +405,51 @@ sol models/print.sol slice gt2-screw-lift/tall-drive --printer x2d
   of lift when the load reverses. The platform's weight keeps it to one side.
 - Whether the 4.4 mm wall of the adapter stands the spline press (the one-piece pulley had far
   more round it).
+
+### First assembly, 2026-12-11: the crank slips the belt
+
+The owner printed and assembled the crank build (white pivot, pulley, crank and handle on the tall
+base, with the tall screws, rods and a platform) and reported on 2026-12-11, with two photos
+(not kept in the repository):
+
+- **Turning the crank slips the belt instead of moving it.**
+- Adjusting the tensioner did not cure it. Below a certain tension the belt "doesn't engage";
+  above it, it "clicks". There was no setting in between that drove the screws.
+
+So the parts fit well enough to go together, and the lift does not work by hand as built.
+
+**One tight screw.** The owner added that one of the three lead screws "fit more tightly into the
+slot than the others"; the others all moved relatively well, and that one "might have been a
+problem". Which screw it is, and whether the tight fit is on its post in the base or in the
+platform's thread, was not said. A screw that drags is one way the belt gets more load than its
+teeth hold, so it is the first thing to look at: if it is the screw beside the idler, it is also
+the one with the fewest teeth in mesh.
+
+What the photos show: the lift assembled with the platform near the top of the screws, the belt on
+all four pulleys and round the idler, the crank's stem seated in the tube. Nothing in them shows
+which pulley the belt slips on.
+
+Arithmetic that bears on it (not a diagnosis):
+
+- The belt path was sized for the SG90: 0.18 N m at the 28.6 mm pitch radius is 6 N of belt pull,
+  about 2 N a screw. A hand on the 40 mm arm passes that with 5 N on the handle, and nothing limits it.
+- The drive pulley has 16 of its 90 teeth in mesh, and the screw beside the idler 5.2 of 30, under
+  the usual six. A clicking belt is teeth riding over; these are the two places with the least hold.
+- The belt can only jump if the screws resist more than the teeth hold. What the three screws,
+  the platform's threads and the two rods take to turn has never been measured.
+
+Not known:
+
+- Which pulley slips: the drive pulley, the short-wrap screw, or all three screws.
+- Which screw is the tight one, where it is tight, and whether the lift runs with that fit eased.
+  Whether the platform binds on the rods or the threads (three four-start threads have to agree
+  to a tooth, 0.4 mm).
+- Whether the printed tooth outline holds this belt at all under load. The servo build of the
+  short lift was reported only as "seems to be working".
+- Whether the pulley leans on the pivot under the crank's side load and lifts the belt off part
+  of its teeth.
+
+No change has been drawn.
 
 ## Right-angle crank for the tall version (2026-12-09)
 
@@ -561,8 +607,8 @@ the way through**, "for some reason". The printer shows FAILED with fail_reason 
   parts have now failed twice on the X2D, on a plate with other parts and on their own.
 
 The other bed, `tall-rest-pla/` (white SUNLU PLA+ on the A1, Bambu PLA Basic preset accepted by
-the owner), was sent the same evening and ran all 792 layers. How its parts came out is not
-recorded yet; it carried a weak-hold flag on the crank pivot (tip index 30.8).
+the owner), was sent the same evening and ran all 792 layers. Its parts were good enough to
+assemble (owner, 2026-12-11), weak-hold flag on the crank pivot (tip index 30.8) notwithstanding.
 
 The threads plate was sent again on 2026-12-11 to the A1 in the same white spool
 (`tall-threads-pla/`), at the owner's request, bed confirmed clear. **It succeeded** (owner's report,
