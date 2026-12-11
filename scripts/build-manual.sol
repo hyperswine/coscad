@@ -16,7 +16,23 @@ pages = [("README","Overview"),("docs/ORBIT-TOWER","Orbit Tower notes"),("docs/L
 
 plans = ["plan/corner_pair","corner/corner","plan/cube","bow3/bow3","ball/ball","tesseract/tesseract","orbit-tower/orbit-tower","tank/tank","spiral/spiral-launcher-build","sg90/sg90-rack","gearbox/tt-m5-gearbox","handcrank/hand-crank",
   "server1u/server-1u-box","server1u/server-1u-shelf","cube110/panel-braced-cube","orbit2/orbit-tower-v2",
-  "watertank/water-tank-floor-corner","watertank/water-tank-unit-bay","coupon/coupon-rail-example","bowglider/bow-glider"].
+  "watertank/water-tank-floor-corner","watertank/water-tank-unit-bay","coupon/coupon-rail-example","bowglider/bow-glider","lift/lift-tall-crank"].
+
+# The tall lift's planned parts, each in its assembled place (see lift-tall-crank.assemble for
+# the three stand-ins: the tensioner in the base, no belt, plain bores in the platform).
+liftParts = [
+  ("base","base |> add (carriage |> rotz 180 |> move ix i_y 0) |> add (nut |> roty 90 |> move (nut_x + 0.25 + nut_t) 0 ax |> rotz 180 |> move ix i_y 0) |> add (tscrew |> roty -90 |> move (x_end + knob_h) 0 ax |> rotz 180 |> move i_x i_y 0)"),
+  ("rod_a","rod |> move (s / 2) rod_in 0"),
+  ("rod_b","rod |> move (s - rod_in) (s / 2) 0"),
+  ("pivot","pivot |> move d_x d_y 0"),
+  ("pulley","drive |> move d_x d_y z_dp"),
+  ("screw_a","screw_on"),
+  ("screw_b","screw_on |> x s"),
+  ("screw_c","screw_on |> move s s 0"),
+  ("idler","idler |> move ix i_y seat"),
+  ("platform","(platform |> cut plan_bore |> cut (plan_bore |> x s) |> cut (plan_bore |> move s s 0)) |> z (seat + hub)"),
+  ("crank","crank |> move d_x d_y stub_top"),
+  ("handle","handle |> rotz 180 |> rotx 180 |> move ck_len 0 (1 + ck_t + handle_h + 0.6) |> move d_x d_y stub_top")].
 
 output argv = unwrap (P.output (Proc.query (P.spec argv))).
 
@@ -99,6 +115,13 @@ assemblies site scratch sol cache =
   _ = copyBuild "models/water-tank-2020" "{scratch}/watertank" "floor-corner" "water-tank-floor-corner";
   _ = copyBuild "models/water-tank-2020" "{scratch}/watertank" "unit-bay" "water-tank-unit-bay";
   _ = copyBuild "models/pla-bow-launcher" "{scratch}/bowglider" "glider-build" "bow-glider";
+  # The tall lift is one file of named solids; each planned part is that file with one main.
+  lift = "models/gt2-screw-lift";
+  liftDir = "{scratch}/lift";
+  _ = command ["mkdir","-p",liftDir];
+  liftDefs = output ["sed","/^main =/d","{lift}/lift-tall.coscad"];
+  _ = List.map (fn pm -> (part, main) = pm; put "{liftDir}/{part}.coscad" (liftDefs + "\nplan_bore = zcyl 4.7 80\nmain = {main}\n")) liftParts;
+  _ = command ["cp","{lift}/lift-tall-crank.assemble",liftDir];
   # the coupon example clamps in ../general-purpose-clamp/rail-body.coscad
   _ = copyBuild "models/coupon-bending-test" "{scratch}/coupon" "rail-example" "coupon-rail-example";
   _ = command ["mkdir","-p","{scratch}/general-purpose-clamp"];
@@ -122,6 +145,9 @@ assemblies site scratch sol cache =
   crankNotes = output ["pandoc","-f","gfm","-t","html5","models/tt-propeller-gearbox/m5/hand-crank/README.md"];
   crankIntro = "<section><p>Converts the M5 gearbox to a hand crank. The base and input gear are the existing gearbox parts; the stand, cover, crank, sleeve and knob are new.</p><details><summary>Full notes, checks and print record</summary>{crankNotes}</details></section>";
   _ = put crankPage (output ["cat",crankPage] |> Str.replace "<main>" ("<main>" + crankIntro));
+  liftPage = "{site}/builds/lift-tall-crank/index.html";
+  liftIntro = "<section><p>The tall GT2 screw lift with the modular drive, built with the hand crank: the crank pivot is pressed into the servo's socket. For the servo build, press the servo with its adapter into the same socket and leave the crank off.</p><p>Three things the pictures do not show. <b>Before step 1</b>, fit the tensioner: lower the carriage inside the frame and slide it into its rails, drop the nut in, and turn the tension screw a few turns into it. <b>With the screws</b> (steps 6 to 8), put the belt round the three screws and the drive pulley, teeth inwards, then pull it out past the idler post; if the idler is already on, lift it off and drop it back over the belt. <b>The platform</b> (step 9) is stood on the three screw tips over the two rods and wound down by turning the drive pulley, so all three threads pick up together; the pictures show it wound down. Then tighten the belt with the knob.</p></section>";
+  _ = put liftPage (output ["cat",liftPage] |> Str.replace "<main>" ("<main>" + liftIntro));
   _ = List.map (fn part -> name = B.baseName part;
     command ["test","-s","{site}/builds/{name}/{name}_plan.json"]) plans;
   _ = command (["coscad","site","--index","{site}/builds"] + List.map B.baseName plans);

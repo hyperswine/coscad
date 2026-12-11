@@ -1,0 +1,52 @@
+// Build plan for the tall GT2 screw lift with the modular drive, crank build (coscad plan):
+// the crank pivot pressed into the servo's socket, the pulley on it, the crank and handle on top.
+// For the servo build, the servo with its adapter goes where the pivot is and the crank is left off.
+//
+// The part files are not in this folder. scripts/build-manual.sol writes each one from
+// lift-tall.coscad (its definitions and one `main = PART in its place`), as it does for the
+// gearbox. Three things here are stand-ins, because the planner moves each part in one straight
+// line:
+//   - `base` comes with the tensioner (carriage, nut, tension screw) already in. The carriage is
+//     lowered inside the frame and then slid along its rails, two moves.
+//   - the belt is left out. It is drawn meshed into the teeth and goes on by hand with the screws.
+//   - `platform` has its three threaded bores opened to plain 9.4 mm holes and is shown wound
+//     down. The real one is stood on the three screw tips and wound down with the drive pulley.
+plate 256 256 6 250
+base ← base.coscad ×1 ▽bot material=pla
+rod_a ← rod_a.coscad ×1 ▽bot material=pla
+rod_b ← rod_b.coscad ×1 ▽bot material=pla
+pivot ← pivot.coscad ×1 ▽bot material=pla
+pulley ← pulley.coscad ×1 ▽bot material=pla
+screw_a ← screw_a.coscad ×1 ▽bot material=pla
+screw_b ← screw_b.coscad ×1 ▽bot material=pla
+screw_c ← screw_c.coscad ×1 ▽bot material=pla
+idler ← idler.coscad ×1 ▽bot material=pla
+platform ← platform.coscad ×1 ▽bot material=pla
+crank ← crank.coscad ×1 ▽bot material=pla
+handle ← handle.coscad ×1 ▽bot material=pla
+
+fixed base 0 0 0 0 0 0
+fixed rod_a 0 0 0 0 0 0
+fixed rod_b 0 0 0 0 0 0
+fixed pivot 0 0 0 0 0 0
+fixed pulley 0 0 0 0 0 0
+fixed screw_a 0 0 0 0 0 0
+fixed screw_b 0 0 0 0 0 0
+fixed screw_c 0 0 0 0 0 0
+fixed idler 0 0 0 0 0 0
+fixed platform 0 0 0 0 0 0
+fixed crank 0 0 0 0 0 0
+fixed handle 0 0 0 0 0 0
+
+joint push rod_a base axis=top
+joint push rod_b base axis=top
+joint push pivot base axis=top
+joint drop pulley pivot axis=top
+joint drop screw_a base axis=top
+joint drop screw_b base axis=top
+joint drop screw_c base axis=top
+joint drop idler base axis=top
+joint drop platform screw_a axis=top
+joint drop crank pulley axis=top
+joint screw handle crank pitch=2 axis=top
+plan rest=bot

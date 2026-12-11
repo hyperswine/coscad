@@ -344,6 +344,16 @@ the top the arm passes 1.4 mm above it, and nothing else is inside its 48 mm swi
 **A gain for the servo build.** In the one-piece tall pulley the horn screw sat 152 mm down the
 tube. Now it goes into the adapter before the pulley is on.
 
+### Build plan (2026-12-11)
+
+`lift-tall-crank.assemble` is the crank build for `coscad plan`, and the manual shows it as
+`lift-tall-crank` (11 steps: rods, pivot, pulley, idler, three screws, platform, crank, handle).
+`scripts/build-manual.sol` writes its part files from `lift-tall.coscad`. Three stand-ins, because
+the planner moves each part in one straight line: the base comes with the tensioner in, the belt
+is left out, and the platform has plain bores and is shown wound down. The page's introduction
+says what to do by hand for each. No servo-build plan is drawn; it differs only in the servo and
+adapter going where the pivot is.
+
 ### Fits
 
 | Fit | Value | From |
