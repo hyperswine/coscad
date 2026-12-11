@@ -1,6 +1,7 @@
 # 1U box in printed halves, and a three-tier shelf for it
 
-Drawn 2026-12-11. Not sliced, not printed.
+Drawn 2026-12-11. Bed 1 of the box (the left tray half) was sent to the X2D the same day; see
+Print. Nothing else is sliced.
 
 ![Shelf with three boxes](rack_asm.png)
 
@@ -42,6 +43,19 @@ cables; no power supply. It does not hang from rack ears: it sits on ledges in t
 - Three beds: a side panel and four tie halves on each of two, the rest on the third.
 
 `rack.assemble` puts three boxes in the shelf for the overlap check and the picture.
+
+## Print
+
+`print.json` slices one of `box.assemble`'s beds at a time (`--bed N`): black PETG (GFG00), 0.2 mm
+layers, 3 walls, 20 % infill, mouse-ear brim, no supports.
+
+- **Bed 1, left tray half, X2D, 2026-12-11** (`x2d-bed1/`,
+  `server-1u-box-x2d-bed1-cool10-20261211-131141`): 208 layers, 5.12 h, 200.1 g, AMS slot 3,
+  textured plate, bed confirmed clear by the owner. First layer reached. Outcome not recorded.
+- The slice reports 426 mm2 of overhang flatter than 45 degrees with nothing under it: the tops
+  of the fan opening, the seam window and the bolt holes, left as bridges.
+- The mass of the PETG spool is not set in the ledger, so whether 200 g was left on it was not
+  checked.
 
 ## Checked
 

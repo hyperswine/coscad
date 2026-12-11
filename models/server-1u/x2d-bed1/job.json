@@ -1,0 +1,106 @@
+{
+  "name": "server-1u-box",
+  "printer": "x2d",
+  "job": "x2d-bed1",
+  "cooldown_min": 10,
+  "package": "slice/server-1u-box-x2d-bed1.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "#000000",
+      "idx": "GFG00",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "20%",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "brim_ears"
+  },
+  "sources": {
+    "print.json": "2631c3dd243f96dd0ee6a2e6dbc2c4b0e7d3ce4f73d67637e57a8cf23d861fed",
+    "box.assemble": "fb32a6972f4494761bb8bbddeefb8d1327d26188aff7560d636018ada90fb5fb",
+    "parts/tray_left.coscad": "39302c0c52697b8418101bfda27985efbbee17f2b66d6a962db6af393aac1c88"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "assembly": "box.assemble",
+  "layout": "shelf",
+  "layout_pinned": false,
+  "bed_index": 1,
+  "beds": 4,
+  "assembly_only": [],
+  "objects": [
+    {
+      "instance": "tray_l_1",
+      "variant": "tray_l_bot",
+      "filament": "petg",
+      "x": 6,
+      "y": 6,
+      "rot_z": 0
+    }
+  ],
+  "placement_check": {
+    "objects": 1,
+    "farthest_mm": 0,
+    "farthest": "tray_l_1",
+    "bed_type": "textured_plate",
+    "preview": "bed.png"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 208,
+      "short_layers": 0,
+      "shortest_s": 28.05,
+      "shortest_layer": 163,
+      "shortest_z_mm": 32.6,
+      "ratio": 2.34,
+      "moves_hours": 3.71
+    },
+    "geometry": [
+      {
+        "mesh": "tray_l_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 103810.15,
+          "height_mm": 41.6,
+          "contact_mm2": 43185.02,
+          "footprint_min_width_mm": 200,
+          "hold_index_mm2": 103810.15
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 425.95,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-11T13:11:20+1100",
+  "result": {
+    "hours": 5.12,
+    "grams": [
+      200.1
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "server-1u-box",
+  "assembly": "box.assemble",
+  "filaments": [
+    {"key": "petg", "material": "PETG", "colour": "#000000", "idx": "GFG00", "preset": "petg"}
+  ],
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "20%",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "brim_ears"
+  }
+}

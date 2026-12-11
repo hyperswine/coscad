@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-11T08:30:13+1100",
+  "updated": "2026-12-11T13:12:10+1100",
   "printers": [
     {
       "id": "x1c",
@@ -46,21 +46,6 @@
       "id": "x2d",
       "spools": [
         {
-          "feed": "AMS 1 slot 3",
-          "unit": 0,
-          "slot": 2,
-          "external": false,
-          "material": "PETG",
-          "colour": "000000FF",
-          "idx": "GFG00",
-          "remaining_g": null,
-          "used_g": 15.6,
-          "since": "2026-12-06T15:21:17+1100",
-          "last_job": "coupon-hanger-petg-x2d-20261207-140942",
-          "last_g": 9.7,
-          "updated": "2026-12-07T14:10:10+1100"
-        },
-        {
           "feed": "External spool 255",
           "unit": 255,
           "slot": 0,
@@ -104,6 +89,21 @@
           "last_job": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
           "last_g": 14.4,
           "updated": "2026-12-10T19:09:25+1100"
+        },
+        {
+          "feed": "AMS 1 slot 3",
+          "unit": 0,
+          "slot": 2,
+          "external": false,
+          "material": "PETG",
+          "colour": "000000FF",
+          "idx": "GFG00",
+          "remaining_g": null,
+          "used_g": 215.7,
+          "since": "2026-12-06T15:21:17+1100",
+          "last_job": "server-1u-box-x2d-bed1-cool10-20261211-131141",
+          "last_g": 200.1,
+          "updated": "2026-12-11T13:12:10+1100"
         }
       ]
     },

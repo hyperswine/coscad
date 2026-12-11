@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-11T08:30:13+1100",
+  "updated": "2026-12-11T13:12:10+1100",
   "printers": [
     {
       "id": "x1c",
@@ -27,17 +27,6 @@
       ]
     },
     {
-      "id": "x2d",
-      "ref": "models/gt2-screw-lift/tall-threads/x2d",
-      "job": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
-      "sent": "2026-12-10T19:09:26+1100",
-      "lines": [
-        "tall-threads.stl: the weakest of 4 bodies is 39.3 mm tall on 313.33 mm2, 19.96 mm wide (tip index 79.57 mm2)",
-        "tall-threads.stl: 109.45 mm2 of overhang flatter than 45 degrees, 71.24 mm2 of it with support under it",
-        "layer time: ok, every one of 196 layers takes the filament's 8 s or is slowed to it (shortest 7.62 s)"
-      ]
-    },
-    {
       "id": "a1",
       "ref": "models/gt2-screw-lift/tall-threads-pla/a1",
       "job": "gt2-screw-lift-tall-threads-pla-a1-20261211-082842",
@@ -46,6 +35,17 @@
         "tall-threads.stl: the weakest of 4 bodies is 39.3 mm tall on 313.33 mm2, 19.96 mm wide (tip index 79.57 mm2)",
         "tall-threads.stl: 109.45 mm2 of overhang flatter than 45 degrees, 71.24 mm2 of it with support under it",
         "layer time: ok, every one of 196 layers takes the filament's 6 s or is slowed to it (shortest 5.76 s)"
+      ]
+    },
+    {
+      "id": "x2d",
+      "ref": "models/server-1u/x2d-bed1",
+      "job": "server-1u-box-x2d-bed1-cool10-20261211-131141",
+      "sent": "2026-12-11T13:12:10+1100",
+      "lines": [
+        "tray_l_1.stl: it is 41.6 mm tall on 43185.02 mm2, 200 mm wide (tip index 103810.15 mm2)",
+        "tray_l_1.stl: 425.95 mm2 of overhang flatter than 45 degrees, 0 mm2 of it with support under it",
+        "layer time: ok, every one of 208 layers takes the filament's 12 s or is slowed to it (shortest 28.05 s)"
       ]
     }
   ]
