@@ -21,7 +21,7 @@ this page, and `--version` does not separate builds: unreleased checkouts still
 say 1.6.0.0. Check the features, not the version:
 
 ```sh
-coscad capabilities --json     # features must include gears, float, flight, mass, plan-joints, calibrate, functions, repeat, let, shape-defs, sweep, sections, in-frame, edge-chamfer
+coscad capabilities --json     # features must include gears, belt, float, flight, mass, plan-joints, calibrate, functions, repeat, let, shape-defs, sweep, sections, in-frame, edge-chamfer
 coscad --help | grep layout    # must mention --layout=shelf|compact|removable|elegant
 coscad doctor                  # linked kernel + a native round trip; ends "all good", exit 0
 ```
@@ -343,6 +343,23 @@ For a gear pair give the driven part `rotate` and its `driven_teeth` (or
 `ratio`). Verdicts other than `ok` exit 2: `interference` (often just a driven
 direction with the wrong sign), `loses contact`, `backlash over limit`.
 
+**Belt.** `coscad belt drive.json`: a closed toothed belt from its layout, no meshes. Pulleys in
+the order the belt meets them; mm, N, N mm.
+
+```json
+{"schema": "coscad.belt-drive/1", "belt": {"pitch_mm": 2, "teeth": 70}, "tension_n": 5,
+ "pulleys": [
+  {"name": "motor", "at": [0, 0], "teeth": 20, "drive": {"torque_n_mm": 180}},
+  {"name": "load", "at": [50, 0], "teeth": 20, "drag_n_mm": 20,
+   "bearing": {"radius_mm": 5, "friction": 0.3, "clearance_mm": 0.15}}]}
+```
+
+Other pulley keys: `pitch_radius_mm` (smooth), `side` (`right` for a back-side idler), `tensioner`
+(`along`, `from`, `to`), `screw` (`lead_mm`, `radius_mm`, `friction`, `axial_n`). It prints
+`Note:` and `Warning:` lines on stderr (teeth in mesh under 6, a span going slack, a stalled
+drive, the drag at each pulley that makes the belt jump); any warning exits 2. The tooth hold
+figure is an uncalibrated estimate and friction is an input: [BELT-DRIVE](2026-12-11-BELT-DRIVE.md).
+
 **Float.** `coscad float hull.coscad` (solid PLA, fresh water) or a spec. Hull
 length along x. Without a `displacer`, an **open** hull displaces only its walls
 and reads as sinking; give the closed envelope and the opening.
@@ -381,7 +398,7 @@ behind the neutral point), `no positive trim`, `stalls at trim` (here, with a
   kernel failure, unknown instance or frame. **2** the design has a problem:
   `check` overlap, `next --strict` warning, part too big for the plate, hardware
   errors, loops that do not close, parts no `fixed` reaches, missed safety
-  factor, gears/flight verdict. Warnings alone stay 0.
+  factor, gears/flight verdict, `belt` warnings. Other warnings alone stay 0.
 - Diagnostics are on stderr as `Error: file:line:col: reason`; a design error
   can still leave partial outputs. For tools: `coscad validate --json F`, with
   `--stdin` for unsaved text, or `--project-stdin` for a `coscad.project/1`

@@ -110,6 +110,7 @@ coscad check frame.assemble  # interference / clearance check on real meshes
 coscad instances model.assemble -o instances.json # qualified physical leaves and transforms
 coscad stress experiments/assembly-fea/shelf.assemble --bonded experiments/assembly-fea/shelf-analysis.json # experimental bonded assembly FEA
 coscad gears models/sg90-rack/press-fit/gear-mesh.json # gear mesh sweep: interference, backlash, contact pairs, Lewis stress
+coscad belt models/gt2-screw-lift/belt-crank.json # belt drive: path, teeth in mesh, tensions, tooth hold, drag that makes it jump
 coscad float models/beach-outrigger/float.json # hydrostatics: draft, trim, righting-arm curve, downflooding
 coscad flight models/bolted-glider-balanced/flight.json # vortex lattice: neutral point, trim speed, glide ratio, stall check
 coscad stress bracket.coscad # deflection, peak stress and safety factor from the part's support/load lines; JSON references exact mesh
@@ -208,6 +209,11 @@ A line starting with `|>` continues the previous definition.
 - **Gear mesh**: `coscad gears mesh.json` sweeps a driver through one tooth with the
   driven part linked by a ratio, on the real meshes, and reports interference, gap,
   backlash, tooth pairs in contact and an optional Lewis root stress.
+- **Belt drive**: `coscad belt drive.json` takes pulley centres, tooth counts, the belt's length and
+  the loads (lead screws, bearings, a drag torque) and reports the path, teeth in mesh, what the
+  tensioner's travel covers, span tensions, what each pulley's teeth hold against the pull on them,
+  the least tension that holds and the drag at each pulley that makes the belt jump. Arithmetic on
+  the layout, with friction as an input; warnings exit 2.
 - **Hydrostatics**: `coscad float part.coscad` (or a coscad.float/1 spec with an
   envelope, opening and payload) reports draft, trim, reserve buoyancy and the
   righting-arm curve over heel with the downflooding angle.
@@ -305,6 +311,7 @@ src/Coscad/Stress/Sparse.hs  CSR matrix and preconditioned solver
 src/Coscad/Stress/Multigrid.hs smoothed-aggregation multigrid preconditioner
 src/Coscad/Stress/Voxel.hs   mesh voxelization and connectivity
 src/Coscad/Flight.hs         wing and tail flight analysis
+src/Coscad/Belt.hs           belt drive analysis
 src/Coscad/Gear.hs           gear mesh analysis
 src/Coscad/Hydro.hs          hydrostatic equilibrium
 src/Coscad/Stress/Timing.hs  solver timing

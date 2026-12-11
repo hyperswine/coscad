@@ -37,6 +37,10 @@
 .Ar mesh.json
 .Op Fl o Ar report.json
 .Nm
+.Cm belt
+.Ar drive.json
+.Op Fl o Ar report.json
+.Nm
 .Cm float
 .Ar part.coscad | float.json
 .Op Fl o Ar report.json
@@ -832,6 +836,20 @@ coscad.gear-mesh/1 JSON; parts are placed as their files place them. The
 report is coscad.gear-mesh-report/1. Exit status 2 when the verdict is not
 ok: interference, contact lost within one tooth, or backlash over
 .Ql max_backlash_deg .
+.Sh BELT DRIVE REPORTS
+.Nm coscad belt
+works a closed toothed belt out from its layout; no meshes are read. The spec
+is coscad.belt-drive/1 JSON: the belt (pitch and teeth or length), and the
+pulleys in the order the belt meets them, each with a centre, a tooth count
+(or a pitch radius for a smooth pulley) and optionally a drive, a tensioner
+travel, a bearing, a lead screw and a drag torque. The report,
+coscad.belt-drive-report/1, gives the path against the belt, wrap and teeth
+in mesh, where the tensioner fits, span tensions, the pull across each pulley
+against an estimate of what its teeth hold, the least static tension that
+holds, the tension at which a drive of known torque stalls, and the drag at
+each pulley that makes the belt jump. Notices and warnings are also printed
+on standard error. Exit status 2 when there is any warning. Friction
+coefficients are inputs and the tooth hold estimate is not calibrated.
 .Sh FLOAT REPORTS
 .Nm coscad float
 solves static hydrostatics for a .coscad part (solid PLA, fresh water, sealed

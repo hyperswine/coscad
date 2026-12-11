@@ -8,6 +8,16 @@ and this project adheres to the
 
 ## Unreleased
 
+- **Belt drive analysis:** `coscad belt drive.json` works a closed toothed
+  belt out from its layout: path length against the belt, wrap and teeth in
+  mesh at each pulley, the tensioner's range and where it fits, span tensions
+  for both directions, the belt pull across each pulley against a first-order
+  estimate of what its teeth hold, the least static tension that holds, the
+  tension at which a drive of known torque stalls on bearing friction, and
+  the drag at each pulley that makes the belt jump. Loads are lead screws
+  (lead, radius, friction, flank), bearings under the belt's side load and
+  plain drag torques. Warnings and notices go to stderr; warnings exit 2.
+  `capabilities` lists `belt`.
 - **Plan and site: a picture of the finished assembly.** `coscad plan --png`
   and `coscad site` also render `NAME_final.png`: every part and screw head in
   the assembly's own frame. The site's index shows it for each build, where it

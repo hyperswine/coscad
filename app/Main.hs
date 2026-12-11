@@ -23,6 +23,7 @@ import Coscad.Assembly.Instances
 import Coscad.Stress.Assembly (processAssemblyStress, processAssemblyRegions)
 import Coscad.Mass.Command (massArgs, processMass)
 import Coscad.PrintCheck (processPrintCheckWith)
+import Coscad.Belt (processBelt)
 import Coscad.Gear (processGears)
 import Coscad.Hydro (processFloat)
 import Coscad.Flight (processFlight)
@@ -67,7 +68,7 @@ runCLI = do
       [("schema",JString "coscad.capabilities/1"), ("version",JString (showVersion version))
       ,("default_backend",JString backendName)
       ,("backends",JArray [JString backendName])
-      ,("features",JArray (map JString ["validate-json", "project-buffers", "stress", "stress-view", "assembly-bonded-stress", "instances", "mass", "printcheck", "gears", "float", "flight", "stl", "check", "next", "plan", "image-backends", "native-images", "openscad-retired", "plan-geometry", "plan-joints", "calibrate", "functions", "repeat", "let", "shape-defs", "sweep", "sections", "in-frame", "edge-chamfer"]))
+      ,("features",JArray (map JString ["validate-json", "project-buffers", "stress", "stress-view", "assembly-bonded-stress", "instances", "mass", "printcheck", "gears", "belt", "float", "flight", "stl", "check", "next", "plan", "image-backends", "native-images", "openscad-retired", "plan-geometry", "plan-joints", "calibrate", "functions", "repeat", "let", "shape-defs", "sweep", "sections", "in-frame", "edge-chamfer"]))
       ,("materials",JArray [jobj [("name",JString (matName m)),("young_mpa",JNumber (matYoungMPa m))]
           | m <- materialTable])]))
     ["doctor"] -> runDoctor >>= finish
@@ -157,6 +158,17 @@ runCLI = do
         case lookupKey "verdict" report >>= asString of
           Just "ok" -> pure ()
           v -> hPutStrLn stderr ("Error: gears: " ++ fromMaybe "no verdict" v) >> exitWith (ExitFailure 2)
+    ("belt" : rest) -> do
+      (f,out) <- either (\e -> bad e >> exitFailure) pure (reportArgs "belt <drive.json>" rest)
+      reportCommand f out (processBelt f) $ \report -> do
+        let texts k = case lookupKey k report of
+              Just (JArray ls) -> [ l | JString l <- ls ]
+              _ -> []
+        mapM_ (hPutStrLn stderr . ("Note: " ++)) (texts "notices")
+        mapM_ (hPutStrLn stderr . ("Warning: " ++)) (texts "warnings")
+        case lookupKey "verdict" report >>= asString of
+          Just "ok" -> pure ()
+          _ -> hPutStrLn stderr ("Error: belt: " ++ show (length (texts "warnings")) ++ " warning(s)") >> exitWith (ExitFailure 2)
     ("float" : rest) -> do
       (f,out) <- either (\e -> bad e >> exitFailure) pure (reportArgs "float <part.coscad|float.json>" rest)
       reportCommand f out (processFloat f) (const (pure ()))
@@ -304,6 +316,9 @@ usage h =
     , "  coscad gears <mesh.json> [-o report.json]"
     , "                                          gear mesh sweep on the real meshes: interference, gap, backlash,"
     , "                                          contact pairs, optional Lewis tooth stress; exit 2 unless the verdict is ok"
+    , "  coscad belt <drive.json> [-o report.json]"
+    , "                                          toothed belt drive by arithmetic: path, teeth in mesh, tensioner range,"
+    , "                                          span tensions, tooth hold, drag that makes the belt jump; exit 2 on warnings"
     , "  coscad float <part.coscad|float.json> [-o report.json]"
     , "                                          static hydrostatics: draft, trim, righting-arm curve over heel, downflooding"
     , "  coscad flight <flight.json> [-o report.json]"

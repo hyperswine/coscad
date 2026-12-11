@@ -1,9 +1,11 @@
 module Tier.Analysis (analysisTier) where
 import Harness
+import Coscad.Belt
 import Coscad.Flight
 import Coscad.Gear
 import Coscad.Hydro
 import Coscad.Json
+import Data.List (isInfixOf)
 import System.Directory (makeAbsolute)
 import System.Exit (ExitCode (..))
 import System.FilePath ((</>))
@@ -88,6 +90,43 @@ analysisTier t = do
   (code,_,_) <- readProcessWithExitCode "coscad" ["gears",wrong,"-o",dir </> "reversed-report.json"] ""
   assertT t "reversed rack interferes and exits 2" (code == ExitFailure 2) (show code)
   assertT t "Lewis factor for a rack" (lewisFormFactor 0 == 0.485) "rack"
+
+  section "belt: path, screw torque and holding tension against hand arithmetic"
+  let rB = 20 / pi
+  case beltGeometry [((0,0),rB,1),((50,0),rB,1)] of
+    Right g -> do
+      assertT t "two equal pulleys: path is two spans and one circumference" (abs (bgLength g - 140) < 1e-9) (show (bgLength g))
+      assertT t "two equal pulleys: half a turn of wrap each" (all (\w -> abs (w - pi) < 1e-9) (bgWraps g)) (show (bgWraps g))
+    Left e -> failT t "two equal pulleys" e
+  case beltGeometry [((0,0),10,1),((40,0),10,-1)] of
+    Right g -> assertT t "crossed belt: spans are the inner tangents" (all (\l -> abs (l - sqrt (1600 - 400)) < 1e-9) (bgSpans g)) (show (bgSpans g))
+    Left e -> failT t "crossed belt" e
+  assertT t "pulleys that overlap are refused" (either (const True) (const False) (beltGeometry [((0,0),10,1),((5,0),10,-1)])) "overlap"
+  assertT t "frictionless screw torque is load x lead / 2 pi"
+    (case screwTorques 12 3.525 0 0 1 of (Just up, down) -> abs (up - 12 / (2*pi)) < 1e-9 && abs (down + 12 / (2*pi)) < 1e-9; _ -> False) "screw"
+  assertT t "a steep enough friction locks the thread" (fst (screwTorques 12 1 0.6 0 1) == Nothing) "lock"
+  let beltFile name extra = do
+        let f = dir </> (name ++ ".json")
+            pulleyB nm x more = JObject ([("name",JString nm),("at",JArray [JNumber x,JNumber 0]),("teeth",JNumber 20)] ++ more)
+        writeFile f (encode (JObject ([("schema",JString "coscad.belt-drive/1")
+          ,("belt",JObject [("pitch_mm",JNumber 2),("teeth",JNumber 70)])
+          ,("pulleys",JArray [pulleyB "motor" 0 [("drive",JObject [])], pulleyB "load" 50 [("drag_n_mm",JNumber 20)]])] ++ extra)))
+        pure f
+  beltOk <- beltFile "belt" []
+  beltRep <- processBelt beltOk
+  case beltRep of
+    Left e -> failT t "two-pulley belt drive" (show e)
+    Right v -> do
+      let at path = foldl (\acc k -> acc >>= lookupKey k) (Just v) path
+      assertT t "belt fits its path" (maybe False (\x -> abs x < 1e-9) (at ["belt","belt_minus_path_mm"] >>= asNumber)) (show (at ["belt"]))
+      assertT t "holding tension is half the pull: the slack span governs"
+        (maybe False (\x -> abs (x - pi / 2) < 1e-6) (at ["tension","min_holding_n"] >>= asNumber)) (show (at ["tension"]))
+      assertT t "drive torque equals the drag at equal pulleys"
+        (maybe False (\x -> abs (x - 20) < 1e-9) (at ["drive","torque_needed_n_mm"] >>= asNumber)) (show (at ["drive"]))
+      assertT t "no warnings" (at ["verdict"] == Just (JString "ok")) (show (at ["warnings"]))
+  beltSlack <- beltFile "belt-slack" [("tension_n",JNumber 1)]
+  (beltCode,_,beltErr) <- readProcessWithExitCode "coscad" ["belt",beltSlack,"-o",dir </> "belt-slack-report.json"] ""
+  assertT t "a tension under the holding tension warns and exits 2" (beltCode == ExitFailure 2 && "goes slack" `isInfixOf` beltErr) (show (beltCode, beltErr))
 
   section "flight: vortex lattice against wing theory"
   assertT t "LU solve with pivoting" (luSolve 2 [0,1,2,3] [[1,8]] == Right [[2.5,1]]) (show (luSolve 2 [0,1,2,3] [[1,8]]))

@@ -1,0 +1,10 @@
+{"schema": "coscad.belt-drive/1",
+ "belt": {"pitch_mm": 2, "teeth": 270},
+ "tension_n": 10,
+ "pulleys": [
+  {"name": "screw_1", "at": [0, 0], "teeth": 30, "bearing": {"radius_mm": 5, "friction": 0.3, "clearance_mm": 0.15, "thrust_radius_mm": 3.75, "weight_n": 0.1}, "screw": {"lead_mm": 12, "radius_mm": 3.525, "friction": 0.3, "flank_deg": 46.5, "axial_n": 0.38}},
+  {"name": "screw_2", "at": [119, 0], "teeth": 30, "bearing": {"radius_mm": 5, "friction": 0.3, "clearance_mm": 0.15, "thrust_radius_mm": 3.75, "weight_n": 0.1}, "screw": {"lead_mm": 12, "radius_mm": 3.525, "friction": 0.3, "flank_deg": 46.5, "axial_n": 0.38}},
+  {"name": "screw_3", "at": [119, 119], "teeth": 30, "bearing": {"radius_mm": 5, "friction": 0.3, "clearance_mm": 0.15, "thrust_radius_mm": 3.75, "weight_n": 0.1}, "screw": {"lead_mm": 12, "radius_mm": 3.525, "friction": 0.3, "flank_deg": 46.5, "axial_n": 0.38}},
+  {"name": "drive", "at": [19.099, 99.901], "teeth": 90, "drive": {"arm_mm": 40, "force_n": 20}, "bearing": {"radius_mm": 6.85, "friction": 0.3, "clearance_mm": 0.15}},
+  {"name": "idler", "at": [-23.22, 50], "pitch_radius_mm": 12, "tensioner": {"along": [-1, 0], "from": -7, "to": 7}, "bearing": {"radius_mm": 5, "friction": 0.3, "clearance_mm": 0.15}}
+ ]}

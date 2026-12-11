@@ -67,6 +67,7 @@ library
       Coscad.Dsl
       Coscad.Flight
       Coscad.Format
+      Coscad.Belt
       Coscad.Gear
       Coscad.Geometry
       Coscad.Hydro

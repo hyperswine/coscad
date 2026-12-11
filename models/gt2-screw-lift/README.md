@@ -451,6 +451,74 @@ Not known:
 
 No change has been drawn.
 
+### Belt analysis of the crank build (2026-12-11)
+
+`belt-crank.json` is the crank build's belt for `coscad belt`
+([method and limits](../../docs/2026-12-11-BELT-DRIVE.md)): the five axles from `lift-tall.coscad`,
+the idler as the tensioner with its 7 mm of travel either way, each screw with its thread (lead 12,
+mean radius 3.525, flank 46.5 degrees) and its bore on the post.
+
+```
+coscad belt models/gt2-screw-lift/belt-crank.json
+```
+
+**Inputs that are guesses:** friction 0.3 everywhere (PLA on PLA, dry); 0.38 N on each screw, a
+third of a solid PLA platform (115 g by `coscad mass`; the printed one is lighter); a hand pushing
+20 N on the 40 mm crank; 10 N of static belt tension. The tension on the built lift was not measured.
+
+What it says with every fit as drawn:
+
+| | |
+|---|---|
+| Path over the tensioner's travel | 534.45 to 546.88 mm, belt fits at the nominal place |
+| Teeth in mesh | 5.2 on the screw next to the idler (**warning**: under 6), 7.5, 7.5, 16.1 on the drive |
+| Torque to raise the platform, per screw | 1.7 N mm |
+| Least tension at which the teeth hold | 0.5 N |
+| Crank torque needed at 10 N of tension | 255 N mm, almost all of it bearing friction under the belt's side load |
+| Added crank torque per newton of tension | 23 N mm |
+| Tension at which a 20 N hand stalls | 33 N (16 N for a 10 N hand) |
+
+So as drawn the lift should turn easily at a light tension: the load is small and every pulley
+holds several times its pull. The built one does not, which points at drag the drawing does not
+have, not at the layout.
+
+The drag on one screw that makes the belt jump, by tension:
+
+| Static tension | screw next to idler | far screw | screw before the drive |
+|---|---|---|---|
+| 2 N | 14 N mm | 20 | 12 |
+| 5 N | 40 | 61 | 36 |
+| 10 N | 84 | 128 | 77 |
+| 20 N | 172 | 264 | 158 |
+
+With a drag on the screw next to the idler and a 20 N hand, the tension that works narrows from
+both sides, because the teeth need more tension to hold and the bearings take more torque as it rises:
+
+| Drag on that screw | Teeth hold from | Hand stalls above |
+|---|---|---|
+| none | 0.5 N | 33 N |
+| 50 N mm | 6.1 N | 26.5 N |
+| 100 N mm | 11.8 N | 19.4 N |
+| 130 N mm | 15.2 N | 14.8 N: no tension works |
+
+That is the shape of what the owner found (too slack and it does not engage, tighter and it does
+not run), and 130 N mm is 13 N at the screw pulley's rim, a fit you would call stiff but not stuck.
+It does not prove the tight screw is the cause: the tooth hold figures are an uncalibrated
+estimate, and the model stalls where the owner heard clicks.
+
+**What to look for**, from the command's notices:
+
+1. With the belt off and the platform off, spin each screw on its post. Each should turn with a
+   fingertip; the tight one is the first suspect.
+2. With the platform on and the belt off, turn one screw and feel whether the platform's three
+   threads and two rods let it move.
+3. With the belt on, watch which pulley the belt climbs when it clicks. The screw next to the idler
+   has the fewest teeth in mesh and is where the model lets go first.
+4. Keep the tension light. Every newton costs 23 N mm at the crank.
+
+The thread is not self-locking at friction 0.3 (the load gives back 0.1 N mm), as the Not known
+list of the modular drive already says.
+
 ## Right-angle crank for the tall version (2026-12-09)
 
 A second crank drive for `lift-tall.coscad`. The crank shaft is horizontal and comes out of the
