@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-09T20:31:04+1100",
+  "updated": "2026-12-11T08:30:13+1100",
   "printers": [
     {
       "id": "x1c",
@@ -34,11 +34,11 @@
           "colour": "FFFFFFFF",
           "idx": "GFSNL04",
           "remaining_g": null,
-          "used_g": 78.9,
+          "used_g": 182.5,
           "since": "2026-12-04T21:06:00+1100",
-          "last_job": "gt2-screw-lift-v2-pulley-a1-20261207-005353",
-          "last_g": 27.1,
-          "updated": "2026-12-07T00:55:21+1100"
+          "last_job": "gt2-screw-lift-tall-threads-pla-a1-20261211-082842",
+          "last_g": 14.7,
+          "updated": "2026-12-11T08:30:13+1100"
         }
       ]
     },
@@ -98,12 +98,12 @@
           "material": "PLA",
           "colour": "A4DBE8FF",
           "idx": "GFA19",
-          "remaining_g": 588,
-          "used_g": 376,
+          "remaining_g": 573.6,
+          "used_g": 390.4,
           "since": "2026-12-08T22:35:58+1100",
-          "last_job": "turbofan-pip-pla-pure-x2d-foot-cool10-20261209-203032",
-          "last_g": 89.9,
-          "updated": "2026-12-09T20:31:04+1100"
+          "last_job": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
+          "last_g": 14.4,
+          "updated": "2026-12-10T19:09:25+1100"
         }
       ]
     },

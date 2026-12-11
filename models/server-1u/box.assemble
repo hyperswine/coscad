@@ -1,0 +1,7 @@
+// One 1U box: two tray halves bolted at the seam flange, two lid halves lying on the walls.
+plate 256 256 6 250
+tray_l ← parts/tray_left.coscad ×1 ▽bot material=petg
+tray_r ← parts/tray_right.coscad ×1 ▽bot material=petg
+lid ← parts/lid_half.coscad ×2 ▽bot material=petg
+clearance 0
+asm = tray_l ⊕ (tray_r |> x 220) ⊕ (lid |> rotx 180 |> move 0 200 43.6) ⊕ (lid |> rotx 180 |> move 220 200 43.6)

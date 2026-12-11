@@ -1,0 +1,14 @@
+// Half of a cross tie. Two halves lap at the middle (two M3 bolts down through the lap) and
+// make one 442 mm tie; each end takes an M3 self-tapping screw through a side panel.
+// The second half is this part turned over (roty 180) and moved, so the laps nest.
+span = 442
+lap = 20
+w = 15
+h = 10
+pilot = 1.25                // M3 self-tapping pilot
+m3 = 1.7
+full = span / 2 - lap / 2
+bar = block full w h |> add (block lap w (h / 2) |> x full)
+end_hole = xcyl pilot 24 |> move 0 (w / 2) (h / 2)
+lap_holes = (zcyl m3 (h + 2) |> move (span / 2 - 5) (w / 2) (h / 2)) |> add (zcyl m3 (h + 2) |> move (span / 2 + 5) (w / 2) (h / 2))
+main = bar |> cut end_hole |> cut lap_holes

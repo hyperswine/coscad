@@ -11,6 +11,7 @@ module Coscad.Loft
   , loftMethod
   , loftErrors
   , loftTriangles
+  , ccwPolygon
   , sweepTriangles
   , reindexPolygon
   , distanceMatch
@@ -25,6 +26,7 @@ import Coscad.Geometry (resolve)
 import Coscad.Linalg (V3, cross, dot3, vlen, vsub)
 import Coscad.Mesh (Tri)
 import Coscad.Profile (Path2, Primitive (..), Refusal (..), contour, cosD, sinD)
+import Coscad.Section (sectionProgram)
 import Coscad.Shape
 import Coscad.Sweep (sweepPathErrors, sweepStations)
 import Coscad.Validate (finite)
@@ -94,7 +96,9 @@ loftMethod ps = case mapM profileVerts ps of
 -- exactly what the kernel accepts later.
 loftErrors :: Shape -> Either String ()
 loftErrors s = case s of
-  Loft ps -> mapM_ (\(_, p) -> either (\e -> Left ("in loft profile: " ++ e)) (const (Right ())) (profilePath p)) ps
+  -- a profile is one outline, or else a 2D section (booleans, holes,
+  -- offsets); what is neither keeps the single-outline wording
+  Loft ps -> mapM_ (\(_, p) -> either (\e -> either (const (Left ("in loft profile: " ++ e))) (const (Right ())) (sectionProgram "a loft profile" p)) (const (Right ())) (profilePath p)) ps
   -- the whole sweep is built here, so a path its profile cannot follow is
   -- reported at the definition, not when the part is rendered
   Sweep p path -> either (\e -> Left ("in sweep profile: " ++ sweepWording e)) Right (profilePath p) >>= \outline -> () <$ sweepTriangles outline path

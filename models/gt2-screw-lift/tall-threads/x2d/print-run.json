@@ -1,0 +1,360 @@
+{
+  "printer": "x2d",
+  "serial": "20P8BJ692700673",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad/models/gt2-screw-lift/tall-threads/x2d/slice/gt2-screw-lift-tall-threads-x2d.gcode.3mf",
+  "package_sha256": "645e115e77643b582fc2eac958f12f4edf24871fd61796391835bfb26d1b68e9",
+  "package_md5": "b12d6443b81ab10a6da76ec023981536",
+  "remote_name": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "owner said 2026-12-10: both beds clear; threads on the X2D",
+  "before": {
+    "gcode_state": "FAILED",
+    "mc_percent": 0,
+    "layer_num": 0,
+    "total_layer_num": 640,
+    "mc_remaining_time": 0,
+    "subtask_name": "turbofan-pip-pla-pure-x2d-foot-cool10-20261209-203032",
+    "print_error": 0,
+    "fail_reason": "50348044",
+    "stg_cur": -1,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": true,
+    "ams_mapping": [
+      3
+    ],
+    "spools": [
+      {
+        "filament": "pla",
+        "feed": "AMS 0 slot 4: PLA A4DBE8FF GFA19",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "first-layer",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-10T19:09:47+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 196,
+        "mc_remaining_time": 51,
+        "subtask_name": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 13,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:10:12+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 196,
+        "mc_remaining_time": 51,
+        "subtask_name": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 74,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:10:33+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 196,
+        "mc_remaining_time": 51,
+        "subtask_name": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 11,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:10:57+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 196,
+        "mc_remaining_time": 51,
+        "subtask_name": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:11:21+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 196,
+        "mc_remaining_time": 51,
+        "subtask_name": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:11:45+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 196,
+        "mc_remaining_time": 51,
+        "subtask_name": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:12:10+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 196,
+        "mc_remaining_time": 51,
+        "subtask_name": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:12:34+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 196,
+        "mc_remaining_time": 51,
+        "subtask_name": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:12:58+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 196,
+        "mc_remaining_time": 51,
+        "subtask_name": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:13:23+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 196,
+        "mc_remaining_time": 51,
+        "subtask_name": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:13:47+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 196,
+        "mc_remaining_time": 51,
+        "subtask_name": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:14:11+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 196,
+        "mc_remaining_time": 50,
+        "subtask_name": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:14:37+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 196,
+        "mc_remaining_time": 50,
+        "subtask_name": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:15:01+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 9,
+        "layer_num": 0,
+        "total_layer_num": 196,
+        "mc_remaining_time": 46,
+        "subtask_name": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 39,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:15:18+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 9,
+        "layer_num": 0,
+        "total_layer_num": 196,
+        "mc_remaining_time": 46,
+        "subtask_name": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 51,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:15:43+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 10,
+        "layer_num": 1,
+        "total_layer_num": 196,
+        "mc_remaining_time": 46,
+        "subtask_name": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 0,
+        "hms": []
+      }
+    }
+  ],
+  "created_at": "2026-12-10T19:09:06+1100",
+  "remote_content_sha256": "645e115e77643b582fc2eac958f12f4edf24871fd61796391835bfb26d1b68e9",
+  "command": {
+    "sequence_id": "1796890158",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "ftp:///gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856.gcode.3mf",
+    "subtask_name": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "b12d6443b81ab10a6da76ec023981536",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "use_ams": true,
+    "ams_mapping": [
+      3
+    ],
+    "ams_mapping2": [
+      {
+        "ams_id": 0,
+        "slot_id": 3
+      }
+    ]
+  },
+  "reply": {
+    "ams_mapping": [
+      3
+    ],
+    "ams_mapping2": [
+      {
+        "ams_id": 0,
+        "slot_id": 3
+      }
+    ],
+    "bed_levelling": true,
+    "bed_type": "auto",
+    "command": "project_file",
+    "err_code": 0,
+    "is_from_mqtt": true,
+    "md5": "b12d6443b81ab10a6da76ec023981536",
+    "param": "Metadata/plate_1.gcode",
+    "profile_id": "0",
+    "project_id": "0",
+    "reason": "SUCCESS",
+    "result": "SUCCESS",
+    "sequence_id": "1796890158",
+    "subtask_id": "0",
+    "subtask_name": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
+    "task_id": "0",
+    "timelapse": false,
+    "url": "ftp:///gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856.gcode.3mf",
+    "use_ams": true
+  },
+  "filament": [
+    {
+      "feed": "AMS 1 slot 4",
+      "unit": 0,
+      "slot": 3,
+      "external": false,
+      "material": "PLA",
+      "colour": "A4DBE8FF",
+      "idx": "GFA19",
+      "remaining_g": 573.6,
+      "used_g": 390.4,
+      "since": "2026-12-08T22:35:58+1100",
+      "last_job": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
+      "last_g": 14.4,
+      "updated": "2026-12-10T19:09:25+1100"
+    }
+  ],
+  "print_outcome": {
+    "result": "failed",
+    "layer": 147,
+    "cause": "failed about three quarters through; cause not known",
+    "note": "owner's report 2026-12-11; layer is 3/4 of 196, not read from the printer. Printer shows FAILED with fail_reason 50348044 (0x0300400C, the code a cancelled job leaves). Which part failed was not said. Bed-only tree supports were on.",
+    "recorded_at": "2026-12-11T08:28:10+1100"
+  }
+}

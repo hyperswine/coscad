@@ -447,7 +447,6 @@ revolveTier t = do
         , ("over-360 angle",Revolve 400 rect,["revolve angle"])
         , ("segment count",RevolveSeg 360 2 rect,["revolve segment"])
         , ("3D profile",Revolve 360 (Rectangle 1 2 3),["non-2D"])
-        , ("2D hull",Revolve 360 (Hull [Shape2D 32 3,Tx 5 (Shape2D 32 3)]),["revolve of a 2D hull"])
         , ("2D minkowski",Revolve 360 (Minkowski [Shape2D 32 3,Tx 5 (Shape2D 32 3)]),["revolve of a 2D minkowski"])
         , ("tilted profile",Revolve 360 (Rx 30 (Shape2D 32 3)),["XY plane"])
         , ("-X profile",Revolve 360 (Tx (-10) (Shape2D 32 2)),["must reach x > 0"])

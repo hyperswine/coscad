@@ -1,0 +1,6 @@
+// The shelf with its three boxes in place, for the overlap check and the picture.
+plate 256 256 6 250
+shelf ← shelf.assemble ×1
+unit ← box.assemble ×3
+clearance 0
+asm = shelf ⊕ (unit |> move 1 0 13) ⊕ (unit |> move 1 0 61) ⊕ (unit |> move 1 0 109)

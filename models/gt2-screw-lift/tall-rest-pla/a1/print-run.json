@@ -1,0 +1,318 @@
+{
+  "printer": "a1",
+  "serial": "03919D4A1103804",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad/models/gt2-screw-lift/tall-rest-pla/a1/slice/gt2-screw-lift-tall-rest-pla-a1.gcode.3mf",
+  "package_sha256": "225bfabdd6e35ec2fc650d7ec2dc489373fafbea8fa8402ef21f282f83a5ea4b",
+  "package_md5": "647284700407c3516885f3a28a93941a",
+  "remote_name": "gt2-screw-lift-tall-rest-pla-a1-20261210-191632.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "owner said 2026-12-10: both beds clear; rest on the A1 in white SUNLU PLA+, Bambu PLA Basic preset accepted",
+  "before": {
+    "gcode_state": "FINISH",
+    "mc_percent": 100,
+    "layer_num": 251,
+    "total_layer_num": 251,
+    "mc_remaining_time": 0,
+    "subtask_name": "gt2-screw-lift-v2-pulley-a1-20261207-005353.gcode.3mf",
+    "print_error": 0,
+    "fail_reason": null,
+    "stg_cur": 255,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": true,
+    "ams_mapping": [
+      0
+    ],
+    "spools": [
+      {
+        "filament": "pla",
+        "feed": "AMS 0 slot 1: PLA FFFFFFFF GFSNL04",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "first-layer",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-10T19:19:09+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 259,
+        "subtask_name": "gt2-screw-lift-tall-rest-pla-a1-20261210-191632",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 13,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:19:44+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 259,
+        "subtask_name": "gt2-screw-lift-tall-rest-pla-a1-20261210-191632",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:20:19+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 259,
+        "subtask_name": "gt2-screw-lift-tall-rest-pla-a1-20261210-191632",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:20:53+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 259,
+        "subtask_name": "gt2-screw-lift-tall-rest-pla-a1-20261210-191632",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:21:25+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 258,
+        "subtask_name": "gt2-screw-lift-tall-rest-pla-a1-20261210-191632",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:21:57+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 258,
+        "subtask_name": "gt2-screw-lift-tall-rest-pla-a1-20261210-191632",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:22:29+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 258,
+        "subtask_name": "gt2-screw-lift-tall-rest-pla-a1-20261210-191632",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:23:00+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 258,
+        "subtask_name": "gt2-screw-lift-tall-rest-pla-a1-20261210-191632",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 3,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:23:34+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 253,
+        "subtask_name": "gt2-screw-lift-tall-rest-pla-a1-20261210-191632",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:24:05+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 253,
+        "subtask_name": "gt2-screw-lift-tall-rest-pla-a1-20261210-191632",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:24:40+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 253,
+        "subtask_name": "gt2-screw-lift-tall-rest-pla-a1-20261210-191632",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:25:13+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 253,
+        "subtask_name": "gt2-screw-lift-tall-rest-pla-a1-20261210-191632",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:25:44+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 792,
+        "mc_remaining_time": 253,
+        "subtask_name": "gt2-screw-lift-tall-rest-pla-a1-20261210-191632",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-10T19:26:16+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 1,
+        "total_layer_num": 792,
+        "mc_remaining_time": 253,
+        "subtask_name": "gt2-screw-lift-tall-rest-pla-a1-20261210-191632",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 0,
+        "hms": []
+      }
+    }
+  ],
+  "created_at": "2026-12-10T19:16:54+1100",
+  "accepted_other_preset": [
+    "pla was sliced with the preset for GFA00, and the spool on AMS 0 slot 1 is GFSNL04"
+  ],
+  "remote_content_sha256": "225bfabdd6e35ec2fc650d7ec2dc489373fafbea8fa8402ef21f282f83a5ea4b",
+  "command": {
+    "sequence_id": "1796890683",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/gt2-screw-lift-tall-rest-pla-a1-20261210-191632.gcode.3mf",
+    "subtask_name": "gt2-screw-lift-tall-rest-pla-a1-20261210-191632",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "647284700407c3516885f3a28a93941a",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": true,
+    "ams_mapping": [
+      0
+    ]
+  },
+  "reply": {
+    "sequence_id": "1796890683",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/gt2-screw-lift-tall-rest-pla-a1-20261210-191632.gcode.3mf",
+    "subtask_name": "gt2-screw-lift-tall-rest-pla-a1-20261210-191632",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "647284700407c3516885f3a28a93941a",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": true,
+    "ams_mapping": [
+      0
+    ],
+    "reason": "success",
+    "result": "success"
+  },
+  "filament": [
+    {
+      "feed": "AMS 1 slot 1",
+      "unit": 0,
+      "slot": 0,
+      "external": false,
+      "material": "PLA",
+      "colour": "FFFFFFFF",
+      "idx": "GFSNL04",
+      "remaining_g": null,
+      "used_g": 167.8,
+      "since": "2026-12-04T21:06:00+1100",
+      "last_job": "gt2-screw-lift-tall-rest-pla-a1-20261210-191632",
+      "last_g": 88.9,
+      "updated": "2026-12-10T19:18:33+1100"
+    }
+  ]
+}

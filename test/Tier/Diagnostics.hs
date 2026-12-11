@@ -227,8 +227,8 @@ diagnostics t = do
     "move([2, 0], p = zrot(30, p = scale([1, 0.5], p = circle(r = 6, $fn = 100)))), move([0, 2], p = circle(r = 4, $fn = 3))"
   expectGen t "loft with mismatched vertex counts uses method distance"
     (p "main = loft 0 (⭘ 10) 30 (△ 5)\n") "method = \"distance\""
-  expectErr t "loft with an offset profile is refused where the kernel refuses it"
-    (p "main = loft 0 (⭘ 10) 30 (χ 5 (⭘ 10 ↯ ⭘ 1))\n") ["in loft profile", "not supported yet", "offset the solid or the profile outside the loft"] []
+  assertT t "loft with an offset profile is accepted (a 2D section since 2026-12-10)"
+    (either (const False) (const True) (p "main = loft 0 (⭘ 10) 30 (χ 5 (⭘ 10 ↯ ⭘ 1))\n")) ""
   expectErr t "offset donor needs one radius"
     (p "main = △ 4 ↯ ■ 2\n") ["↯ offsets by the radius", "not a solid without one"] []
   expectGen t "offset donor takes the cylinder word radius too"
@@ -236,8 +236,10 @@ diagnostics t = do
   expectGen t "loft emits the BOSL2 include" (p "main = ⟰ 0 (⭘ 1) 1 (⭘ 2)\n") "include <BOSL2/std.scad>"
   expectErr t "loft of a solid"
     (p "main = loft 0 (● 3) 10 (⭘ 5)\n") ["in 'main'", "loft profiles must be 2D"] []
-  expectErr t "loft with a boolean profile"
-    (p "main = loft 0 (⭘ 3 ⊕ χ 5 (⭘ 3)) 10 (⭘ 5)\n") ["in loft profile", "single closed outline"] []
+  assertT t "loft with a boolean profile is accepted (a 2D section since 2026-12-10)"
+    (either (const False) (const True) (p "main = loft 0 (⭘ 3 ⊕ χ 5 (⭘ 3)) 10 (⭘ 5)\n")) ""
+  expectErr t "loft with a 2D minkowski profile"
+    (p "main = loft 0 (⭘ 3 ⊞ ⭘ 1) 10 (⭘ 5)\n") ["in loft profile", "single closed outline"] []
   expectErr t "loft with one profile"
     (p "main = loft 0 (⭘ 3)\n") ["at least two profiles"] []
   expectErr t "loft profile rotated out of plane"

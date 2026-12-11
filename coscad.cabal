@@ -101,6 +101,7 @@ library
       Coscad.Report
       Coscad.Shape
       Coscad.Stdlib
+      Coscad.Section
       Coscad.Sweep
       Coscad.Solid
       Coscad.Site

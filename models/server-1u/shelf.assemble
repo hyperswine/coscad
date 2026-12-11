@@ -1,0 +1,11 @@
+// Three-tier shelf for the boxes: two side panels with ledges, four cross ties in halves.
+plate 256 256 6 250
+side_l ← parts/shelf_side_left.coscad ×1 ▽lft material=petg
+side_r ← parts/shelf_side_right.coscad ×1 ▽rt material=petg
+tie ← parts/shelf_tie_half.coscad ×8 ▽bot material=petg
+clearance 0
+asm = (side_l |> x -4) ⊕ (side_r |> x 434)
+  ⊕ tie ⊕ (tie |> roty 180 |> move 442 0 10)
+  ⊕ (tie |> y 185) ⊕ (tie |> roty 180 |> move 442 185 10)
+  ⊕ (tie |> z 154) ⊕ (tie |> roty 180 |> move 442 0 164)
+  ⊕ (tie |> move 0 185 154) ⊕ (tie |> roty 180 |> move 442 185 164)

@@ -1,7 +1,7 @@
 {-# LANGUAGE ForeignFunctionInterface #-}
 -- | Direct bridge to the pinned Manifold kernel, which every build links. No
 -- subprocess, implicit fallback or unsafePerformIO. Empty results are valid intermediate CSG operands.
-module Coscad.Manifold (MeshOp (..), manifoldAvailable, manifoldKernelVersion, meshOperation, indexedOperation, indexedOperationWithLimit, extrudePolygon, extrudeOffsetPolygon, revolvePolygon, revolveOffsetPolygon) where
+module Coscad.Manifold (MeshOp (..), manifoldAvailable, manifoldKernelVersion, meshOperation, indexedOperation, indexedOperationWithLimit, SectionOp (..), sectionPolygons, sectionExtrude, sectionRevolve, extrudePolygon, extrudeOffsetPolygon, revolvePolygon, revolveOffsetPolygon) where
 
 import Coscad.Mesh (Tri)
 import Coscad.Mesh.Indexed
@@ -39,6 +39,78 @@ foreign import ccall safe "coscad_mesh_revolve"
   c_revolve :: Ptr CDouble -> CSize -> CDouble -> CInt -> Ptr (Ptr CDouble) -> Ptr CSize -> Ptr CChar -> CSize -> IO CInt
 foreign import ccall safe "coscad_mesh_revolve_offset"
   c_revolve_offset :: Ptr CDouble -> CSize -> CDouble -> CInt -> CDouble -> CInt -> Ptr (Ptr CDouble) -> Ptr CSize -> Ptr CChar -> CSize -> IO CInt
+
+foreign import ccall safe "coscad_section_polygons"
+  c_section_polygons :: Ptr CDouble -> CSize -> Ptr (Ptr CDouble) -> Ptr CSize -> Ptr CChar -> CSize -> IO CInt
+foreign import ccall safe "coscad_section_solid"
+  c_section_solid :: Ptr CDouble -> CSize -> CInt -> CDouble -> CInt -> Ptr (Ptr CDouble) -> Ptr CSize -> Ptr CChar -> CSize -> IO CInt
+
+-- | One step of a 2D section, in postfix order: operands are pushed, an
+-- operation replaces the sections on top of the stack with its result.
+-- 'Coscad.Section' compiles a 2D shape to these; the kernel's CrossSection
+-- (Clipper2) evaluates them.
+data SectionOp
+  = -- | One outline, or (several contours) an outer and its holes, even-odd.
+    SPush [[(Double, Double)]]
+  | SUnion Int
+  | -- | The section below the top, minus the top.
+    SDifference
+  | SIntersection Int
+  | SHull Int
+  | -- | A round offset by a radius, in so many arc segments a turn.
+    SOffset Double Int
+  | -- | @(a, b, c, d, e, f)@: x' = a x + b y + c, y' = d x + e y + f.
+    STransform (Double, Double, Double, Double, Double, Double)
+  deriving (Eq, Show)
+
+sectionWords :: [SectionOp] -> [CDouble]
+sectionWords = concatMap word
+  where
+    n = fromIntegral :: Int -> CDouble
+    word op = case op of
+      SPush contours -> 1 : n (length contours) : concat [n (length c) : concat [[realToFrac x, realToFrac y] | (x, y) <- c] | c <- contours]
+      SUnion k -> [2, n k]
+      SDifference -> [3]
+      SIntersection k -> [4, n k]
+      SHull k -> [5, n k]
+      SOffset r segments -> [6, realToFrac r, n segments]
+      STransform (a, b, c, d, e, f) -> 7 : map realToFrac [a, b, c, d, e, f]
+
+-- | The contours of a 2D section: outer contours counter-clockwise, holes
+-- clockwise.
+sectionPolygons :: [SectionOp] -> IO (Either String [[(Double, Double)]])
+sectionPolygons ops = let ws = sectionWords ops in withArray ws $ \ptr ->
+  alloca $ \out -> alloca $ \count -> allocaBytes 256 $ \err -> mask $ \restore -> do
+    poke out nullPtr
+    (do status <- c_section_polygons ptr (fromIntegral (length ws)) out count err 256
+        if status /= 0 then Left . ("Manifold: " ++) <$> peekCString err
+        else do
+          size <- peek count
+          p <- peek out
+          if size < 1 || size > 3 * 65536 || p == nullPtr then return (Left "Manifold: invalid 2D section buffer")
+          else restore (decode . map realToFrac <$> peekArray (fromIntegral size) p))
+      `finally` (peek out >>= c_free)
+  where
+    decode :: [Double] -> Either String [[(Double, Double)]]
+    decode [] = Left "Manifold: invalid 2D section buffer"
+    decode (c : rest) = contours (round c :: Int) rest
+    contours 0 [] = Right []
+    contours k (m : rest) | k > 0, let size = round m :: Int, length rest >= 2 * size =
+      let (here, later) = splitAt (2 * size) rest in (pairs here :) <$> contours (k - 1) later
+    contours _ _ = Left "Manifold: invalid 2D section buffer"
+    pairs (x : y : more) = (x, y) : pairs more
+    pairs _ = []
+
+-- | A 2D section extruded straight up by a height.
+sectionExtrude :: Double -> [SectionOp] -> IO (Either String [Tri])
+sectionExtrude height ops = let ws = sectionWords ops in withArray ws $ \ptr ->
+  withMeshResult (c_section_solid ptr (fromIntegral (length ws)) 0 (realToFrac height) 0)
+
+-- | A 2D section revolved about its Y axis (profile y becomes height); the
+-- kernel keeps the +X half. Segments 0 selects the kernel default.
+sectionRevolve :: Double -> Int -> [SectionOp] -> IO (Either String [Tri])
+sectionRevolve angle segments ops = let ws = sectionWords ops in withArray ws $ \ptr ->
+  withMeshResult (c_section_solid ptr (fromIntegral (length ws)) 1 (realToFrac angle) (fromIntegral segments))
 
 -- | The limit is cooperative: a large Boolean phase may overrun it. A timed
 -- out operation is never accepted, and every call gets a fresh kernel context.

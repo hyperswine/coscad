@@ -21,7 +21,7 @@ this page, and `--version` does not separate builds: unreleased checkouts still
 say 1.6.0.0. Check the features, not the version:
 
 ```sh
-coscad capabilities --json     # features must include gears, float, flight, mass, plan-joints, calibrate, functions, repeat, let, shape-defs, sweep
+coscad capabilities --json     # features must include gears, float, flight, mass, plan-joints, calibrate, functions, repeat, let, shape-defs, sweep, sections, in-frame, edge-chamfer
 coscad --help | grep layout    # must mention --layout=shelf|compact|removable|elegant
 coscad doctor                  # linked kernel + a native round trip; ends "all good", exit 0
 ```
@@ -122,7 +122,9 @@ first line of `!simple` allows words only, `!glyph` glyphs and lowercase words.
 2D profiles must become solids: `p |> extrude h` (`⮕ h p`),
 `p |> revolve deg [segs]` (`⟲`; profile y becomes z, keep it at x > 0),
 `loft z0 p0 z1 p1 ...` (`⟰`) or `p |> loft z q`. Loft heights strictly increase;
-profiles are single outlines with in-plane transforms only (no booleans, no `↯`).
+a profile may hold booleans, holes and `↯`, but must come out as one piece with
+the same number of holes at every height (checked at render, not by `validate`).
+The same freedom holds under `↯`, `extrude` and `revolve`; no 2D `⊞`.
 
 Booleans, one left-associative level: `⊕` union, `⊖` difference, `∩`
 intersection, `⇓` hull, `⊞` minkowski, `↯` 2D offset by the right operand's
@@ -152,8 +154,11 @@ main = (zcyl 8 10 |> anchor top) |> cut cutter
 `|>` binds loosest; a boolean operator cannot follow a pipeline without
 parentheses: `(a |> x 5) ⊕ b`. Stages:
 
-- `x y z d`, `move dx dy dz`, `rotx roty rotz deg`, `scale`, `mirror` (3 numbers), `extrude`, `revolve`, `loft z p`, `anchor v`
+- `x y z d`, `move dx dy dz`, `rotx roty rotz deg`, `scale`, `mirror` (3 numbers), `extrude h [rim chamfer]`, `revolve`, `loft z p`, `anchor v`
 - `add s`, `cut s`, `isect s`, `mink s`, `hull s`; bare `|> hull` hulls the whole group
+- `in @frame (stages)`: run the stages with the frame at the origin (its up along Y,
+  its normal along Z), then put the part back. Anchors inside are on the part's own
+  box even if the whole part was turned after the frame was named.
 - `grid nx ny pitch_x pitch_y`: union of copies, the first stays put
 - `at v [dx dy dz] s`: union; s's **opposite** anchor meets anchor v (stacking)
 - `on v [dx dy dz] s`: union; s's +Z turned to point along v, its bottom on the face
@@ -397,7 +402,10 @@ behind the neutral point), `no positive trim`, `stalls at trim` (here, with a
   bodies with no gap. The volume is still right; move one face a little or
   make the cuts one cut.
 - Chamfer/rounding: at most half the smallest box side, or min(radius, h/2) on
-  cylinders; checked. They apply to **all** edges; no per-edge fillets.
+  cylinders; checked. They apply to **all** edges. For one edge use
+  `|> chamfer top+rt 2` or `|> fillet top+rt 2`: an edge of the bounding box
+  (two faces), cut along its whole length; exact only where the part's own edge
+  lies on its box. `|> extrude h c` chamfers an extrusion's rims by `c`.
 - 2D/3D mismatches (extruding a solid, a 2D `main`, 2D ⊕ 3D) are errors.
 - `wedge`: triangle in YZ, easy to get backwards. Check bounds and volume.
 - `coscad words` refuses what has no word spelling (`▣ ◙`, frames) and inlines

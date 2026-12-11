@@ -1,0 +1,55 @@
+// Left half of the 1U box tray: floor, outer side, front and rear walls, and the
+// seam flange that bolts to the right half's. x 0 is the outer left face, x 220 the seam;
+// y 0 is the front; the floor is on z 0. The right half is this one mirrored.
+half = 220
+depth = 200
+height = 43.6
+lid_t = 2
+wall = 3
+floor_t = 2.4
+hw = height - lid_t          // wall tops; the lid lies on them
+m3 = 1.7                     // M3 clearance radius
+
+// front air slots
+slot_w = 3
+slot_pitch = 7
+slot_n = 27
+slot_h = hw - floor_t - 10
+// rear 40 mm fan, bolted to the OUTSIDE of the rear wall (the inside is 39.2 mm high, a 40 mm
+// fan does not fit in it): 36 mm opening, screws on a 32 mm square
+fan_x = 60
+fan_z = floor_t + (hw - floor_t) / 2
+fan_r = 18
+fan_s = 16
+// rear cable notch, open at the top so plugged cables drop in
+cable_x = 165
+cable_w = 30
+cable_h = 14
+// standoff holes in the floor
+grid_pitch = 20
+grid_nx = 10
+grid_ny = 9
+// seam flange: eight M3 bolts at two heights, so the pairs resist the halves folding at the
+// seam, and a window for cables between the halves
+bolt_lo = 9
+bolt_hi = 33
+win_w = 40
+win_h = hw - 12
+
+body = block half depth floor_t
+  |> add (block wall depth hw)
+  |> add (block half wall hw)
+  |> add (block half wall hw |> y (depth - wall))
+  |> add (block wall depth hw |> x (half - wall))
+
+slots = repeat i slot_n (block slot_w (wall + 2) slot_h |> move (16 + i * slot_pitch) -1 (floor_t + 5))
+fan = (ycyl fan_r (wall + 2) |> move fan_x (depth - wall / 2) fan_z)
+  |> add (repeat i 2 (repeat j 2 (ycyl m3 (wall + 2) |> move (fan_x - fan_s + i * 2 * fan_s) (depth - wall / 2) (fan_z - fan_s + j * 2 * fan_s))))
+cable = block cable_w (wall + 2) (cable_h + 1) |> move (cable_x - cable_w / 2) (depth - wall - 1) (hw - cable_h)
+standoffs = zcyl m3 (floor_t + 2) |> grid grid_nx grid_ny grid_pitch grid_pitch |> move 20 20 (floor_t / 2)
+bolt = shape (at_y, at_z) xcyl m3 (wall + 2) |> move (half - wall / 2) at_y at_z
+pair = shape (at_y) bolt at_y bolt_lo |> add (bolt at_y bolt_hi)
+bolts = pair 25 |> add (pair 60) |> add (pair 140) |> add (pair 175)
+window = block (wall + 2) win_w (win_h + 1) |> move (half - wall - 1) (depth / 2 - win_w / 2) (hw - win_h)
+
+main = body |> cut slots |> cut fan |> cut cable |> cut standoffs |> cut bolts |> cut window

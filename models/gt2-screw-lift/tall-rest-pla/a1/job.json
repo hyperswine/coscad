@@ -1,0 +1,87 @@
+{
+  "name": "gt2-screw-lift-tall-rest-pla",
+  "printer": "a1",
+  "job": "a1",
+  "cooldown_min": 0,
+  "package": "slice/gt2-screw-lift-tall-rest-pla-a1.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#FFFFFF",
+      "idx": "GFSNL04",
+      "preset": "pla"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "25%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "92364051e62538b6552aa538dce8da1870cf6ca5928b845edc40accd6d8e875c",
+    "../lift-tall.coscad": "3048034a196414f210a7b0f23da66d2a8dacec8f3c2f93ed95a79d14cab9ede4"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 6,
+      "counted_short_below_s": 4.8,
+      "layers": 792,
+      "short_layers": 0,
+      "shortest_s": 5.52,
+      "shortest_layer": 792,
+      "shortest_z_mm": 158.4,
+      "ratio": 0.92,
+      "moves_hours": 2.24
+    },
+    "geometry": [
+      {
+        "mesh": "tall-rest.stl",
+        "bodies": 8,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 30.76,
+          "height_mm": 47.51,
+          "contact_mm2": 254.15,
+          "footprint_min_width_mm": 11.5,
+          "hold_index_mm2": 30.76
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 380.75,
+        "overhang_supported_mm2": 0,
+        "flags": [
+          "body 1 at (50, 12.14) holds weakly: 47.51 mm tall on 254.15 mm2, 11.5 mm wide (tip index 30.76 mm2, watch level 40)"
+        ],
+        "suggestions": [
+          "body 1: put a mouse ear under it (a disc 20 mm across would give about 66.13 mm2), or print it as its own job so that it cannot spoil the rest"
+        ]
+      }
+    ]
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-10T19:16:00+1100",
+  "result": {
+    "hours": 4.33,
+    "grams": [
+      88.9
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

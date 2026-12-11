@@ -533,6 +533,33 @@ from the bed only, which the failed plate did not have: the pinion shaft stands 
 and its hexagon steps out above it over nothing. That step and the narrow foot are my guess at the
 cause, not a finding, and whether the supports cure it is not known until it is printed.
 
+### Second failure: the threads plate alone, 2026-12-10 (X2D)
+
+`tall-threads/` was sent to the X2D in PLA Pure on 2026-12-10 at 19:08
+(`gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856`, 196 layers, bed-only tree supports,
+bed confirmed clear). The owner reported on 2026-12-11 that it **failed about three quarters of
+the way through**, "for some reason". The printer shows FAILED with fail_reason 50348044
+(0x0300400C), which is the code a cancelled job leaves; it does not say why.
+
+- Which of the four parts failed, and how, is not recorded. No photo.
+- Three quarters of 196 layers is about layer 147, 29 mm up. The three standing parts are 37 to
+  39 mm tall, so it was near their tops. That is arithmetic, not an observation.
+- `coscad printcheck` did not flag this plate: the weakest body has a tip index of 79.6 mm2
+  against a watch level of 40. With the footed turbofan this is the second failure the check
+  missed.
+- So the split from the first failure, and the tree supports, did not cure it. Standing threaded
+  parts have now failed twice on the X2D, on a plate with other parts and on their own.
+
+The other bed, `tall-rest-pla/` (white SUNLU PLA+ on the A1, Bambu PLA Basic preset accepted by
+the owner), was sent the same evening and ran all 792 layers. How its parts came out is not
+recorded yet; it carried a weak-hold flag on the crank pivot (tip index 30.8).
+
+The threads plate was sent again on 2026-12-11 to the A1 in the same white spool
+(`tall-threads-pla/`), at the owner's request, bed confirmed clear. **It succeeded** (owner's report,
+2026-12-11): the same plate, supports and settings that failed on the X2D printed on the A1. What
+differs is the printer, the filament (SUNLU PLA+ against PLA Pure) and its preset; which of those
+mattered is not known.
+
 ### Print
 
 `tall-bevel/print.json`, plain PLA, no supports. Sliced for the X2D: 1.93 h, 46.8 g. Not printed.

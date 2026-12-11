@@ -1,0 +1,15 @@
+// One half of the lid: a plate that lies on the wall tops, with a lip underneath that
+// drops inside the walls. Drawn top face down, as it prints. Both halves are this part.
+half = 220
+depth = 200
+lid_t = 2
+wall = 3
+gap = 0.3
+lip_t = 2
+lip_h = 3
+in_x = half - 2 * wall - 2 * gap
+in_y = depth - 2 * wall - 2 * gap
+plate = block half depth lid_t
+lip = (block in_x in_y lip_h ⊖ (block (in_x - 2 * lip_t) (in_y - 2 * lip_t) (lip_h + 2) |> move lip_t lip_t -1))
+  |> move (wall + gap) (wall + gap) lid_t
+main = plate |> add lip

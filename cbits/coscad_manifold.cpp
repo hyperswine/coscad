@@ -515,6 +515,178 @@ extern "C" int coscad_mesh_revolve_offset(const double *xy, size_t n, double del
 }
 
 // ------------------------------------------------------------------
+// 2D sections: a whole 2D expression (outlines, in-plane transforms,
+// booleans, hulls, round offsets) evaluated in the kernel's CrossSection,
+// which is Clipper2. The expression arrives as a postfix program of doubles:
+//   1 C  n1 x y ...  n2 x y ...   push C contours (C = 1: one simple outline,
+//                                 validated; C > 1: even-odd, outer and holes)
+//   2 K   union of the top K        3   difference: second from top minus top
+//   4 K   intersection of the top K 5 K hull of the top K
+//   6 delta segments   round offset of the top
+//   7 a b c d e f      x' = a x + b y + c, y' = d x + e y + f of the top
+// Exactly one section must remain. An empty result is an error.
+namespace {
+manifold::CrossSection run_section(const double *prog, size_t n) {
+  if (!prog || n==0 || n>(size_t(1)<<24)) throw std::runtime_error("empty or oversized 2D section program");
+  std::vector<manifold::CrossSection> stack;
+  size_t i=0;
+  auto need=[&](size_t k) { if (n-i<k) throw std::runtime_error("truncated 2D section program"); };
+  auto count=[&](double v, size_t lo, size_t hi, const char *what) {
+    if (!std::isfinite(v) || v<double(lo) || v>double(hi) || v!=std::floor(v)) throw std::runtime_error(std::string("2D section: bad ")+what);
+    return size_t(v);
+  };
+  auto take=[&](size_t k) {
+    if (stack.size()<k) throw std::runtime_error("2D section program underflow");
+    std::vector<manifold::CrossSection> top(stack.end()-k,stack.end());
+    stack.resize(stack.size()-k);
+    return top;
+  };
+  while (i<n) {
+    const int op=int(prog[i++]);
+    switch (op) {
+    case 1: {
+      need(1);
+      const size_t contours=count(prog[i++],1,65536,"contour count");
+      if (contours==1) {
+        need(1);
+        const size_t m=count(prog[i++],3,4096,"outline size (3..4096 vertices)");
+        need(2*m);
+        stack.emplace_back(read_polygon(prog+i,m,"2D outline"));
+        i+=2*m;
+      } else {
+        manifold::Polygons polygons;
+        size_t total=0;
+        for (size_t c=0; c<contours; ++c) {
+          need(1);
+          const size_t m=count(prog[i++],3,65536,"contour size");
+          need(2*m);
+          total+=m;
+          if (total>65536) throw std::runtime_error("2D section: more than 65536 vertices");
+          manifold::SimplePolygon contour;
+          for (size_t k=0; k<m; ++k) {
+            const double x=prog[i+2*k], y=prog[i+2*k+1];
+            if (!std::isfinite(x) || !std::isfinite(y) || std::abs(x)>1e9 || std::abs(y)>1e9)
+              throw std::runtime_error("polygon coordinates must be finite and at most 1e9 mm");
+            contour.push_back({x,y});
+          }
+          i+=2*m;
+          polygons.push_back(std::move(contour));
+        }
+        stack.emplace_back(polygons,manifold::CrossSection::FillRule::EvenOdd);
+      }
+      break; }
+    case 2: case 4: case 5: {
+      need(1);
+      const size_t k=count(prog[i++],1,65536,"operand count");
+      auto parts=take(k);
+      if (op==5) stack.push_back(manifold::CrossSection::Hull(parts));
+      else {
+        auto acc=parts[0];
+        for (size_t j=1; j<parts.size(); ++j) acc = op==2 ? acc+parts[j] : acc^parts[j];
+        stack.push_back(acc);
+      }
+      break; }
+    case 3: {
+      auto parts=take(2);
+      stack.push_back(parts[0]-parts[1]);
+      break; }
+    case 6: {
+      need(2);
+      const double delta=prog[i++];
+      const size_t segments=count(prog[i++],3,4096,"offset arc segments (3..4096)");
+      if (!std::isfinite(delta) || std::abs(delta)>1e9) throw std::runtime_error("offset radius must be finite and at most 1e9 mm");
+      auto parts=take(1);
+      stack.push_back(delta==0 ? parts[0] : parts[0].Offset(delta,manifold::CrossSection::JoinType::Round,2.0,int(segments)));
+      break; }
+    case 7: {
+      need(6);
+      for (size_t k=0; k<6; ++k) if (!std::isfinite(prog[i+k]) || std::abs(prog[i+k])>1e9) throw std::runtime_error("2D transform must be finite");
+      const double a=prog[i],b=prog[i+1],c=prog[i+2],d=prog[i+3],e=prog[i+4],f=prog[i+5];
+      i+=6;
+      if (a*e-b*d==0) throw std::runtime_error("2D transform flattens the profile (zero scale)");
+      auto parts=take(1);
+      stack.push_back(parts[0].Transform(manifold::mat2x3({a,d},{b,e},{c,f})));
+      break; }
+    default: throw std::runtime_error("unknown 2D section operation");
+    }
+  }
+  if (stack.size()!=1) throw std::runtime_error("2D section program leaves other than one section");
+  if (stack[0].IsEmpty()) throw std::runtime_error("the 2D profile is empty (a difference, intersection or negative offset removed all of it)");
+  return stack[0];
+}
+
+manifold::Polygons section_polygons(const manifold::CrossSection &section) {
+  const auto polygons=section.ToPolygons();
+  size_t total=0;
+  for (const auto &contour : polygons) total+=contour.size();
+  if (polygons.empty() || total<3 || total>65536)
+    throw std::runtime_error("the 2D profile is unusable (empty or more than 65536 vertices)");
+  for (const auto &contour : polygons) for (const auto &p : contour)
+    if (!std::isfinite(p.x) || !std::isfinite(p.y)) throw std::runtime_error("the 2D profile has a non-finite vertex");
+  return polygons;
+}
+}
+
+// The section's contours: output is [C, n1, x, y, ..., n2, x, y, ...] and
+// count the number of doubles. Outer contours run counter-clockwise, holes
+// clockwise. Freed with coscad_mesh_free.
+extern "C" int coscad_section_polygons(const double *prog, size_t n,
+    double **output, size_t *count, char *error, size_t error_size) noexcept {
+  if (!output || !count || (error_size && !error)) return 1;
+  *output=nullptr; *count=0;
+  if (error_size) error[0]='\0';
+  try {
+    const auto polygons=section_polygons(run_section(prog,n));
+    std::vector<double> flat;
+    flat.push_back(double(polygons.size()));
+    for (size_t c=0; c<polygons.size(); ++c) {
+      const size_t m=polygons[c].size();
+      flat.push_back(double(m));
+      for (size_t k=0; k<m; ++k) { flat.push_back(polygons[c][k].x); flat.push_back(polygons[c][k].y); }
+    }
+    const size_t size=flat.size();
+    auto data=std::make_unique<double[]>(size);
+    std::copy(flat.begin(),flat.end(),data.get());
+    *output=data.release(); *count=size;
+    return 0;
+  } catch (const std::exception &e) {
+    if (error_size) std::snprintf(error,error_size,"%s",e.what());
+  } catch (...) {
+    if (error_size) std::snprintf(error,error_size,"unknown C++ 2D section failure");
+  }
+  return 1;
+}
+
+// The section made solid. mode 0: extruded by a (height). mode 1: revolved
+// about its Y axis by a degrees in b segments (0 = automatic).
+extern "C" int coscad_section_solid(const double *prog, size_t n, int mode, double a, int b,
+    double **output, size_t *count, char *error, size_t error_size) noexcept {
+  if (!output || !count || (error_size && !error)) return 1;
+  *output=nullptr; *count=0;
+  if (error_size) error[0]='\0';
+  try {
+    if (mode==0) {
+      if (!std::isfinite(a) || a<=0 || a>1e9) throw std::runtime_error("extrusion requires a finite positive height <= 1e9 mm");
+    } else if (mode==1) {
+      if (!std::isfinite(a) || a<=0 || a>360) throw std::runtime_error("revolve requires an angle within 0..360 degrees");
+      if (b!=0 && (b<3 || b>4096)) throw std::runtime_error("revolve segments must be 0 (automatic) or 3..4096");
+    } else throw std::runtime_error("unknown 2D section solid mode");
+    const auto polygons=section_polygons(run_section(prog,n));
+    auto result = mode==0 ? Manifold::Extrude(polygons,a) : Manifold::Revolve(polygons,b,a);
+    if (result.Status()!=Manifold::Error::NoError)
+      throw std::runtime_error(std::string(mode==0 ? "extrusion: " : "revolve: ")+status_name(result.Status()));
+    if (result.IsEmpty()) throw std::runtime_error(mode==0 ? "extrusion produced an empty solid" : "revolve produced an empty solid (the profile must reach x > 0)");
+    write_mesh(result,output,count);
+    return 0;
+  } catch (const std::exception &e) {
+    if (error_size) std::snprintf(error,error_size,"%s",e.what());
+  } catch (...) {
+    if (error_size) std::snprintf(error,error_size,"unknown C++ 2D section failure");
+  }
+  return 1;
+}
+
+// ------------------------------------------------------------------
 // Persistent solids for the build planner: a part is imported once, then
 // queried many times under rigid transforms (gap and overlap during an
 // insertion sweep). The handle is owned by Haskell through a finalizer.

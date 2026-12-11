@@ -1,18 +1,7 @@
 {
   "schema": 1,
-  "updated": "2026-12-10T02:10:52+1100",
+  "updated": "2026-12-11T08:30:13+1100",
   "printers": [
-    {
-      "id": "x2d",
-      "ref": "models/turbofan-pip/pla-pure/x2d-foot",
-      "job": "turbofan-pip-pla-pure-x2d-foot-cool10-20261209-203032",
-      "sent": "2026-12-10T02:10:49+1100",
-      "lines": [
-        "main.stl: the weakest of 2 bodies is 108.01 mm tall on 476.27 mm2, 77.85 mm wide (tip index 171.63 mm2)",
-        "main.stl: 227.75 mm2 of overhang flatter than 45 degrees, 0 mm2 of it with support under it",
-        "layer time: 48 of 640 layers are too short to cool (z 118.4 to 128 mm; shortest 1.01 s at z 127.8 mm against the filament's 8 s)"
-      ]
-    },
     {
       "id": "x1c",
       "ref": "models/gt2-screw-lift/tall-rest-petg/x1c",
@@ -35,6 +24,28 @@
         "tall-threads.stl: the weakest of 4 bodies is 39.3 mm tall on 313.33 mm2, 19.96 mm wide (tip index 79.57 mm2)",
         "tall-threads.stl: 109.45 mm2 of overhang flatter than 45 degrees, 71.21 mm2 of it with support under it",
         "layer time: ok, every one of 196 layers takes the filament's 12 s or is slowed to it (shortest 11.4 s)"
+      ]
+    },
+    {
+      "id": "x2d",
+      "ref": "models/gt2-screw-lift/tall-threads/x2d",
+      "job": "gt2-screw-lift-tall-threads-x2d-cool10-20261210-190856",
+      "sent": "2026-12-10T19:09:26+1100",
+      "lines": [
+        "tall-threads.stl: the weakest of 4 bodies is 39.3 mm tall on 313.33 mm2, 19.96 mm wide (tip index 79.57 mm2)",
+        "tall-threads.stl: 109.45 mm2 of overhang flatter than 45 degrees, 71.24 mm2 of it with support under it",
+        "layer time: ok, every one of 196 layers takes the filament's 8 s or is slowed to it (shortest 7.62 s)"
+      ]
+    },
+    {
+      "id": "a1",
+      "ref": "models/gt2-screw-lift/tall-threads-pla/a1",
+      "job": "gt2-screw-lift-tall-threads-pla-a1-20261211-082842",
+      "sent": "2026-12-11T08:30:13+1100",
+      "lines": [
+        "tall-threads.stl: the weakest of 4 bodies is 39.3 mm tall on 313.33 mm2, 19.96 mm wide (tip index 79.57 mm2)",
+        "tall-threads.stl: 109.45 mm2 of overhang flatter than 45 degrees, 71.24 mm2 of it with support under it",
+        "layer time: ok, every one of 196 layers takes the filament's 6 s or is slowed to it (shortest 5.76 s)"
       ]
     }
   ]

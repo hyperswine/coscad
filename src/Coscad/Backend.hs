@@ -13,12 +13,15 @@ module Coscad.Backend
   ) where
 
 import Control.Monad (unless)
-import Data.List (nub)
+import Data.Either (isLeft)
+import Data.List (minimumBy, nub)
+import Data.Ord (comparing)
 import Coscad.Codegen (renderScad)
 import Coscad.Geometry (resolve)
 import Coscad.IO (writeFileUtf8)
 import Coscad.Linalg
-import Coscad.Loft (loftMethod, loftTriangles, profilePath, sweepTriangles)
+import Coscad.Loft (ccwPolygon, loftErrors, loftMethod, loftTriangles, profilePath, sweepTriangles)
+import Coscad.Section (circleOutline, sectionProgram)
 import Coscad.Profile (Primitive (..), Refusal (..), contour, refusalName)
 import Coscad.Mesh (Tri, meshMap, stlAscii, triArea)
 import Coscad.Manifold
@@ -124,16 +127,20 @@ nativeIndexedCSGMesh shape = case structure shape >> validateShape shape of
       Tag _ x -> go x
       Datum _ _ x -> go x
       Frame _ _ _ x -> go x
+      Loft layers | any (isLeft . profilePath . snd) layers -> sectionLoft layers
       Offset _ _ -> return (Left "native: a 2D offset (↯) must be extruded (⮕) or revolved (⟲) before it is a solid; OpenSCAD renders nothing for it either")
       _ -> return (nativeMesh s >>= weldTriangles)
     extruded h profile = case profile of
       Shape2D n r | n<=4096 -> extrudedSimple h (circleOutline n r)
       Poly (PD points []) -> extrudedSimple h (unclose points)
-      Poly _ -> return (Left "native: explicit polygon paths/holes are unsupported; use a 2D difference")
+      Poly _ -> sectioned "an extrusion profile" profile (sectionExtrude h)
       -- OpenSCAD's offset(r=) is a round offset with $fn (50) arc segments;
       -- the kernel's Clipper2 CrossSection computes it from the same formula.
+      -- One outline keeps the path it always had; anything composite under
+      -- the offset (booleans, holes, hulls, another offset) is evaluated
+      -- whole in the kernel's 2D section.
       Offset r p -> case outline2D p of
-        Left err -> return (Left err)
+        Left _ -> sectioned "an offset" profile (sectionExtrude h)
         Right points -> fmap (>>= weldTriangles) (extrudeOffsetPolygon h 50 r points)
       Union xs -> go (Union (map (Extrude h) xs))
       Diff a b -> go (Diff (Extrude h a) (Extrude h b))
@@ -153,6 +160,9 @@ nativeIndexedCSGMesh shape = case structure shape >> validateShape shape of
       _ -> return (Left ("native: unsupported extrusion profile "++takeWhile (/=' ') (show profile)))
     -- A validated single simple extrusion has no separate coincident shells.
     -- Weld only this leaf; boolean results never pass through triangle soup.
+    sectioned what profile build = case sectionProgram what profile of
+      Left err -> return (Left ("native: " ++ err))
+      Right ops -> fmap (>>= weldTriangles) (build ops)
     extrudedSimple h points = fmap (>>= weldTriangles) (extrudePolygon h points)
     -- Surface of revolution about the Y axis (profile y becomes height).
     -- Rotation distributes over union, difference and intersection, so
@@ -165,14 +175,14 @@ nativeIndexedCSGMesh shape = case structure shape >> validateShape shape of
       Shape2D n r | n<=4096 -> revolvedSimple angle segments (circleOutline n r)
       Shape2D _ _ -> return (Left "native: a 2D profile may have at most 4096 sides")
       Poly (PD points []) -> revolvedSimple angle segments (unclose points)
-      Poly _ -> return (Left "native: explicit polygon paths/holes are unsupported; use a 2D difference")
+      Poly _ -> sectioned "a revolve profile" profile (sectionRevolve angle segments)
       Offset r p -> case outlineFor ForRevolve p of
-        Left err -> return (Left err)
+        Left _ -> sectioned "a revolve profile" profile (sectionRevolve angle segments)
         Right points -> fmap (>>= weldTriangles) (revolveOffsetPolygon angle segments r (snapRevolveAxis points))
       Union xs -> go (Union (map revive xs))
       Diff a b -> go (Diff (revive a) (revive b))
       Intersection xs -> go (Intersection (map revive xs))
-      Hull _ -> return (Left "native: revolve of a 2D hull is unsupported; revolve the parts first, then hull in 3D")
+      Hull _ -> sectioned "a revolve profile" profile (sectionRevolve angle segments)
       Minkowski _ -> return (Left "native: revolve of a 2D minkowski is unsupported; revolve the parts first, then minkowski in 3D")
       Rx _ _ -> return (Left "native: a revolve profile must stay in the XY plane (no θ rotation)")
       Ry _ _ -> return (Left "native: a revolve profile must stay in the XY plane (no ϕ rotation)")
@@ -186,7 +196,11 @@ nativeIndexedCSGMesh shape = case structure shape >> validateShape shape of
       Datum _ _ p -> revolved angle segments revive p
       Frame _ _ _ p -> revolved angle segments revive p
       t -> case outlineFor ForRevolve t of
-        Left err -> return (Left err)
+        -- a transformed hull or offset: the whole profile as a 2D section,
+        -- or the single-outline refusal if it is not a section either
+        Left err -> case sectionProgram "a revolve profile" t of
+          Left _ -> return (Left err)
+          Right ops -> fmap (>>= weldTriangles) (sectionRevolve angle segments ops)
         Right points -> revolvedSimple angle segments points
     revolvedSimple angle' segments' points = fmap (>>= weldTriangles) (revolvePolygon angle' segments' (snapRevolveAxis points))
     -- Distribute in-plane transforms over 2D booleans so each sits above
@@ -237,15 +251,10 @@ nativeIndexedCSGMesh shape = case structure shape >> validateShape shape of
           combined <- indexedOperation op acc mesh
           case combined of Left e -> return (Left e); Right result -> many op result xs
 
--- | OpenSCAD's circle(): counter-clockwise from angle 0 (the linear_extrude
--- profile order; lofts use BOSL2's clockwise path order instead).
-circleOutline :: Int -> Double -> [(Double,Double)]
-circleOutline n r = [(r*cos a,r*sin a) | j<-[0..n-1],let a=2*pi*fromIntegral j/fromIntegral n]
-
 -- | A single simple outline for an extruded offset: the 2D primitives and
 -- their in-plane transforms, as points ('Coscad.Profile.contour', shared
--- with lofts). Composite 2D shapes under an offset would need 2D booleans
--- and are refused explicitly.
+-- with lofts). Composite 2D shapes are not single outlines; the caller
+-- then evaluates the whole profile as a 2D section ('sectionProgram').
 outline2D :: Shape -> Either String [(Double,Double)]
 outline2D = outlineFor ForOffset
 
@@ -520,3 +529,55 @@ torusMesh around section major minor = concat
                   b=2*pi*fromIntegral (j `mod` section)/fromIntegral section
                   radius=major+minor*cos b
               in (radius*cos a,radius*sin a,minor*sin b)
+
+-- | A loft whose profiles are not all single outlines: each is evaluated as
+-- a 2D section, which must come out as one piece, with the same number of
+-- holes at every height. The solid is the loft of the outer outlines minus
+-- the loft of each hole through the heights; holes are paired from one
+-- height to the next by nearest centre, closest pair first.
+sectionLoft :: [(Double, Shape)] -> IO (Either String IndexedMesh)
+sectionLoft layers = case loftErrors (Loft layers) of
+  Left err -> return (Left ("native: " ++ err))
+  Right () -> do
+    stations <- mapM station layers
+    case sequence stations >>= build of
+      Left err -> return (Left err)
+      Right (outer, holes) -> foldl cut (return (Right outer)) holes
+  where
+    station (z, p) = case profilePath p of
+      Right path -> return (Right (z, ccwPolygon path, []))
+      Left _ -> case sectionProgram "a loft profile" p of
+        Left err -> return (Left ("native: " ++ err))
+        Right ops -> do
+          result <- sectionPolygons ops
+          return $ do
+            contours <- result
+            let (outers, inners) = (filter ((> 0) . area2) contours, filter ((< 0) . area2) contours)
+            case outers of
+              [outer] -> Right (z, outer, map reverse inners)
+              _ -> Left ("native: a loft profile must be one piece, and the profile at z = " ++ show z ++ " is " ++ show (length outers) ++ " separate pieces")
+    build stations = do
+      let counts = [length hs | (_, _, hs) <- stations]
+      unless (and (zipWith (==) counts (drop 1 counts)))
+        (Left ("native: every loft profile needs the same number of holes; they have " ++ unwords (map show counts) ++ " (lowest first)"))
+      outer <- solid [(z, o) | (z, o, _) <- stations]
+      holes <- mapM solid (chains [(z, hs) | (z, _, hs) <- stations])
+      Right (outer, holes)
+    solid paths = let sizes = map (length . snd) paths in loftTriangles (if and (zipWith (==) sizes (drop 1 sizes)) then "reindex" else "distance") paths >>= weldTriangles
+    -- one list of (z, outline) for each hole, followed up through the heights
+    chains [] = []
+    chains ((z0, hs0) : rest) = go [[(z0, h)] | h <- hs0] rest
+      where
+        go acc [] = map reverse acc
+        go acc ((z, hs) : more) = go (pair z acc hs) more
+        pair _ [] _ = []
+        pair z open hs =
+          let (i, j) = minimumBy (comparing (\(a, b) -> dist2 (centre (concatMap snd (take 1 (open !! a)))) (centre (hs !! b)))) [(a, b) | a <- [0 .. length open - 1], b <- [0 .. length hs - 1]]
+           in ((z, hs !! j) : (open !! i)) : pair z (dropAt i open) (dropAt j hs)
+    dropAt i xs = take i xs ++ drop (i + 1) xs
+    centre pts = let n = fromIntegral (length pts) in (sum (map fst pts) / n, sum (map snd pts) / n)
+    dist2 (a, b) (c, d) = (a - c) * (a - c) + (b - d) * (b - d)
+    area2 pts = sum [x0 * y1 - x1 * y0 | ((x0, y0), (x1, y1)) <- zip pts (drop 1 pts ++ take 1 pts)]
+    cut acc hole = acc >>= \r -> case r of
+      Left err -> return (Left err)
+      Right mesh -> indexedOperation MeshDifference mesh hole

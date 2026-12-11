@@ -1,0 +1,64 @@
+# 1U box in printed halves, and a three-tier shelf for it
+
+Drawn 2026-12-11. Not sliced, not printed.
+
+![Shelf with three boxes](rack_asm.png)
+
+A 1U box is 440 mm wide and the beds are 256 mm, so the box is two halves bolted at a seam in
+the middle. It is for small single-board computers and microcontroller boards, fans and
+cables; no power supply. It does not hang from rack ears: it sits on ledges in the shelf.
+
+## The box (`box.assemble`)
+
+| part | size, mm | count | beds |
+|---|---|---|---|
+| `parts/tray_left.coscad` | 220 x 200 x 41.6 | 1 | 1 |
+| `parts/tray_right.coscad` (the left mirrored) | 220 x 200 x 41.6 | 1 | 1 |
+| `parts/lid_half.coscad` | 220 x 200 x 5 | 2 | 2 |
+
+- Outside 440 x 200 x 43.6 with the lid on (1U is 44.45). Walls 3, floor 2.4, lid 2.
+- **Seam:** each half has a full-height wall at the seam. The two walls meet face to face and
+  take eight M3 bolts with nuts, four low (z 9) and four high (z 33), so the bolt rows resist
+  the halves folding. A 40 x 30 window in the seam walls passes cables between the halves.
+- **Floor:** a 10 x 9 grid of M3 clearance holes at 20 mm in each half, for standoffs. No board
+  pattern is drawn; boards go on standoffs or an adapter plate.
+- **Front:** 27 air slots a half. **Rear:** a 36 mm opening with four screw holes for a 40 mm
+  fan and a 30 x 14 cable notch open at the top, a half.
+- The fan bolts to the **outside** of the rear wall: the inside is 39.2 mm high and a 40 mm
+  fan does not fit in it.
+- **Lid:** two plates with a lip that drops inside the walls. Nothing holds them down.
+
+## The shelf (`shelf.assemble`)
+
+| part | size, mm | count |
+|---|---|---|
+| `parts/shelf_side_left.coscad`, `shelf_side_right.coscad` | 12 x 200 x 164 | 1 each |
+| `parts/shelf_tie_half.coscad` | 231 x 15 x 10 | 8 |
+
+- Two side panels, each with three 8 mm ledges, 442 mm apart inside. Outside 450 x 200 x 164.
+- Tier pitch is **48 mm, not 1U**: ledge 3 + box 43.6 + 1.4 clear.
+- Four cross ties, front and rear, top and bottom. Each is two halves lapped in the middle
+  with two M3 bolts; each end takes an M3 self-tapping screw through the side panel.
+- Three beds: a side panel and four tie halves on each of two, the rest on the third.
+
+`rack.assemble` puts three boxes in the shelf for the overlap check and the picture.
+
+## Checked
+
+- `coscad check` on `box`, `shelf` and `rack`: 0 overlaps. Every contact is intended (halves at
+  the seam, lids on walls, ties on panels, boxes on ledges).
+- `coscad next --strict` on `box` and `shelf`: no warnings; 4 beds and 3 beds of 256 x 256.
+- Sag, by beam arithmetic and not by the stress command (the mesh for a 2.4 mm floor is over
+  its cell limit): the tray as one piece in PETG, resting on the two ledges with 2 kg spread
+  over it, sags about 0.13 mm (second moment about 98 600 mm4, slots ignored). The moment at
+  the seam is about 1.4 N m, about 14 N of pull on each low bolt.
+
+## Not known
+
+- Whether a 220 x 200 PETG floor stays flat on the bed. A corner lifting would open the seam.
+- Whether the seam faces meet squarely once printed.
+- How stiff the shelf is sideways. Nothing braces it against racking but the eight tie screws.
+- The M3 self-tapping pilot (2.5 mm) in the tie ends is not a proven fit here.
+- Board layouts, and whether the fan and cable openings are in useful places.
+- Hardware per box: 8 M3 x 10 bolts and nuts, and 4 fan screws a fan. Shelf: 8 M3 x 12 bolts
+  and nuts for the laps, 8 M3 self-tapping screws.

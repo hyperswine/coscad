@@ -8,6 +8,18 @@ and this project adheres to the
 
 ## Unreleased
 
+- **2D sections, stages in a frame, edge chamfers.** A profile under an
+  offset, a revolve or a loft may hold booleans, holes, hulls and other
+  offsets: the whole 2D expression is evaluated in the kernel. A loft
+  profile must come out as one piece, with the same number of holes at
+  every height. `|> in @frame (stages)` runs stages in a frame's own
+  coordinates, with anchors on the part's own box though it was turned.
+  `|> chamfer EDGE size` and `|> fillet EDGE radius` cut one edge of the
+  bounding box (`top+rt`); `|> extrude h c` chamfers an extrusion's rims.
+  Revolving a 2D hull and lofting an offset or boolean profile are no
+  longer refused. `capabilities` lists `sections`, `in-frame` and
+  `edge-chamfer`. See `docs/2026-12-10-SECTIONS-FRAMES-CHAMFERS.md`.
+
 - **Shape definitions and `sweep`.** `NAME = shape (a, b) BODY` defines a shape
   with numeric parameters, called like a built-in shape, `NAME 1 (w - 2)`; the body sees the
   file's numbers and shapes and its parameters. `sweep PROFILE x y z ...`

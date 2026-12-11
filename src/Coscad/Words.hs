@@ -102,7 +102,7 @@ go s = case s of
   RotAxis {} -> Left "a rotation about an arbitrary axis has no word spelling"
   Scale (sx, sy, sz) x -> stage x ("scale " ++ d3 sx sy sz)
   Mirror (nx, ny, nz) x -> stage x ("mirror " ++ d3 nx ny nz)
-  Transform3 {} -> Left "a matrix transform (from mate) has no word spelling"
+  Transform3 {} -> Left "a matrix transform (from mate, in, chamfer or fillet) has no word spelling"
   -- lifts
   Extrude h x -> stage x ("extrude " ++ showD h)
   Revolve a x -> stage x ("revolve " ++ showD a)

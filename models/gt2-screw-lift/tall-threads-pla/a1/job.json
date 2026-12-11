@@ -1,0 +1,85 @@
+{
+  "name": "gt2-screw-lift-tall-threads-pla",
+  "printer": "a1",
+  "job": "a1",
+  "cooldown_min": 0,
+  "package": "slice/gt2-screw-lift-tall-threads-pla-a1.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#FFFFFF",
+      "idx": "GFSNL04",
+      "preset": "pla"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "25%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "1",
+    "support_type": "tree(auto)",
+    "support_on_build_plate_only": "1",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "11074dd56b77c69f68a63b6d93904c6492af11c950e702b2afe28c5bcb45cb98",
+    "../lift-tall.coscad": "3048034a196414f210a7b0f23da66d2a8dacec8f3c2f93ed95a79d14cab9ede4"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 6,
+      "counted_short_below_s": 4.8,
+      "layers": 196,
+      "short_layers": 0,
+      "shortest_s": 5.76,
+      "shortest_layer": 196,
+      "shortest_z_mm": 39.2,
+      "ratio": 0.96,
+      "moves_hours": 0.39
+    },
+    "geometry": [
+      {
+        "mesh": "tall-threads.stl",
+        "bodies": 4,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 79.57,
+          "height_mm": 39.3,
+          "contact_mm2": 313.33,
+          "footprint_min_width_mm": 19.96,
+          "hold_index_mm2": 79.57
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 109.45,
+        "overhang_supported_mm2": 71.24,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-11T08:28:14+1100",
+  "result": {
+    "hours": 0.98,
+    "grams": [
+      14.7
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 148,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

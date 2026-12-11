@@ -121,6 +121,11 @@ gen (Extrude h s) =
   "linear_extrude(height = " ++ showD h ++ ") {\n" ++ indent (gen s) ++ "}"
 gen (Revolve a s) = rotateExtrude ("angle = " ++ showD a) s
 gen (RevolveSeg a n s) = rotateExtrude ("angle = " ++ showD a ++ ", $fn = " ++ show n) s
+-- BOSL2's skin() takes single outlines. A loft between profiles with
+-- booleans or holes is built in the kernel and has no OpenSCAD form.
+gen (Loft ps)
+  | any (either (const True) (const False) . pathOf . snd) ps =
+      "assert(false, \"coscad: a loft between profiles with booleans or holes has no OpenSCAD export; use the STL\");"
 gen (Loft ps) =
   "skin([" ++ intercalate ", " (map (either error id . pathOf . snd) ps) ++ "], z = ["
     ++ intercalate ", " (map (showD . fst) ps) ++ "], slices = 0, method = \"" ++ loftMethod (map snd ps) ++ "\");"

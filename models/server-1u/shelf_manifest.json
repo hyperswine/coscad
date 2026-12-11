@@ -1,0 +1,200 @@
+{
+  "schema": "coscad.next/1",
+  "geometry_backend": "native",
+  "source": "shelf.assemble",
+  "bed": {
+    "w": 256,
+    "d": 256,
+    "margin": 6,
+    "max_z": 250
+  },
+  "variants": [
+    {
+      "id": "side_l_lft",
+      "part": "side_l",
+      "source": "./parts/shelf_side_left.coscad",
+      "down": "lft",
+      "orientation_mode": "declared",
+      "fff_score": 0.339,
+      "printability": {
+        "bed_contact_mm2": 21003.779,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 21003.779,
+        "min_width_mm": 164,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [164, 200, 12],
+      "mesh": "shelf_next_side_l_lft.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "side_r_rt",
+      "part": "side_r",
+      "source": "./parts/shelf_side_right.coscad",
+      "down": "rt",
+      "orientation_mode": "declared",
+      "fff_score": 0.339,
+      "printability": {
+        "bed_contact_mm2": 21003.779,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 21003.779,
+        "min_width_mm": 164,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [164, 200, 12],
+      "mesh": "shelf_next_side_r_rt.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "tie_bot",
+      "part": "tie",
+      "source": "./parts/shelf_tie_half.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.275,
+      "printability": {
+        "bed_contact_mm2": 3446.889,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 3446.889,
+        "min_width_mm": 15,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [231, 15, 10],
+      "mesh": "shelf_next_tie_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    }
+  ],
+  "beds": [
+    {
+      "index": 1,
+      "stl": "shelf_bed1.stl",
+      "placements": [
+        {
+          "instance": "side_l_1",
+          "variant": "side_l_lft",
+          "x": 6,
+          "y": 6,
+          "w": 164,
+          "d": 200,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "tie_1",
+          "variant": "tie_bot",
+          "x": 176,
+          "y": 6,
+          "w": 15,
+          "d": 231,
+          "brim_mm": 0,
+          "rot_z": 90
+        },
+        {
+          "instance": "tie_2",
+          "variant": "tie_bot",
+          "x": 197,
+          "y": 6,
+          "w": 15,
+          "d": 231,
+          "brim_mm": 0,
+          "rot_z": 90
+        },
+        {
+          "instance": "tie_3",
+          "variant": "tie_bot",
+          "x": 218,
+          "y": 6,
+          "w": 15,
+          "d": 231,
+          "brim_mm": 0,
+          "rot_z": 90
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "stl": "shelf_bed2.stl",
+      "placements": [
+        {
+          "instance": "side_r_1",
+          "variant": "side_r_rt",
+          "x": 6,
+          "y": 6,
+          "w": 164,
+          "d": 200,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "tie_4",
+          "variant": "tie_bot",
+          "x": 176,
+          "y": 6,
+          "w": 15,
+          "d": 231,
+          "brim_mm": 0,
+          "rot_z": 90
+        },
+        {
+          "instance": "tie_5",
+          "variant": "tie_bot",
+          "x": 197,
+          "y": 6,
+          "w": 15,
+          "d": 231,
+          "brim_mm": 0,
+          "rot_z": 90
+        },
+        {
+          "instance": "tie_6",
+          "variant": "tie_bot",
+          "x": 218,
+          "y": 6,
+          "w": 15,
+          "d": 231,
+          "brim_mm": 0,
+          "rot_z": 90
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "stl": "shelf_bed3.stl",
+      "placements": [
+        {
+          "instance": "tie_7",
+          "variant": "tie_bot",
+          "x": 6,
+          "y": 6,
+          "w": 231,
+          "d": 15,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "tie_8",
+          "variant": "tie_bot",
+          "x": 6,
+          "y": 27,
+          "w": 231,
+          "d": 15,
+          "brim_mm": 0,
+          "rot_z": 0
+        }
+      ]
+    }
+  ],
+  "assembly_only": []
+}

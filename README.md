@@ -291,6 +291,7 @@ src/Coscad/Mesh/Indexed.hs  validated indexed mesh contract; connectivity indepe
 src/Coscad/Backend.hs   STL/check/next backend boundary: build-time default, native meshing and CSG
 src/Coscad/Loft.hs      lofts tessellated as BOSL2 skin() builds them (reindex/distance, min_edge, caps)
 src/Coscad/Profile.hs   2D contours under in-plane transforms, shared by lofts, offsets and revolves
+src/Coscad/Section.hs   a whole 2D expression (booleans, holes, offsets) as a program for the kernel's 2D evaluator
 src/Coscad/Sweep.hs     where a 2D profile sits at each point of a 3D path (frames, mitred corners)
 src/Coscad/Manifold.hs  optional pinned C++ geometry kernel bridge
 src/Coscad/Stress/Experiment.hs  bounded isotropic Hex8 solver and beam validation

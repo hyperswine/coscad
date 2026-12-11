@@ -1,0 +1,146 @@
+{
+  "schema": "coscad.next/1",
+  "geometry_backend": "native",
+  "source": "box.assemble",
+  "bed": {
+    "w": 256,
+    "d": 256,
+    "margin": 6,
+    "max_z": 250
+  },
+  "variants": [
+    {
+      "id": "tray_l_bot",
+      "part": "tray_l",
+      "source": "./parts/tray_left.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.221,
+      "printability": {
+        "bed_contact_mm2": 43185.021,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 43185.021,
+        "min_width_mm": 200,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [220, 200, 41.6],
+      "mesh": "box_next_tray_l_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "tray_r_bot",
+      "part": "tray_r",
+      "source": "./parts/tray_right.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.221,
+      "printability": {
+        "bed_contact_mm2": 43185.021,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 43185.021,
+        "min_width_mm": 200,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [220, 200, 41.6],
+      "mesh": "box_next_tray_r_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "lid_bot",
+      "part": "lid",
+      "source": "./parts/lid_half.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.459,
+      "printability": {
+        "bed_contact_mm2": 44000,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 44000,
+        "min_width_mm": 200,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [220, 200, 5],
+      "mesh": "box_next_lid_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    }
+  ],
+  "beds": [
+    {
+      "index": 1,
+      "stl": "box_bed1.stl",
+      "placements": [
+        {
+          "instance": "tray_l_1",
+          "variant": "tray_l_bot",
+          "x": 6,
+          "y": 6,
+          "w": 220,
+          "d": 200,
+          "brim_mm": 0,
+          "rot_z": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "stl": "box_bed2.stl",
+      "placements": [
+        {
+          "instance": "tray_r_1",
+          "variant": "tray_r_bot",
+          "x": 6,
+          "y": 6,
+          "w": 220,
+          "d": 200,
+          "brim_mm": 0,
+          "rot_z": 0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "stl": "box_bed3.stl",
+      "placements": [
+        {
+          "instance": "lid_1",
+          "variant": "lid_bot",
+          "x": 6,
+          "y": 6,
+          "w": 220,
+          "d": 200,
+          "brim_mm": 0,
+          "rot_z": 0
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "stl": "box_bed4.stl",
+      "placements": [
+        {
+          "instance": "lid_2",
+          "variant": "lid_bot",
+          "x": 6,
+          "y": 6,
+          "w": 220,
+          "d": 200,
+          "brim_mm": 0,
+          "rot_z": 0
+        }
+      ]
+    }
+  ],
+  "assembly_only": []
+}

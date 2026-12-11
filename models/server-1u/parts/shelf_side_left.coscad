@@ -1,0 +1,22 @@
+// Left side of the shelf: a panel with one ledge per tier for a box to slide on.
+// Stands as drawn: panel x 0..4, ledges x 4..12, y 0 the front. Prints outer face down.
+depth = 200
+panel_t = 4
+ledge_w = 8
+ledge_t = 3
+tiers = 3
+pitch = 48                  // ledge 3 + box 43.6 + 1.4 clear; wider than 1U (44.45)
+base = 10                   // room for the bottom ties under the first ledge
+height = base + tiers * pitch + 10
+m3 = 1.7
+tie_y = 7.5
+tie_z = 5
+panel = block panel_t depth height
+ledges = repeat i tiers (block ledge_w depth ledge_t |> move panel_t 0 (base + i * pitch))
+hole = shape (at_y, at_z) xcyl m3 (panel_t + 2) |> move (panel_t / 2) at_y at_z
+holes = hole tie_y tie_z |> add (hole (depth - tie_y) tie_z)
+  |> add (hole tie_y (height - tie_z)) |> add (hole (depth - tie_y) (height - tie_z))
+// lightening windows between the ledges, which also let air and cables through the side
+window = shape (i) block (panel_t + 2) (depth - 60) (pitch - 20) |> move -1 30 (base + i * pitch + 12)
+windows = repeat i tiers (window i)
+main = panel |> add ledges |> cut holes |> cut windows

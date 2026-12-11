@@ -9,19 +9,19 @@ module Coscad.Parser.Grammar
 import Control.Monad (foldM, void, when)
 import Coscad.Loft (loftErrors)
 import Coscad.Dim (Dim (..), dimOf)
-import Coscad.Geometry (MatingFrame (..), PointRef (..), datumPoints, frameOf, makeFrame, matingPose, pointOf)
-import Coscad.Linalg (vadd, vneg, vsub)
+import Coscad.Geometry (MatingFrame (..), PointRef (..), bbox, datumPoints, frameOf, makeFrame, matingPose, pointOf, resolve)
+import Coscad.Linalg (mApply, matMul, matTranspose, rodMat, vadd, vneg, vsub)
 import Coscad.Parser.Core
 import Coscad.Shape
 import Coscad.Stdlib (standardShape)
 import Coscad.Validate (maxQuantity, maxSides, suggestion, validateShape)
-import Data.List (intercalate, isPrefixOf)
+import Data.List (isPrefixOf)
 import qualified Data.List.NonEmpty as NE
 import Data.Maybe (listToMaybe)
 import qualified Data.Map as Map
 import Text.Megaparsec
 import qualified Data.Set as Set
-import Text.Megaparsec.Char (letterChar)
+import Text.Megaparsec.Char (char, letterChar)
 
 -- Parse an expression (pipelines bind loosest)
 expression :: Ctx -> Parser Shape
@@ -63,6 +63,10 @@ pipeStage ctx = choice
   , placeStage
   , gridStage
   , anchorStage
+  , inStage
+  , edgeStage "chamfer" False
+  , edgeStage "fillet" True
+  , extrudeStage
   , fmap (\f s -> Right (f s)) plainStage
   ]
   where
@@ -73,7 +77,6 @@ pipeStage ctx = choice
       , num1 "rotx" Rx
       , num1 "roty" Ry
       , num1 "rotz" Rz
-      , num1 "extrude" Extrude
       , do
           _ <- keyword "revolve"
           a <- num ctx
@@ -100,7 +103,7 @@ pipeStage ctx = choice
           name <- identifier
           setOffset off *> fail ("unknown pipeline stage '" ++ name ++ "'" ++ suggestion stages name ++ "; use e.g. |> move x y z")
       ]
-    stages = ["x", "y", "z", "rotx", "roty", "rotz", "extrude", "revolve", "move", "scale", "mirror", "anchor", "datum", "frame", "mate", "place", "grid", "loft", "sweep", "at", "on", "cutat", "add", "cut", "isect", "hull", "mink"]
+    stages = ["x", "y", "z", "rotx", "roty", "rotz", "extrude", "revolve", "move", "scale", "mirror", "anchor", "datum", "frame", "mate", "place", "in", "chamfer", "fillet", "grid", "loft", "sweep", "at", "on", "cutat", "add", "cut", "isect", "hull", "mink"]
     anchorStage = do
       at <- srcPos
       _ <- keyword "anchor"
@@ -145,6 +148,84 @@ pipeStage ctx = choice
         cf <- frameOf own child
         let (r,t) = matingPose pf cf roll gap
         return (Transform3 r t child)
+    -- `in @frame (stages)`: the stages run in the frame's own coordinates
+    -- (its origin at the origin, its up along Y and its normal along Z),
+    -- and the result is put back. Anchors inside are taken on the box
+    -- aligned to the frame, so they stay true on a part that was turned.
+    inStage = do
+      _ <- try (keyword "in" <* lookAhead (char '@'))
+      name <- frameRef
+      inner <- between (symbol "(") (symbol ")") (pipeStage ctx `sepBy1` symbol "|>") <?> "the stages to run in the frame, in parentheses: in @name (rotz 30 |> x 5)"
+      return $ \p -> do
+        MatingFrame o b <- frameOf name p
+        let bt = matTranspose b
+        local <- foldM (\shape stage -> stage shape) (rigid bt (mApply bt (vneg o)) p) inner
+        return (Transform3 b o local)
+    -- The move into the frame, merged with the moves and turns already on
+    -- top of the part into one. A box is taken round what lies under a
+    -- turn and then turned with it, so two turns in a row (the part's own,
+    -- then the one back into its frame) would leave a box larger than the
+    -- part; merged, a turned part has its true box again.
+    rigid m t s = case s of
+      Tx d x -> rigid m (vadd t (mApply m (d, 0, 0))) x
+      Ty d x -> rigid m (vadd t (mApply m (0, d, 0))) x
+      Tz d x -> rigid m (vadd t (mApply m (0, 0, d))) x
+      Translate v x -> rigid m (vadd t (mApply m v)) x
+      Rx a x -> rigid (matMul m (rodMat a (1, 0, 0))) t x
+      Ry a x -> rigid (matMul m (rodMat a (0, 1, 0))) t x
+      Rz a x -> rigid (matMul m (rodMat a (0, 0, 1))) t x
+      RotAxis a v x | v /= (0, 0, 0) -> rigid (matMul m (rodMat a v)) t x
+      Transform3 r d x -> rigid (matMul m r) (vadd t (mApply m d)) x
+      _ -> Transform3 m t s
+    -- `chamfer EDGE c` and `fillet EDGE r`: an edge of the bounding box,
+    -- named by its two faces (top+rt), cut along its whole length with a
+    -- prism: a triangle for a chamfer, a square less a quarter disc for a
+    -- fillet. Exact where the part's own edge lies on its box.
+    edgeStage word rounded = do
+      _ <- keyword word
+      o <- getOffset
+      (ax, ay, az) <- anchorVec <?> ("the edge to " ++ word ++ ", as its two faces: top+rt, bot+fwd, lft+bak")
+      when (length (filter (/= 0) [ax, ay, az]) /= 2) (setOffset o *> fail (word ++ " takes an edge, named by the two faces that meet at it (top+rt, bot+fwd, lft+bak), not a face or a corner"))
+      c <- arg ctx word (if rounded then "radius" else "size")
+      return $ \p -> do
+        requireSolid word p
+        loftErrors p
+        validateShape p
+        let ((x0, y0, z0), (x1, y1, z1)) = bbox (resolve p)
+            lows = [x0, y0, z0]
+            highs = [x1, y1, z1]
+            signs = [ax, ay, az]
+            (a, b) = case [i | (i, v) <- zip [0 :: Int ..] signs, v /= 0] of
+              i : j : _ -> (i, j)
+              _ -> (0, 1) -- the parser admits exactly two faces
+            free = 3 - a - b
+            limit = minimum [highs !! i - lows !! i | i <- [a, b]]
+            unit i v = let e k = if k == i then v else 0 in (e 0, e 1, e 2)
+            edge i = if signs !! i > 0 then highs !! i else lows !! i
+            -- right-handed: the prism runs up the free axis, or down it
+            parity = if (a, b, free) == (0, 2, 1) then -1 else 1
+            sigma = signs !! a * signs !! b * parity
+            start = if sigma > 0 then lows !! free - c else highs !! free + c
+            at = let e k | k == a = edge a | k == b = edge b | otherwise = start in (e 0, e 1, e 2)
+            m = matTranspose (unit a (signs !! a), unit b (signs !! b), unit free sigma)
+            arc = [(-c + c * cos t, -c + c * sin t) | k <- [0 .. 13 :: Int], let t = fromIntegral k * pi / 26]
+            outline = if rounded then [(-c, c), (c, c), (c, -c)] ++ arc else [(-2 * c, c), (c, -2 * c), (c, c)]
+        when (c <= 0) (Left (word ++ " needs a positive " ++ (if rounded then "radius" else "size")))
+        when (c > limit) (Left (word ++ " of " ++ show c ++ " mm is more than the part is across at that edge (" ++ show limit ++ " mm)"))
+        return (Diff p (Transform3 m at (Extrude (highs !! free - lows !! free + 2 * c) (Poly (PD outline [])))))
+    -- `extrude h` is a straight extrusion. `extrude h c` also chamfers the
+    -- rims by c at both ends: a loft from the profile shrunk by c up to the
+    -- profile itself, and back again at the top.
+    extrudeStage = do
+      _ <- keyword "extrude"
+      h <- num ctx
+      rim <- (Nothing <$ stageEnd) <|> (Just <$> arg ctx "extrude" "rim chamfer (or nothing, for a straight extrusion)")
+      return $ \p -> case rim of
+        Nothing -> Right (Extrude h p)
+        Just c
+          | c <= 0 -> Left "an extrusion's rim chamfer must be positive; leave it out for a straight extrusion"
+          | h <= 2 * c -> Left ("a rim chamfer of " ++ show c ++ " mm at both ends needs an extrusion taller than " ++ show (2 * c) ++ " mm")
+          | otherwise -> Right (Loft [(0, Offset (-c) p), (c, p), (h - c, p), (h, Offset (-c) p)])
     requireSolid context s = do
       d <- dimOf s
       when (d /= D3) (Left (context ++ " needs a 3D solid; extrude a 2D profile first"))

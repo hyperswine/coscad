@@ -1,0 +1,34 @@
+{
+  "name": "gt2-screw-lift-tall-threads-pla",
+  "model": "../lift-tall.coscad",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#FFFFFF",
+      "idx": "GFSNL04",
+      "preset": "pla",
+      "note": "white SUNLU PLA+ 2.0 in the A1's AMS slot 1, sliced with the Bambu PLA Basic preset; the owner's choice 2026-12-10"
+    }
+  ],
+  "parts": [
+    {
+      "name": "tall-threads",
+      "main": "plate_threads",
+      "filament": "pla"
+    }
+  ],
+  "supports": "pla",
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "25%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "1",
+    "support_type": "tree(auto)",
+    "support_on_build_plate_only": "1",
+    "brim_type": "no_brim"
+  }
+}
