@@ -129,8 +129,8 @@ processPlanSummary emit png path = runCommand $ do
         let f = base ++ "_step" ++ show k ++ ".scad"
         writeFileUtf8 f (stepScad model steps k)
       when png $ do
-        rendered <- renderScenes [(base ++ "_step" ++ show k ++ ".png", stepScene model steps k) | k <- [1..length steps]]
+        rendered <- renderScenes ((base ++ "_final.png", finalScene model) : [(base ++ "_step" ++ show k ++ ".png", stepScene model steps k) | k <- [1..length steps]])
         either (abort . inputFailure) return rendered
-      putStrLn ("Wrote " ++ base ++ "_step1.." ++ show (length steps) ++ ".scad" ++ (if png then " and .png" else ""))
+      putStrLn ("Wrote " ++ base ++ "_step1.." ++ show (length steps) ++ ".scad" ++ (if png then " and .png, " ++ base ++ "_final.png" else ""))
       unless (null errs) (abort (designFailures designLines))
       return (summarise model errs st)

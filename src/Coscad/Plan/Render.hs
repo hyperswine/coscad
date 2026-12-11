@@ -5,6 +5,7 @@ module Coscad.Plan.Render
   , planMarkdown
   , stepScad
   , stepScene
+  , finalScene
   )
 where
 
@@ -218,6 +219,22 @@ stepScene m steps k = Scene (parts ++ fasteners ++ [table]) defaultView
                   (rot `matMul` rodMat angle axis, mApply rot (fHeadPos f)) color
                 | (f,color) <- [(f,(139,0,0)) | f <- prevF] ++ [(f,(255,0,0)) | f <- nowF]
                 , not (isPegF f), let (angle,axis) = rotFromUp (fFace f)]
+    table = SceneObject "bench" (Rectangle (x1-x0+40) (y1-y0+40) 2)
+              (matIdentity,(x0-20,y0-20,z0-2.5)) (220,220,220)
+
+-- | The finished assembly as designed: every part in one colour, every screw
+-- head, standing in the assembly's own frame (not the last step's rest face).
+-- The site's index shows this picture for a build.
+finalScene :: Model -> Scene
+finalScene m = Scene (parts ++ fasteners ++ [table]) defaultView
+  where
+    insts = mInsts m
+    ((x0,y0,z0),(x1,y1,_)) = if null insts then ((0,0,0),(1,1,1)) else fromCorners (concatMap (bcorners . iBox) insts)
+    parts = [SceneObject (iName i) (iShape i) (iAff i) (166,140,104) | i <- insts]
+    fasteners = [SceneObject ("fastener " ++ fSpec f)
+                  (Cylinder (headRadius (fHead f) (fDiam f)) (fDiam f*0.7))
+                  (rodMat angle axis, fHeadPos f) (139,0,0)
+                | f <- mFasts m, not (isPegF f), let (angle,axis) = rotFromUp (fFace f)]
     table = SceneObject "bench" (Rectangle (x1-x0+40) (y1-y0+40) 2)
               (matIdentity,(x0-20,y0-20,z0-2.5)) (220,220,220)
 

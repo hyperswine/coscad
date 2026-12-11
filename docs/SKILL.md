@@ -261,7 +261,7 @@ Run in this order; each reads the `.assemble` afresh.
 | `coscad check F.assemble` | nothing | `OVERLAP` (exit 2), `contact`, `WARN` gap below `clearance` (exit 0) |
 | `coscad F.assemble` (design) | `F_asm.png`, `F_plate.png`, `F_design.json`, `.scad` exports | look at the PNGs; plates are provisional (bounding boxes): the printed bed is `next`'s |
 | `coscad next [--strict] [-o BASE] F.assemble` | `F_bedN.stl`, per-part STLs, `F_manifest.json` (`coscad.next/1`); with `-o`, `BASE_…` instead | orientation, packing, printability warnings |
-| `coscad plan [--png] F.assemble` | `F_plan.md`, `F_plan.json`, `F_stepN.scad`/`.png` | ordered steps, preload sheet, BOM, torque |
+| `coscad plan [--png] F.assemble` | `F_plan.md`, `F_plan.json`, `F_stepN.scad`/`.png`, `F_final.png` | ordered steps, preload sheet, BOM, torque |
 | `coscad site DIR F.assemble...` | static site in `DIR` | `site --index DIR name...` reorders without replanning |
 | `coscad calibrate times.json` | stdout | fits plan weights to `{"builds": [{"plan": "F_plan.json", "step_seconds": [40, null]}]}` |
 | `coscad instances F.assemble [-o J]` | JSON | physical leaf ids (`s/p`), transforms |

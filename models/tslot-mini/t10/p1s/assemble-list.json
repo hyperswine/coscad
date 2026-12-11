@@ -1,0 +1,31 @@
+{
+  "plates": [
+    {
+      "plate_name": "tslot-mini-10-p1s",
+      "need_arrange": false,
+      "plate_params": {},
+      "objects": [
+        {
+          "path": "/Users/jasonqin/Documents/GitHub/coscad/models/tslot-mini/t10/p1s/tslot10.stl",
+          "count": 1,
+          "subtype": "normal_part",
+          "filaments": [
+            1
+          ],
+          "assemble_index": [
+            1
+          ],
+          "pos_x": [
+            128
+          ],
+          "pos_y": [
+            128
+          ],
+          "pos_z": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "printer": "p1s",
+  "serial": "01P00A442400974",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad/models/tslot-mini/t10/p1s/slice/tslot-mini-10-p1s.gcode.3mf",
+  "package_sha256": "df35dc84e2b2fb473addb1c43ace24b0eebed50172ac893397544732e6d0be1c",
+  "package_md5": "7e8aa04f950e7be8e4d9ba134c787942",
+  "remote_name": "tslot-mini-10-p1s-cool10-20261211-152731.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "owner said 2026-12-11: print the 10x10 and 5x5 on the P1S and X1C, beds clear; 10x10 on the P1S",
+  "before": {
+    "gcode_state": "FINISH",
+    "mc_percent": 100,
+    "layer_num": 196,
+    "total_layer_num": 196,
+    "mc_remaining_time": 0,
+    "subtask_name": "gt2-screw-lift-tall-threads-petg-p1s-basic-cool10-20261209-191122",
+    "print_error": 0,
+    "fail_reason": null,
+    "stg_cur": 255,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": false,
+    "ams_mapping": [
+      254
+    ],
+    "spools": [
+      {
+        "filament": "petg",
+        "feed": "external spool (254): PETG 00AE42FF GFG00",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "attention",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-11T15:29:32+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 180,
+        "subtask_name": "tslot-mini-10-p1s-cool10-20261211-152731",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 255,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:30:07+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 180,
+        "subtask_name": "tslot-mini-10-p1s-cool10-20261211-152731",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:30:41+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 180,
+        "subtask_name": "tslot-mini-10-p1s-cool10-20261211-152731",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:31:14+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 175,
+        "subtask_name": "tslot-mini-10-p1s-cool10-20261211-152731",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:31:49+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 3,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 174,
+        "subtask_name": "tslot-mini-10-p1s-cool10-20261211-152731",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 14,
+        "hms": [
+          {
+            "attr": 50344192,
+            "code": 65537,
+            "action": 0,
+            "timestamp": 1788865078
+          }
+        ]
+      }
+    }
+  ],
+  "created_at": "2026-12-11T15:27:53+1100",
+  "remote_content_sha256": "df35dc84e2b2fb473addb1c43ace24b0eebed50172ac893397544732e6d0be1c",
+  "command": {
+    "sequence_id": "1796963306",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/tslot-mini-10-p1s-cool10-20261211-152731.gcode.3mf",
+    "subtask_name": "tslot-mini-10-p1s-cool10-20261211-152731",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": [
+      254
+    ]
+  },
+  "reply": {
+    "sequence_id": "1796963306",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/tslot-mini-10-p1s-cool10-20261211-152731.gcode.3mf",
+    "subtask_name": "tslot-mini-10-p1s-cool10-20261211-152731",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": [
+      254
+    ],
+    "reason": "success",
+    "result": "success"
+  },
+  "filament": [
+    {
+      "feed": "External spool",
+      "unit": 254,
+      "slot": 0,
+      "external": true,
+      "material": "PETG",
+      "colour": "00AE42FF",
+      "idx": "GFG00",
+      "remaining_g": null,
+      "used_g": 34,
+      "since": "2026-12-09T16:54:35+1100",
+      "last_job": "tslot-mini-10-p1s-cool10-20261211-152731",
+      "last_g": 5.8,
+      "updated": "2026-12-11T15:28:56+1100"
+    }
+  ]
+}

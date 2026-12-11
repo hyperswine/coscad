@@ -8,6 +8,10 @@ and this project adheres to the
 
 ## Unreleased
 
+- **Plan and site: a picture of the finished assembly.** `coscad plan --png`
+  and `coscad site` also render `NAME_final.png`: every part and screw head in
+  the assembly's own frame. The site's index shows it for each build, where it
+  used to show step 1.
 - **Plan: a screw with `through=` is drawn at its hole.** The head of a face
   fastener was placed at the far side of the clamped part's bounding box, so a
   screw through a thin flange of a deep part (the spiral launcher's base, step

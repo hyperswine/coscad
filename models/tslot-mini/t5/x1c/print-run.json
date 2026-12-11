@@ -1,0 +1,460 @@
+{
+  "printer": "x1c",
+  "serial": "00M09D550701167",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad/models/tslot-mini/t5/x1c/slice/tslot-mini-5-x1c.gcode.3mf",
+  "package_sha256": "9a31d3cc68ac48e2c2b417a93bd2da0284a1a24c40e46e0d48478df46c53d3dc",
+  "package_md5": "dbd478c7367cf527a22d813d544a4e88",
+  "remote_name": "tslot-mini-5-x1c-cool10-20261211-153149.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "owner said 2026-12-11: print the 10x10 and 5x5 on the P1S and X1C, beds clear; 5x5 on the X1C, four rails on the plate for layer time",
+  "before": {
+    "gcode_state": "FINISH",
+    "mc_percent": 100,
+    "layer_num": 792,
+    "total_layer_num": 792,
+    "mc_remaining_time": 0,
+    "subtask_name": "gt2-screw-lift-tall-rest-petg-x1c-cool10-20261209-165726",
+    "print_error": 0,
+    "fail_reason": "0",
+    "stg_cur": -1,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": false,
+    "ams_mapping": [],
+    "spools": [
+      {
+        "filament": "petg",
+        "feed": "external spool (255): PETG 0ACC38FF GFG00",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "first-layer",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-11T15:33:20+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 244,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:33:44+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 244,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:34:09+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 244,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:34:33+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 244,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:34:58+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 239,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:35:22+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 238,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:35:47+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 238,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:36:12+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 238,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:36:36+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 238,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:37:02+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 238,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:37:25+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 238,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:37:51+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 238,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:38:18+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 238,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:38:42+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 238,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:39:07+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 238,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:39:33+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 238,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:40:01+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 238,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:40:19+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 238,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:40:43+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 238,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:41:08+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 238,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:41:33+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 237,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:41:59+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 237,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:42:22+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 833,
+        "mc_remaining_time": 237,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 0,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T15:42:46+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 3,
+        "layer_num": 1,
+        "total_layer_num": 833,
+        "mc_remaining_time": 236,
+        "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+        "print_error": 0,
+        "fail_reason": "0",
+        "stg_cur": 0,
+        "hms": []
+      }
+    }
+  ],
+  "created_at": "2026-12-11T15:31:59+1100",
+  "remote_content_sha256": "9a31d3cc68ac48e2c2b417a93bd2da0284a1a24c40e46e0d48478df46c53d3dc",
+  "command": {
+    "sequence_id": "1796963544",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/tslot-mini-5-x1c-cool10-20261211-153149.gcode.3mf",
+    "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "dbd478c7367cf527a22d813d544a4e88",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": []
+  },
+  "reply": {
+    "ams_mapping": [],
+    "bed_levelling": true,
+    "bed_type": "auto",
+    "command": "project_file",
+    "err_code": 0,
+    "flow_cali": true,
+    "layer_inspect": true,
+    "md5": "dbd478c7367cf527a22d813d544a4e88",
+    "param": "Metadata/plate_1.gcode",
+    "profile_id": "0",
+    "project_id": "0",
+    "reason": "SUCCESS",
+    "result": "SUCCESS",
+    "sequence_id": "1796963544",
+    "subtask_id": "0",
+    "subtask_name": "tslot-mini-5-x1c-cool10-20261211-153149",
+    "task_id": "0",
+    "timelapse": false,
+    "url": "file:///sdcard/tslot-mini-5-x1c-cool10-20261211-153149.gcode.3mf",
+    "use_ams": false,
+    "vibration_cali": true
+  },
+  "filament": [
+    {
+      "feed": "External spool",
+      "unit": 255,
+      "slot": 0,
+      "external": true,
+      "material": "PETG",
+      "colour": "0ACC38FF",
+      "idx": "GFG00",
+      "remaining_g": 883.4,
+      "used_g": 116.6,
+      "since": "2026-12-09T14:35:18+1100",
+      "last_job": "tslot-mini-5-x1c-cool10-20261211-153149",
+      "last_g": 7.8,
+      "updated": "2026-12-11T15:32:54+1100"
+    }
+  ]
+}

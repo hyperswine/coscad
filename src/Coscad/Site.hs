@@ -123,7 +123,7 @@ indexHtml builds = unlines
   , "<main id=\"list\"></main>"
   , "<script>const BUILDS = " ++ scriptSafe (encode (jlist [jobj [("name", JString n), ("dir", JString d), ("tags", JString (unwords tags)), ("parts", JNumber (fromIntegral p)), ("screws", JNumber (fromIntegral f)), ("steps", JNumber (fromIntegral s))] | (n, d, tags, p, f, s) <- builds])) ++ ";"
   , "const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));"
-  , "function render(q) { document.getElementById('list').innerHTML = BUILDS.filter(b => !q || (b.name + ' ' + b.tags).toLowerCase().includes(q)).map(b => `<a class=card href=\"${esc(b.dir)}/index.html\"><img loading=lazy src=\"${esc(b.dir)}/${esc(b.name)}_step1.png\" alt=\"\" onerror=\"this.style.display='none'\"><div class=body><b>${esc(b.name)}</b><div class=muted>${b.parts} parts · ${b.screws} screws · ${b.steps} steps</div><div class=muted>${esc(b.tags)}</div></div></a>`).join('') || '<div class=muted>no builds match</div>'; }"
+  , "function render(q) { document.getElementById('list').innerHTML = BUILDS.filter(b => !q || (b.name + ' ' + b.tags).toLowerCase().includes(q)).map(b => `<a class=card href=\"${esc(b.dir)}/index.html\"><img loading=lazy src=\"${esc(b.dir)}/${esc(b.name)}_final.png\" alt=\"\" onerror=\"this.style.display='none'\"><div class=body><b>${esc(b.name)}</b><div class=muted>${b.parts} parts · ${b.screws} screws · ${b.steps} steps</div><div class=muted>${esc(b.tags)}</div></div></a>`).join('') || '<div class=muted>no builds match</div>'; }"
   , "document.getElementById('q').addEventListener('input', e => render(e.target.value.trim().toLowerCase())); render('');"
   , "</script></body></html>"
   ]
@@ -143,7 +143,7 @@ processSite emit outDir specs = runCommand $ do
         nSteps = length (psSteps summary)
     createDirectoryIfMissing True dest
     let mine = [name ++ "_step" ++ show k ++ ".png" | k <- [1 .. nSteps]]
-          ++ [name ++ "_plan.md", name ++ "_plan.json"]
+          ++ [name ++ "_final.png", name ++ "_plan.md", name ++ "_plan.json"]
     forM_ mine $ \f -> do
       ok <- doesFileExist (srcDir </> f)
       if ok then copyFile (srcDir </> f) (dest </> f) else return ()

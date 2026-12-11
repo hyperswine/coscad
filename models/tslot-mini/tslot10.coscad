@@ -16,4 +16,5 @@ h = s / 2
 slot = poly (mouth / 2) (h + 1) (mouth / 2) (h - lip) (pocket / 2) (h - lip) (pocket / 2) (h - lip - land) (bottom / 2) (h - depth) (0 - bottom / 2) (h - depth) (0 - pocket / 2) (h - lip - land) (0 - pocket / 2) (h - lip) (0 - mouth / 2) (h - lip) (0 - mouth / 2) (h + 1)
 square = poly (0 - h) (0 - h) h (0 - h) h h (0 - h) h
 profile = square |> cut slot |> cut (slot |> rotz 90) |> cut (slot |> rotz 180) |> cut (slot |> rotz 270) |> cut (⭘ bore)
-main = profile |> extrude len
+rail = profile |> extrude len
+main = rail

@@ -15,4 +15,8 @@ h = s / 2
 slot = poly (mouth / 2) (h + 1) (mouth / 2) (h - lip) (pocket / 2) (h - lip) (pocket / 2) (h - lip - land) (bottom / 2) (h - depth) (0 - bottom / 2) (h - depth) (0 - pocket / 2) (h - lip - land) (0 - pocket / 2) (h - lip) (0 - mouth / 2) (h - lip) (0 - mouth / 2) (h + 1)
 square = poly (0 - h) (0 - h) h (0 - h) h h (0 - h) h
 profile = square |> cut slot |> cut (slot |> rotz 90) |> cut (slot |> rotz 180) |> cut (slot |> rotz 270)
-main = profile |> extrude len
+rail = profile |> extrude len
+main = rail
+// Print plate: four rails 30 mm apart. One 5 mm rail alone gives 3.4 s layers, too short for
+// PETG to cool; four give the layer time back and three spares.
+plate = rail |> grid 2 2 30 30

@@ -1,31 +1,7 @@
 {
   "schema": 1,
-  "updated": "2026-12-11T13:12:10+1100",
+  "updated": "2026-12-11T15:32:54+1100",
   "printers": [
-    {
-      "id": "x1c",
-      "ref": "models/gt2-screw-lift/tall-rest-petg/x1c",
-      "job": "gt2-screw-lift-tall-rest-petg-x1c-cool10-20261209-165726",
-      "sent": "2026-12-10T02:10:51+1100",
-      "lines": [
-        "tall-rest.stl: the weakest of 8 bodies is 47.51 mm tall on 254.15 mm2, 11.5 mm wide (tip index 30.76 mm2)",
-        "tall-rest.stl: 380.75 mm2 of overhang flatter than 45 degrees, 0 mm2 of it with support under it",
-        "flag: body 1 at (50, 12.14) holds weakly: 47.51 mm tall on 254.15 mm2, 11.5 mm wide (tip index 30.76 mm2, watch level 40)",
-        "could: body 1: put a mouse ear under it (a disc 20 mm across would give about 66.13 mm2), or print it as its own job so that it cannot spoil the rest",
-        "layer time: 65 of 792 layers are too short to cool (z 145.6 to 158.4 mm; shortest 4.13 s at z 158.4 mm against the filament's 10 s)"
-      ]
-    },
-    {
-      "id": "p1s",
-      "ref": "models/gt2-screw-lift/tall-threads-petg/p1s-basic",
-      "job": "gt2-screw-lift-tall-threads-petg-p1s-basic-cool10-20261209-191122",
-      "sent": "2026-12-10T02:10:52+1100",
-      "lines": [
-        "tall-threads.stl: the weakest of 4 bodies is 39.3 mm tall on 313.33 mm2, 19.96 mm wide (tip index 79.57 mm2)",
-        "tall-threads.stl: 109.45 mm2 of overhang flatter than 45 degrees, 71.21 mm2 of it with support under it",
-        "layer time: ok, every one of 196 layers takes the filament's 12 s or is slowed to it (shortest 11.4 s)"
-      ]
-    },
     {
       "id": "a1",
       "ref": "models/gt2-screw-lift/tall-threads-pla/a1",
@@ -46,6 +22,26 @@
         "tray_l_1.stl: it is 41.6 mm tall on 43185.02 mm2, 200 mm wide (tip index 103810.15 mm2)",
         "tray_l_1.stl: 425.95 mm2 of overhang flatter than 45 degrees, 0 mm2 of it with support under it",
         "layer time: ok, every one of 208 layers takes the filament's 12 s or is slowed to it (shortest 28.05 s)"
+      ]
+    },
+    {
+      "id": "p1s",
+      "ref": "models/tslot-mini/t10/p1s",
+      "job": "tslot-mini-10-p1s-cool10-20261211-152731",
+      "sent": "2026-12-11T15:28:56+1100",
+      "lines": [
+        "tslot10.stl: it is 100 mm tall on 47.73 mm2, 10 mm wide (tip index 2.39 mm2; 72.84 with its 550.03 mm2 brim)",
+        "layer time: ok, every one of 833 layers takes the filament's 12 s or is slowed to it (shortest 10.77 s)"
+      ]
+    },
+    {
+      "id": "x1c",
+      "ref": "models/tslot-mini/t5/x1c",
+      "job": "tslot-mini-5-x1c-cool10-20261211-153149",
+      "sent": "2026-12-11T15:32:54+1100",
+      "lines": [
+        "tslot5.stl: the weakest of 4 bodies is 100 mm tall on 14.36 mm2, 5 mm wide (tip index 0.36 mm2; 59.08 with its 498.8 mm2 brim)",
+        "layer time: ok, every one of 833 layers takes the filament's 12 s or is slowed to it (shortest 10.66 s)"
       ]
     }
   ]

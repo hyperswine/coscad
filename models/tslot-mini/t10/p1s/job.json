@@ -1,0 +1,84 @@
+{
+  "name": "tslot-mini-10",
+  "printer": "p1s",
+  "job": "p1s",
+  "cooldown_min": 10,
+  "package": "slice/tslot-mini-10-p1s.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "#00AE42",
+      "idx": "GFG00",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.12",
+    "wall_generator": "arachne",
+    "wall_loops": "4",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "enable_support": "0",
+    "brim_type": "outer_only",
+    "brim_width": "8"
+  },
+  "sources": {
+    "print.json": "874196ceb005eaaa8b2309270a99f70ef8dd9a0edacd955c84b12381f1d074b6",
+    "../tslot10.coscad": "08089b1eae4fc6bc6ec1bc88d5f43bbf31e74bb02a6ee810c2da3a1741b8ec99"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 833,
+      "short_layers": 0,
+      "shortest_s": 10.77,
+      "shortest_layer": 3,
+      "shortest_z_mm": 0.44,
+      "ratio": 0.9,
+      "moves_hours": 2.5
+    },
+    "geometry": [
+      {
+        "mesh": "tslot10.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 2.39,
+          "height_mm": 100,
+          "contact_mm2": 47.73,
+          "footprint_min_width_mm": 10,
+          "hold_index_mm2": 72.84,
+          "brim_mm2": 550.03
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-11T15:26:33+1100",
+  "result": {
+    "hours": 3,
+    "grams": [
+      5.8
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}
