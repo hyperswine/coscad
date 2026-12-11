@@ -1,0 +1,213 @@
+{
+  "printer": "a1",
+  "serial": "03919D4A1103804",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad/models/gt2-screw-lift/tall-screws-pla/a1/slice/gt2-screw-lift-tall-screws-pla-a1.gcode.3mf",
+  "package_sha256": "6879d00ccd29df673b9ae1d4db3fbcda04b3c0ce09ff3e5157dccd9b15edadfb",
+  "package_md5": "7c129267fa539fc1f18bef786586b666",
+  "remote_name": "gt2-screw-lift-tall-screws-pla-a1-20261211-200420.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "owner 2026-12-11: the A1 bed is clear, send it",
+  "before": {
+    "gcode_state": "FINISH",
+    "mc_percent": 100,
+    "layer_num": 196,
+    "total_layer_num": 196,
+    "mc_remaining_time": 0,
+    "subtask_name": "gt2-screw-lift-tall-threads-pla-a1-20261211-082842",
+    "print_error": 0,
+    "fail_reason": null,
+    "stg_cur": 255,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": true,
+    "ams_mapping": [
+      0
+    ],
+    "spools": [
+      {
+        "filament": "pla",
+        "feed": "AMS 0 slot 1: PLA FFFFFFFF GFSNL04",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "acknowledged",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-11T20:06:53+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 801,
+        "mc_remaining_time": 123,
+        "subtask_name": "gt2-screw-lift-tall-screws-pla-a1-20261211-200420",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 13,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T20:07:26+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 801,
+        "mc_remaining_time": 123,
+        "subtask_name": "gt2-screw-lift-tall-screws-pla-a1-20261211-200420",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T20:08:00+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 801,
+        "mc_remaining_time": 123,
+        "subtask_name": "gt2-screw-lift-tall-screws-pla-a1-20261211-200420",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T20:08:31+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 801,
+        "mc_remaining_time": 123,
+        "subtask_name": "gt2-screw-lift-tall-screws-pla-a1-20261211-200420",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T20:09:03+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 801,
+        "mc_remaining_time": 122,
+        "subtask_name": "gt2-screw-lift-tall-screws-pla-a1-20261211-200420",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T20:09:38+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 801,
+        "mc_remaining_time": 122,
+        "subtask_name": "gt2-screw-lift-tall-screws-pla-a1-20261211-200420",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-11T20:10:09+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 801,
+        "mc_remaining_time": 122,
+        "subtask_name": "gt2-screw-lift-tall-screws-pla-a1-20261211-200420",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 8,
+        "hms": []
+      }
+    }
+  ],
+  "created_at": "2026-12-11T20:04:42+1100",
+  "accepted_other_preset": [
+    "pla was sliced with the preset for GFA00, and the spool on AMS 0 slot 1 is GFSNL04"
+  ],
+  "remote_content_sha256": "6879d00ccd29df673b9ae1d4db3fbcda04b3c0ce09ff3e5157dccd9b15edadfb",
+  "command": {
+    "sequence_id": "1796979947",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/gt2-screw-lift-tall-screws-pla-a1-20261211-200420.gcode.3mf",
+    "subtask_name": "gt2-screw-lift-tall-screws-pla-a1-20261211-200420",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "7c129267fa539fc1f18bef786586b666",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": true,
+    "ams_mapping": [
+      0
+    ]
+  },
+  "reply": {
+    "sequence_id": "1796979947",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/gt2-screw-lift-tall-screws-pla-a1-20261211-200420.gcode.3mf",
+    "subtask_name": "gt2-screw-lift-tall-screws-pla-a1-20261211-200420",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "7c129267fa539fc1f18bef786586b666",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": true,
+    "ams_mapping": [
+      0
+    ],
+    "reason": "success",
+    "result": "success"
+  },
+  "filament": [
+    {
+      "feed": "AMS 1 slot 1",
+      "unit": 0,
+      "slot": 0,
+      "external": false,
+      "material": "PLA",
+      "colour": "FFFFFFFF",
+      "idx": "GFSNL04",
+      "remaining_g": null,
+      "used_g": 203.1,
+      "since": "2026-12-04T21:06:00+1100",
+      "last_job": "gt2-screw-lift-tall-screws-pla-a1-20261211-200420",
+      "last_g": 20.6,
+      "updated": "2026-12-11T20:06:17+1100"
+    }
+  ]
+}

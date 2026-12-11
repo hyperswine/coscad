@@ -478,6 +478,12 @@ test was on the posts; the screw's thread in the platform was not part of it.
 - The belt analysis below puts a number on it: about 130 N mm of drag on this screw leaves no
   belt tension that works.
 
+**Two more screws.** `tall-screws-pla/` (plate `plate_screws2`: two screws standing, four mouse
+ears each, the same geometry) was sent to the A1 in the white SUNLU PLA+ on 2026-12-11 at 20:04,
+bed confirmed clear by the owner (`gt2-screw-lift-tall-screws-pla-a1-20261211-200420`): 2.07 h,
+20.6 g, 801 layers, no supports. How they come out, and whether they turn freely on the posts, is
+not known yet.
+
 ### Belt analysis of the crank build (2026-12-11)
 
 `belt-crank.json` is the crank build's belt for `coscad belt`
@@ -710,6 +716,34 @@ The threads plate was sent again on 2026-12-11 to the A1 in the same white spool
 2026-12-11): the same plate, supports and settings that failed on the X2D printed on the A1. What
 differs is the printer, the filament (SUNLU PLA+ against PLA Pure) and its preset; which of those
 mattered is not known.
+
+### The pattern: X2D with PLA Pure (owner, 2026-12-11)
+
+The owner's remark: quite a lot of prints have failed on the X2D in PLA Pure, quite a few of them
+with threads, and it is not clear what is going on.
+
+What the run records hold (`sol models/print.sol outcomes --all`):
+
+| X2D job in PLA Pure | Outcome |
+|---|---|
+| `turbofan-pip/pla-pure/x2d` | failed: a fan blade on the bed came loose |
+| `turbofan-pip/pla-pure/x2d-foot` | failed in the first few millimetres, despite the blade feet |
+| `gt2-screw-lift/tall-cranks/x2d` | failed: the tall standing threaded pinion toppled |
+| `gt2-screw-lift/tall-threads/x2d` | failed about three quarters through, cause not known |
+| `gt2-screw-lift/tall-pulley/x2d`, `tall-base/x2d` | ok: came out fine (owner, 2026-12-11) |
+
+- Of six X2D jobs in PLA Pure with a recorded outcome, four failed and two are fine. The owner has
+  had other failures that are not in the records.
+- The two that are fine have big feet: the drive pulley (tip index 573) and the base (10680). The
+  four that failed had small or narrow parts on the bed, which came loose or fell where a cause
+  was seen at all (tip index 18 and 80 for the two lift plates).
+- Two of the four failures have no threads (the turbofan). So threads are not what they share.
+- The same threads plate, same supports and settings, printed on the A1 in SUNLU PLA+.
+
+So the records point at parts with little hold on the X2D's bed in this filament, not at threads
+and not at PLA Pure on the X2D in general. They cannot separate the printer from the filament: PLA Pure has only ever been
+run on the X2D. One print would: the failed threads plate on the X2D in another PLA, or on the A1
+in PLA Pure. Not done.
 
 ### Print
 

@@ -564,5 +564,10 @@
       "last_g": 95.5,
       "updated": "2026-12-08T22:37:38+1100"
     }
-  ]
+  ],
+  "print_outcome": {
+    "result": "ok",
+    "note": "owner's report 2026-12-11: came out fine (X2D, PLA Pure)",
+    "recorded_at": "2026-12-11T20:10:02+1100"
+  }
 }

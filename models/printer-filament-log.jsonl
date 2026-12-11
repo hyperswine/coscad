@@ -40,3 +40,4 @@
 {"date":"2026-12-11T13:12:10+1100","printer":"x2d","event":"job_sent","job":"server-1u-box-x2d-bed1-cool10-20261211-131141","feed":"AMS 1 slot 3","material":"PETG","colour":"000000FF","idx":"GFG00","grams":200.1,"remaining_g":null,"used_g":215.7}
 {"date":"2026-12-11T15:28:56+1100","printer":"p1s","event":"job_sent","job":"tslot-mini-10-p1s-cool10-20261211-152731","feed":"External spool","material":"PETG","colour":"00AE42FF","idx":"GFG00","grams":5.8,"remaining_g":null,"used_g":34}
 {"date":"2026-12-11T15:32:54+1100","printer":"x1c","event":"job_sent","job":"tslot-mini-5-x1c-cool10-20261211-153149","feed":"External spool","material":"PETG","colour":"0ACC38FF","idx":"GFG00","grams":7.8,"remaining_g":883.4,"used_g":116.6}
+{"date":"2026-12-11T20:06:17+1100","printer":"a1","event":"job_sent","job":"gt2-screw-lift-tall-screws-pla-a1-20261211-200420","feed":"AMS 1 slot 1","material":"PLA","colour":"FFFFFFFF","idx":"GFSNL04","grams":20.6,"remaining_g":null,"used_g":203.1}
