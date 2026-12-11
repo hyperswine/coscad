@@ -14,7 +14,9 @@ pages = [("README","Overview"),("docs/ORBIT-TOWER","Orbit Tower notes"),("docs/L
          ("docs/LESSONS","Lessons"),("docs/SYNTAX","Syntax modes"),("docs/EXAMPLES","Examples"),
          ("docs/TESSERACT","Tesseract"),("CHANGELOG","Changelog")].
 
-plans = ["plan/corner_pair","corner/corner","plan/cube","bow3/bow3","ball/ball","tesseract/tesseract","orbit-tower/orbit-tower","tank/tank","spiral/spiral-launcher-build","sg90/sg90-rack","gearbox/tt-m5-gearbox","handcrank/hand-crank"].
+plans = ["plan/corner_pair","corner/corner","plan/cube","bow3/bow3","ball/ball","tesseract/tesseract","orbit-tower/orbit-tower","tank/tank","spiral/spiral-launcher-build","sg90/sg90-rack","gearbox/tt-m5-gearbox","handcrank/hand-crank",
+  "server1u/server-1u-box","server1u/server-1u-shelf","cube110/panel-braced-cube","orbit2/orbit-tower-v2",
+  "watertank/water-tank-floor-corner","watertank/water-tank-unit-bay","coupon/coupon-rail-example"].
 
 output argv = unwrap (P.output (Proc.query (P.spec argv))).
 
@@ -37,6 +39,13 @@ sourceOf key =
     suffix = "-" + B.baseName key + ".md";
     names = ls "docs" |> List.filter (Str.endsWith suffix) |> L.sortWith O.string |> List.rev;
     case names of name :: rest -> "docs/{name}" | [] -> error "no docs page for {key}".
+
+# A build whose parts sit in subfolders, or whose assembly's name is too plain for the index:
+# copy the folder's .coscad files as they lie, and the assembly under the build's name.
+copyBuild source dest assembly name =
+  _ = command ["mkdir","-p",dest];
+  _ = command ["rsync","-a","--prune-empty-dirs","--include=*/","--include=*.coscad","--exclude=*","{source}/","{dest}/"];
+  command ["cp","{source}/{assembly}.assemble","{dest}/{name}.assemble"].
 
 copyShapes source dest assembly =
   _ = command ["mkdir","-p",dest];
@@ -83,6 +92,16 @@ assemblies site scratch sol cache =
   # the launcher's feet are the tank model's 100 mm rails, referenced as ../tank-model-2020/rail100.coscad
   _ = command ["mkdir","-p","{scratch}/tank-model-2020"];
   _ = command ["cp","models/tank-model-2020/rail100.coscad","{scratch}/tank-model-2020/"];
+  _ = copyBuild "models/server-1u" "{scratch}/server1u" "box" "server-1u-box";
+  _ = copyBuild "models/server-1u" "{scratch}/server1u" "shelf" "server-1u-shelf";
+  _ = copyBuild "models/panel-braced-cube" "{scratch}/cube110" "back-side" "panel-braced-cube";
+  _ = copyBuild "models/orbit-tower-v2" "{scratch}/orbit2" "orbit-tower" "orbit-tower-v2";
+  _ = copyBuild "models/water-tank-2020" "{scratch}/watertank" "floor-corner" "water-tank-floor-corner";
+  _ = copyBuild "models/water-tank-2020" "{scratch}/watertank" "unit-bay" "water-tank-unit-bay";
+  # the coupon example clamps in ../general-purpose-clamp/rail-body.coscad
+  _ = copyBuild "models/coupon-bending-test" "{scratch}/coupon" "rail-example" "coupon-rail-example";
+  _ = command ["mkdir","-p","{scratch}/general-purpose-clamp"];
+  _ = command ["cp","models/general-purpose-clamp/rail-body.coscad","{scratch}/general-purpose-clamp/"];
   _ = command ["find",scratch,"-name","*.png","-delete"];
   _ = command ["mkdir","-p","{site}/builds",cache];
   # Fingerprint every build before planning any: builds that share an input

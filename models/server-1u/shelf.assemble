@@ -9,3 +9,17 @@ asm = (side_l |> x -4) ⊕ (side_r |> x 434)
   ⊕ (tie |> y 185) ⊕ (tie |> roty 180 |> move 442 185 10)
   ⊕ (tie |> z 154) ⊕ (tie |> roty 180 |> move 442 0 164)
   ⊕ (tie |> move 0 185 154) ⊕ (tie |> roty 180 |> move 442 185 164)
+// hardware, for `coscad plan`: a self-tapping screw through each panel into a tie end, and two
+// bolts with nuts down through each lap
+fastener M3x12 side_l tie#1 lft nut=none through=4
+fastener M3x12 side_r tie#2 rt nut=none through=4
+fastener M3x12 tie#2 tie#1 top ×2 nut=hex
+fastener M3x12 side_l tie#3 lft nut=none through=4
+fastener M3x12 side_r tie#4 rt nut=none through=4
+fastener M3x12 tie#4 tie#3 top ×2 nut=hex
+fastener M3x12 side_l tie#5 lft nut=none through=4
+fastener M3x12 side_r tie#6 rt nut=none through=4
+fastener M3x12 tie#6 tie#5 top ×2 nut=hex
+fastener M3x12 side_l tie#7 lft nut=none through=4
+fastener M3x12 side_r tie#8 rt nut=none through=4
+fastener M3x12 tie#8 tie#7 top ×2 nut=hex

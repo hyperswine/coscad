@@ -5,3 +5,7 @@ tray_r ← parts/tray_right.coscad ×1 ▽bot material=petg
 lid ← parts/lid_half.coscad ×2 ▽bot material=petg
 clearance 0
 asm = tray_l ⊕ (tray_r |> x 220) ⊕ (lid |> rotx 180 |> move 0 200 43.6) ⊕ (lid |> rotx 180 |> move 220 200 43.6)
+// hardware and joints, for `coscad plan`
+fastener M3x10 tray_r tray_l rt ×8 nut=hex through=3
+joint drop lid#1 tray_l axis=top
+joint drop lid#2 tray_r axis=top
