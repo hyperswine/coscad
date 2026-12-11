@@ -1,0 +1,18 @@
+// 5 x 5 mm T-slot extrusion, 100 mm long, drawn as a real extrusion is: a core, four corner
+// blocks with lips, and four solid diagonal webs from the core to the corners. Each slot is
+// one outline: the mouth, the flat under the lips, a short land, then two 45 degree walls
+// down to a flat bottom. The walls of neighbouring slots are parallel, so the web between
+// them has one thickness all the way: sqrt 2 * (s/2 - lip - land - pocket/2).
+s = 5
+len = 100
+mouth = 1.7          // an M2 screw cuts its own thread between the lips
+lip = 0.6
+land = 0.2           // straight wall under the lip before the diagonal starts
+pocket = 2.5         // width under the lips
+bottom = 1.3         // width of the slot's flat bottom
+depth = lip + land + (pocket - bottom) / 2
+h = s / 2
+slot = poly (mouth / 2) (h + 1) (mouth / 2) (h - lip) (pocket / 2) (h - lip) (pocket / 2) (h - lip - land) (bottom / 2) (h - depth) (0 - bottom / 2) (h - depth) (0 - pocket / 2) (h - lip - land) (0 - pocket / 2) (h - lip) (0 - mouth / 2) (h - lip) (0 - mouth / 2) (h + 1)
+square = poly (0 - h) (0 - h) h (0 - h) h h (0 - h) h
+profile = square |> cut slot |> cut (slot |> rotz 90) |> cut (slot |> rotz 180) |> cut (slot |> rotz 270)
+main = profile |> extrude len

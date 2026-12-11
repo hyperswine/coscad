@@ -508,6 +508,8 @@ mkFasteners sets constraints srcFile insts decls = do
         Just pf -> maybe (Left (at ++ "unknown pocket face '" ++ pf ++ "' (top bot lft rt fwd bak, optionally clamped.<face>)")) (Right . Just . (,) pf) (anchorDir pf)
       when (nutKind /= Hex && pocket /= Nothing) $ Left (at ++ "pocket= only applies to nut=hex")
       let
+          -- The head sits `thickness` above the clamped part's near face. With through= that is
+          -- a counterbore or a thin flange, not the far side of the part's bounding box.
           thickness = fromMaybe (cMax - max cMin facePlane) (lookup "through" (fdOpts fd) >>= readD)
           mkF (j, p) =
             let pos = vadd (scale3 p along) (vadd (scale3 otherPos other) (scale3 facePlane n))
@@ -515,7 +517,7 @@ mkFasteners sets constraints srcFile insts decls = do
                   { fId = k * 100 + j, fKind = if isPeg then Peg else Bolt, fSpec = fdSpec fd, fDiam = d, fLen = l, fHead = hd
                   , fClamped = iName clamped, fHost = iName host, fFaceName = fdFace fd, fInset = inset, fFace = n
                   , fNut = nutKind, fPocket = pocket, fPocketInClamped = pocketInClamped, fPos = pos, fAlong = p - hostMin, fTorque = if isPeg then 0 else torque
-                  , fHeadPos = vadd pos (scale3 (cMax - facePlane) n), fPocketSeat = Nothing, fPocketEntry = Nothing, fSeatName = Nothing
+                  , fHeadPos = vadd pos (scale3 (max cMin facePlane - facePlane + thickness) n), fPocketSeat = Nothing, fPocketEntry = Nothing, fSeatName = Nothing
                   , fDriverLen = if isPeg then 0 else setDriverLength sets, fDriverRad = if isPeg then 0 else headRadius hd d + setDriverMargin sets
                   , fReach = if isPeg then 0 else l - thickness
                   }

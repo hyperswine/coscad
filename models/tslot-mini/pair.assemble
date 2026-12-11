@@ -1,0 +1,4 @@
+plate 256 256 6 250
+a ← tslot10.coscad ×1 ▽bot
+b ← tslot5.coscad ×1 ▽bot
+asm = a ⊕ (b |> x 12)

@@ -8,6 +8,12 @@ and this project adheres to the
 
 ## Unreleased
 
+- **Plan: a screw with `through=` is drawn at its hole.** The head of a face
+  fastener was placed at the far side of the clamped part's bounding box, so a
+  screw through a thin flange of a deep part (the spiral launcher's base, step
+  12) floated in front of it. The head now sits `through=` above the clamped
+  part's near face; without `through=` nothing changes. The driver path and
+  the shank check use the same point.
 - **2D sections, stages in a frame, edge chamfers.** A profile under an
   offset, a revolve or a loft may hold booleans, holes, hulls and other
   offsets: the whole 2D expression is evaluated in the kernel. A loft

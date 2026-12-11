@@ -16,7 +16,7 @@ pages = [("README","Overview"),("docs/ORBIT-TOWER","Orbit Tower notes"),("docs/L
 
 plans = ["plan/corner_pair","corner/corner","plan/cube","bow3/bow3","ball/ball","tesseract/tesseract","orbit-tower/orbit-tower","tank/tank","spiral/spiral-launcher-build","sg90/sg90-rack","gearbox/tt-m5-gearbox","handcrank/hand-crank",
   "server1u/server-1u-box","server1u/server-1u-shelf","cube110/panel-braced-cube","orbit2/orbit-tower-v2",
-  "watertank/water-tank-floor-corner","watertank/water-tank-unit-bay","coupon/coupon-rail-example"].
+  "watertank/water-tank-floor-corner","watertank/water-tank-unit-bay","coupon/coupon-rail-example","bowglider/bow-glider"].
 
 output argv = unwrap (P.output (Proc.query (P.spec argv))).
 
@@ -98,6 +98,7 @@ assemblies site scratch sol cache =
   _ = copyBuild "models/orbit-tower-v2" "{scratch}/orbit2" "orbit-tower" "orbit-tower-v2";
   _ = copyBuild "models/water-tank-2020" "{scratch}/watertank" "floor-corner" "water-tank-floor-corner";
   _ = copyBuild "models/water-tank-2020" "{scratch}/watertank" "unit-bay" "water-tank-unit-bay";
+  _ = copyBuild "models/pla-bow-launcher" "{scratch}/bowglider" "glider-build" "bow-glider";
   # the coupon example clamps in ../general-purpose-clamp/rail-body.coscad
   _ = copyBuild "models/coupon-bending-test" "{scratch}/coupon" "rail-example" "coupon-rail-example";
   _ = command ["mkdir","-p","{scratch}/general-purpose-clamp"];
