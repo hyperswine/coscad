@@ -499,7 +499,10 @@ coscad belt models/gt2-screw-lift/belt-crank.json
 third of a solid PLA platform (115 g by `coscad mass`; the printed one is lighter); a hand pushing
 20 N on the 40 mm crank; 10 N of static belt tension. The tension on the built lift was not measured.
 
-What it says with every fit as drawn:
+What it says with every fit as drawn, taking the listed order as the direction that raises the
+platform (each screw's `raises`, default `forward`; the other direction lowers it). These were re-run
+on 2026-12-12, when `coscad belt` stopped charging the raising torque in both directions; `raises:
+"both"` gives the earlier figures:
 
 | | |
 |---|---|
@@ -507,9 +510,9 @@ What it says with every fit as drawn:
 | Teeth in mesh | 5.2 on the screw next to the idler (**warning**: under 6), 7.5, 7.5, 16.1 on the drive |
 | Torque to raise the platform, per screw | 1.7 N mm |
 | Least tension at which the teeth hold | 0.5 N |
-| Crank torque needed at 10 N of tension | 255 N mm, almost all of it bearing friction under the belt's side load |
+| Crank torque needed at 10 N of tension | 250 N mm, almost all of it bearing friction under the belt's side load |
 | Added crank torque per newton of tension | 23 N mm |
-| Tension at which a 20 N hand stalls | 33 N (16 N for a 10 N hand) |
+| Tension at which a 20 N hand stalls | 34 N (16.5 N for a 10 N hand) |
 
 So as drawn the lift should turn easily at a light tension: the load is small and every pulley
 holds several times its pull. The built one does not, which points at drag the drawing does not
@@ -519,19 +522,19 @@ The drag on one screw that makes the belt jump, by tension:
 
 | Static tension | screw next to idler | far screw | screw before the drive |
 |---|---|---|---|
-| 2 N | 14 N mm | 20 | 12 |
-| 5 N | 40 | 61 | 36 |
-| 10 N | 84 | 128 | 77 |
-| 20 N | 172 | 264 | 158 |
+| 2 N | 14 N mm | 23 | 15 |
+| 5 N | 40 | 66 | 40 |
+| 10 N | 84 | 134 | 80 |
+| 20 N | 172 | 269 | 161 |
 
 With a drag on the screw next to the idler and a 20 N hand, the tension that works narrows from
 both sides, because the teeth need more tension to hold and the bearings take more torque as it rises:
 
 | Drag on that screw | Teeth hold from | Hand stalls above |
 |---|---|---|
-| none | 0.5 N | 33 N |
-| 50 N mm | 6.1 N | 26.5 N |
-| 100 N mm | 11.8 N | 19.4 N |
+| none | 0.5 N | 34 N |
+| 50 N mm | 6.1 N | 27.0 N |
+| 100 N mm | 11.8 N | 19.7 N |
 | 130 N mm | 15.2 N | 14.8 N: no tension works |
 
 That is the shape of what the owner found (too slack and it does not engage, tighter and it does

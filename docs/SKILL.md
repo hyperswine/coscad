@@ -342,6 +342,8 @@ is `models/sg90-rack/press-fit/gear-mesh.json` (22 teeth driving a rack):
 For a gear pair give the driven part `rotate` and its `driven_teeth` (or
 `ratio`). Verdicts other than `ok` exit 2: `interference` (often just a driven
 direction with the wrong sign), `loses contact`, `backlash over limit`.
+`pressure_deg` is 20 (default) or 14.5 for the Lewis check; others are refused.
+`"backlash": false` checks interference only (a clearance sweep).
 
 **Belt.** `coscad belt drive.json`: a closed toothed belt from its layout, no meshes. Pulleys in
 the order the belt meets them; mm, N, N mm.
@@ -355,8 +357,11 @@ the order the belt meets them; mm, N, N mm.
 ```
 
 Other pulley keys: `pitch_radius_mm` (smooth), `side` (`right` for a back-side idler), `tensioner`
-(`along`, `from`, `to`), `screw` (`lead_mm`, `radius_mm`, `friction`, `axial_n`). It prints
-`Note:` and `Warning:` lines on stderr (teeth in mesh under 6, a span going slack, a stalled
+(`along`, `from`, `to`), `screw` (`lead_mm`, `radius_mm`, `friction`, `axial_n`, `raises`:
+`forward`/`reverse`/`both`). Tooth counts are whole numbers. A layout no belt can follow
+(overlapping pulleys, a span through a pulley, a wrong-side idler the belt would cross itself
+round) is an input error. It prints `Note:` and `Warning:` lines on stderr (teeth in mesh under 6,
+a belt longer or shorter than its path, a span going slack, tensions that do not settle, a stalled
 drive, the drag at each pulley that makes the belt jump); any warning exits 2. The tooth hold
 figure is an uncalibrated estimate and friction is an input: [BELT-DRIVE](2026-12-11-BELT-DRIVE.md).
 

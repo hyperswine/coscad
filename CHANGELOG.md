@@ -8,6 +8,27 @@ and this project adheres to the
 
 ## Unreleased
 
+- **Belt and gear analysis fixes.** `coscad belt` refuses layouts no belt can
+  follow: overlapping or touching pulleys (not only neighbours), a span
+  through a pulley it does not join, and a wrong-side pulley the belt would
+  wrap some 360 degrees and cross itself round (an honest wrap over 180
+  degrees on the larger pulley of an open drive, and crossed drives, still
+  pass). A belt shorter than its path with no tensioner now warns. A screw
+  lowers its load in the direction that does not raise it (`screw.raises`,
+  default `forward`), so a thread that is not self-locking drives the belt
+  that way instead of being charged its raising torque both ways. The span
+  tensions are iterated until they settle and say so when they cannot,
+  instead of reporting runaway figures. Pull and hold are compared within each
+  direction (`by_direction`, `hold_margin`), span tensions below zero are
+  flagged `goes_slack`, and tooth counts must be whole numbers.
+  `coscad gears` uses `pressure_deg` for the Lewis factor (20 degrees from
+  Shigley table 14-2, now to 400 teeth; 14.5 degrees from the classic table;
+  others refused), caps the free play search's step at 1/16 of a tooth so a
+  loose mesh is not stepped over a tooth, counts a step with no contact as 0
+  pairs, reports `contact_checked`, `overlap_threshold_mm3` (settable as
+  `overlap_eps_mm3`) and `notices` (backlash not judged without a limit;
+  contact not checked with `"backlash": false`), printed as `Note:` lines.
+
 - **Belt drive analysis:** `coscad belt drive.json` works a closed toothed
   belt out from its layout: path length against the belt, wrap and teeth in
   mesh at each pulley, the tensioner's range and where it fits, span tensions
