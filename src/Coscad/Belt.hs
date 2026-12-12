@@ -140,6 +140,16 @@ beltGeometryNamed names0 cs
     -- Two tangents to one circle meet r |tan (w/2)| from the tangent points.
     -- Over half a turn of wrap that point is behind the belt's arrival and
     -- ahead of its departure, so if both spans reach it they cross.
+    -- Intent: a plain "wrap > 180 deg" test would refuse real drives: the
+    -- larger pulley of an unequal open drive wraps 180 + 2 asin((R - r)/C),
+    -- and both pulleys of a close crossed drive wrap up to nearly 360. What
+    -- is actually wrong with a wrong-side idler is that the belt crosses
+    -- itself there. The open drive's spans meet beyond the small pulley
+    -- (r |tan (w/2)| is longer than the span), so they do not trip it. A crossed
+    -- drive's spans really do cross, so a pulley whose spans in and out both
+    -- go to opposite-side pulleys is let through as a deliberate crossing.
+    -- The winding-number check after it is a backstop for wrong-side cases
+    -- whose spans are too short to reach the meeting point.
     crossesAt lens wraps i =
       let prev = (i - 1) `mod` n
           next = (i + 1) `mod` n
@@ -200,6 +210,12 @@ runBelt su dirn extra t0 = settle (0 :: Int) (replicate (length ps) t0)
     isDrive i = i == suDrive su
     -- the screw raises its load one way and lowers it the other; a lowering
     -- torque below zero is the load driving the belt
+    -- Intent: charging the raising torque in both directions was "safe" for
+    -- the load but wrong for the belt: lowering an overhauling thread pushes
+    -- the belt the other way, which changes which span goes slack and loads
+    -- the teeth in reverse. The layout cannot say which way is up, so
+    -- screw.raises names it (forward by default). "both" keeps the old
+    -- both-ways raising figures for a load that really is pushed both ways.
     screwLoad s =
       let (up, down) = screwTorques (scLead s) (scRadius s) (scFriction s) (scFlank s) (scAxial s)
       in if raisesIn (scRaises s) dirn then fromMaybe 0 up else down
@@ -233,6 +249,15 @@ runBelt su dirn extra t0 = settle (0 :: Int) (replicate (length ps) t0)
       in Run ts across hold (sides ts)
              (if settled then total * bpRadius drv + journal ts !! suDrive su else 1 / 0) settled
 
+-- Intent: the old fixed 40 steps of 'iterate' could not tell "converged"
+-- from "running away". When journal friction x bearing radius is large
+-- against the pulley radius, the iteration's gain is over 1 and it climbed
+-- to +-1e6 N or more, which was then reported as a load. The gain does not
+-- depend on the static tension, so a run that does not settle means the drive
+-- locks at every tension. It is flagged and reported as null rather than
+-- extrapolated. 2000 steps are enough for a gain up to about 0.99 to reach
+-- the 1e-9 relative step (0.99^2000 ~ 2e-9). A diverging run turns
+-- non-finite long before that.
 settleSteps :: Int
 settleSteps = 2000
 
