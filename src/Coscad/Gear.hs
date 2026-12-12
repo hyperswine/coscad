@@ -77,6 +77,10 @@ lewisFormFactor = lewisFrom lewis20
 -- table 14-2) or 14.5 (the classic Lewis table, y x pi: 12 teeth 0.210 to a
 -- rack 0.390). Other angles are refused rather than read off the 20 degree
 -- table. Below 12 teeth the 12 tooth figure is used; 0 means a rack.
+-- Intent: pressure_deg used to be parsed and then ignored, so a 14.5 deg
+-- gear was stressed with 20 deg Y, which overstates its strength by about
+-- 15 %. A 25 deg table is not offered: the published ones disagree, and
+-- none could be checked against Shigley. Refusing is better than guessing.
 lewisFormFactorAt :: Double -> Int -> Either String Double
 lewisFormFactorAt pressure n
   | abs (pressure - 20) < 1.0e-9 = Right (lewisFrom lewis20 n)
@@ -114,6 +118,13 @@ lewisFrom (LewisTable rows rack) n
 -- probing s = span/256 and doubling, but never stepping more than span/16
 -- at once, then bisecting between the last miss and the first hit. The cap
 -- keeps the search from stepping over a whole tooth in a loose mesh.
+-- Intent: plain doubling probed 1/2 of a tooth and then a whole tooth, and
+-- a whole tooth is the start position again (the mesh is periodic). So a
+-- mesh whose first contact lay past half a tooth was never probed inside its
+-- contact band and was reported as "loses contact". Capping the step at
+-- 1/16 of a tooth, well under any tooth's thickness, costs at most about 20
+-- probes (each one a kernel intersection) and cannot step over a tooth.
+-- Bisecting from the last miss instead of from 0 keeps 20 halvings enough.
 freePlaySearch :: Monad m => Double -> (Double -> m Bool) -> m (Maybe Double)
 freePlaySearch span' hit = grow 0 (span' / 256)
   where
@@ -208,6 +219,11 @@ processGears input = runCommand $ do
               | tooLoose = "backlash over limit"
               | otherwise = "ok"
       f2 x = show (fromIntegral (round (x * 100) :: Integer) / 100 :: Double)
+      -- Intent: "backlash": false is how the crank clearance sweeps (a crank
+      -- turning past screw heads, ratio 1e-9) ask for interference only, so
+      -- it must keep giving "ok" there. Lost contact is not judged then, and
+      -- contact_checked plus a notice say so, rather than an "ok" that reads as
+      -- if the mesh had been checked.
       notices =
         [ "backlash is false: free play and tooth contact were not checked; the verdict covers interference only"
         | not (gsBacklash spec) ]
