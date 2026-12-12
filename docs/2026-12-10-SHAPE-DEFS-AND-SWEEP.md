@@ -6,8 +6,8 @@ along a path in space. The first is stage 1 of the
 [shape definitions and imports proposal](2026-12-02-SHAPE-DEFS-AND-IMPORTS.md), with the word
 `shape` moved to the right of the `=` and calls written without parentheses, at the owner's request
 the same day. The second had no
-proposal. Sharing between files and a local name for a shape were looked into and are not built;
-see the last two sections.
+proposal. Sharing between files was looked into and is not built; see the section on it. A local
+name for a shape in `let` was built two days later; see the last section.
 
 ## Shape definitions
 
@@ -154,25 +154,35 @@ Decided by the owner on 2026-12-10: no `export` word and no `.coscadlib` file ty
 file can be imported and everything it defines is public. The
 [proposal](2026-12-02-SHAPE-DEFS-AND-IMPORTS.md) is amended to say so.
 
-## Looked into: a local name for a shape
+## A local name for a shape
 
-Partly met already: `tooth = shape () ...` names a shape that depends on nothing, and
-`tooth = shape (a) ...` one that depends on numbers. What is still missing is a name inside an
-expression for a shape built from an index, used more than once:
+Built 2026-12-12. `let NAME VALUE BODY` now takes a shape as its value as well as a number, so a
+shape built from an index can be named once and used more than once:
 
 ```coscad
-main = repeat i 6 (let s (box (i + 1) 2 2) (s |> add (s |> y 5)))   // not accepted today
+main = repeat i 6 (let s (box (i + 1) 2 2) (s |> add (s |> y 5)))
 ```
 
-- `let NAME VALUE BODY` takes a number as its value. A shape value can be told from a number by
-  trying the number first; a shape cannot begin with a digit, a sign or a numeric name.
-- The context already carries a table of shapes (`cVars`); the local goes into it for the body.
-- One thing must change with it: a shape definition's body must not see the caller's local
-  shapes, as it does not see the caller's local numbers. The context needs the file's shapes kept
-  apart from locals, as `cFile` does for numbers.
-- About thirty lines and a dozen tests. It can be done without the import work.
+- **Number or shape.** The value is read as a number first, and only if that fails as a shape.
+  They cannot be confused: a shape does not begin with a digit, a sign or a numeric name, and a
+  parenthesis holding a shape (`(box 1 2 3)`) is not a number. Every `let` that worked before reads
+  the same. The value is one atom, as a number's is: a name of a shape, a parenthesised shape
+  expression, or a primitive with its own arguments (`let s box 1 2 3 BODY`, `let s rib 40 10 BODY`).
+- **Scope.** The name is a shape inside the body only. It follows the rules of a local number: it
+  may not be a name the file defines or one already in scope from an enclosing `repeat`, `each` or
+  `let`, and using it as a number says it is a shape.
+- **Definitions do not see it.** A shape definition called from the body reads the file's shapes
+  and its own parameters, never the caller's local shapes, as it never sees the caller's local
+  numbers (`undefined variable 's' in shape 'bad'`). The context keeps the file's shapes apart from
+  locals (`cFileVars`, as `cFile` does for numbers) for this. A local shape that a definition needs
+  is passed as numbers, or the definition is written to build it.
+- **Not in `each` groups.** Among polygon points or sweep path points `let` is still a number only.
+- A datum or frame in a local shape is copied wherever the name is used, so two uses give two
+  of that name, which is ambiguous to use, as for any copied shape.
+- `coscad words` writes it out expanded, as it does `repeat`: there is no `let` in its output.
 
-The same example can be written today with a definition, which is why this is lower priority:
+It is the first form the shape-definition proposal's stage 1 left out, and it does not need the
+import work. A definition can still do the same job when the shape needs no index:
 
 ```coscad
 pair = shape (w) box w 2 2 |> add (box w 2 2 |> y 5)

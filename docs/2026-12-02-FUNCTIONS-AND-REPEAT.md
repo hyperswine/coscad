@@ -52,7 +52,8 @@ strip = poly each k n { ((a + b * k) * cos (k * 6)) ((a + b * k) * sin (k * 6)) 
   |> extrude 4
 ```
 
-**`let NAME VALUE`**: a local name for a number. Before a shape it holds
+**`let NAME VALUE`**: a local name for a number (before a shape, a shape too: see
+[shape definitions](2026-12-10-SHAPE-DEFS-AND-SWEEP.md)). Before a shape it holds
 inside that shape; among polygon points it holds for the items after it, to
 the end of that group. The value is one atom and may use indices and earlier
 locals.
@@ -206,7 +207,8 @@ it built before was not checked.
   from; the wings and SG90 screws have no in-language version.
 - `coscad words` writes `repeat` and `each` out expanded; there is no
   round trip.
-- A `let` value is a number; there is no local name for a shape, and no
-  user-defined function.
+- A `let` value in a polygon or path group is a number only. Before a shape it may also be a
+  shape (see [shape definitions](2026-12-10-SHAPE-DEFS-AND-SWEEP.md)); there is no user-defined
+  function beyond shape definitions.
 - No hull-chain (`sweep`-like) form for 3D curves, no per-edge chamfer, no
   local frames, no `include`: the other gaps from the survey.
