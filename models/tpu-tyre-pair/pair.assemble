@@ -1,0 +1,8 @@
+// Two tyres printed one after the other ("by object"): the solid tyre with its wall made of
+// loops only, and the single-path hollow tyre. By-object printing needs the tyres further apart
+// than the toolhead's clearance (57 mm on the P1S). The margin is both the edge distance and the
+// spacing, so the plate is declared wider than the 256 mm bed to fit a 70 mm gap (60 was refused); both placements
+// still land on the real bed (x 70..228), which the print driver checks.
+plate 330 256 70
+walls ← tyre-walls.coscad ×1 ▽bot material=tpu
+vase ← tyre-vase.coscad ×1 ▽bot material=tpu

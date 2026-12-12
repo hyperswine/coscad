@@ -1,0 +1,134 @@
+{
+  "name": "tpu-tyre-pair",
+  "printer": "p1s",
+  "job": "p1s",
+  "cooldown_min": 10,
+  "package": "slice/tpu-tyre-pair-p1s.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "tpu",
+      "material": "TPU",
+      "colour": "#000000",
+      "idx": "GFU99",
+      "preset": "tpu"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "6",
+    "wall_generator": "arachne",
+    "inner_wall_line_width": "0.5",
+    "outer_wall_line_width": "0.5",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "print_sequence": "by object",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "2f9dc89cb99e0bc2539caf3f4b7bf9717472faa961014dfd7e4e4a2a2f7d25a1",
+    "pair.assemble": "f3535ac2d7e9145557bff5c505a668e912303919ad000b269218d9c0425add72",
+    "tyre-vase.coscad": "a3af8867cc8e281ecd71f535e921a321b548978e3ff0913657e3d7a0b534cf7b",
+    "tyre-walls.coscad": "f6a8aebfc5d81b44c90c363a804060c798d2ca07fe4a487132e1f2bae9b295d5"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "assembly": "pair.assemble",
+  "layout": "shelf",
+  "layout_pinned": false,
+  "bed_index": 1,
+  "beds": 1,
+  "assembly_only": [],
+  "objects": [
+    {
+      "instance": "vase_1",
+      "variant": "vase_bot",
+      "filament": "tpu",
+      "x": 70,
+      "y": 70,
+      "rot_z": 0
+    },
+    {
+      "instance": "walls_1",
+      "variant": "walls_bot",
+      "filament": "tpu",
+      "x": 183.994,
+      "y": 70,
+      "rot_z": 0
+    }
+  ],
+  "placement_check": {
+    "objects": 2,
+    "farthest_mm": 0.0003,
+    "farthest": "vase_1",
+    "bed_type": "textured_plate",
+    "preview": "bed.png"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 8,
+      "counted_short_below_s": 6.4,
+      "layers": 140,
+      "short_layers": 0,
+      "shortest_s": 9.02,
+      "shortest_layer": 2,
+      "shortest_z_mm": 0.4,
+      "ratio": 1.13,
+      "moves_hours": 0.76
+    },
+    "geometry": [
+      {
+        "mesh": "vase_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 240.77,
+          "height_mm": 14,
+          "contact_mm2": 153.52,
+          "footprint_min_width_mm": 43.91,
+          "hold_index_mm2": 240.77
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "walls_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 571.27,
+          "height_mm": 14,
+          "contact_mm2": 379.79,
+          "footprint_min_width_mm": 42.12,
+          "hold_index_mm2": 571.27
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": false,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-12T19:02:05+1100",
+  "result": {
+    "hours": 1.06,
+    "grams": [
+      10.8
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

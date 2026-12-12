@@ -1,0 +1,33 @@
+// The solid tyre of ../tpu-tyre for printing with loops only (2026-12-12): the same part with the
+// tread grooves 0.5 mm deep in place of 1 mm. With 1 mm grooves the wall is 3 mm at a groove and
+// 4 mm at a lug, the number of loops changes sixteen times a turn, and the slicer cuts the loops
+// into about 50 short pieces a layer. At 0.5 mm, with 0.5 mm lines, the loops run all the way round.
+// 44 mm across, 14 mm wide, 36 mm bore, 1 mm shoulder chamfers.
+
+outer_r = 22
+bore_r  = 18
+w       = 14
+ch      = 1           // shoulder chamfer
+groove  = 0.5         // tread groove depth (shallower than ../tpu-tyre: see README)
+n       = 16          // grooves around
+
+// Body: the band with both shoulders chamfered, as three stacked frustums.
+mid_h  = w - 2 * ch
+sh_r   = outer_r - ch
+lower  = frustum sh_r outer_r ch
+middle = pillar outer_r mid_h |> z ch
+upper  = frustum outer_r sh_r ch |> z (w - ch)
+body   = lower |> add middle |> add upper
+
+// Tread: 2.4 mm wide slots cut across the full width, 22.5 degrees apart.
+slot_x  = outer_r - groove + 2          // slot centre; the slot is 4 deep radially
+w_cut   = w + 2
+slot    = box 4 2.4 w_cut |> move slot_x 0 (w / 2)
+s2      = slot |> add (slot |> rotz 22.5)
+s4      = s2 |> add (s2 |> rotz 45)
+s8      = s4 |> add (s4 |> rotz 90)
+slots   = s8 |> add (s8 |> rotz 180)
+
+bore = pillar bore_r w_cut |> z -1
+
+main = body |> cut slots |> cut bore

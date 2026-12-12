@@ -1,0 +1,163 @@
+{
+  "printer": "p1s",
+  "serial": "01P00A442400974",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad/models/tpu-tyre/p1s-avoid-crossing/slice/tpu-tyre-p1s-avoid-crossing.gcode.3mf",
+  "package_sha256": "3f5f5cb83b631ab91976c5a18b3d9ae2d5c6af6848d8d9ca258e489f75ea50cb",
+  "package_md5": "7fa26f79928d3b2d2973a0ce778d7cf0",
+  "remote_name": "tpu-tyre-p1s-avoid-crossing-cool10-20261212-171814.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "owner 2026-12-12: bed is clear, send the re-slice (reduce_crossing_wall=1) to the P1S",
+  "before": {
+    "gcode_state": "FINISH",
+    "mc_percent": 100,
+    "layer_num": 70,
+    "total_layer_num": 70,
+    "mc_remaining_time": 0,
+    "subtask_name": "tpu-tyre-p1s-cool10-20261212-144704",
+    "print_error": 0,
+    "fail_reason": null,
+    "stg_cur": 255,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": false,
+    "ams_mapping": [
+      254
+    ],
+    "spools": [
+      {
+        "filament": "tpu",
+        "feed": "external spool (254): TPU 000000FF GFU99",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "attention",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-12T17:20:15+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 70,
+        "mc_remaining_time": 54,
+        "subtask_name": "tpu-tyre-p1s-avoid-crossing-cool10-20261212-171814",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-12T17:20:50+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 70,
+        "mc_remaining_time": 54,
+        "subtask_name": "tpu-tyre-p1s-avoid-crossing-cool10-20261212-171814",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-12T17:21:26+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 8,
+        "layer_num": 0,
+        "total_layer_num": 70,
+        "mc_remaining_time": 50,
+        "subtask_name": "tpu-tyre-p1s-avoid-crossing-cool10-20261212-171814",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 54,
+        "hms": [
+          {
+            "attr": 50344192,
+            "code": 65537,
+            "action": 0,
+            "timestamp": 1788958066
+          }
+        ]
+      }
+    }
+  ],
+  "created_at": "2026-12-12T17:18:36+1100",
+  "remote_content_sha256": "3f5f5cb83b631ab91976c5a18b3d9ae2d5c6af6848d8d9ca258e489f75ea50cb",
+  "command": {
+    "sequence_id": "1797056353",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/tpu-tyre-p1s-avoid-crossing-cool10-20261212-171814.gcode.3mf",
+    "subtask_name": "tpu-tyre-p1s-avoid-crossing-cool10-20261212-171814",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": [
+      254
+    ]
+  },
+  "reply": {
+    "sequence_id": "1797056353",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/tpu-tyre-p1s-avoid-crossing-cool10-20261212-171814.gcode.3mf",
+    "subtask_name": "tpu-tyre-p1s-avoid-crossing-cool10-20261212-171814",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": false,
+    "ams_mapping": [
+      254
+    ],
+    "reason": "success",
+    "result": "success"
+  },
+  "filament": [
+    {
+      "feed": "External spool",
+      "unit": 254,
+      "slot": 0,
+      "external": true,
+      "material": "TPU",
+      "colour": "000000FF",
+      "idx": "GFU99",
+      "remaining_g": null,
+      "used_g": 16.2,
+      "since": "2026-12-12T14:48:24+1100",
+      "last_job": "tpu-tyre-p1s-avoid-crossing-cool10-20261212-171814",
+      "last_g": 8.1,
+      "updated": "2026-12-12T17:19:43+1100"
+    }
+  ],
+  "print_outcome": {
+    "result": "poor",
+    "cause": "more stringing in the bore than the first tyre, despite avoid crossing walls",
+    "note": "owner 2026-12-12; spool not dried after opening, moisture suspected",
+    "recorded_at": "2026-12-12T18:52:51+1100"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "tpu-tyre-pair",
+  "assembly": "pair.assemble",
+  "filaments": [
+    {"key": "tpu", "material": "TPU", "colour": "#000000", "idx": "GFU99", "preset": "tpu", "note": "SUNLU TPU 95A, black, external spool; sliced with Generic TPU"}
+  ],
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "6",
+    "wall_generator": "arachne",
+    "inner_wall_line_width": "0.5",
+    "outer_wall_line_width": "0.5",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "print_sequence": "by object",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  }
+}

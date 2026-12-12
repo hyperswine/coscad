@@ -1,0 +1,51 @@
+{
+  "plates": [
+    {
+      "plate_name": "tpu-tyre-pair-p1s",
+      "need_arrange": false,
+      "plate_params": {},
+      "objects": [
+        {
+          "path": "/Users/jasonqin/Documents/GitHub/coscad/models/tpu-tyre-pair/p1s/next/objects/vase_1.stl",
+          "count": 1,
+          "subtype": "normal_part",
+          "filaments": [
+            1
+          ],
+          "assemble_index": [
+            1
+          ],
+          "pos_x": [
+            92
+          ],
+          "pos_y": [
+            91.95658802542198
+          ],
+          "pos_z": [
+            0
+          ]
+        },
+        {
+          "path": "/Users/jasonqin/Documents/GitHub/coscad/models/tpu-tyre-pair/p1s/next/objects/walls_1.stl",
+          "count": 1,
+          "subtype": "normal_part",
+          "filaments": [
+            1
+          ],
+          "assemble_index": [
+            2
+          ],
+          "pos_x": [
+            205.91850239929562
+          ],
+          "pos_y": [
+            91.95658802542198
+          ],
+          "pos_z": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

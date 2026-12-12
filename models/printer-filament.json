@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-12T14:48:24+1100",
+  "updated": "2026-12-12T19:36:59+1100",
   "printers": [
     {
       "id": "x1c",
@@ -119,11 +119,11 @@
           "colour": "000000FF",
           "idx": "GFU99",
           "remaining_g": null,
-          "used_g": 8.1,
+          "used_g": 27,
           "since": "2026-12-12T14:48:24+1100",
-          "last_job": "tpu-tyre-p1s-cool10-20261212-144704",
-          "last_g": 8.1,
-          "updated": "2026-12-12T14:48:24+1100"
+          "last_job": "tpu-tyre-pair-p1s-cool10-20261212-193530",
+          "last_g": 10.8,
+          "updated": "2026-12-12T19:36:59+1100"
         }
       ]
     }

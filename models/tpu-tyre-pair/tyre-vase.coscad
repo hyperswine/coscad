@@ -1,0 +1,25 @@
+// Single-path tyre in TPU 95A (2026-12-12): the "spiral vase" redesign of ../tpu-tyre.
+//
+// Same envelope as the solid tyre (44 mm across, 36 mm bore, 14 mm wide), but hollow: an outer
+// skin and an inner skin 0.6 mm thick, slit at one place and joined there by two radial walls.
+// Every layer is then one closed ribbon 0.6 mm wide, which arachne prints as a single bead with
+// no travel and no retraction inside the layer. No tread and no chamfers.
+//
+// The slit means the hoop is not closed: the two radial walls sit 0.2 mm apart and are not
+// modelled as joined.
+
+outer_r = 22
+bore_r  = 18
+w       = 14
+skin    = 0.6
+gap     = 0.2         // slit between the two radial walls
+
+outer   = tube outer_r (outer_r - skin) w
+inner   = tube (bore_r + skin) bore_r w
+slit    = box 6 gap (w + 2) |> x 20
+wall_l  = outer_r - bore_r - skin         // reaches into both skins
+wall_y  = gap / 2 + skin / 2
+wall_a  = box wall_l skin w |> move 20 wall_y 0
+wall_b  = box wall_l skin w |> move 20 (-wall_y) 0
+
+main = outer |> add inner |> cut slit |> add wall_a |> add wall_b |> z (w / 2)

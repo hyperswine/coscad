@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-12T14:48:25+1100",
+  "updated": "2026-12-12T19:37:00+1100",
   "printers": [
     {
       "id": "x1c",
@@ -36,12 +36,13 @@
     },
     {
       "id": "p1s",
-      "ref": "models/tpu-tyre/p1s",
-      "job": "tpu-tyre-p1s-cool10-20261212-144704",
-      "sent": "2026-12-12T14:48:25+1100",
+      "ref": "models/tpu-tyre-pair/p1s",
+      "job": "tpu-tyre-pair-p1s-cool10-20261212-193530",
+      "sent": "2026-12-12T19:37:00+1100",
       "lines": [
-        "tyre.stl: it is 14 mm tall on 377.46 mm2, 42.05 mm wide (tip index 566.84 mm2)",
-        "layer time: ok, every one of 70 layers takes the filament's 8 s or is slowed to it (shortest 21.56 s)"
+        "vase_1.stl: it is 14 mm tall on 153.52 mm2, 43.91 mm wide (tip index 240.77 mm2)",
+        "walls_1.stl: it is 14 mm tall on 379.79 mm2, 42.12 mm wide (tip index 571.27 mm2)",
+        "layer time: ok, every one of 140 layers takes the filament's 8 s or is slowed to it (shortest 9.02 s)"
       ]
     }
   ]

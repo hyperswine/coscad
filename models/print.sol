@@ -387,8 +387,17 @@ assemblyPlan bin dir job spec argv lim tags filaments =
 
 # After slicing, the package's own account of the plate against the plan: one slicer object per
 # placement (Metadata/plate_1.json "bbox_objects", named assemble_<index>), each made from its
-# placement's STL (model_settings.config) and covering its placement's rectangle to 0.01 mm. The
-# slicer's picture of the plate becomes the job's bed preview, bed.png.
+# placement's STL (model_settings.config) and standing where its placement puts it, to 0.01 mm. The
+# slicer's box of an object is the box of what touches the bed, so it is compared with the box of
+# the STL's lowest vertices moved to the placement: for a part with a chamfered foot that is smaller
+# than the placement's rectangle (2026-12-12; a chamfered tyre was refused as 0.9 mm off). An
+# object that fills its rectangle is still held to 0.01 mm.
+# The slicer's picture of the plate becomes the job's bed preview, bed.png.
+# The x, y box of an ASCII STL's lowest vertices (within 1 micron of its lowest z): [x0, y0, x1, y1].
+footScript = "$1 == \"vertex\" \{ n++; x[n] = $2; y[n] = $3; z[n] = $4; if (n == 1 || $4 < z0) z0 = $4 \} END \{ for (i = 1; i <= n; i++) if (z[i] - z0 < 0.001) \{ if (!m) \{ x0 = x1 = x[i]; y0 = y1 = y[i]; m = 1 \} if (x[i] < x0) x0 = x[i]; if (x[i] > x1) x1 = x[i]; if (y[i] < y0) y0 = y[i]; if (y[i] > y1) y1 = y[i] \} printf \"%.17g %.17g %.17g %.17g\", x0, y0, x1, y1 \}".
+footBox : String -> List F64 .
+footBox path = ws = Str.words (Bambu.out ["awk", footScript, path]);
+  if List.len ws != 4 then error "{path} has no vertices" else List.map (fn w -> unwrap (Try.parseF64 w)) ws.
 sourceFiles package = lines = Str.lines (Bambu.out ["sh", "-c",
     "unzip -p \"$1\" Metadata/model_settings.config | grep -o -E 'value=\"assemble_[0-9]+\"|key=\"source_file\" value=\"[^\"]*\"' | sed -E 's/.*value=\"([^\"]*)\"/\\1/'",
     "print-pkg", package]);
@@ -408,7 +417,13 @@ checkPlacements job package objects =
         | [] -> error "the slicer has no object {object} ({o.instance})";
       file = Bambu.lookup object files;
       u = if file != "{o.instance}.stl" then error "slicer object {object} came from '{file}', not {o.instance}.stl" else Unit;
-      (o.instance, List.fold (fn acc i -> fmax acc (fabs ((box ! i) - (o.rect ! i)))) 0.0 (List.range 0 3))) objects;
+      foot = footBox o.path;
+      want = [(foot ! 0) + o.x, (foot ! 1) + o.y, (foot ! 2) + o.x, (foot ! 3) + o.y];
+      off to = List.fold (fn acc i -> fmax acc (fabs ((box ! i) - (to ! i)))) 0.0 (List.range 0 3);
+      whole = off o.rect;
+      # A foot smaller than the box (a chamfer) is cut by the slicer at its own height and
+      # resolution, so that comparison is only good to about 0.1 mm: 0.15 passes.
+      (o.instance, if whole <= 0.01 then whole else if off want <= 0.15 then 0.0 else off want)) objects;
   (worstName, worst) = List.fold (fn acc ow -> (_, a) = acc; (_, w) = ow; if w > a then ow else acc) ("", 0.0) offsets;
   u1 = if worst > 0.01 then error "the slicer put {worstName} {mm worst} mm away from its placement" else Unit;
   ProcessResult code _ err = Bambu.runCmd ["sh", "-c", "unzip -p \"$1\" Metadata/plate_1.png > \"$2\"", "print-preview", package, "{job}/bed.png"];

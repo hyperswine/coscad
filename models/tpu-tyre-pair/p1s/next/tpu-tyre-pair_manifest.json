@@ -1,0 +1,86 @@
+{
+  "schema": "coscad.next/1",
+  "geometry_backend": "native",
+  "source": "/Users/jasonqin/Documents/GitHub/coscad/models/tpu-tyre-pair/pair.assemble",
+  "bed": {
+    "w": 330,
+    "d": 256,
+    "margin": 70,
+    "max_z": 250
+  },
+  "variants": [
+    {
+      "id": "walls_bot",
+      "part": "walls",
+      "source": "/Users/jasonqin/Documents/GitHub/coscad/models/tpu-tyre-pair/tyre-walls.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -1.4e-2,
+      "printability": {
+        "bed_contact_mm2": 366.6,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 366.6,
+        "min_width_mm": 43.849,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [43.849, 43.913, 14],
+      "mesh": "/Users/jasonqin/Documents/GitHub/coscad/models/tpu-tyre-pair/p1s/next/tpu-tyre-pair_next_walls_bot.stl",
+      "hints": {
+        "material": "tpu"
+      }
+    },
+    {
+      "id": "vase_bot",
+      "part": "vase",
+      "source": "/Users/jasonqin/Documents/GitHub/coscad/models/tpu-tyre-pair/tyre-vase.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -7.5e-2,
+      "printability": {
+        "bed_contact_mm2": 153.52,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 153.52,
+        "min_width_mm": 43.913,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [43.994, 43.913, 14],
+      "mesh": "/Users/jasonqin/Documents/GitHub/coscad/models/tpu-tyre-pair/p1s/next/tpu-tyre-pair_next_vase_bot.stl",
+      "hints": {
+        "material": "tpu"
+      }
+    }
+  ],
+  "beds": [
+    {
+      "index": 1,
+      "stl": "/Users/jasonqin/Documents/GitHub/coscad/models/tpu-tyre-pair/p1s/next/tpu-tyre-pair_bed1.stl",
+      "placements": [
+        {
+          "instance": "vase_1",
+          "variant": "vase_bot",
+          "x": 70,
+          "y": 70,
+          "w": 43.994,
+          "d": 43.913,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "walls_1",
+          "variant": "walls_bot",
+          "x": 183.994,
+          "y": 70,
+          "w": 43.849,
+          "d": 43.913,
+          "brim_mm": 0,
+          "rot_z": 0
+        }
+      ]
+    }
+  ],
+  "assembly_only": []
+}

@@ -41,12 +41,21 @@ retracts only 0.4 mm at 240 C, and the spool was not dried. Things to try on the
 one at a time: a lower nozzle temperature (225 to 230 C), drying the spool, and
 `reduce_crossing_wall` so travels follow the ring instead of crossing the bore.
 
-## Re-slice with avoid crossing walls (2026-12-12, not printed)
+## Re-slice with avoid crossing walls (2026-12-12, printed: worse)
 
 `p1s-avoid-crossing/`: the same job with `--set reduce_crossing_wall=1` (arachne was already on).
 0.92 h and 8.1 g, against 0.91 h. Counting travel moves over 2 mm that pass within 16 mm of the
 tyre's axis (the bore's radius is 18): 226 in the printed job, 11 in this one. Total travel grows
-from 9.39 m to 9.77 m. Whether that removes the strings is not known until it is printed.
+from 9.39 m to 9.77 m.
+
+Outcome (owner, 2026-12-12): even more stringing than the first tyre. Recorded as poor. So the
+strings are not mainly from travels crossing the bore: with 11 crossings instead of 226 there was
+more of it. That points at ooze from the material itself. The spool was not dried after opening,
+and wet TPU oozes and strings whatever the travel path; the owner suspects moisture. Not yet
+tried: drying the spool, a lower nozzle temperature.
+
+Follow-up the same day, [../tpu-tyre-pair](../tpu-tyre-pair/README.md): a slit single-path tyre from
+the same undried spool came out almost free of strings, and a loops-only tyre beside it strung a lot.
 
 ## Not checked
 
