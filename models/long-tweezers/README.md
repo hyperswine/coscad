@@ -36,3 +36,11 @@ large deflection are not modelled.
 Printed well on the X2D in black SUNLU PLA+ (2.08 h, 61 g, mouse ears, 10 min fan cool-down). It
 has a decent balance of rigidity and flex and does not deform permanently. Next version: slightly
 more rigid arms, with a zig-zag compression spring whose parameters set the pushing and restoring force.
+
+## Left in a car (owner, 2026-12-12)
+
+The tweezers printed in black SUNLU PLA+ 2.0 were left in a parked car, and the tips bent a long
+way: the arms now curve apart and no longer close straight
+([photo](photos-20261212/car-bent-tips.jpg), [second photo](photos-20261212/car-straight.jpg)).
+The owner's reading is that the cabin went past the PLA's glass transition (about 60 C), so the
+sprung arms relaxed. The cabin temperature was not measured. A PETG copy has not been tried.

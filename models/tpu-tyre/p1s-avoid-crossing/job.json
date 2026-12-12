@@ -1,0 +1,83 @@
+{
+  "name": "tpu-tyre",
+  "printer": "p1s",
+  "job": "p1s-avoid-crossing",
+  "cooldown_min": 10,
+  "package": "slice/tpu-tyre-p1s-avoid-crossing.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "tpu",
+      "material": "TPU",
+      "colour": "#000000",
+      "idx": "GFU99",
+      "preset": "tpu"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "wall_generator": "arachne",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "reduce_crossing_wall": "1"
+  },
+  "sources": {
+    "print.json": "ccfdfa1885df1d7eb7e5cd2bd92287385d5370b0082a36b29324b4e38b666402",
+    "tyre.coscad": "4ac0e62bdb4005d27e9403168f77b003e568a1e59b2ed443988a46bbd58db882"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 8,
+      "counted_short_below_s": 6.4,
+      "layers": 70,
+      "short_layers": 0,
+      "shortest_s": 21.57,
+      "shortest_layer": 1,
+      "shortest_z_mm": 0.2,
+      "ratio": 2.7,
+      "moves_hours": 0.58
+    },
+    "geometry": [
+      {
+        "mesh": "tyre.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 566.84,
+          "height_mm": 14,
+          "contact_mm2": 377.46,
+          "footprint_min_width_mm": 42.05,
+          "hold_index_mm2": 566.84
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-12T17:16:17+1100",
+  "result": {
+    "hours": 0.92,
+    "grams": [
+      8.1
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

@@ -12,7 +12,7 @@
 #   sol models/print.sol spools --printer x2d      (state and loaded spools, read-only)
 #   sol models/print.sol setspool --printer p1s --material PETG --idx GFG00 --colour "#00AE42" --temp-min 240 --temp-max 270
 #   sol models/print.sol report --printer x2d --out FILE.json   (full status report, read-only)
-#   sol models/print.sol photo  --printer x2d --out FILE.jpg    (one camera frame)
+#   sol models/print.sol photo  --printer x2d --out FILE.jpg    (one camera frame; any of the four printers)
 #   sol models/print.sol detect --printer x2d [--out FILE.jpg]   (one camera frame judged for spaghetti)
 #   sol models/print.sol detect --photo FILE.jpg                 (judge a picture already taken)
 #   sol models/print.sol stop   --printer x2d --confirm-stop    (cancel the running job)
@@ -716,10 +716,11 @@ report argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
   r = Bambu.status p code;
   u = Bambu.putNow out (J.pretty r + Bambu.nl);
   print "state: {J.render (Bambu.summary r)}; full report in {out}".
-# One camera frame from the printer's RTSPS stream (X1C, X2D; port 322), with ffmpeg:
+# One camera frame, with ffmpeg: from the RTSPS stream on port 322 (X1C, X2D), or from the JPEG
+# stream on port 6000 (P1S, A1; takes 8 s and keeps the third picture, see Bambu.photo):
 #   sol models/print.sol photo --printer x2d --out FILE.jpg
 # The access code reaches the shell and ffmpeg on stdin, never a command line or the output. The
-# TLS leg runs through a verified OpenSSL 3 relay (see Bambu.photo); needs openssl@3, nc and ffmpeg.
+# TLS leg runs through a verified OpenSSL 3 client (see Bambu.photo); needs openssl@3, nc and ffmpeg.
 photo argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
   out = Bambu.argAfter "--out" argv;
   code = if out == "" then error "photo needs --printer and --out FILE.jpg" else Bambu.accessCode p;
@@ -729,7 +730,7 @@ photo argv = p = Bambu.printer (Bambu.argAfter "--printer" argv);
 # (Obico's open failure-detection model behind ~/obico-ml/serve.py there; 2026-12-09):
 #   sol models/print.sol detect --printer x2d [--out FILE.jpg]
 #   sol models/print.sol detect --photo FILE.jpg
-# With --printer the frame is taken as `photo` takes it (X1C, X2D) and kept only when --out names a
+# With --printer the frame is taken as `photo` takes it and kept only when --out names a
 # file. The picture is posted to PRINT_DETECT_URL from ~/.config/bambu/dashboard.env (default
 # http://100.107.153.43:6740, tailnet only). The reply's verdict is "ok", "suspect" (strongest box
 # from 0.25) or "failure" (from 0.50); it reads the picture, nothing else, and changes nothing on

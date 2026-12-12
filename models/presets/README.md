@@ -77,3 +77,10 @@ resolved, laid over the old file so every key is present. Not an export from Bam
 HF preset is kept as `x1c/filament/petg-hf.json` (preset name `petg-hf`). Two jobs were printed in
 Basic filament with the HF preset before this: the AGVN sail boat and the lift's `tall-rest-petg`.
 `p1s/filament/petg.json` was checked the same day against the resolved system profile: no values differ.
+
+`p1s/filament/tpu.json` (2026-12-12) is Generic TPU (GFU99, 240 C, bed 35 C, 3.2 mm3/s): the Bambu
+Studio system profile `Generic TPU`, which lists the P1S, with its inherited values resolved, laid
+over `p1s/filament/petg.json` so every key is present. It is not an export from Bambu Studio. First
+used for `models/tpu-tyre`. The spool was SUNLU TPU 95A black;
+Bambu Studio has no SUNLU TPU profile (its SUNLU folder holds PLA and PETG kinds only), so the
+printer's spool is set to Generic TPU (GFU99) for it.

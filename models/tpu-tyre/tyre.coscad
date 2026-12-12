@@ -1,0 +1,35 @@
+// Small tyre in TPU 95A (2026-12-12).
+//
+// A plain band that stretches over a rim: 44 mm across, 14 mm wide, 36 mm bore, so the wall
+// is 4 mm. It is meant for a 37 mm rim (0.5 mm of stretch on the radius, 2.8%). Sixteen
+// straight grooves 1 mm deep cross the tread, and both shoulders are chamfered 1 mm.
+// Printed with the axle upright, so the tread outline is in every layer and nothing overhangs
+// more than the 45 degree shoulder.
+
+outer_r = 22
+bore_r  = 18
+w       = 14
+ch      = 1           // shoulder chamfer
+groove  = 1           // tread groove depth
+n       = 16          // grooves around
+
+// Body: the band with both shoulders chamfered, as three stacked frustums.
+mid_h  = w - 2 * ch
+sh_r   = outer_r - ch
+lower  = frustum sh_r outer_r ch
+middle = pillar outer_r mid_h |> z ch
+upper  = frustum outer_r sh_r ch |> z (w - ch)
+body   = lower |> add middle |> add upper
+
+// Tread: 2.4 mm wide slots cut across the full width, 22.5 degrees apart.
+slot_x  = outer_r - groove + 2          // slot centre; the slot is 4 deep radially
+w_cut   = w + 2
+slot    = box 4 2.4 w_cut |> move slot_x 0 (w / 2)
+s2      = slot |> add (slot |> rotz 22.5)
+s4      = s2 |> add (s2 |> rotz 45)
+s8      = s4 |> add (s4 |> rotz 90)
+slots   = s8 |> add (s8 |> rotz 180)
+
+bore = pillar bore_r w_cut |> z -1
+
+main = body |> cut slots |> cut bore

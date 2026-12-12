@@ -1,0 +1,19 @@
+{
+  "name": "tpu-tyre",
+  "model": "tyre.coscad",
+  "filaments": [
+    {"key": "tpu", "material": "TPU", "colour": "#000000", "idx": "GFU99", "preset": "tpu", "note": "TPU 95A, black, external spool; sliced with Generic TPU"}
+  ],
+  "parts": [
+    {"name": "tyre", "filament": "tpu"}
+  ],
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "wall_generator": "arachne",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  }
+}

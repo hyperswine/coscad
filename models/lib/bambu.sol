@@ -41,16 +41,16 @@ T = use "tools".
 printer name = case name of
     "x2d" -> {name = "x2d", host = "192.168.0.22", hostKey = "IP_ADDR", serial = "20P8BJ692700673",
               codeKeys = ["X2D_ACCESS_CODE", "ACCESS_CODE"], url = "ftp:///", md5 = True, ams2 = True,
-              external = 255, externalOnly = [255], physical = [1, 0], fans = ["P2", "P10", "P3"]}
+              external = 255, externalOnly = [255], physical = [1, 0], fans = ["P2", "P10", "P3"], camera = "rtsps"}
   | "x1c" -> {name = "x1c", host = "192.168.0.14", hostKey = "", serial = "00M09D550701167",
               codeKeys = ["X1C_ACCESS_CODE"], url = "file:///sdcard/", md5 = True, ams2 = False,
-              external = 254, externalOnly = [], physical = [0], fans = ["P2", "P3"]}
+              external = 254, externalOnly = [], physical = [0], fans = ["P2", "P3"], camera = "rtsps"}
   | "p1s" -> {name = "p1s", host = "192.168.0.27", hostKey = "", serial = "01P00A442400974",
               codeKeys = ["P1S_ACCESS_CODE"], url = "file:///sdcard/", md5 = False, ams2 = False,
-              external = 254, externalOnly = [254], physical = [0], fans = ["P2", "P3"]}
+              external = 254, externalOnly = [254], physical = [0], fans = ["P2", "P3"], camera = "jpeg"}
   | "a1" -> {name = "a1", host = "192.168.0.63", hostKey = "", serial = "03919D4A1103804",
               codeKeys = ["A1_ACCESS_CODE"], url = "file:///sdcard/", md5 = True, ams2 = False,
-              external = 254, externalOnly = [254], physical = [0], fans = []}
+              external = 254, externalOnly = [254], physical = [0], fans = [], camera = "jpeg"}
   | _ -> error "unknown printer '{name}' (x2d, x1c, p1s, a1)".
 
 # ---------------------------------------------------------------- small helpers
@@ -160,10 +160,31 @@ cameraScript = Str.join nl [
   "rc=$?",
   "if [ $rc -ne 0 ]; then grep -m1 -E 'verify error|errno|refused|unable' \"$d/tls\" >&2; fi",
   "exit $rc", ""].
+# The P1 and A1 series have no RTSPS stream: port 322 is closed. They serve JPEGs over TLS on
+# port 6000 (2026-12-12): the client sends 80 bytes (the 32-bit words 0x40, 0x3000, 0, 0, little
+# endian, then the user "bblp" and the access code, each padded with zeros to 32 bytes), and the
+# printer answers with a 16-byte header before each JPEG, about one every 1.5 s. The same OpenSSL 3
+# `s_client` checks the chain and the serial. `s_client -quiet` does not stop when its input ends,
+# so the script ends it after 8 s. ffmpeg, reading the kept stream as motion JPEG (it finds the
+# pictures by their markers, so the headers are skipped), keeps the third picture: the owner has
+# seen the P1S hand out one or two old pictures first. Not tried on the A1.
+jpegCameraScript = Str.join nl [
+  "IFS= read -r code",
+  "d=$(mktemp -d) || exit 90",
+  "trap 'pkill -P $$ 2>/dev/null; rm -rf \"$d\"' EXIT",
+  "if [ $\{#code\} -gt 32 ]; then echo 'access code longer than 32 bytes' >&2; exit 92; fi",
+  "\{ printf '\\100\\000\\000\\000\\000\\060\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000bblp'; head -c 28 /dev/zero; printf '%s' \"$code\"; head -c $((32 - $\{#code\})) /dev/zero; exec sleep 30; \} | \"$5\" s_client -quiet -connect \"$1:6000\" -CAfile \"$3\" -verify_hostname \"$2\" -verify_return_error > \"$d/stream\" 2> \"$d/tls\" &",
+  "tls=$!",
+  "sleep 8",
+  "kill $tls 2>/dev/null; pkill -P $$ 2>/dev/null",
+  "if [ ! -s \"$d/stream\" ]; then grep -m1 -E 'verify error|errno|refused|unable' \"$d/tls\" >&2; exit 93; fi",
+  "ffmpeg -hide_banner -loglevel quiet -nostats -y -f mjpeg -i \"$d/stream\" -vf 'select=gte(n\\,2)' -frames:v 1 -q:v 2 \"$4\"",
+  "exit $?", ""].
 photo p code out =
   ssl = opensslForCamera Unit;
   u = if not (pathExists ssl) then error "photo needs OpenSSL 3 at {ssl} (brew install openssl@3, or set BAMBU_OPENSSL)" else Unit;
-  argv = ["sh", "-c", cameraScript, "camera", host p, p.serial, "{repoRoot Unit}/models/lib/bbl-camera-ca.pem", out, ssl];
+  script = if p.camera == "jpeg" then jpegCameraScript else cameraScript;
+  argv = ["sh", "-c", script, "camera", host p, p.serial, "{repoRoot Unit}/models/lib/bbl-camera-ca.pem", out, ssl];
   ProcessResult c stdout err = unwrap (Proc.query (P.withStdin (code + nl) (P.spec argv)));
   why = Str.trim err;
   if c == 0 then "" else if why == "" then "ffmpeg exited {c}" else "ffmpeg exited {c}: {why}".

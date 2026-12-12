@@ -5,7 +5,7 @@ sol models/print.sol detect --printer x2d [--out FILE.jpg]
 sol models/print.sol detect --photo FILE.jpg
 ```
 
-Takes one camera frame (as `photo` does; X1C and X2D) or a picture already on disk, posts it to
+Takes one camera frame (as `photo` does; the P1S and A1 too since 2026-12-12) or a picture already on disk, posts it to
 the failure detector on the Mac mini and prints its one-line answer and the boxes it found:
 
 ```

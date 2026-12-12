@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-11T20:06:17+1100",
+  "updated": "2026-12-12T14:48:24+1100",
   "printers": [
     {
       "id": "x1c",
@@ -99,11 +99,11 @@
           "colour": "000000FF",
           "idx": "GFG00",
           "remaining_g": null,
-          "used_g": 215.7,
+          "used_g": 303.6,
           "since": "2026-12-06T15:21:17+1100",
-          "last_job": "server-1u-box-x2d-bed1-cool10-20261211-131141",
-          "last_g": 200.1,
-          "updated": "2026-12-11T13:12:10+1100"
+          "last_job": "turbofan-pip-petg-x2d-cool10-20261211-210120",
+          "last_g": 87.9,
+          "updated": "2026-12-11T21:01:53+1100"
         }
       ]
     },
@@ -115,15 +115,15 @@
           "unit": 254,
           "slot": 0,
           "external": true,
-          "material": "PETG",
-          "colour": "00AE42FF",
-          "idx": "GFG00",
+          "material": "TPU",
+          "colour": "000000FF",
+          "idx": "GFU99",
           "remaining_g": null,
-          "used_g": 34,
-          "since": "2026-12-09T16:54:35+1100",
-          "last_job": "tslot-mini-10-p1s-cool10-20261211-152731",
-          "last_g": 5.8,
-          "updated": "2026-12-11T15:28:56+1100"
+          "used_g": 8.1,
+          "since": "2026-12-12T14:48:24+1100",
+          "last_job": "tpu-tyre-p1s-cool10-20261212-144704",
+          "last_g": 8.1,
+          "updated": "2026-12-12T14:48:24+1100"
         }
       ]
     }
