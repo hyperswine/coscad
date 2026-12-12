@@ -154,7 +154,10 @@ runCLI = do
       (if preview then processAssemblyRegions else processAssemblyStress) stderrEmit f config out >>= finish
     ("gears" : rest) -> do
       (f,out) <- either (\e -> bad e >> exitFailure) pure (reportArgs "gears <mesh.json>" rest)
-      reportCommand f out (processGears f) $ \report ->
+      reportCommand f out (processGears f) $ \report -> do
+        case lookupKey "notices" report of
+          Just (JArray ls) -> mapM_ (hPutStrLn stderr . ("Note: " ++)) [ l | JString l <- ls ]
+          _ -> pure ()
         case lookupKey "verdict" report >>= asString of
           Just "ok" -> pure ()
           v -> hPutStrLn stderr ("Error: gears: " ++ fromMaybe "no verdict" v) >> exitWith (ExitFailure 2)

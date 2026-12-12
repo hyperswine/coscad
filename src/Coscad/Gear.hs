@@ -9,7 +9,7 @@
 -- a translation in mm along a direction. The driven part moves `ratio`
 -- driven units per driver degree.
 module Coscad.Gear
-  ( Motion (..), GearSpec (..), processGears, lewisFormFactor, moveMesh
+  ( Motion (..), GearSpec (..), processGears, lewisFormFactor, lewisFormFactorAt, freePlaySearch, moveMesh
   ) where
 
 import Coscad.Backend (nativeIndexedCSGMesh)
@@ -49,11 +49,14 @@ data GearSpec = GearSpec
   , gsMaxBacklash :: Maybe Double    -- ^ driver degrees
   , gsBacklash :: Bool
   , gsPush :: Maybe Double          -- ^ driven units past first contact when counting pairs
+  , gsOverlapEps :: Double          -- ^ mm^3 of intersection taken as touching
   }
 
--- Intersections below this are tessellation noise (mm^3).
-overlapEps :: Double
-overlapEps = 1.0e-4
+-- Intersections below this are tessellation noise (mm^3), unless the spec
+-- gives overlap_eps_mm3. It is absolute: a real interference smaller than
+-- this is not seen, and very large, coarsely tessellated parts may need more.
+defaultOverlapEps :: Double
+defaultOverlapEps = 1.0e-4
 
 moveMesh :: Motion -> Double -> IndexedMesh -> Either String IndexedMesh
 moveMesh _ 0 m = Right m
@@ -65,21 +68,66 @@ unitName (Rotate _ _) = "deg"
 unitName (Translate _) = "mm"
 
 -- | Lewis form factor Y for 20 degree full-depth involute teeth, by tooth
--- count (Shigley, table 14-2); 0 or a count over 300 means a rack.
+-- count (Shigley, table 14-2, 12 teeth to 400); 0 means a rack.
 lewisFormFactor :: Int -> Double
-lewisFormFactor n
-  | n <= 0 || n > 300 = 0.485
-  | n <= 12 = 0.245
-  | otherwise = interp table
+lewisFormFactor = lewisFrom lewis20
+
+-- | Lewis form factor Y (the module form, sigma = Ft / (b m Y)) for
+-- full-depth involute teeth at a pressure angle in degrees: 20 (Shigley,
+-- table 14-2) or 14.5 (the classic Lewis table, y x pi: 12 teeth 0.210 to a
+-- rack 0.390). Other angles are refused rather than read off the 20 degree
+-- table. Below 12 teeth the 12 tooth figure is used; 0 means a rack.
+lewisFormFactorAt :: Double -> Int -> Either String Double
+lewisFormFactorAt pressure n
+  | abs (pressure - 20) < 1.0e-9 = Right (lewisFrom lewis20 n)
+  | abs (pressure - 14.5) < 1.0e-9 = Right (lewisFrom lewis145 n)
+  | otherwise = Left ("pressure_deg " ++ show pressure ++ " has no Lewis form factor table here: give 20 (Shigley table 14-2) or 14.5 (classic full-depth table)")
+
+-- (teeth, Y) rows, the last row the largest count, and the rack.
+data LewisTable = LewisTable [(Int, Double)] Double
+
+lewis20, lewis145 :: LewisTable
+lewis20 = LewisTable
+  [(12,0.245),(13,0.261),(14,0.277),(15,0.290),(16,0.296),(17,0.303),(18,0.309),(19,0.314),(20,0.322)
+  ,(21,0.328),(22,0.331),(24,0.337),(26,0.346),(28,0.353),(30,0.359),(34,0.371),(38,0.384),(43,0.397)
+  ,(50,0.409),(60,0.422),(75,0.435),(100,0.447),(150,0.460),(300,0.472),(400,0.480)] 0.485
+lewis145 = LewisTable
+  [(12,0.210),(13,0.223),(14,0.236),(15,0.245),(16,0.255),(17,0.264),(18,0.270),(19,0.277),(20,0.283)
+  ,(21,0.289),(22,0.292),(24,0.302),(26,0.308),(28,0.314),(30,0.318),(34,0.326),(38,0.333),(43,0.339)
+  ,(50,0.346),(60,0.355),(75,0.361),(100,0.368),(150,0.375),(200,0.378),(300,0.380)] 0.390
+
+-- Linear between rows; past the last row, linear on to the rack at twice
+-- that count and the rack beyond.
+lewisFrom :: LewisTable -> Int -> Double
+lewisFrom (LewisTable rows rack) n
+  | n <= 0 = rack
+  | otherwise = interp (rows ++ [(2 * lastN, rack)])
   where
-    table = [(12,0.245),(13,0.261),(14,0.277),(15,0.290),(16,0.296),(17,0.303),(18,0.309),(19,0.314),(20,0.322)
-            ,(21,0.328),(22,0.331),(24,0.337),(26,0.346),(28,0.353),(30,0.359),(34,0.371),(38,0.384),(43,0.397)
-            ,(50,0.409),(60,0.422),(75,0.435),(100,0.447),(150,0.460),(300,0.472)]
-    x = fromIntegral n :: Double
+    lastN = maximum (map fst rows)
+    x = fromIntegral (max n (minimum (map fst rows))) :: Double
     interp ((a,ya):(b,yb):rest)
       | x <= fromIntegral b = ya + (yb-ya) * (x - fromIntegral a) / fromIntegral (b - a :: Int)
       | otherwise = interp ((b,yb):rest)
-    interp _ = 0.472
+    interp _ = rack
+
+-- | The smallest displacement s in (0, span] at which 'hit' turns true,
+-- probing s = span/256 and doubling, but never stepping more than span/16
+-- at once, then bisecting between the last miss and the first hit. The cap
+-- keeps the search from stepping over a whole tooth in a loose mesh.
+freePlaySearch :: Monad m => Double -> (Double -> m Bool) -> m (Maybe Double)
+freePlaySearch span' hit = grow 0 (span' / 256)
+  where
+    cap = span' / 16
+    grow prev s
+      | s > span' * (1 + 1.0e-9) = pure Nothing
+      | otherwise = do
+          h <- hit s
+          if h then Just <$> bisect prev s (20 :: Int) else grow s (s + min s cap)
+    bisect lo hi 0 = pure ((lo + hi) / 2)
+    bisect lo hi k = do
+      let mid = (lo + hi) / 2
+      h <- hit mid
+      if h then bisect lo mid (k - 1) else bisect mid hi (k - 1)
 
 processGears :: FilePath -> IO (Either Failure JValue)
 processGears input = runCommand $ do
@@ -107,19 +155,10 @@ processGears input = runCommand $ do
         (a, b) <- placed theta s
         m <- intersect a b
         pure (meshVolume (indexedTriangles m), m)
+      overlapEps = gsOverlapEps spec
       touching theta s = (> overlapEps) . fst <$> overlapAt theta s
       -- smallest extra driven displacement (sign dir) that makes contact
-      freePlay theta dir = do
-        let grow s | s > perTooth = pure Nothing
-                   | otherwise = do
-                       hit <- touching theta (dir * s)
-                       if hit then Just <$> bisect 0 s (20 :: Int) else grow (s * 2)
-            bisect lo hi 0 = pure ((lo + hi) / 2)
-            bisect lo hi n = do
-              let mid = (lo + hi) / 2
-              hit <- touching theta (dir * mid)
-              if hit then bisect lo mid (n - 1) else bisect mid hi (n - 1)
-        grow (perTooth / 256)
+      freePlay theta dir = freePlaySearch perTooth (\s -> touching theta (dir * s))
       pairsAt theta s = do
         (_, m) <- overlapAt theta s
         pure (length [c | c <- indexedComponents m, meshVolume (indexedTriangles c) > overlapEps])
@@ -130,8 +169,9 @@ processGears input = runCommand $ do
     play <- if vol > overlapEps || not (gsBacklash spec) then pure Nothing else do
       fwd <- freePlay theta 1
       back <- freePlay theta (-1)
-      pf <- maybe (pure Nothing) (\f -> Just <$> pairsAt theta (f + push)) fwd
-      pb <- maybe (pure Nothing) (\f -> Just <$> pairsAt theta (negate (f + push))) back
+      -- pairs touching just past first contact; no contact within a tooth is 0 pairs
+      pf <- maybe (pure (Just 0)) (\f -> Just <$> pairsAt theta (f + push)) fwd
+      pb <- maybe (pure (Just 0)) (\f -> Just <$> pairsAt theta (negate (f + push))) back
       pure (Just (fwd, back, pf, pb))
     pure (theta, vol, gap, play)
   let interfering = [t | (t, v, _, _) <- rows, v > overlapEps]
@@ -151,11 +191,13 @@ processGears input = runCommand $ do
         face <- gsFace spec
         let r = m * fromIntegral z / 2
             ft = torque / r
-            stress n = ft / (face * m * lewisFormFactor n)
+            -- the pressure angle was checked when the spec was read
+            yOf n = either (const (0 / 0)) id (lewisFormFactorAt (gsPressure spec) n)
+            stress n = ft / (face * m * yOf n)
             row label n = JObject [("part",JString label),("teeth",if n == 0 then JString "rack" else num (fromIntegral n))
-                                  ,("lewis_y",num (lewisFormFactor n)),("root_stress_mpa",num (stress n))
+                                  ,("lewis_y",num (yOf n)),("root_stress_mpa",num (stress n))
                                   ,("safety_factor",num (matStrengthMPa material / stress n))]
-        pure (JObject [("torque_n_mm",num torque),("tangential_force_n",num ft),("face_mm",num face)
+        pure (JObject [("torque_n_mm",num torque),("tangential_force_n",num ft),("face_mm",num face),("pressure_deg",num (gsPressure spec))
                       ,("material",JString (matName material)),("strength_mpa",num (matStrengthMPa material))
                       ,("teeth",JArray (row "driver" z : maybe [] (\n -> [row "driven" n]) (gsDrivenTeeth spec)))])
       tooLoose = case (gsMaxBacklash spec, totals) of
@@ -165,10 +207,21 @@ processGears input = runCommand $ do
               | not (null lost) = "loses contact"
               | tooLoose = "backlash over limit"
               | otherwise = "ok"
+      f2 x = show (fromIntegral (round (x * 100) :: Integer) / 100 :: Double)
+      notices =
+        [ "backlash is false: free play and tooth contact were not checked; the verdict covers interference only"
+        | not (gsBacklash spec) ]
+        ++ [ "no max_backlash_deg given: backlash up to " ++ f2 (maximum totals) ++ " driver deg"
+             ++ maybe "" (\mm -> " (" ++ f2 mm ++ " mm at the pitch line)") (toMm (maximum totals))
+             ++ " was not judged against a limit"
+           | gsBacklash spec, null interfering, null lost, not (null totals), not (isJust (gsMaxBacklash spec)) ]
       report = JObject
         [ ("schema",JString "coscad.gear-mesh-report/1")
         , ("source",JString input)
         , ("verdict",JString verdict)
+        , ("notices",JArray (map JString notices))
+        , ("contact_checked",JBool (gsBacklash spec))
+        , ("overlap_threshold_mm3",num overlapEps)
         , ("driver",JObject [("part",JString driverFile),("motion",JString (unitName driverMotion))])
         , ("driven",JObject [("part",JString drivenFile),("motion",JString (unitName drivenMotion))])
         , ("ratio",JObject [("value",num ratio),("unit",JString (unitName drivenMotion ++ " per driver deg"))])
@@ -191,8 +244,10 @@ processGears input = runCommand $ do
         , ("assumptions",JArray (map JString
             [ "Rigid parts exactly as modelled: printed size error, tooth deflection and shaft play are not included."
             , "Backlash is the free play of the driven part each way before the meshes intersect, with the driver held."
-            , "Contact pairs count separate intersections after pushing past first contact (contact_push, default 0.1% of one tooth's driven motion); the mean approximates the contact ratio but depends on the push and on how finely the tooth flanks are tessellated."
-            , "Lewis stress is the classic root bending estimate for 20 degree full-depth teeth with the whole load on one tooth tip; no dynamic or stress-concentration factors." ]))
+            , "Free play is searched from 1/256 of one tooth's driven motion, doubling but never stepping more than 1/16 of it, so a loose mesh is not stepped over a tooth; no contact within one tooth each way is lost contact."
+            , "Contact pairs count separate intersections after pushing past first contact (contact_push, default 0.1% of one tooth's driven motion). Wherever contact is found that is at least 1 by construction, and a step with no contact counts 0, so min below 1 means contact is lost; the mean approximates the contact ratio but depends on the push and on how finely the tooth flanks are tessellated."
+            , "Overlap under overlap_threshold_mm3 (overlap_eps_mm3, default 1e-4 mm^3) is taken as tessellation noise, not contact; the threshold is absolute, not scaled to the parts."
+            , "Lewis stress is the classic root bending estimate for full-depth teeth at pressure_deg (20: Shigley table 14-2; 14.5: the classic Lewis table) with the whole load on one tooth tip; no dynamic or stress-concentration factors." ]))
         ]
   pure report
   where
@@ -213,7 +268,7 @@ gearSpec root = do
   schema <- req "schema" asString
   unless (schema == "coscad.gear-mesh/1") (Left "expected schema coscad.gear-mesh/1")
   let known = ["schema","driver","driven","ratio","start_deg","sweep_deg","steps","teeth","driven_teeth","module_mm"
-              ,"face_mm","pressure_deg","torque_n_mm","material","max_backlash_deg","backlash","contact_push"]
+              ,"face_mm","pressure_deg","torque_n_mm","material","max_backlash_deg","backlash","contact_push","overlap_eps_mm3"]
   case root of
     JObject kvs -> case [k | (k, _) <- kvs, k `notElem` known] of
       [] -> pure ()
@@ -240,14 +295,16 @@ gearSpec root = do
   unless (steps >= 1 && steps <= 720) (Left "steps must be 1..720")
   face <- optPos "face_mm"
   pressure <- fromMaybe 20 <$> optNum "pressure_deg"
+  _ <- lewisFormFactorAt pressure 0
   torque <- optPos "torque_n_mm"
   material <- maybe (Right "pla") Right =<< opt "material" asString
   maxB <- optPos "max_backlash_deg"
   backlash <- maybe (Right True) Right =<< opt "backlash" asBool
   push <- optPos "contact_push"
+  eps <- fromMaybe defaultOverlapEps <$> optPos "overlap_eps_mm3"
   when (isJust torque && not (isJust modul && isJust teeth && isJust face))
     (Left "torque_n_mm needs module_mm, teeth and face_mm for the Lewis check")
-  pure (GearSpec driver driven ratio start sweep steps teeth drivenTeeth modul face pressure torque material maxB backlash push)
+  pure (GearSpec driver driven ratio start sweep steps teeth drivenTeeth modul face pressure torque material maxB backlash push eps)
   where
     req k f = maybe (Left ("missing or invalid " ++ k)) Right (lookupKey k root >>= f)
     opt k f = case lookupKey k root of
