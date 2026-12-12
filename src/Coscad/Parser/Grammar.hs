@@ -686,7 +686,7 @@ primaryExpression ctx =
         , keyword "block" *> (Rectangle <$> num ctx <*> num ctx <*> num ctx)
         , keyword "poly" *> polyBody ctx
         , keyword "repeat" *> (Union <$> indexed ctx "repeat" shapeArg)
-        , keyword "let" *> (letBinding ctx >>= shapeArg)
+        , keyword "let" *> (letValue ctx (primaryExpression ctx) >>= shapeArg)
         , keyword "torus" *> (Torus <$> num ctx <*> num ctx)
         , keyword "wedge" *> ((\a b c -> Wedge (a, b, c)) <$> num ctx <*> num ctx <*> num ctx)
         ]
@@ -731,7 +731,7 @@ shapeCall ctx o name fun = do
     Nothing -> return ()
   when (cDepth ctx >= maxShapeDepth)
     (setOffset o *> fail ("shape definitions are nested more than " ++ show maxShapeDepth ++ " deep at '" ++ name ++ "': a shape definition cannot call itself, directly or through another"))
-  let inner = ctx {cNums = foldr (uncurry Map.insert) (cFile ctx) (zip params args), cDepth = cDepth ctx + 1}
+  let inner = ctx {cNums = foldr (uncurry Map.insert) (cFile ctx) (zip params args), cVars = cFileVars ctx, cDepth = cDepth ctx + 1}
       at = sourcePosPretty (sfPos fun)
   case runAt (sfPos fun) (sfPrefix fun) (sfBody fun) (sc *> expression inner <* eof) of
     Right s -> return s

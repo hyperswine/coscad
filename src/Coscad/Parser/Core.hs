@@ -30,6 +30,7 @@ module Coscad.Parser.Core
   , mathErrPfx
   , indexed
   , letBinding
+  , letValue
   , srcPos
   , unsupportedOpPfx
   , arg
@@ -72,6 +73,8 @@ data SynMode = ModeLegacy | ModeGlyph | ModeSimple deriving (Eq, Show)
 -- @cNums@ is what a number's name means here: the file's numbers plus any
 -- index or local in scope. @cFile@ is the file's numbers alone, which is
 -- all a shape definition's body sees besides its own parameters.
+-- @cFileVars@ is the same for shapes: the file's shapes without any local
+-- shape a @let@ put into @cVars@ (see 'letValue').
 -- @cDepth@ counts shape definitions being expanded around this point.
 data Ctx = Ctx
   { cMode :: SynMode
@@ -79,6 +82,7 @@ data Ctx = Ctx
   , cNums :: NumTable
   , cOwn :: Set.Set VarName
   , cFile :: NumTable
+  , cFileVars :: VarTable
   , cFuns :: Map.Map VarName ShapeFun
   , cDepth :: Int
   }
@@ -96,7 +100,7 @@ data ShapeFun = ShapeFun
 
 -- | The context at the top of a definition: no index or local in scope.
 topCtx :: SynMode -> VarTable -> NumTable -> Set.Set VarName -> Map.Map VarName ShapeFun -> Ctx
-topCtx mode vars nums own funs = Ctx mode vars nums own nums funs 0
+topCtx mode vars nums own funs = Ctx mode vars nums own nums vars funs 0
 
 -- | How deep shape definitions may call one another. A definition has no
 -- way to stop calling itself, so reaching this depth means a cycle.
@@ -350,6 +354,32 @@ letBinding ctx = do
   name <- localName ctx "let" "name"
   v <- arg ctx "let" "value"
   return ctx {cNums = Map.insert name v (cNums ctx)}
+
+-- | @NAME VALUE@ after @let@ in a shape position, where VALUE is a number
+-- or a shape. The number is tried first, and only a value that does not
+-- parse as a number falls back to a shape: a shape cannot start the way a
+-- number does (a digit, a sign, a numeric name or a parenthesised sum), so
+-- nothing is ambiguous and every existing @let@ reads exactly as before.
+-- The caller passes the shape atom parser because this module cannot import
+-- the grammar. A local shape goes into 'cVars' for the body; 'cFileVars' is
+-- left alone so that a shape definition called from the body still sees only
+-- the file's shapes, as it does not see the caller's local numbers.
+letValue :: Ctx -> Parser Shape -> Parser Ctx
+letValue ctx shapeAtom = do
+  name <- localName ctx "let" "name"
+  -- try, so a failed number leaves the input untouched for the shape parser
+  number <- observing (try (arg ctx "let" "value"))
+  case number of
+    Right v -> return ctx {cNums = Map.insert name v (cNums ctx)}
+    Left numErr -> do
+      shape <- observing shapeAtom
+      case shape of
+        Right s -> return ctx {cVars = Map.insert name s (cVars ctx)}
+        -- Both failed. Keep the number's message (the one every let had before
+        -- shapes were allowed, e.g. "let is missing or has an invalid value")
+        -- unless the shape parser got further, which means the value was meant
+        -- as a shape and its own error is the useful one.
+        Left shapeErr -> parseError (if errorOffset shapeErr > errorOffset numErr then shapeErr else numErr)
 
 -- | A name introduced inside an expression (an index or a local). It must
 -- not be a name the file defines or one already in scope, so that a name

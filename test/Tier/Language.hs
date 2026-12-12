@@ -57,6 +57,42 @@ languageTier t = do
     Left e -> failT t "a body's datum comes through the call" e
     Right (_, m) -> assertT t "a body's datum comes through the call" (Map.member "mid" (datumPoints m)) (show (Map.keys (datumPoints m)))
 
+  -- a local name for a shape: let NAME SHAPE BODY ---------------------
+  solid "a let can name a shape built from the index, used twice"
+    "main = repeat i 3 ((let s (box (i + 1) 2 2) (s |> add (s |> y 5))) |> x (i * 10))\n"
+    (\v _ -> near v 48)
+  solid "a let can name a file's shape, and a let of a number still reads as a number"
+    "base = box 2 2 2\nmain = let s base (let d 5 (s |> add (s |> x d)))\n"
+    (\v _ -> near v 16)
+  solid "local shapes nest, and a later one reads an earlier one"
+    "main = let a (box 1 1 1) (let b (a |> x 3) (a |> add b))\n"
+    (\v _ -> near v 2)
+  solid "a shape definition can be called inside a let body"
+    "bar = shape (w) box w 1 1\nmain = let s (box 1 1 1) (s |> add (bar 3 |> y 4))\n"
+    (\v _ -> near v 4)
+  case renderWords "t.coscad" "main = repeat i 2 ((let s (box (i + 1) 2 2) (s |> add (s |> y 5))) |> x (i * 10))\n" of
+    Left e -> failT t "words writes a local shape out expanded" e
+    Right out -> case p out of
+      Left e -> failT t "words writes a local shape out expanded" (e ++ "\n" ++ out)
+      -- nativeCSGMesh, not nativeMesh: the pure tessellator has no case for
+      -- unions, and this output is a union of moved boxes, so nativeMesh
+      -- would return "unsupported" and fail a correct expansion.
+      Right (_, m) -> do
+        r <- nativeCSGMesh m
+        assertT t "words writes a local shape out expanded" (either (const False) (near 24 . meshVolume) r && not ("let" `isInfixOf` out)) (either id (const "") r ++ "\n" ++ out)
+  expectErr t "a definition's body cannot see the caller's local shape"
+    (p "bad = shape () s |> x 1\nmain = let s (box 1 1 1) (bad)\n") ["undefined variable 's'", "in shape 'bad'"] []
+  expectErr t "a local shape is only in scope in its body"
+    (p "main = (let s (box 1 1 1) s) |> add s\n") ["undefined variable 's'"] []
+  expectErr t "a local shape cannot reuse a name the file defines"
+    (p "base = box 1 1 1\nmain = let base (box 2 2 2) base\n") ["let name 'base' is already a name"] []
+  expectErr t "a local shape cannot shadow an enclosing local"
+    (p "main = let s (box 1 1 1) (let s (box 2 2 2) s)\n") ["let name 's' is already a name"] []
+  expectErr t "a local shape is not a number"
+    (p "main = let s (box 1 1 1) (box s 1 1)\n") ["'s' is a shape, not a number"] []
+  expectErr t "a let value that is neither a number nor a shape names what is missing"
+    (p "main = let s nope s\n") ["undefined variable 'nope'"] []
+
   expectErr t "a definition needs a body"
     (p "bar = shape (w)\nmain = bar 1\n") ["t.coscad:1:", "missing body", "bar = shape (w) <shape>"] []
   expectErr t "one argument too many names the definition's form"
