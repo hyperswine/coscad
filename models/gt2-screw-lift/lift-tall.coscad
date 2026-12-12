@@ -290,6 +290,22 @@ bracket = ((box (pv_w - 1) (pv_l - 1) 0.01 |> move 0 -5.2 z_servo) |> hull (pv_s
   |> cut (block 40 3.5 2.8 |> move -20 -7.1 21.8)
   |> cut (ycyl (r_sh + 0.15) 20 |> move 0 (bk_y1 + 7) z_bv)
   |> cut (frustum 8.83 (r_sh + 0.15) 1.18 |> rotx -90 |> move 0 (bk_y1 - 0.01) z_bv)
+// Open bracket and bearing cap (2026-12-12). The bracket above cannot be put together: the pinion and
+// its shaft are one piece, too wide for the bore from outside, and from inside the wall at bk_y0
+// stops them after half a millimetre. Here the bore is open at the top, so the shaft drops in from
+// above. The cap then slides in from the outer face on two V-shaped tongues. The grooves stop short
+// of the inner face, and the crank arm, 0.3 mm off the outer one, keeps the cap from coming out.
+cap_w  = r_sh + 0.15                  // half width of the slot: the bore's radius
+cap_y  = bk_y1 + 2                    // the grooves' blind end
+bracket_slot = (block (2 * cap_w) 16 14 |> move (0 - cap_w) (bk_y1 - 1) z_bv)
+  |> add ((frustum 8.83 cap_w 1.18 |> rotx -90 |> move 0 (bk_y1 - 0.01) z_bv)
+    |> hull (frustum 8.83 cap_w 1.18 |> rotx -90 |> move 0 (bk_y1 - 0.01) (z_bv + 20)))
+  |> add (poly 7 25.85 10.15 29 7 32.15 -7 32.15 -10.15 29 -7 25.85 |> extrude 20 |> rotx 90 |> y (cap_y + 20))
+bracket_open = bracket |> cut bracket_slot
+cap = (block (2 * cap_w - 0.3) (bk_y2 - bk_y1) (bk_top - 25.3) |> move (0.15 - cap_w) bk_y1 25.3)
+  |> add (poly 7 26.15 9.85 29 7 31.85 -7 31.85 -9.85 29 -7 26.15 |> extrude (bk_y2 - cap_y - 0.2) |> rotx 90 |> y bk_y2)
+  |> cut (ycyl cap_w 20 |> move 0 (bk_y1 + 7) z_bv)
+  |> cut (frustum 8.83 cap_w 1.18 |> rotx -90 |> move 0 (bk_y1 - 0.01) z_bv)
 // Crank arm for the shaft's hexagon, with its handle, and the nut that holds it on. z = 0 is the
 // arm's inner face. The handle is part of the arm: a screwed-in one was the weakest thing in the
 // analysis. Printed inner face down, handle up.
@@ -482,7 +498,8 @@ gear_on   = bgear |> rotz (90 + bv_ph + bv_ang / 2) |> move d_x d_y z_bv
 pinion_on = pinion |> rotz (-90 - bv_ang) |> rotx -90 |> move d_x d_y z_bv
 arm_on = ((arm |> add (armnut |> rotz 75 |> z (ck_t + 6)))
   |> rotz (0 - 30 - bv_ang) |> rotx -90 |> move d_x (d_y + bv_j1) z_bv)
-drive_bevel = (bracket |> move d_x d_y 0)
+drive_bevel = (bracket_open |> move d_x d_y 0)
+  |> add (cap |> move d_x d_y 0)
   |> add (bhub |> move d_x d_y z_dp)
   |> add (key |> move d_x d_y 21.8)
   |> add gear_on
@@ -573,6 +590,11 @@ plate_bevel = (bracket |> move 0 0 (0 - z_servo))
   |> add (key |> move -22 -34 0)
   |> add (arm |> move -40 52 0)
   |> add ((armnut |> z 6) |> move 28 54 0)
+// The two parts that replace the printed bracket: the open one as it stands, the cap on its outer face
+// with a mouse ear under it (trim it off: the crank arm runs 0.3 mm from that face).
+plate_bracket_open = (bracket_open |> move 0 0 (0 - z_servo))
+  |> add ((cap |> rotx -90 |> z bk_y2) |> move 34 29 0)
+  |> add (ear10 |> move 34 58 0)
 // Both crank drives on one plate: the modular pulley, servo adapter and direct crank, and the
 // right-angle crank beside them.
 plate_cranks = plate_modular |> add (plate_bevel |> x 116)

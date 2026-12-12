@@ -1,0 +1,31 @@
+{
+  "plates": [
+    {
+      "plate_name": "gt2-screw-lift-tall-bracket-open-a1",
+      "need_arrange": false,
+      "plate_params": {},
+      "objects": [
+        {
+          "path": "/Users/jasonqin/Documents/GitHub/coscad/models/gt2-screw-lift/tall-bracket-open/a1/tall-bracket-open.stl",
+          "count": 1,
+          "subtype": "normal_part",
+          "filaments": [
+            1
+          ],
+          "assemble_index": [
+            1
+          ],
+          "pos_x": [
+            115.5
+          ],
+          "pos_y": [
+            102.36
+          ],
+          "pos_z": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

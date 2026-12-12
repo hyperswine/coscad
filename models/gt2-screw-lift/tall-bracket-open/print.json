@@ -1,0 +1,21 @@
+{
+  "name": "gt2-screw-lift-tall-bracket-open",
+  "model": "../lift-tall.coscad",
+  "filaments": [
+    {"key": "pla", "material": "PLA", "colour": "#FFFFFF", "idx": "GFSNL04", "preset": "sunlu-pla-plus", "note": "white SUNLU PLA+ 2.0 in the A1's AMS slot 1"}
+  ],
+  "parts": [
+    {"name": "tall-bracket-open", "main": "plate_bracket_open", "filament": "pla"}
+  ],
+  "supports": "pla",
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "25%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  }
+}

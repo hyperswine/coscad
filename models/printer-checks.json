@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-12T19:37:00+1100",
+  "updated": "2026-12-12T21:46:34+1100",
   "printers": [
     {
       "id": "x1c",
@@ -10,17 +10,6 @@
       "lines": [
         "tslot5.stl: the weakest of 4 bodies is 100 mm tall on 14.36 mm2, 5 mm wide (tip index 0.36 mm2; 59.08 with its 498.8 mm2 brim)",
         "layer time: ok, every one of 833 layers takes the filament's 12 s or is slowed to it (shortest 10.66 s)"
-      ]
-    },
-    {
-      "id": "a1",
-      "ref": "models/gt2-screw-lift/tall-screws-pla/a1",
-      "job": "gt2-screw-lift-tall-screws-pla-a1-20261211-200420",
-      "sent": "2026-12-11T20:06:17+1100",
-      "lines": [
-        "tall-screws.stl: the weakest of 2 bodies is 160.1 mm tall on 510.31 mm2, 26.14 mm wide (tip index 41.65 mm2)",
-        "tall-screws.stl: 282.38 mm2 of overhang flatter than 45 degrees, 0 mm2 of it with support under it",
-        "layer time: ok, every one of 801 layers takes the filament's 6 s or is slowed to it (shortest 5.69 s)"
       ]
     },
     {
@@ -43,6 +32,17 @@
         "vase_1.stl: it is 14 mm tall on 153.52 mm2, 43.91 mm wide (tip index 240.77 mm2)",
         "walls_1.stl: it is 14 mm tall on 379.79 mm2, 42.12 mm wide (tip index 571.27 mm2)",
         "layer time: ok, every one of 140 layers takes the filament's 8 s or is slowed to it (shortest 9.02 s)"
+      ]
+    },
+    {
+      "id": "a1",
+      "ref": "models/gt2-screw-lift/tall-bracket-open/a1",
+      "job": "gt2-screw-lift-tall-bracket-open-a1-20261212-214512",
+      "sent": "2026-12-12T21:46:34+1100",
+      "lines": [
+        "tall-bracket-open.stl: the weakest of 2 bodies is 14 mm tall on 313.33 mm2, 19.96 mm wide (tip index 223.29 mm2)",
+        "tall-bracket-open.stl: 111.99 mm2 of overhang flatter than 45 degrees, 0 mm2 of it with support under it",
+        "layer time: ok, every one of 146 layers takes the filament's 6 s or is slowed to it (shortest 5.94 s)"
       ]
     }
   ]

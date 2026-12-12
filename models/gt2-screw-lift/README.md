@@ -584,9 +584,55 @@ so the lift has to stand with its back edge at the edge of the table and the cra
 The arm length is one number (`bk_len`); an arm of about 14 mm would clear the table, at three
 times the hand force.
 
-Assembly: press the bracket into the servo's socket, drop the hub in from above and push the key
-in from the side, put the gear on the hub's hexagon, slide the pinion shaft in from the gear side,
-then the arm and nut from outside. The pulley goes on last.
+**The bracket printed on 2026-12-10 cannot be assembled** (found 2026-12-12, drawing the build
+plan). See the next section for the part that replaces it, and for the order of assembly.
+
+### Open bracket and bearing cap (2026-12-12)
+
+The pinion and its shaft are one piece. The teeth are 24 mm across and the bearing 15.3 mm, so it
+cannot go in from outside; from inside, the bracket's wall is 0.6 mm behind the pinion and the shaft
+needs about 30 mm. A search over every slide, lift and tilt in the bracket's middle plane finds no
+way out: the shaft moves 0.4 mm and tilts 3 degrees. The same search with the bearing opened at the
+top gets out. The earlier checks placed the parts where they belong and never tried the way in.
+
+`bracket_open` is the same bracket with the bearing open at the top, so the shaft drops in. `cap`
+slides in from the outer face on two V-shaped tongues and closes it. Its grooves stop 2 mm short of
+the inner face, and the crank arm, 0.3 mm away, keeps it from coming out. All the other printed
+parts are used as they are. Print: `plate_bracket_open`, job `tall-bracket-open/`, 1.0 h and 22.8 g.
+Sent to the A1 on 2026-12-12 at 21:45 (white SUNLU PLA+ 2.0, bed confirmed clear by the owner), with
+the SUNLU profile for that spool where the earlier A1 lift jobs used Bambu PLA Basic's. The cap
+stands on a 20 mm mouse ear (tip index 223, without it 26): trim the ear off, because the crank arm
+runs 0.3 mm from that face. How it came out is not recorded yet.
+
+Order: bracket into the servo's socket, pinion shaft down into the bearing, cap in from the back,
+gear (teeth down), hub down through the gear, key from the right, pulley, then arm and nut. The
+first version of these notes put the hub in before the gear; the gear seats under the hub's cone,
+so that cannot be done either.
+
+Checked in the kernel: shaft raised 1 to 20 mm, cap drawn out 2 to 14 mm, gear raised 1 to 10 mm and
+hub raised 1 to 25 mm all clear the parts already in place; at rest nothing overlaps; the cap stops
+within 0.4 mm upwards and inwards.
+
+Stress, same cases as below (20 N at the handle, PLA), lower of two mesh sizes (1.5 and 1.2 mm;
+the first bracket used 1.5 and 1.0): `tall-bevel/fea/bracket-open*.coscad`.
+
+| case | in plane | across layers |
+|---|---|---|
+| hand down | 3.1 | 2.8 |
+| hand up | 3.1 | 2.6 |
+| hand sideways | 3.0 | 4.1 |
+| hand pushes in | 21 | 29 |
+
+These runs fuse the shaft to the open bearing and leave the cap out, so they check the bracket, not
+the cap. By hand: 20 N up at the handle puts about 75 N on the cap's outer end, some 1 MPa of
+shear in the tongues.
+
+### Build plan (2026-12-12)
+
+`lift-tall-bevel.assemble` is this build for `coscad plan`, shown in the manual as `lift-tall-bevel`
+(16 steps). It has the stand-ins of `lift-tall-crank`, and the arm's nut has a plain bore. `coscad
+check` reports two overlaps, both expected: the socket's crush ribs against the bracket (6.7 mm3) and
+the facets of the gear's seat on the hub's cone (0.4 mm3).
 
 ### Checked in the model
 

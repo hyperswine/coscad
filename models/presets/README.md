@@ -78,6 +78,10 @@ HF preset is kept as `x1c/filament/petg-hf.json` (preset name `petg-hf`). Two jo
 Basic filament with the HF preset before this: the AGVN sail boat and the lift's `tall-rest-petg`.
 `p1s/filament/petg.json` was checked the same day against the resolved system profile: no values differ.
 
+`a1/filament/sunlu-pla-plus.json` (2026-12-12) is SUNLU PLA+ 2.0 (GFSNL04, 220 C, flow 1.0, 22 mm3/s): the Bambu
+Studio profile `SUNLU PLA+ 2.0 @BBL A1` laid over `pla.json`. Its filament id matches that spool, so `send`
+needs no `--accept-other-preset`. First used for `models/gt2-screw-lift/tall-bracket-open`.
+
 `p1s/filament/tpu.json` (2026-12-12) is Generic TPU (GFU99, 240 C, bed 35 C, 3.2 mm3/s): the Bambu
 Studio system profile `Generic TPU`, which lists the P1S, with its inherited values resolved, laid
 over `p1s/filament/petg.json` so every key is present. It is not an export from Bambu Studio. First

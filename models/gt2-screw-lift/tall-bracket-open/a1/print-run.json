@@ -1,0 +1,315 @@
+{
+  "printer": "a1",
+  "serial": "03919D4A1103804",
+  "package": "/Users/jasonqin/Documents/GitHub/coscad/models/gt2-screw-lift/tall-bracket-open/a1/slice/gt2-screw-lift-tall-bracket-open-a1.gcode.3mf",
+  "package_sha256": "99fb6f630c6d3db289613dfe010a43dd4d91a2b951350979c369c74ec7794199",
+  "package_md5": "48259a349bc0169b0fde44a61c06a7e8",
+  "remote_name": "gt2-screw-lift-tall-bracket-open-a1-20261212-214512.gcode.3mf",
+  "bed_clear_owner_confirmed": true,
+  "authorization_note": "owner: A1 bed is clear, send the new bracket (2026-12-12). Open bracket and bearing cap for the right-angle crank",
+  "before": {
+    "gcode_state": "FINISH",
+    "mc_percent": 100,
+    "layer_num": 801,
+    "total_layer_num": 801,
+    "mc_remaining_time": 0,
+    "subtask_name": "gt2-screw-lift-tall-screws-pla-a1-20261211-200420",
+    "print_error": 0,
+    "fail_reason": null,
+    "stg_cur": 255,
+    "hms": []
+  },
+  "plan": {
+    "filament_map": "1",
+    "use_ams": true,
+    "ams_mapping": [
+      0
+    ],
+    "spools": [
+      {
+        "filament": "pla",
+        "feed": "AMS 0 slot 1: PLA FFFFFFFF GFSNL04",
+        "nozzle": 1
+      }
+    ]
+  },
+  "phase": "first-layer",
+  "dispatch_attempted": true,
+  "events": [
+    {
+      "at": "2026-12-12T21:47:07+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 146,
+        "mc_remaining_time": 59,
+        "subtask_name": "gt2-screw-lift-tall-bracket-open-a1-20261212-214512",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 13,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-12T21:47:41+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 146,
+        "mc_remaining_time": 59,
+        "subtask_name": "gt2-screw-lift-tall-bracket-open-a1-20261212-214512",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-12T21:48:16+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 146,
+        "mc_remaining_time": 59,
+        "subtask_name": "gt2-screw-lift-tall-bracket-open-a1-20261212-214512",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-12T21:48:48+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 0,
+        "layer_num": 0,
+        "total_layer_num": 146,
+        "mc_remaining_time": 59,
+        "subtask_name": "gt2-screw-lift-tall-bracket-open-a1-20261212-214512",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 4,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-12T21:49:23+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 146,
+        "mc_remaining_time": 58,
+        "subtask_name": "gt2-screw-lift-tall-bracket-open-a1-20261212-214512",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-12T21:49:55+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 1,
+        "layer_num": 0,
+        "total_layer_num": 146,
+        "mc_remaining_time": 58,
+        "subtask_name": "gt2-screw-lift-tall-bracket-open-a1-20261212-214512",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-12T21:50:30+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 146,
+        "mc_remaining_time": 58,
+        "subtask_name": "gt2-screw-lift-tall-bracket-open-a1-20261212-214512",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 8,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-12T21:51:03+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 2,
+        "layer_num": 0,
+        "total_layer_num": 146,
+        "mc_remaining_time": 58,
+        "subtask_name": "gt2-screw-lift-tall-bracket-open-a1-20261212-214512",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 3,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-12T21:51:36+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 9,
+        "layer_num": 0,
+        "total_layer_num": 146,
+        "mc_remaining_time": 53,
+        "subtask_name": "gt2-screw-lift-tall-bracket-open-a1-20261212-214512",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-12T21:52:12+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 10,
+        "layer_num": 0,
+        "total_layer_num": 146,
+        "mc_remaining_time": 53,
+        "subtask_name": "gt2-screw-lift-tall-bracket-open-a1-20261212-214512",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 14,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-12T21:52:43+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 10,
+        "layer_num": 0,
+        "total_layer_num": 146,
+        "mc_remaining_time": 53,
+        "subtask_name": "gt2-screw-lift-tall-bracket-open-a1-20261212-214512",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-12T21:53:15+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 10,
+        "layer_num": 0,
+        "total_layer_num": 146,
+        "mc_remaining_time": 53,
+        "subtask_name": "gt2-screw-lift-tall-bracket-open-a1-20261212-214512",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-12T21:53:49+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 10,
+        "layer_num": 0,
+        "total_layer_num": 146,
+        "mc_remaining_time": 53,
+        "subtask_name": "gt2-screw-lift-tall-bracket-open-a1-20261212-214512",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 1,
+        "hms": []
+      }
+    },
+    {
+      "at": "2026-12-12T21:54:24+1100",
+      "status": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 11,
+        "layer_num": 1,
+        "total_layer_num": 146,
+        "mc_remaining_time": 53,
+        "subtask_name": "gt2-screw-lift-tall-bracket-open-a1-20261212-214512",
+        "print_error": 0,
+        "fail_reason": null,
+        "stg_cur": 0,
+        "hms": []
+      }
+    }
+  ],
+  "created_at": "2026-12-12T21:45:34+1100",
+  "remote_content_sha256": "99fb6f630c6d3db289613dfe010a43dd4d91a2b951350979c369c74ec7794199",
+  "command": {
+    "sequence_id": "1797072363",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/gt2-screw-lift-tall-bracket-open-a1-20261212-214512.gcode.3mf",
+    "subtask_name": "gt2-screw-lift-tall-bracket-open-a1-20261212-214512",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "48259a349bc0169b0fde44a61c06a7e8",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": true,
+    "ams_mapping": [
+      0
+    ]
+  },
+  "reply": {
+    "sequence_id": "1797072363",
+    "command": "project_file",
+    "param": "Metadata/plate_1.gcode",
+    "url": "file:///sdcard/gt2-screw-lift-tall-bracket-open-a1-20261212-214512.gcode.3mf",
+    "subtask_name": "gt2-screw-lift-tall-bracket-open-a1-20261212-214512",
+    "project_id": "0",
+    "profile_id": "0",
+    "task_id": "0",
+    "subtask_id": "0",
+    "md5": "48259a349bc0169b0fde44a61c06a7e8",
+    "bed_type": "auto",
+    "bed_levelling": true,
+    "timelapse": false,
+    "flow_cali": true,
+    "vibration_cali": true,
+    "layer_inspect": true,
+    "use_ams": true,
+    "ams_mapping": [
+      0
+    ],
+    "reason": "success",
+    "result": "success"
+  },
+  "filament": [
+    {
+      "feed": "AMS 1 slot 1",
+      "unit": 0,
+      "slot": 0,
+      "external": false,
+      "material": "PLA",
+      "colour": "FFFFFFFF",
+      "idx": "GFSNL04",
+      "remaining_g": null,
+      "used_g": 225.9,
+      "since": "2026-12-04T21:06:00+1100",
+      "last_job": "gt2-screw-lift-tall-bracket-open-a1-20261212-214512",
+      "last_g": 22.8,
+      "updated": "2026-12-12T21:46:34+1100"
+    }
+  ]
+}

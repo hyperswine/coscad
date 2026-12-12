@@ -1,0 +1,62 @@
+// Build plan for the tall GT2 screw lift with the modular drive, right-angle crank build (coscad
+// plan): the open bracket pressed into the servo's socket, the bevel pair in it, the pulley on the
+// hub, the crank arm and nut at the back. lift-tall-crank.assemble is the direct-crank build.
+//
+// The part files are not in this folder. scripts/build-manual.sol writes each one from
+// lift-tall.coscad, and the same three stand-ins apply: `base` comes with the tensioner in, the
+// belt is left out, and `platform` has plain 9.4 mm bores and is shown wound down. Here the arm's
+// nut is a fourth: its thread is opened to a plain 8.8 mm bore so it can be drawn going straight on.
+plate 256 256 6 250
+base ← base.coscad ×1 ▽bot material=pla
+rod_a ← rod_a.coscad ×1 ▽bot material=pla
+rod_b ← rod_b.coscad ×1 ▽bot material=pla
+bracket ← bracket.coscad ×1 ▽bot material=pla
+pinion_shaft ← pinion_shaft.coscad ×1 ▽bak material=pla
+bearing_cap ← bearing_cap.coscad ×1 ▽bak material=pla
+bevel_gear ← bevel_gear.coscad ×1 ▽top material=pla after=bearing_cap
+hub ← hub.coscad ×1 ▽bot material=pla
+key ← key.coscad ×1 ▽bot material=pla
+pulley ← pulley.coscad ×1 ▽bot material=pla after=key
+screw_a ← screw_a.coscad ×1 ▽bot material=pla after=arm_nut
+screw_b ← screw_b.coscad ×1 ▽bot material=pla after=arm_nut
+screw_c ← screw_c.coscad ×1 ▽bot material=pla after=arm_nut
+idler ← idler.coscad ×1 ▽bot material=pla after=screw_a,screw_b,screw_c
+platform ← platform.coscad ×1 ▽bot material=pla
+arm ← arm.coscad ×1 ▽fwd material=pla
+arm_nut ← arm_nut.coscad ×1 ▽fwd material=pla
+
+fixed base 0 0 0 0 0 0
+fixed rod_a 0 0 0 0 0 0
+fixed rod_b 0 0 0 0 0 0
+fixed bracket 0 0 0 0 0 0
+fixed pinion_shaft 0 0 0 0 0 0
+fixed bearing_cap 0 0 0 0 0 0
+fixed bevel_gear 0 0 0 0 0 0
+fixed hub 0 0 0 0 0 0
+fixed key 0 0 0 0 0 0
+fixed pulley 0 0 0 0 0 0
+fixed screw_a 0 0 0 0 0 0
+fixed screw_b 0 0 0 0 0 0
+fixed screw_c 0 0 0 0 0 0
+fixed idler 0 0 0 0 0 0
+fixed platform 0 0 0 0 0 0
+fixed arm 0 0 0 0 0 0
+fixed arm_nut 0 0 0 0 0 0
+
+joint push rod_a base axis=top
+joint push rod_b base axis=top
+joint push bracket base axis=top
+joint drop pinion_shaft bracket axis=top
+joint push bearing_cap bracket axis=bak
+joint drop bevel_gear bracket axis=top
+joint drop hub bevel_gear axis=top
+joint push key bracket axis=rt
+joint drop pulley hub axis=top
+joint drop screw_a base axis=top
+joint drop screw_b base axis=top
+joint drop screw_c base axis=top
+joint drop idler base axis=top
+joint drop platform screw_a axis=top
+joint drop arm pinion_shaft axis=bak
+joint screw arm_nut pinion_shaft pitch=3 axis=bak
+plan rest=bot

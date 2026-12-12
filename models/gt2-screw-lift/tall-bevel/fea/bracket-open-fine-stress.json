@@ -1,0 +1,181 @@
+{
+  "schema": "coscad.stress-cases/1",
+  "source": "models/gt2-screw-lift/tall-bevel/fea/bracket-open-fine.coscad",
+  "geometry_backend": "native",
+  "material": {
+    "name": "pla",
+    "young_mpa": 3500,
+    "poisson": 0.36,
+    "strength_mpa": 50,
+    "across_layers_mpa": 35,
+    "printed": true
+  },
+  "mesh": {
+    "cell_mm": 1.2,
+    "grid_cells": [32, 65, 27],
+    "solid_cells": 20252,
+    "degrees_of_freedom": 286362,
+    "voxel_volume_mm3": 31069.184000000878,
+    "mesh_volume_mm3": 31238.499859701227
+  },
+  "supports": [
+    {
+      "where": "bot",
+      "faces": 190,
+      "nodes": 629
+    }
+  ],
+  "cases": [
+    {
+      "name": "hand_down",
+      "loads": [
+        {
+          "where": "bak",
+          "faces": 91,
+          "nodes": 314,
+          "force_n": [0, 0, -20]
+        }
+      ],
+      "result": {
+        "max_displacement_mm": 0.553984290261859,
+        "max_displacement_at_mm": [-4.600000000000001, 61.3, 29.349999999999998],
+        "peak_von_mises_mpa": 15.8877365085229,
+        "peak_von_mises_at_mm": [-11.200000000000001, 9.1, 27.55],
+        "max_cell_centre_von_mises_mpa": 9.294008039456962,
+        "max_across_layer_tension_mpa": 12.45033732254264,
+        "max_across_layer_tension_at_mm": [-8.8, 11.499999999999998, 27.55],
+        "support_reaction_n": [-2.9463572345789224e-9, -7.678646031517022e-9, 19.999999983953682],
+        "support_moment_n_mm": [1225.9999999995032, 8.000000043288134, 1.0561862295865865e-7],
+        "strain_energy_n_mm": 5.450788067529296,
+        "iterations": 47,
+        "free_residual_relative": 6.898124604663257e-8,
+        "preconditioner": "multigrid"
+      },
+      "safety": {
+        "requested": 2,
+        "in_plane": 3.1470813965965347,
+        "across_layers": 2.811168813605462,
+        "pass": true
+      },
+      "notes": ["Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled", "Across-layer strength assumes layers stacked along the part's z axis"]
+    },
+    {
+      "name": "hand_up",
+      "loads": [
+        {
+          "where": "bak",
+          "faces": 91,
+          "nodes": 314,
+          "force_n": [0, 0, 20]
+        }
+      ],
+      "result": {
+        "max_displacement_mm": 0.553984290261859,
+        "max_displacement_at_mm": [-4.600000000000001, 61.3, 29.349999999999998],
+        "peak_von_mises_mpa": 15.8877365085229,
+        "peak_von_mises_at_mm": [-11.200000000000001, 9.1, 27.55],
+        "max_cell_centre_von_mises_mpa": 9.294008039456962,
+        "max_across_layer_tension_mpa": 13.537586089099507,
+        "max_across_layer_tension_at_mm": [-6.4, 5.499999999999998, 17.95],
+        "support_reaction_n": [2.9463572345789224e-9, 7.678646031517022e-9, -19.999999983953682],
+        "support_moment_n_mm": [-1225.9999999995032, -8.000000043288134, -1.0561862295865865e-7],
+        "strain_energy_n_mm": 5.450788067529296,
+        "iterations": 47,
+        "free_residual_relative": 6.898124604663257e-8,
+        "preconditioner": "multigrid"
+      },
+      "safety": {
+        "requested": 2,
+        "in_plane": 3.1470813965965347,
+        "across_layers": 2.5853944543467815,
+        "pass": true
+      },
+      "notes": ["Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled", "Across-layer strength assumes layers stacked along the part's z axis"]
+    },
+    {
+      "name": "hand_sideways",
+      "loads": [
+        {
+          "where": "bak",
+          "faces": 91,
+          "nodes": 314,
+          "force_n": [20, 0, 0]
+        }
+      ],
+      "result": {
+        "max_displacement_mm": 0.3642083335488552,
+        "max_displacement_at_mm": [-4.600000000000001, 61.3, 29.349999999999998],
+        "peak_von_mises_mpa": 16.650152811790097,
+        "peak_von_mises_at_mm": [-5.200000000000001, 37.9, 15.549999999999999],
+        "max_cell_centre_von_mises_mpa": 6.589529510256933,
+        "max_across_layer_tension_mpa": 8.452245428747803,
+        "max_across_layer_tension_at_mm": [-5.200000000000001, 37.9, 15.549999999999999],
+        "support_reaction_n": [-20.00000001336377, -2.8782328326260043e-9, -2.03450085667356e-8],
+        "support_moment_n_mm": [8.293474723641836e-8, -431.00000025581545, 1226.0000001817164],
+        "strain_energy_n_mm": 3.443976472922276,
+        "iterations": 46,
+        "free_residual_relative": 9.322465066107612e-8,
+        "preconditioner": "multigrid"
+      },
+      "safety": {
+        "requested": 2,
+        "in_plane": 3.002975442038864,
+        "across_layers": 4.140911464894038,
+        "pass": true
+      },
+      "notes": ["Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled", "Across-layer strength assumes layers stacked along the part's z axis"]
+    },
+    {
+      "name": "hand_push",
+      "loads": [
+        {
+          "where": "bak",
+          "faces": 91,
+          "nodes": 314,
+          "force_n": [0, -20, 0]
+        }
+      ],
+      "result": {
+        "max_displacement_mm": 1.8010737112323996e-2,
+        "max_displacement_at_mm": [-4.600000000000001, 61.3, 29.349999999999998],
+        "peak_von_mises_mpa": 2.393943720492467,
+        "peak_von_mises_at_mm": [-5.200000000000001, 37.9, 15.549999999999999],
+        "max_cell_centre_von_mises_mpa": 1.3418146734114254,
+        "max_across_layer_tension_mpa": 1.0719951167395427,
+        "max_across_layer_tension_at_mm": [-4.000000000000002, -2.9, 13.149999999999999],
+        "support_reaction_n": [-1.370428692054615e-8, 20.000000062628587, -4.075364601341391e-9],
+        "support_moment_n_mm": [-431.0000001478344, 5.4841885852030536e-8, -8.000000046034762],
+        "strain_energy_n_mm": 0.1356444526086868,
+        "iterations": 43,
+        "free_residual_relative": 9.374917845743867e-8,
+        "preconditioner": "multigrid"
+      },
+      "safety": {
+        "requested": 2,
+        "in_plane": 20.886038202148843,
+        "across_layers": 32.64940245852237,
+        "pass": true
+      },
+      "notes": ["Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled", "Across-layer strength assumes layers stacked along the part's z axis"]
+    }
+  ],
+  "safety": {
+    "requested": 2,
+    "pass": true
+  },
+  "limitations": ["Small-strain linear elasticity of a homogeneous isotropic solid; infill, layer bonding, contact, friction, buckling, fatigue and large deflection are not modelled.", "Material values are table defaults, not measurements of this spool or print.", "Supports are fully clamped faces or nodes; loads are uniform tractions over selected faces or single nodes.", "Geometry is a stair-stepped voxel grid; refine the cell and compare before trusting a peak."],
+  "artifacts": {
+    "source": {
+      "path": "bracket-open-fine-stress.json.assets-1/source.coscad",
+      "sha256": "57ff0bbb6ebe0488ac34f82874da728e733271bc8ef639cf50181994e622fd4b"
+    },
+    "mesh": {
+      "path": "bracket-open-fine-stress.json.assets-1/mesh.stl",
+      "sha256": "9a74bd48c60c3f774653bec10382a3b851d4e946c37d4d523979ea56530b9e52"
+    },
+    "scad": {
+      "path": "bracket-open-fine-stress.json.assets-1/model.scad",
+      "sha256": "2b46b5b8895705fab6107b38487687f652d5f89e2cb9ba10b452f534917ef0ad"
+    }
+  }
+}

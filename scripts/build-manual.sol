@@ -16,7 +16,7 @@ pages = [("README","Overview"),("docs/ORBIT-TOWER","Orbit Tower notes"),("docs/L
 
 plans = ["plan/corner_pair","corner/corner","plan/cube","bow3/bow3","ball/ball","tesseract/tesseract","orbit-tower/orbit-tower","tank/tank","spiral/spiral-launcher-build","sg90/sg90-rack","gearbox/tt-m5-gearbox","handcrank/hand-crank",
   "server1u/server-1u-box","server1u/server-1u-shelf","cube110/panel-braced-cube","orbit2/orbit-tower-v2",
-  "watertank/water-tank-floor-corner","watertank/water-tank-unit-bay","coupon/coupon-rail-example","bowglider/bow-glider","lift/lift-tall-crank"].
+  "watertank/water-tank-floor-corner","watertank/water-tank-unit-bay","coupon/coupon-rail-example","bowglider/bow-glider","lift/lift-tall-crank","liftbevel/lift-tall-bevel"].
 
 # The tall lift's planned parts, each in its assembled place (see lift-tall-crank.assemble for
 # the three stand-ins: the tensioner in the base, no belt, plain bores in the platform).
@@ -33,6 +33,20 @@ liftParts = [
   ("platform","(platform |> cut plan_bore |> cut (plan_bore |> x s) |> cut (plan_bore |> move s s 0)) |> z (seat + hub)"),
   ("crank","crank |> move d_x d_y stub_top"),
   ("handle","handle |> rotz 180 |> rotx 180 |> move ck_len 0 (1 + ck_t + handle_h + 0.6) |> move d_x d_y stub_top")].
+
+# The right-angle crank build: the same lift with the bevel drive in place of the pivot, crank and
+# handle. The hub and pulley are turned with the gear, which is posed for its teeth to mesh, so the
+# hexagons line up. The arm's nut has a plain bore (see lift-tall-bevel.assemble).
+bevelParts = List.filter (fn pm -> (part, _) = pm; not (List.has part ["pivot","crank","handle","pulley"])) liftParts + [
+  ("bracket","bracket_open |> move d_x d_y 0"),
+  ("pinion_shaft","pinion_on"),
+  ("bearing_cap","cap |> move d_x d_y 0"),
+  ("bevel_gear","gear_on"),
+  ("hub","bhub |> rotz bv_ph |> move d_x d_y z_dp"),
+  ("pulley","drive |> rotz bv_ph |> move d_x d_y z_dp"),
+  ("key","key |> move d_x d_y 21.8"),
+  ("arm","arm |> rotz (0 - 30 - bv_ang) |> rotx -90 |> move d_x (d_y + bv_j1) z_bv"),
+  ("arm_nut","armnut |> cut (zcyl 4.4 30) |> rotz 75 |> z (ck_t + 6) |> rotz (0 - 30 - bv_ang) |> rotx -90 |> move d_x (d_y + bv_j1) z_bv")].
 
 output argv = unwrap (P.output (Proc.query (P.spec argv))).
 
@@ -87,6 +101,12 @@ documents site scratch revision stamp =
   head = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>man coscad</title><link rel=\"stylesheet\" href=\"manual.css\"></head><body>\n";
   put "{site}/man.html" (head + nav + man + foot + "</body></html>\n").
 
+# One lift build: each planned part is the model's definitions with one main, beside its assembly.
+liftBuild defs parts dir assembly =
+  _ = command ["mkdir","-p",dir];
+  _ = List.map (fn pm -> (part, main) = pm; put "{dir}/{part}.coscad" (defs + "\nplan_bore = zcyl 4.7 80\nmain = {main}\n")) parts;
+  command ["cp",assembly,dir].
+
 assemblies site scratch sol cache =
   _ = List.map (fn name -> command ["cp","-R","examples/assemble/{name}","{scratch}/{name}"]) ["plan","bow3","ball"];
   _ = copyShapes "models/tesseract-v3-threaded" "{scratch}/tesseract" "";
@@ -117,11 +137,9 @@ assemblies site scratch sol cache =
   _ = copyBuild "models/pla-bow-launcher" "{scratch}/bowglider" "glider-build" "bow-glider";
   # The tall lift is one file of named solids; each planned part is that file with one main.
   lift = "models/gt2-screw-lift";
-  liftDir = "{scratch}/lift";
-  _ = command ["mkdir","-p",liftDir];
   liftDefs = output ["sed","/^main =/d","{lift}/lift-tall.coscad"];
-  _ = List.map (fn pm -> (part, main) = pm; put "{liftDir}/{part}.coscad" (liftDefs + "\nplan_bore = zcyl 4.7 80\nmain = {main}\n")) liftParts;
-  _ = command ["cp","{lift}/lift-tall-crank.assemble",liftDir];
+  _ = liftBuild liftDefs liftParts "{scratch}/lift" "{lift}/lift-tall-crank.assemble";
+  _ = liftBuild liftDefs bevelParts "{scratch}/liftbevel" "{lift}/lift-tall-bevel.assemble";
   # the coupon example clamps in ../general-purpose-clamp/rail-body.coscad
   _ = copyBuild "models/coupon-bending-test" "{scratch}/coupon" "rail-example" "coupon-rail-example";
   _ = command ["mkdir","-p","{scratch}/general-purpose-clamp"];
@@ -148,6 +166,9 @@ assemblies site scratch sol cache =
   liftPage = "{site}/builds/lift-tall-crank/index.html";
   liftIntro = "<section><p>The tall GT2 screw lift with the modular drive, built with the hand crank: the crank pivot is pressed into the servo's socket. For the servo build, press the servo with its adapter into the same socket and leave the crank off.</p><p>Three things the pictures do not show. <b>Before step 1</b>, fit the tensioner: lower the carriage inside the frame and slide it into its rails, drop the nut in, and turn the tension screw a few turns into it. <b>With the screws</b> (steps 6 to 8), put the belt round the three screws and the drive pulley, teeth inwards, then pull it out past the idler post; if the idler is already on, lift it off and drop it back over the belt. <b>The platform</b> (step 9) is stood on the three screw tips over the two rods and wound down by turning the drive pulley, so all three threads pick up together; the pictures show it wound down. Then tighten the belt with the knob.</p></section>";
   _ = put liftPage (output ["cat",liftPage] |> Str.replace "<main>" ("<main>" + liftIntro));
+  bevelPage = "{site}/builds/lift-tall-bevel/index.html";
+  bevelIntro = "<section><p>The tall GT2 screw lift with the right-angle crank: a bevel gearbox stands in the servo's socket and the crank comes out of the back, so the handle turns like a winch. Two turns of the handle make one of the drive pulley; full travel is about seven turns. For the crank on top of the pulley, see <a href=\"../lift-tall-crank/index.html\">lift-tall-crank</a>.</p><p><b>Use the open bracket and its bearing cap.</b> The bracket printed before 2026-12-12 has a closed shaft bearing, and the pinion shaft cannot be got into it. Print <code>plate_bracket_open</code>; every other part is unchanged. Trim the mouse ear off the cap's outer face. This gearbox has not been assembled yet, so the fits are untried.</p><p>What the pictures do not show. <b>Before step 1</b>, fit the tensioner: lower the carriage inside the frame and slide it into its rails, drop the nut in, and turn the tension screw a few turns into it. <b>The gearbox</b> (steps 3 to 8): a little grease on the shaft, the cone behind the pinion and the hub's spigot; turn the shaft by hand until the gear drops into mesh, and check it turns freely before the pulley goes on. The bearing cap is loose until the crank arm is on: the arm is what keeps it in. <b>With the screws</b> (steps 12 to 15), put the belt round the three screws and the drive pulley, teeth inwards, then pull it out past the idler post; if the idler is already on, lift it off and drop it back over the belt. <b>The platform</b> (step 16) is stood on the three screw tips over the two rods and wound down with the crank, so all three threads pick up together; the pictures show it wound down. Then tighten the belt with the knob.</p><p><b>Stand the lift with its back edge at the edge of the table</b>: the crank's arm is longer than its shaft is high, so the handle swings below the table top.</p></section>";
+  _ = put bevelPage (output ["cat",bevelPage] |> Str.replace "<main>" ("<main>" + bevelIntro));
   _ = List.map (fn part -> name = B.baseName part;
     command ["test","-s","{site}/builds/{name}/{name}_plan.json"]) plans;
   _ = command (["coscad","site","--index","{site}/builds"] + List.map B.baseName plans);

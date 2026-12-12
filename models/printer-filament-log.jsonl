@@ -46,3 +46,4 @@
 {"date":"2026-12-12T14:48:24+1100","printer":"p1s","event":"job_sent","job":"tpu-tyre-p1s-cool10-20261212-144704","feed":"External spool","material":"TPU","colour":"000000FF","idx":"GFU99","grams":8.1,"remaining_g":null,"used_g":8.1}
 {"date":"2026-12-12T17:19:43+1100","printer":"p1s","event":"job_sent","job":"tpu-tyre-p1s-avoid-crossing-cool10-20261212-171814","feed":"External spool","material":"TPU","colour":"000000FF","idx":"GFU99","grams":8.1,"remaining_g":null,"used_g":16.2}
 {"date":"2026-12-12T19:36:59+1100","printer":"p1s","event":"job_sent","job":"tpu-tyre-pair-p1s-cool10-20261212-193530","feed":"External spool","material":"TPU","colour":"000000FF","idx":"GFU99","grams":10.8,"remaining_g":null,"used_g":27}
+{"date":"2026-12-12T21:46:34+1100","printer":"a1","event":"job_sent","job":"gt2-screw-lift-tall-bracket-open-a1-20261212-214512","feed":"AMS 1 slot 1","material":"PLA","colour":"FFFFFFFF","idx":"GFSNL04","grams":22.8,"remaining_g":null,"used_g":225.9}

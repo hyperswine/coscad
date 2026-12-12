@@ -1,0 +1,33 @@
+case hand_down
+material pla (E 3500.0 MPa), cell 1.5 mm, 10821 cells, 157581 unknowns, 46 iterations
+max displacement 0.516 mm at [5.0 61.3 28.75]
+peak stress 16.151 MPa von Mises at [7.25 8.05 20.5] (cell centres: 8.792 MPa)
+across layers 9.503 MPa tension at [-9.25 11.05 28.0]
+safety factor 3.096 in plane, 3.683 across layers; requested 2.0 (ok)
+note: Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled
+note: Across-layer strength assumes layers stacked along the part's z axis
+case hand_up
+material pla (E 3500.0 MPa), cell 1.5 mm, 10821 cells, 157581 unknowns, 46 iterations
+max displacement 0.516 mm at [5.0 61.3 28.75]
+peak stress 16.151 MPa von Mises at [7.25 8.05 20.5] (cell centres: 8.792 MPa)
+across layers 10.669 MPa tension at [-4.75 6.55 19.0]
+safety factor 3.096 in plane, 3.28 across layers; requested 2.0 (ok)
+note: Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled
+note: Across-layer strength assumes layers stacked along the part's z axis
+case hand_sideways
+material pla (E 3500.0 MPa), cell 1.5 mm, 10821 cells, 157581 unknowns, 45 iterations
+max displacement 0.346 mm at [5.0 61.3 28.75]
+peak stress 12.823 MPa von Mises at [5.75 38.05 16.0] (cell centres: 6.773 MPa)
+across layers 6.675 MPa tension at [-4.75 38.05 14.5]
+safety factor 3.899 in plane, 5.243 across layers; requested 2.0 (ok)
+note: Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled
+note: Across-layer strength assumes layers stacked along the part's z axis
+case hand_push
+material pla (E 3500.0 MPa), cell 1.5 mm, 10821 cells, 157581 unknowns, 42 iterations
+max displacement 1.7e-2 mm at [5.0 61.3 28.75]
+peak stress 2.127 MPa von Mises at [5.75 38.05 16.0] (cell centres: 1.033 MPa)
+across layers 1.2 MPa tension at [4.25 -2.45 13.0]
+safety factor 23.511 in plane, 29.155 across layers; requested 2.0 (ok)
+note: Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled
+note: Across-layer strength assumes layers stacked along the part's z axis
+Wrote models/gt2-screw-lift/tall-bevel/fea/bracket-open-stress.json (mesh analysed: models/gt2-screw-lift/tall-bevel/fea/bracket-open-stress.json.assets-1/mesh.stl)
