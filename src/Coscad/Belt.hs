@@ -11,7 +11,7 @@
 -- lengths are mm, forces N, torques N mm. Friction coefficients are inputs:
 -- the report says what would follow from them, not what a printed part has.
 module Coscad.Belt
-  ( BeltPulley (..), BeltGeometry (..), beltGeometry, screwTorques, processBelt
+  ( BeltPulley (..), BeltGeometry (..), beltGeometry, beltGeometryNamed, screwTorques, processBelt
   ) where
 
 import Coscad.IO (readFileUtf8)
@@ -26,7 +26,25 @@ import Text.Printf (printf)
 type V2 = (Double, Double)
 
 data Screw = Screw
-  { scLead :: Double, scRadius :: Double, scFriction :: Double, scFlank :: Double, scAxial :: Double }
+  { scLead :: Double, scRadius :: Double, scFriction :: Double, scFlank :: Double, scAxial :: Double
+  , scRaises :: Raises }
+
+-- | Which way of belt travel lifts a screw's load: the listed order
+-- (forward), the other way (reverse), or either (both, the conservative
+-- choice for a load that is pushed both ways).
+data Raises = RaisesForward | RaisesReverse | RaisesBoth
+  deriving (Eq)
+
+raisesName :: Raises -> String
+raisesName RaisesForward = "forward"
+raisesName RaisesReverse = "reverse"
+raisesName RaisesBoth = "both"
+
+-- Does running in direction dirn (+1 listed order, -1 the other way) raise the load?
+raisesIn :: Raises -> Double -> Bool
+raisesIn RaisesForward d = d > 0
+raisesIn RaisesReverse d = d < 0
+raisesIn RaisesBoth _ = True
 
 data Bearing = Bearing
   { brRadius :: Double, brFriction :: Double, brClearance :: Maybe Double
@@ -53,27 +71,85 @@ data BeltGeometry = BeltGeometry
   }
 
 -- | The path of a belt round circles (centre, pitch radius, sign), in order.
+-- The pulleys are named by their place in the list in any error.
 beltGeometry :: [(V2, Double, Double)] -> Either String BeltGeometry
-beltGeometry cs
-  | length cs < 2 = Left "a belt needs at least two pulleys"
+beltGeometry cs = beltGeometryNamed ["pulley " ++ show k | k <- [1 :: Int .. length cs]] cs
+
+-- | 'beltGeometry' with the pulleys' names for its errors. Refused, as no
+-- belt can run that way: two pitch circles that overlap or touch; a span
+-- that runs through a pulley it does not join; a pulley whose declared side
+-- makes the belt cross itself there (its spans in and out cross, wrapping
+-- nearly a full turn: the side is the wrong way round); and a path that
+-- winds round more than once. A crossed drive, whose spans in and out of a
+-- pulley both go to pulleys on the other side, is a deliberate crossing.
+beltGeometryNamed :: [String] -> [(V2, Double, Double)] -> Either String BeltGeometry
+beltGeometryNamed names0 cs
+  | n < 2 = Left "a belt needs at least two pulleys"
   | otherwise = do
-      spans <- mapM tangent (zip cs (drop 1 cs ++ take 1 cs))
+      mapM_ overlap [(i, j) | i <- [0 .. n - 1], j <- [i + 1 .. n - 1]]
+      spans <- mapM tangent [(i, cs !! i, cs !! ((i + 1) `mod` n)) | i <- [0 .. n - 1]]
       let heads = map fst spans
+          lens = map snd spans
           angs = [atan2 uy ux | (ux, uy) <- heads]
           before = last angs : angs
           wraps = [norm (s * (out - inn)) | ((_, _, s), inn, out) <- zip3 cs before angs]
-          total = sum (map snd spans) + sum [r * w | ((_, r, _), w) <- zip cs wraps]
-      Right (BeltGeometry heads (map snd spans) wraps total)
+          total = sum lens + sum [r * w | ((_, r, _), w) <- zip cs wraps]
+          -- where each span leaves its pulley and meets the next
+          starts = [ (cx + s * r * uy, cy - s * r * ux) | (((cx, cy), r, s), (ux, uy)) <- zip cs heads ]
+          ends = [ (px + l * ux, py + l * uy) | ((px, py), (ux, uy), l) <- zip3 starts heads lens ]
+      mapM_ (throughPulley starts ends) [(j, k) | j <- [0 .. n - 1], k <- [0 .. n - 1], k /= j, k /= (j + 1) `mod` n]
+      mapM_ (crossesAt lens wraps) [0 .. n - 1]
+      let turning = sum [s * w | ((_, _, s), w) <- zip cs wraps] / (2 * pi)
+      when (abs turning > 1 + 1.0e-6)
+        (Left ("the belt winds round " ++ show (round (abs turning) :: Int) ++ " times: a pulley's side is the wrong way round"))
+      Right (BeltGeometry heads lens wraps total)
   where
+    n = length cs
+    names = take n (names0 ++ ["pulley " ++ show k | k <- [length names0 + 1 ..]])
+    nameOf i = names !! i
+    sideOf (_, _, s) = s
+    f2 x = printf "%.2f" x :: String
     norm a = let t = a - 2 * pi * fromIntegral (floor (a / (2 * pi)) :: Int) in if t < 0 then t + 2 * pi else t
-    tangent (((x1, y1), r1, s1), ((x2, y2), r2, s2)) =
+    overlap (i, j) =
+      let ((x1, y1), r1, _) = cs !! i
+          ((x2, y2), r2, _) = cs !! j
+          l = sqrt ((x2 - x1) ^ (2 :: Int) + (y2 - y1) ^ (2 :: Int))
+      in when (l <= r1 + r2)
+           (Left (nameOf i ++ " and " ++ nameOf j ++ " overlap: their centres are " ++ f2 l
+                  ++ " mm apart and their pitch radii add to " ++ f2 (r1 + r2) ++ " mm"))
+    tangent (i, ((x1, y1), r1, s1), ((x2, y2), r2, s2)) =
       let dx = x2 - x1; dy = y2 - y1
           l = sqrt (dx * dx + dy * dy)
           k = s2 * r2 - s1 * r1
       in if l <= abs k || l == 0
-           then Left "two neighbouring pulleys overlap or sit one inside the other: no belt span joins them"
+           then Left (nameOf i ++ " and " ++ nameOf ((i + 1) `mod` n) ++ " overlap or sit one inside the other: no belt span joins them")
            else let psi = atan2 dy dx + acos (k / l)
                 in Right ((sin psi, negate (cos psi)), sqrt (l * l - k * k))
+    -- the span leaving pulley j against a pulley k it does not touch
+    throughPulley starts ends (j, k) =
+      let (ax, ay) = starts !! j
+          (bx, by) = ends !! j
+          ((cx, cy), r, _) = cs !! k
+          ex = bx - ax; ey = by - ay
+          ee = ex * ex + ey * ey
+          t = if ee > 0 then max 0 (min 1 (((cx - ax) * ex + (cy - ay) * ey) / ee)) else 0
+          d = sqrt ((ax + t * ex - cx) ^ (2 :: Int) + (ay + t * ey - cy) ^ (2 :: Int))
+      in when (d < r - 1.0e-9 * max 1 r)
+           (Left ("the span " ++ nameOf j ++ " to " ++ nameOf ((j + 1) `mod` n) ++ " runs through " ++ nameOf k
+                  ++ ", " ++ f2 (r - d) ++ " mm inside its pitch circle"))
+    -- Two tangents to one circle meet r |tan (w/2)| from the tangent points.
+    -- Over half a turn of wrap that point is behind the belt's arrival and
+    -- ahead of its departure, so if both spans reach it they cross.
+    crossesAt lens wraps i =
+      let prev = (i - 1) `mod` n
+          next = (i + 1) `mod` n
+          (_, r, s) = cs !! i
+          w = wraps !! i
+          reach = r * abs (tan (w / 2))
+          crossed = sideOf (cs !! prev) /= s && sideOf (cs !! next) /= s
+      in when (w > pi + 1.0e-9 && lens !! prev >= reach && lens !! i >= reach && not crossed)
+           (Left (nameOf i ++ ": the belt would wrap it " ++ printf "%.1f" (w * 180 / pi)
+                  ++ " degrees and cross itself there (its spans in and out cross): its side is the wrong way round, or it is not touching the belt"))
 
 -- | Torque to raise and to lower a load on a screw thread (lead, mean
 -- radius, friction, flank half-angle in degrees, axial load). A raising
@@ -91,25 +167,43 @@ data Run = Run
   , rnPull :: [Double]          -- ^ belt pull across each pulley
   , rnHold :: [Maybe Double]    -- ^ what the teeth hold; Nothing for a smooth pulley
   , rnSide :: [Double]          -- ^ belt's sideways force on each shaft
-  , rnDriveTorque :: Double
+  , rnDriveTorque :: Double    -- ^ infinite when the tensions do not settle
+  , rnSettled :: Bool           -- ^ the tension iteration converged
   }
 
 data Setup = Setup
   { suPulleys :: [BeltPulley], suGeo :: BeltGeometry, suClimb :: Double, suDrive :: Int }
 
 -- Loads for one direction of travel (+1: the listed order) at static tension t0,
--- with an extra drag torque on each pulley.
+-- with an extra drag torque on each pulley. The journal friction depends on
+-- the tensions it changes, so the tensions are iterated until they settle
+-- (a step under 1e-9 of their size); a run that does not settle in
+-- 'settleSteps' steps, or blows up, is marked unsettled and never holds.
 runBelt :: Setup -> Double -> [Double] -> Double -> Run
-runBelt su dirn extra t0 = finish (iterate step (replicate (length ps) t0) !! 40)
+runBelt su dirn extra t0 = settle (0 :: Int) (replicate (length ps) t0)
   where
+    settle k ts =
+      let ts' = step ts
+          moved = maximum (0 : zipWith (\a b' -> abs (a - b')) ts ts')
+          size = maximum (1 : map abs ts')
+          -- unsettled: no tension figure means anything, so none is reported
+          unsettled = finish False (map (const (0 / 0)) ts)
+      in if not (all finite ts') then unsettled
+         else if moved <= 1.0e-9 * size then finish True ts'
+         else if k >= settleSteps then unsettled
+         else settle (k + 1) ts'
     ps = suPulleys su
     geo = suGeo su
     heads = bgHeadings geo
     arcs = [bpRadius p * w | (p, w) <- zip ps (bgWraps geo)]
     weights = [s + (a + b) / 2 | (s, a, b) <- zip3 (bgSpans geo) arcs (drop 1 arcs ++ take 1 arcs)]
     isDrive i = i == suDrive su
-    fixed = [ fromMaybe 0 (bpScrew p >>= \s -> fst (screwTorques (scLead s) (scRadius s) (scFriction s) (scFlank s) (scAxial s)))
-              + bpDrag p + e + thrust p
+    -- the screw raises its load one way and lowers it the other; a lowering
+    -- torque below zero is the load driving the belt
+    screwLoad s =
+      let (up, down) = screwTorques (scLead s) (scRadius s) (scFriction s) (scFlank s) (scAxial s)
+      in if raisesIn (scRaises s) dirn then fromMaybe 0 up else down
+    fixed = [ maybe 0 screwLoad (bpScrew p) + bpDrag p + e + thrust p
             | (p, e) <- zip ps extra ]
     thrust p = case bpBearing p of
       Just b -> brFriction b * brThrustRadius b * (brWeight b + maybe 0 scAxial (bpScrew p))
@@ -129,21 +223,28 @@ runBelt su dirn extra t0 = finish (iterate step (replicate (length ps) t0) !! 40
           base = t0 - sum (zipWith (*) offs weights) / sum weights
       in map (+ base) offs
     step ts = tensionsFor (pulls ts)
-    finish ts =
+    finish settled ts =
       let fs = pulls ts
           total = sum fs
           across = [if isDrive i then total else f | (i, f) <- zip [0 :: Int ..] fs]
           hold = [ fmap (const (w * max 0 (max 0 a + max 0 b) / 2 / suClimb su)) (bpTeeth p)
                  | (p, w, a, b) <- zip4' ps (bgWraps geo) (last ts : ts) ts ]
           drv = ps !! suDrive su
-      in Run ts across hold (sides ts) (total * bpRadius drv + journal ts !! suDrive su)
+      in Run ts across hold (sides ts)
+             (if settled then total * bpRadius drv + journal ts !! suDrive su else 1 / 0) settled
+
+settleSteps :: Int
+settleSteps = 2000
 
 zip4' :: [a] -> [b] -> [c] -> [d] -> [(a, b, c, d)]
 zip4' (a:as) (b:bs) (c:cs) (d:ds) = (a, b, c, d) : zip4' as bs cs ds
 zip4' _ _ _ _ = []
 
+-- Every span taut and every toothed pulley holding the pull across it, in
+-- this run's own direction. A pull below zero (a load driving the belt)
+-- loads the teeth the other way and counts as much as one resisting.
 holds :: Run -> Bool
-holds r = all (> 0) (rnTensions r) && and [maybe True (>= f) h | (f, h) <- zip (rnPull r) (rnHold r), f > 0]
+holds r = rnSettled r && all (> 0) (rnTensions r) && and [maybe True (>= abs f) h | (f, h) <- zip (rnPull r) (rnHold r), f /= 0]
 
 -- Smallest x in (0, inf) where p turns from False to True (p monotone), if any.
 threshold :: (Double -> Bool) -> Maybe Double
@@ -169,13 +270,14 @@ beltReport :: FilePath -> BeltSpec -> Either String JValue
 beltReport input spec = do
   let ps0 = bsPulleys spec
       circles ps = [(bpAt p, bpRadius p, bpSign p) | p <- ps]
+      geometryOf ps = beltGeometryNamed (map bpName ps) (circles ps)
       beltLen = bsLength spec
       tens = [(i, t) | (i, p) <- zip [0 :: Int ..] ps0, Just t <- [bpTensioner p]]
       moved x = case tens of
         (i, ((ax, ay), _, _)) : _ -> [ if j == i then p { bpAt = (fst (bpAt p) + x * ax, snd (bpAt p) + x * ay) } else p
                                      | (j, p) <- zip [0 ..] ps0 ]
         [] -> ps0
-      pathAt x = bgLength <$> beltGeometry (circles (moved x))
+      pathAt x = bgLength <$> geometryOf (moved x)
   nominal <- pathAt 0
   -- the tensioner: where along its travel the path equals the belt
   tensioner <- case tens of
@@ -199,13 +301,13 @@ beltReport input spec = do
           Right (Just ((b - a) / (2 * h)))
         Nothing -> Right Nothing
       let rest = [p | (j, p) <- zip [0 ..] ps0, j /= i]
-          without = if length rest >= 2 then either (const Nothing) (Just . bgLength) (beltGeometry (circles rest)) else Nothing
+          without = if length rest >= 2 then either (const Nothing) (Just . bgLength) (geometryOf rest) else Nothing
       Right (Just (bpName (ps0 !! i), lo, hi, plo, phi, fit, rate, without))
   let fitX = case tensioner of
         Just (_, _, _, _, _, Just x, _, _) -> x
         _ -> 0
       ps = moved fitX
-  geo <- beltGeometry (circles ps)
+  geo <- geometryOf ps
   let n = length ps
       names = map bpName ps
       driveIx = case [i | (i, p) <- zip [0 ..] ps, isJust (bpDrive p)] of
@@ -224,12 +326,22 @@ beltReport input spec = do
         if needTorque none 0.001 > m then Just 0 else threshold (\t -> needTorque none t > m)
       tension = fromMaybe (fromMaybe 0 minTension) (bsTension spec)
       runs = both none tension
+      directions = zip ["forward", "reverse"] runs
+      settled = all rnSettled runs
       worst f = [maximum [f r !! i | r <- runs] | i <- [0 .. n - 1]]
       least f = [minimum [f r !! i | r <- runs] | i <- [0 .. n - 1]]
-      pull = worst rnPull
+      -- the pull's size: below zero the load drives the belt, which the teeth carry as much
+      pull = worst (map abs . rnPull)
       side = worst rnSide
       hold = [ if isJust (bpTeeth p) then Just (minimum [fromMaybe 0 (rnHold r !! i) | r <- runs]) else Nothing
              | (i, p) <- zip [0 ..] ps ]
+      -- hold against pull in the same direction of travel, the worse direction kept
+      marginIn r i = case rnHold r !! i of
+        Just h | abs (rnPull r !! i) > 0 -> Just (h / abs (rnPull r !! i))
+        _ -> Nothing
+      margin i = case [m | r <- runs, Just m <- [marginIn r i]] of
+        [] -> Nothing
+        ms -> Just (minimum ms)
       slackest = least rnTensions
       tightest = worst rnTensions
       need = needTorque none tension
@@ -250,27 +362,37 @@ beltReport input spec = do
           | otherwise -> ["the belt is " ++ f1 (beltLen - max plo phi) ++ " mm longer than the longest path " ++ nm ++ "'s travel allows: it cannot be tensioned"]
         Nothing | slack > 1.0e-6
                     -> ["the belt is " ++ f2 slack ++ " mm longer than the path and no pulley is a tensioner: it runs slack"]
+                | slack < -1.0e-6
+                    -> ["the belt is " ++ f2 (negate slack) ++ " mm shorter than the path and no pulley is a tensioner: it will not go on without stretching"
+                        ++ maybe "" (\ea -> " (" ++ f1 (negate slack / beltLen * ea) ++ " N of tension at the given stiffness)") (bsStiffness spec)]
         _ -> []
+      wSettle = [ "the span tensions do not settle: bearing friction under the belt's side load adds pull faster than the belt carries it "
+                  ++ "(journal friction x bearing radius is too large against the pulley radius); the drive locks at any tension, "
+                  ++ "and the tensions, pulls and torques below are not meaningful"
+                | not settled ]
       wMesh = [ nm ++ " has " ++ f1 m ++ " teeth in mesh, under the usual minimum of " ++ f1 (bsMinTeeth spec)
               | (nm, Just m) <- zip names mesh, m < bsMinTeeth spec ]
       wLock = [ nm ++ ": friction locks the screw thread at this lead and friction; it cannot be driven"
               | (nm, Just (_, (Nothing, _))) <- zip names screws ]
       wTension = case (bsTension spec, minTension) of
+        _ | not settled -> []
         (_, Nothing) -> ["no belt tension makes the teeth hold these loads: the load at some pulley grows with tension as fast as its hold"]
         (Just t, Just tm) | t < tm -> ["at " ++ f1 t ++ " N the belt jumps: " ++ jumpWhere ++ "; it needs at least " ++ f1 tm ++ " N"]
         _ -> []
       jumpWhere =
         let slackSpans = [names !! i ++ " to " ++ names !! ((i + 1) `mod` n) | (i, t) <- zip [0 ..] slackest, t <= 0]
-            short = [nm ++ " (pull " ++ f1 f ++ " N, teeth hold " ++ f1 h ++ " N)" | (nm, f, Just h) <- zip3 names pull hold, f > h]
+            short = [ nm ++ " (" ++ dir ++ ": pull " ++ f1 (abs f) ++ " N, teeth hold " ++ f1 h ++ " N)"
+                    | (dir, r) <- directions, (nm, f, Just h) <- zip3 names (rnPull r) (rnHold r), abs f > h ]
         in case (slackSpans, short) of
              ([], []) -> "the hold is marginal"
              (ss, sh) -> unwordsSep "; " ([ "the span " ++ s ++ " goes slack" | s <- ss ] ++ sh)
       wStall = case (available, stallTension, minTension) of
+        _ | not settled -> []
         (Just m, Just 0, _) -> ["the drive's " ++ f1 m ++ " N mm cannot turn these loads at any belt tension (needs " ++ f1 (needTorque none 0.001) ++ " N mm with a slack belt)"]
         (Just m, Just ts, Just tm) | ts < tm -> ["no tension works: the teeth hold from " ++ f1 tm ++ " N, but journal friction stalls the drive's " ++ f1 m ++ " N mm above " ++ f1 ts ++ " N"]
         (Just m, _, _) | need > m && isJust (bsTension spec) -> ["the drive stalls at " ++ f1 tension ++ " N of tension: it needs " ++ f1 need ++ " N mm and has " ++ f1 m]
         _ -> []
-      warnings = wTensioner ++ wMesh ++ wLock ++ wTension ++ wStall
+      warnings = wTensioner ++ wMesh ++ wLock ++ wSettle ++ wTension ++ wStall
       -- notices: what to look at on the built thing
       nJump = [ nm ++ ": a drag over about " ++ f1 e ++ " N mm on this pulley (" ++ f2 (e / bpRadius p)
                 ++ " N at its pitch radius) makes the belt jump at " ++ f1 tension ++ " N of tension"
@@ -306,8 +428,9 @@ beltReport input spec = do
         _ -> []
       nAssumed = [ "tension was not given: the loads below are at the minimum holding tension, " ++ f1 tension ++ " N" | isNothing (bsTension spec), isJust minTension ]
       notices = nAssumed ++ nWindow ++ nJournal ++ nTravel ++ nJump ++ nFit ++ nOverhaul
-      num = JNumber
-      mnum = maybe JNull JNumber
+      -- a run that did not settle has no figures: written as null
+      num x = if finite x then JNumber x else JNull
+      mnum = maybe JNull num
       pulleyRow (i, p) = JObject
         [ ("name",JString (bpName p))
         , ("at_mm",JArray [num (fst (bpAt p)), num (snd (bpAt p))])
@@ -318,21 +441,25 @@ beltReport input spec = do
         , ("role",JString (if i == driveIx then "drive" else if isJust (bpTensioner p) then "tensioner" else "driven"))
         , ("belt_pull_n",num (pull !! i))
         , ("teeth_hold_n",mnum (hold !! i))
-        , ("hold_margin",case hold !! i of
-            Just h | pull !! i > 0 -> num (h / (pull !! i))
-            _ -> JNull)
+        , ("hold_margin",mnum (margin i))
+        , ("by_direction",JArray
+            [ JObject [ ("direction",JString dir), ("belt_pull_n",num (rnPull r !! i))
+                      , ("teeth_hold_n",mnum (rnHold r !! i)), ("hold_margin",mnum (marginIn r i)) ]
+            | (dir, r) <- directions ])
         , ("shaft_side_load_n",num (side !! i))
         , ("jump_drag_n_mm",mnum (jumps !! i))
         , ("screw",case screws !! i of
             Just (s, (up, down)) -> JObject
               [ ("raise_torque_n_mm",mnum up), ("lower_torque_n_mm",num down), ("self_locking",JBool (down >= 0))
+              , ("raises",JString (raisesName (scRaises s)))
               , ("helix_deg",num (atan (scLead s / (2 * pi * scRadius s)) * 180 / pi)) ]
             Nothing -> JNull)
         ]
       spanRow i = JObject
         [ ("from",JString (names !! i)), ("to",JString (names !! ((i + 1) `mod` n)))
         , ("length_mm",num (bgSpans geo !! i))
-        , ("tension_min_n",num (slackest !! i)), ("tension_max_n",num (tightest !! i)) ]
+        , ("tension_min_n",num (slackest !! i)), ("tension_max_n",num (tightest !! i))
+        , ("goes_slack",JBool (slackest !! i <= 0)) ]
   Right (JObject
     [ ("schema",JString "coscad.belt-drive-report/1")
     , ("source",JString input)
@@ -361,7 +488,8 @@ beltReport input spec = do
         , "Teeth hold: the belt's tension presses it into the grooves with wrap x mean tension; a pull across the pulley lifts it out with pull x tan(flank - belt friction angle). Flank "
             ++ f1 (bsFlank spec) ++ " deg and belt friction " ++ f2 (bsBeltFriction spec) ++ " are inputs. This is a first-order estimate that has not been calibrated against a measured belt; printed tooth error and belt stiffness across the teeth are not in it."
         , "Journal friction is coefficient x the belt's side load x the bearing radius, thrust friction coefficient x axial load x thrust radius; the coefficients are inputs, and a printed bore that came out tight has more drag than any coefficient gives. Put a measured or guessed figure in drag_n_mm to see its effect."
-        , "Screw torque is the square-thread formula with the flank angle correction, for raising the load; lowering is reported per screw."
+        , "Screw torque is the square-thread formula with the flank angle correction: the raising torque in the direction of travel that raises the load (screw.raises, default forward, the listed order) and the lowering torque the other way. A lowering torque below zero is the load driving the belt; the teeth carry that pull as much as a resisting one."
+        , "A span tension below zero (tension_min_n, goes_slack) means the span would have to push: it goes slack and the belt can jump there. Side loads and tooth hold count a slack span as zero tension."
         , "Static analysis: no speed, inertia or belt mass." ]))
     ])
   where
@@ -376,6 +504,7 @@ beltSpec root = do
   known "belt" belt ["pitch_mm","teeth","length_mm","stiffness_n"]
   pitch <- reqPos "belt" belt "pitch_mm"
   teeth <- optPos "belt" belt "teeth"
+  when (maybe False (\z -> z /= fromIntegral (round z :: Int)) teeth) (Left "belt: teeth must be a whole number")
   len <- optPos "belt" belt "length_mm"
   beltLen <- case (teeth, len) of
     (Just z, Nothing) -> Right (z * pitch)
@@ -420,7 +549,8 @@ beltSpec root = do
       let what = "pulley " ++ name
       known what o ["name","at","teeth","pitch_radius_mm","side","drive","tensioner","bearing","screw","drag_n_mm"]
       at <- maybe (Left (what ++ ": missing at")) (vec2 (what ++ ": at")) (lookupKey "at" o)
-      teeth <- numAt what o "teeth" (\x -> x >= 3 && x == fromIntegral (round x :: Int))
+      teeth <- either (const (Left (what ++ ": teeth must be a whole number, 3 or more"))) Right
+                 (numAt what o "teeth" (\x -> x >= 3 && x == fromIntegral (round x :: Int)))
       smooth <- optPos what o "pitch_radius_mm"
       (zs, radius) <- case (teeth, smooth) of
         (Just z, Nothing) -> Right (Just (round z), z * pitch / (2 * pi))
@@ -469,13 +599,20 @@ beltSpec root = do
         Nothing -> Right Nothing
         Just s -> do
           let w = what ++ ".screw"
-          known w s ["lead_mm","radius_mm","friction","flank_deg","axial_n"]
+          known w s ["lead_mm","radius_mm","friction","flank_deg","axial_n","raises"]
           lead <- reqPos w s "lead_mm"
           r <- reqPos w s "radius_mm"
           f <- optNonNeg w s "friction" >>= maybe (Left (w ++ ": missing friction")) Right
           fl <- fromMaybe 0 <$> numAt w s "flank_deg" (\x -> x >= 0 && x < 90)
           ax <- optNonNeg w s "axial_n" >>= maybe (Left (w ++ ": missing axial_n")) Right
-          Right (Just (Screw lead r f fl ax))
+          raises <- case lookupKey "raises" s of
+            Nothing -> Right RaisesForward
+            Just v -> case asString v of
+              Just "forward" -> Right RaisesForward
+              Just "reverse" -> Right RaisesReverse
+              Just "both" -> Right RaisesBoth
+              _ -> Left (w ++ ": raises is forward, reverse or both (the direction of travel, in listed order, that lifts the load)")
+          Right (Just (Screw lead r f fl ax raises))
       drag <- fromMaybe 0 <$> optNonNeg what o "drag_n_mm"
       when (isJust drive && (isJust screw || drag > 0)) (Left (what ++ ": the drive pulley takes no screw or drag"))
       Right (BeltPulley name at zs radius sign drive tensioner bearing screw drag)

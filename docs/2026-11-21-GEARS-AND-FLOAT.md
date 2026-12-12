@@ -25,27 +25,47 @@ defaults to one driver tooth (`360/teeth`) in 24 steps.
 At each driver angle:
 
 - **Overlap:** the kernel's exact intersection volume. Anything over
-  1e-4 mm^3 is interference.
+  `overlap_eps_mm3` (default 1e-4 mm^3, reported as `overlap_threshold_mm3`)
+  is interference; less is taken as tessellation noise. The threshold is
+  absolute, not scaled to the parts: a real interference smaller than it is
+  not seen, and large, coarsely tessellated parts may need a larger one.
 - **Gap:** the surface distance (the same BVH distance `coscad check` uses).
 - **Backlash:** with the driver held, the driven part's free play each way
-  before the meshes intersect. The search grows from 1/256 of one tooth's
-  driven motion, then bisects 20 times. It is reported in driver degrees, in
+  before the meshes intersect. The search starts at 1/256 of one tooth's
+  driven motion and doubles, but never steps more than 1/16 of a tooth at
+  once (so a loose mesh is not stepped over a whole tooth into the next
+  gap), then bisects 20 times between the last miss and the first hit. It is reported in driver degrees, in
   driven units and, given `module_mm` and `teeth`, in mm at the driver's
   pitch circle. If no contact occurs within one tooth's motion either way, the
   drive has lost mesh at that angle.
 - **Contact pairs:** after first contact, the driven part is pushed a
   further `contact_push` (default 0.1% of one tooth's driven motion), and the
   separate intersection bodies are counted. The mean over the sweep
-  approximates the contact ratio.
+  approximates the contact ratio. Wherever contact was found the count is at
+  least 1 by construction; a step with no contact within a tooth counts 0,
+  so a minimum of 0 is lost contact, not a pair.
 
 The verdict is `interference`, `loses contact`, `backlash over limit` (when
 `max_backlash_deg` is given) or `ok`. Every verdict except `ok` exits 2.
+
+The report's `notices` are printed as `Note:` lines and do not change the exit
+status. Without `max_backlash_deg`, the largest backlash found is a notice: it
+was measured, not judged. With `"backlash": false` no free play or contact is
+searched (`contact_checked: false`, and a notice says so): the verdict then
+covers interference only, which is what a clearance sweep such as a crank
+past screw heads wants.
 
 With `torque_n_mm`, `module_mm`, `teeth` and `face_mm`, the report adds the
 classic Lewis root stress `Ft / (b m Y)`, with `Ft = T / r`. It reports this for
 the driver and, when `driven_teeth` is given (0 = rack), for the driven
 part. It also gives a safety factor against the material's in-plane strength.
-Y comes from Shigley's 20 degree full-depth table.
+Y is for full-depth teeth at `pressure_deg` (default 20): 20 degrees from
+Shigley's table 14-2 (12 teeth 0.245 to 400 teeth 0.480, a rack 0.485), 14.5
+degrees from the classic Lewis full-depth table (y x pi: 12 teeth 0.210 to 300
+teeth 0.380, a rack 0.390). Between rows Y is linear; under 12 teeth the 12
+tooth figure is used. Any other pressure angle is refused when the spec is
+read, rather than read off the 20 degree table: no 25 degree table was found
+that could be checked against Shigley.
 
 ### SG90 press-fit revision 4
 
@@ -66,7 +86,8 @@ The contact-pair count depends on the push. Over the same 24 steps it reads
 2.17 at a 1% push, 1.88 at 0.3%, 1.54 at 0.1% and 1.25 at 0.03%. The
 generated involutes have only seven points per flank, so very small pushes
 measure tessellation, not the tooth profile. Treat the mean as an estimate
-and the minimum (at least 1) as the check.
+and the minimum (1 wherever there is contact, 0 where it is lost) as the
+check.
 
 ## `coscad float part.coscad | float.json`
 
