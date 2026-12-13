@@ -1,0 +1,41 @@
+// Build plan for the GT2 linear slide (coscad plan).
+//
+// The part files are not in this folder. scripts/build-manual.sol writes each one from
+// linear-slide.coscad (its definitions and one `main = PART in its place`), as it does for the
+// screw lifts. Two things here are stand-ins, because the planner moves each part in one straight
+// line:
+//   - `base` comes with the tensioner (carriage, nut, tension screw) already in. It is put
+//     together first and slid into its rails from the idler's end.
+//   - the belt is left out. It goes on round both pulleys as they are lowered together, and its
+//     front run enters the slot in the table's arm.
+// The caps and the stop are mated on frames, not fixed: a screw joint turns about its mate's frame,
+// and with axis=top it would turn about the middle of the base.
+// The after= hints are the belt's: it needs the table on the rail before the pulleys, and both pulleys
+// down before either cap.
+plate 256 256 6 250
+base ← base.coscad ×1 ▽bot material=petg
+table ← table.coscad ×1 ▽top material=petg
+stop ← stop.coscad ×1 ▽top material=petg
+pulley ← pulley.coscad ×1 ▽bot material=petg after=table,stop
+idler ← idler.coscad ×1 ▽bot material=petg after=pulley
+cap_drive ← cap_drive.coscad ×1 ▽top material=petg after=idler
+cap_idler ← cap_idler.coscad ×1 ▽top material=petg
+knob ← knob.coscad ×1 ▽bot material=petg after=cap_drive,cap_idler
+
+fixed base 0 0 0 0 0 0
+fixed table 0 0 0 0 0 0
+fixed pulley 0 0 0 0 0 0
+fixed idler 0 0 0 0 0 0
+fixed knob 0 0 0 0 0 0
+mate stop @seat base @stop_hole
+mate cap_drive @seat base @drive_post
+mate cap_idler @seat base @idler_post
+
+joint push table base axis=rt
+joint screw stop base pitch=3
+joint drop pulley base axis=top
+joint drop idler base axis=top
+joint screw cap_drive base pitch=3
+joint screw cap_idler base pitch=3
+joint drop knob pulley axis=top
+plan rest=bot

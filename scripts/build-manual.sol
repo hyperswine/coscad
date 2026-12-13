@@ -16,7 +16,7 @@ pages = [("README","Overview"),("docs/ORBIT-TOWER","Orbit Tower notes"),("docs/L
 
 plans = ["plan/corner_pair","corner/corner","plan/cube","bow3/bow3","ball/ball","tesseract/tesseract","orbit-tower/orbit-tower","tank/tank","spiral/spiral-launcher-build","sg90/sg90-rack","gearbox/tt-m5-gearbox","handcrank/hand-crank",
   "server1u/server-1u-box","server1u/server-1u-shelf","cube110/panel-braced-cube","orbit2/orbit-tower-v2",
-  "watertank/water-tank-floor-corner","watertank/water-tank-unit-bay","coupon/coupon-rail-example","bowglider/bow-glider","lift/lift-tall-crank","liftbevel/lift-tall-bevel"].
+  "watertank/water-tank-floor-corner","watertank/water-tank-unit-bay","coupon/coupon-rail-example","bowglider/bow-glider","lift/lift-tall-crank","liftbevel/lift-tall-bevel","slide/linear-slide"].
 
 # The tall lift's planned parts, each in its assembled place (see lift-tall-crank.assemble for
 # the three stand-ins: the tensioner in the base, no belt, plain bores in the platform).
@@ -47,6 +47,19 @@ bevelParts = List.filter (fn pm -> (part, _) = pm; not (List.has part ["pivot","
   ("key","key |> move d_x d_y 21.8"),
   ("arm","arm |> rotz (0 - 30 - bv_ang) |> rotx -90 |> move d_x (d_y + bv_j1) z_bv"),
   ("arm_nut","armnut |> cut (zcyl 4.4 30) |> rotz 75 |> z (ck_t + 6) |> rotz (0 - 30 - bv_ang) |> rotx -90 |> move d_x (d_y + bv_j1) z_bv")].
+
+# The linear slide's planned parts, each in its assembled place (see linear-slide.assemble for the
+# two stand-ins: the tensioner in the base, no belt). The frames are the axes of the three screw
+# joints, measured from the base's corner at (x_start, -64, 0).
+slideParts = [
+  ("base","base |> add carriage_on |> add nut_on |> add screw_on |> frame stop_hole bot+lft+fwd top bak (stop_x - x_start) (ry + 64) (z_rail + 6.05) |> frame drive_post bot+lft+fwd top bak (0 - x_start) 64 (seat + hd + play + 0.42) |> frame idler_post bot+lft+fwd top bak (at_x - x_start) 64 (seat + hp + play + 0.42)"),
+  ("table","table_on"),
+  ("stop","stop_on |> frame seat top bot bak"),
+  ("pulley","drive_on"),
+  ("idler","idler_on"),
+  ("cap_drive","cap_d |> frame seat bot bot bak"),
+  ("cap_idler","cap_i |> frame seat bot bot bak"),
+  ("knob","knob_on")].
 
 output argv = unwrap (P.output (Proc.query (P.spec argv))).
 
@@ -101,7 +114,7 @@ documents site scratch revision stamp =
   head = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>man coscad</title><link rel=\"stylesheet\" href=\"manual.css\"></head><body>\n";
   put "{site}/man.html" (head + nav + man + foot + "</body></html>\n").
 
-# One lift build: each planned part is the model's definitions with one main, beside its assembly.
+# One build from a single file of named solids: each planned part is the model's definitions with one main, beside its assembly.
 liftBuild defs parts dir assembly =
   _ = command ["mkdir","-p",dir];
   _ = List.map (fn pm -> (part, main) = pm; put "{dir}/{part}.coscad" (defs + "\nplan_bore = zcyl 4.7 80\nmain = {main}\n")) parts;
@@ -140,6 +153,10 @@ assemblies site scratch sol cache =
   liftDefs = output ["sed","/^main =/d","{lift}/lift-tall.coscad"];
   _ = liftBuild liftDefs liftParts "{scratch}/lift" "{lift}/lift-tall-crank.assemble";
   _ = liftBuild liftDefs bevelParts "{scratch}/liftbevel" "{lift}/lift-tall-bevel.assemble";
+  # The linear slide is one file of named solids too.
+  slide = "models/gt2-linear-slide";
+  slideDefs = output ["sed","/^main =/d","{slide}/linear-slide.coscad"];
+  _ = liftBuild slideDefs slideParts "{scratch}/slide" "{slide}/linear-slide.assemble";
   # the coupon example clamps in ../general-purpose-clamp/rail-body.coscad
   _ = copyBuild "models/coupon-bending-test" "{scratch}/coupon" "rail-example" "coupon-rail-example";
   _ = command ["mkdir","-p","{scratch}/general-purpose-clamp"];
@@ -169,6 +186,9 @@ assemblies site scratch sol cache =
   bevelPage = "{site}/builds/lift-tall-bevel/index.html";
   bevelIntro = "<section><p>The tall GT2 screw lift with the right-angle crank: a bevel gearbox stands in the servo's socket and the crank comes out of the back, so the handle turns like a winch. Two turns of the handle make one of the drive pulley; full travel is about seven turns. For the crank on top of the pulley, see <a href=\"../lift-tall-crank/index.html\">lift-tall-crank</a>.</p><p><b>Use the open bracket and its bearing cap.</b> The bracket printed before 2026-12-12 has a closed shaft bearing, and the pinion shaft cannot be got into it. Print <code>plate_bracket_open</code>; every other part is unchanged. Trim the mouse ear off the cap's outer face. This gearbox has not been assembled yet, so the fits are untried.</p><p>What the pictures do not show. <b>Before step 1</b>, fit the tensioner: lower the carriage inside the frame and slide it into its rails, drop the nut in, and turn the tension screw a few turns into it. <b>The gearbox</b> (steps 3 to 8): a little grease on the shaft, the cone behind the pinion and the hub's spigot; turn the shaft by hand until the gear drops into mesh, and check it turns freely before the pulley goes on. The bearing cap is loose until the crank arm is on: the arm is what keeps it in. <b>With the screws</b> (steps 12 to 15), put the belt round the three screws and the drive pulley, teeth inwards, then pull it out past the idler post; if the idler is already on, lift it off and drop it back over the belt. <b>The platform</b> (step 16) is stood on the three screw tips over the two rods and wound down with the crank, so all three threads pick up together; the pictures show it wound down. Then tighten the belt with the knob.</p><p><b>Stand the lift with its back edge at the edge of the table</b>: the crank's arm is longer than its shaft is high, so the handle swings below the table top.</p></section>";
   _ = put bevelPage (output ["cat",bevelPage] |> Str.replace "<main>" ("<main>" + bevelIntro));
+  slidePage = "{site}/builds/linear-slide/index.html";
+  slideIntro = "<section><p>A table on a dovetail rail, pulled by the closed 540 mm GT2 loop and turned with a knob: 159 mm of travel, 120 mm for each turn. Everything but the belt is printed. <b>This slide has not been assembled yet, so the fits are untried.</b></p><p>What the pictures do not show. <b>Before step 1</b>, fit the tensioner: drop the nut into the carriage and wind the tension screw fully in, turn its knob flat side down, and slide the carriage into its rails, knob first, until the knob meets the pin on the wall. <b>The belt goes on with the pulleys</b>, so take the drive pulley and idler steps as one: put it round both, teeth inwards, and lower the two onto their posts together, hexagon up on the drive post, letting the front run enter the slot in the table's arm. Press the belt down to the slot's floor. <b>Last</b>, wind the tension screw out of the nut until the belt is lightly taut. Keep it light, and slacken it for storage.</p></section>";
+  _ = put slidePage (output ["cat",slidePage] |> Str.replace "<main>" ("<main>" + slideIntro));
   _ = List.map (fn part -> name = B.baseName part;
     command ["test","-s","{site}/builds/{name}/{name}_plan.json"]) plans;
   _ = command (["coscad","site","--index","{site}/builds"] + List.map B.baseName plans);

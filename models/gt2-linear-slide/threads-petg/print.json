@@ -1,0 +1,21 @@
+{
+  "name": "gt2-linear-slide-threads-petg",
+  "model": "../linear-slide.coscad",
+  "filaments": [
+    {"key": "petg", "material": "PETG", "colour": "#000000", "idx": "GFG00", "preset": "petg", "note": "black Bambu PETG Basic in the X2D's AMS slot 3; the owner's choice 2026-12-13"}
+  ],
+  "parts": [
+    {"name": "slide-threads", "main": "plate_threads_petg", "filament": "petg"}
+  ],
+  "supports": "petg",
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "25%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  }
+}

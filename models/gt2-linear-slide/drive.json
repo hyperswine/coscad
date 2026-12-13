@@ -1,0 +1,10 @@
+{"schema": "coscad.belt-drive/1",
+ "belt": {"pitch_mm": 2, "teeth": 270},
+ "tension_n": 10,
+ "pulleys": [
+  {"name": "drive", "at": [0, 0], "teeth": 60, "drive": {"arm_mm": 19, "force_n": 10},
+   "bearing": {"radius_mm": 5, "friction": 0.3, "clearance_mm": 0.15}},
+  {"name": "idler", "at": [210, 0], "pitch_radius_mm": 19.0986, "drag_n_mm": 95,
+   "tensioner": {"along": [1, 0], "from": -5, "to": 5},
+   "bearing": {"radius_mm": 5, "friction": 0.3, "clearance_mm": 0.15}}
+ ]}

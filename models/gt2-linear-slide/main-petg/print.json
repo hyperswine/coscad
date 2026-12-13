@@ -1,0 +1,21 @@
+{
+  "name": "gt2-linear-slide-main-petg",
+  "model": "../linear-slide.coscad",
+  "filaments": [
+    {"key": "petg", "material": "PETG", "colour": "#0ACC38", "idx": "GFG00", "preset": "petg", "note": "green Bambu PETG Basic on the X1C's external spool; the owner's choice 2026-12-13"}
+  ],
+  "parts": [
+    {"name": "slide-main", "main": "plate_main_petg", "filament": "petg"}
+  ],
+  "supports": "petg",
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "25%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  }
+}

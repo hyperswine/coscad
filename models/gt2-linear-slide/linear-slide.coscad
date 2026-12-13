@@ -1,0 +1,245 @@
+// GT2 linear slide: a table pulled along a dovetail rail by the 540 mm GT2 loop, turned by hand.
+// Every part is PLA: no bearings, rods, bolts or springs.
+//
+// The belt (Bambu Lab RD015, 540-2M-06) stays a closed loop. It is pressed edgewise into a toothed
+// slot in the table's arm, so nothing is cut or clamped. The rail is outside the loop, beside the
+// front run; that leaves the space inside the loop for the tensioner, and lets the knob and the
+// pulleys stay clear of whatever stands on the table.
+//
+// x from the drive axle (x = 0) to the idler axle (x = cd), y across (the rail is at -y), z up from
+// the table. `main` is the assembled view with a stand-in belt; `plate_main` and `plate_threads`
+// are what is printed.
+//
+// Posts, caps, carriage, nut and fits are those of ../gt2-belt-crank, printed and working.
+
+// --- the belt ---
+belt_len = 540      // closed loop length
+pitch    = 2        // GT2
+belt_w   = 6
+
+// --- pulleys ---
+// 60 teeth puts the axles 210 mm apart: the longest stroke whose base, 232 mm, still fits a 256 mm
+// bed in one piece. Half the teeth (30) are in mesh. One turn of the knob is 120 mm.
+teeth   = 60
+step    = 360 / teeth
+r_pitch = teeth * pitch / (2 * pi)    // 19.099
+r_od    = r_pitch - 0.254             // pitch line sits 0.254 above the pulley surface
+r_idl   = r_od - 0.76                 // the smooth idler carries the tooth tips
+cd      = (belt_len - teeth * pitch) / 2   // 210: nominal axle spacing
+fl_t    = 1.5                         // bottom flange
+web     = belt_w + 1                  // belt track height
+fl_h    = 1.6                         // top flange cone, 45 degrees so it prints unsupported
+r_fl    = r_od + fl_h                 // 20.4
+hp      = fl_t + web + fl_h + 1       // 11.1: pulley height
+boss_h  = 8
+hex_r   = 13.856                      // 24 mm across flats
+hd      = hp + boss_h                 // 19.1: drive pulley height
+
+// --- fits (belt crank, printed) ---
+r_post  = 5
+r_bore  = 5.15
+play    = 0.3       // axial play of a pulley under its cap
+hexgap  = 0.23      // 0.2 per flat
+
+// --- heights ---
+floor_t = 4
+seat    = 21        // z of the thrust rims the pulleys sit on
+zmid    = seat + fl_t + web / 2       // 26: middle of the belt
+ax      = 13        // z of the tension screw axis
+
+// --- tensioner ---
+// The belt crank's carriage turned round, with its screw inside the loop: the knob sits between the
+// carriage and a wall and is screwed out of the nut to push the carriage away. An outside screw, as
+// on the crank, would add 35 mm to the base.
+travel  = 5         // the idler moves cd - travel .. cd + travel
+car_a   = 10
+car_b   = 31
+nut_x   = 17
+nut_t   = 8
+nut_s   = 14
+knob_h  = 8
+shank   = 23                                       // stays 1.5 mm short of the tunnel's end
+wall_x  = cd - travel - car_b - 0.5 - knob_h       // 165.5: the wall face the knob bears on
+wall_t  = 6
+
+// --- rail, table ---
+x_start = -11
+x_end   = cd + 11                     // 221
+ry      = -43.5                       // rail centre line
+z_rail  = 16                          // top of the rail
+z_tab   = 31                          // top of the table, 1.1 mm under the knob
+arm_h   = 10                          // half length of the arm that holds the belt
+tab_a   = 32.5                        // table reaches this far behind the arm's centre
+tab_b   = 22.5                        // and this far in front
+// The stroke: the arm stays 1 mm off the drive pulley's flange and 3 mm off the idler's.
+s_min   = 24.5
+s_max   = 183.5
+stop_x  = s_max + tab_b + 7           // 213: the stop screw; its hexagon's corners reach 7 mm
+
+// ---------------------------------------------------------------- pulleys
+// One groove at angle 0: a 1.2 mm round bottom 0.8 deep, opening to 1.4 at the surface.
+groove  = (zcyl 0.6 web |> x (r_od - 0.2)) |> hull (box 0.6 1.4 web |> x (r_od + 0.3))
+grooves = repeat i 60 (groove |> rotz (i * step))
+flanges = pillar r_fl fl_t
+  |> add (frustum r_od r_fl fl_h |> z (fl_t + web))
+  |> add (pillar r_fl 1 |> z (fl_t + web + fl_h))
+bore = (pillar r_bore 40 |> z -1) |> add (frustum (r_bore + 0.5) r_bore 0.5 |> z -0.01)
+
+idler = flanges |> add (pillar r_idl hp) |> cut bore
+drive = flanges
+  |> add (pillar r_od hp)
+  |> cut (grooves |> z (fl_t + web / 2))
+  |> add (prism 6 hex_r boss_h |> z hp)
+  |> cut bore
+
+// ---------------------------------------------------------------- posts, caps
+// Thread everywhere: pitch 3, root r3.05, crest r4.0; cutter +0.35 radial, +0.18 per flank.
+stub = 10
+post_d = pillar 9 1
+  |> add (pillar r_post (1 + hd + play))
+  |> add (thread_male 3.05 4 3 stub 2.2 0.2 24 |> z (1 + hd + play + stub))
+post_i = pillar 9 1
+  |> add (pillar r_post (1 + hp + play))
+  |> add (thread_male 3.05 4 3 stub 2.2 0.2 24 |> z (1 + hp + play + stub))
+cap_h = 11.3
+cap = (prism 6 9.5 cap_h |> z (0 - cap_h)) |> cut (thread_female 3.05 4 3 9.3 2.2 0.2 24 0.35 0.18)
+cap_on = cap |> rotx 180 |> rotz 285 |> z 0.42     // as fitted, turned to where the threads mesh
+
+// ---------------------------------------------------------------- base
+// The tensioner's two rails: 45 degree undercut, 0.3 mm off the carriage foot.
+t_len  = x_end - (cd - 38)
+t_rail = (block t_len 5.95 0.01 |> move (cd - 38) 18.05 floor_t)
+  |> hull (block t_len 12.45 0.01 |> move (cd - 38) 11.55 10.49)
+// Ribs under the belt runs: the belt pulls the axles together 22 mm above the floor, and the belt
+// crank's bare 4 mm floor bowed under that.
+rib = block (x_end - x_start) 6 (19 - floor_t) |> move x_start 18 floor_t
+wall = (block wall_t 37 (19 - floor_t) |> move (wall_x - wall_t) -18.5 floor_t)
+  |> add (xcyl 3 4 |> move (wall_x + 1) 0 ax)      // 3 mm pin that locates the knob
+// The table's rail: a 16 mm neck flaring at 45 degrees to 26 mm.
+r_len  = x_end - x_start
+rail = (block r_len 16 5 |> move x_start (ry - 8) floor_t)
+  |> add ((block r_len 16 0.01 |> move x_start (ry - 8) 8.99) |> hull (block r_len 26 2 |> move x_start (ry - 13) 14))
+stop_wall = block 3 37 (22 - floor_t) |> move x_start (ry - 18.5) floor_t
+base = (block (x_end - x_start) 88 floor_t |> move x_start -64 0)
+  |> cut (block 142 30 10 |> move 14 -15 -1)                       // window inside the loop
+  |> cut (block 19 22 10 |> move (wall_x - 0.5) -11 -1)            // finger room under the knob
+  |> add rib
+  |> add (rib |> mirror 0 1 0)
+  |> add (pillar 11 (seat - 1))
+  |> add (post_d |> z (seat - 1))
+  |> add t_rail
+  |> add (t_rail |> mirror 0 1 0)
+  |> add wall
+  |> add rail
+  |> add stop_wall
+  |> cut (thread_female 3.05 4 3 9.3 2.2 0.2 24 0.35 0.18 |> move stop_x ry z_rail)
+
+// ---------------------------------------------------------------- tensioner
+// Local frame: idler axle at x = 0, the nut towards +x (turned round when fitted).
+car_l  = car_a + car_b
+car_cx = (car_b - car_a) / 2
+z_foot = floor_t + 0.25
+foot = (box car_l 33 0.01 |> move car_cx 0 z_foot)
+  |> hull (box car_l 34 0.01 |> move car_cx 0 (z_foot + 0.5))
+  |> hull (box car_l 22 0.01 |> move car_cx 0 (z_foot + 6.5))
+carriage = foot
+  |> add (block car_l 22 (seat - 1 - z_foot - 6) |> move (0 - car_a) -11 (z_foot + 6))
+  |> add (post_i |> z (seat - 1))
+  |> cut (block (nut_t + 0.5) (nut_s + 0.6) 30 |> move nut_x (0 - nut_s / 2 - 0.3) (ax - nut_s / 2 - 0.3))
+  |> cut (xcyl 4.6 (car_b - 7 + 1) |> move ((car_b + 1 + 7) / 2) 0 ax)
+nut = (box nut_s nut_s nut_t |> z (0 - nut_t / 2)) |> cut (thread_female 3.05 4 3 nut_t 2.2 0.2 24 0.35 0.18)
+// Hex knob (z 0..8), small enough to pass over the floor as the carriage slides in, with a blind hole for the wall's pin, then the thread.
+screw = prism 6 8.9 knob_h
+  |> add (pillar 4.2 0.75 |> z knob_h)
+  |> add (thread_male 3.05 4 3 shank 2.2 0.2 24 |> z (knob_h + shank))
+  |> cut (pillar 3.4 4.5 |> z -1)
+
+// ---------------------------------------------------------------- table
+// Local frame: x = 0 at the arm's centre; y and z as in the assembly, drawn 0.1 above the rail.
+// Rail gaps: 0.3 a side, 0.35 up before the flanks touch.
+v_l = tab_a + tab_b + 2
+void = (block v_l 16.6 6 |> move (0 - tab_a - 1) (ry - 8.3) 3.1)
+  |> add ((block v_l 16.6 0.01 |> move (0 - tab_a - 1) (ry - 8.3) 9.04)
+      |> hull (block v_l 26.6 2.05 |> move (0 - tab_a - 1) (ry - 13.3) 14.05))
+// The belt's slot. Its back wall is 0.45 behind the pitch line and the gap is 0.9 for a 0.62 mm
+// belt back, so it presses in by hand; the teeth stand in grooves and cannot climb out of them,
+// because the wall behind the belt leaves them no room to.
+sl_y = 0 - r_pitch - 0.45
+sl_l = sl_y + 0.9                     // surface between the grooves
+sl_z = 22.3                           // floor of the slot, under the lowest the belt can ride
+g_flat = (zcyl 0.6 20 |> move 0 (sl_l + 0.2) 0) |> hull (box 1.4 0.6 20 |> move 0 (sl_l - 0.3) 0)
+slot = (block 24 0.9 20 |> move -12 sl_y sl_z)
+  |> add (repeat i 11 (g_flat |> move (i * 2 - 10) 0 (sl_z + 10)))
+  |> add ((block 24 1 0.01 |> move -12 sl_y (z_tab - 0.8)) |> hull (block 24 2.8 0.1 |> move -12 (sl_y - 0.8) z_tab))
+// Four blind holes in the top, 40 x 22 apart, for M5 screws that cut their own thread.
+hole = pillar 2.3 11
+holes = (hole |> move -25 (ry - 11) 21)
+  |> add (hole |> move 15 (ry - 11) 21)
+  |> add (hole |> move -25 (ry + 11) 21)
+  |> add (hole |> move 15 (ry + 11) 21)
+table = (block (tab_a + tab_b) 37 (z_tab - 4.6) |> move (0 - tab_a) (ry - 18.5) 4.6)
+  |> add (block (2 * arm_h) 10.65 (z_tab - 20) |> move (0 - arm_h) -26 20)
+  |> cut void
+  |> cut slot
+  |> cut holes
+
+// ---------------------------------------------------------------- stop, knob
+// The stop keeps the table on the rail: a hex head that stands in the way of its end face.
+stop = prism 6 7 6 |> add (thread_male 3.05 4 3 8.5 2.2 0.2 24 |> z 14.5)
+// Drops over the drive pulley's hexagon. The peg is for spinning it with one finger.
+kn_h = 10
+knob = (pillar 24 kn_h |> cut (repeat i 12 (pillar 3 20 |> move 25.5 0 -1 |> rotz (i * 30 + 15))))
+  |> add (pillar 4.5 (kn_h + 20) |> x 18.9)
+  |> cut (prism 6 (hex_r + hexgap) 60 |> z -1)
+
+// ---------------------------------------------------------------- assembled
+// `at_x` is the idler's position, `s` the table's.
+at_x = cd
+s = 104
+belt = ((pillar (r_pitch + 0.366) belt_w |> hull (pillar (r_pitch + 0.366) belt_w |> x at_x))
+  |> cut ((pillar (r_od - 0.76) 20 |> z -5) |> hull (pillar (r_od - 0.76) 20 |> move at_x 0 -5)))
+  |> z (zmid - belt_w / 2)
+idler_on    = idler |> move at_x 0 seat
+drive_on    = drive |> z seat
+carriage_on = carriage |> rotz 180 |> x at_x
+nut_on      = nut |> roty 90 |> move (nut_x + 0.25 + nut_t) 0 ax |> rotz 180 |> x at_x
+screw_on    = screw |> rotz 315 |> roty 90 |> move wall_x 0 ax
+table_on    = table |> x s
+stop_on     = stop |> rotx 180 |> rotz 67 |> move stop_x ry (z_rail + 6.05)
+knob_on     = knob |> z (seat + hp)
+cap_d       = cap_on |> z (seat + hd + play)
+cap_i       = cap_on |> rotz 180 |> move at_x 0 (seat + hp + play)
+asm = base |> add carriage_on |> add drive_on |> add idler_on |> add knob_on |> add cap_d
+  |> add cap_i |> add nut_on |> add screw_on |> add table_on |> add stop_on |> add belt
+main = asm
+
+// ---------------------------------------------------------------- print plates
+// Mouse ears: 0.2 mm discs at the base's corners, because the Bambu CLI slices no native ears.
+ear = pillar 6 0.2
+plate_base = base
+  |> add (ear |> move x_start -64 0)
+  |> add (ear |> move x_end -64 0)
+  |> add (ear |> move x_start 24 0)
+  |> add (ear |> move x_end 24 0)
+// The table prints top face down, so the slot opens on the bed and the rail's flanks overhang at 45.
+plate_main = plate_base
+  |> add (table |> rotx 180 |> move 30 19 z_tab)
+  |> add (drive |> move 86 60 0)
+  |> add (idler |> move 132 60 0)
+  |> add (knob |> move 182 64 0)
+  |> add (carriage |> move 60 112 (0 - z_foot))
+// For PETG: a throwaway tube as tall as the drive post. Above 40 mm only the post's thread is left,
+// and its layers alone take 6 s against the 12 s PETG needs to set; the tube fills the rest.
+tower = tube 9 7.4 50.4 |> z 25.2 |> add (tube 14 7.4 0.2 |> z 0.1)
+plate_main_petg = plate_main |> add (tower |> move 15 100 0)
+// The two screws stand on their heads with the nut and caps: small threaded parts, so their own job.
+plate_threads = screw
+  |> add (pillar 13 0.2 |> cut (pillar 3.4 4 |> z -1))
+  |> add (stop |> x 32)
+  |> add (pillar 10 0.2 |> x 32)
+  |> add ((nut |> z nut_t) |> move 0 30 0)
+  |> add ((cap |> z cap_h) |> move 30 28 0)
+  |> add ((cap |> z cap_h) |> move 54 14 0)
+// The same tube for the threads plate: above 15 mm only the tension screw is left.
+plate_threads_petg = plate_threads
+  |> add ((tube 9 7.4 31 |> z 15.5 |> add (tube 14 7.4 0.2 |> z 0.1)) |> move 58 -14 0)
