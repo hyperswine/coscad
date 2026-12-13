@@ -1,7 +1,7 @@
 # 1U box in printed halves, and a three-tier shelf for it
 
-Drawn 2026-12-11. Bed 1 of the box (the left tray half) was sent to the X2D the same day; see
-Print. Nothing else is sliced.
+Drawn 2026-12-11. Bed 1 of the box (the left tray half) was sent to the X2D the same day and
+bed 2 (the right tray half) on 2026-12-13; see Print. Nothing else is sliced.
 
 ![Shelf with three boxes](rack_asm.png)
 
@@ -51,7 +51,11 @@ layers, 3 walls, 20 % infill, mouse-ear brim, no supports.
 
 - **Bed 1, left tray half, X2D, 2026-12-11** (`x2d-bed1/`,
   `server-1u-box-x2d-bed1-cool10-20261211-131141`): 208 layers, 5.12 h, 200.1 g, AMS slot 3,
-  textured plate, bed confirmed clear by the owner. First layer reached. Outcome not recorded.
+  textured plate, bed confirmed clear by the owner. Finished; the owner marked it printed well on
+  the dashboard the same day.
+- **Bed 2, right tray half, X2D, 2026-12-13** (`x2d-bed2/`,
+  `server-1u-box-x2d-bed2-cool10-20261213-153618`): same settings and spool as bed 1, 208 layers,
+  5.11 h, 200.1 g, bed confirmed clear by the owner. First layer reached. Outcome not recorded.
 - The slice reports 426 mm2 of overhang flatter than 45 degrees with nothing under it: the tops
   of the fan opening, the seam window and the bolt holes, left as bridges.
 - The mass of the PETG spool is not set in the ledger, so whether 200 g was left on it was not
