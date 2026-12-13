@@ -125,7 +125,7 @@ preset, `0.16mm Optimal @BBL X1C`, which is compatible with both enclosed printe
 
 ## X1C dispatch, 2026-10-25 17:21 Sydney
 
-The owner put the X1C (192.168.0.14, serial 00M09D550701167, no AMS, 0.4 mm hardened
+The owner put the X1C (no AMS, 0.4 mm hardened
 nozzle) into developer mode and asked for a print. printer-context.py now bridges
 `a1`, `p1s` and `x1c` from `3d-models/.env` (BAMBU_X1C_HOST / _SERIAL / _ACCESS_CODE,
 also in `~/.config/bambu/x1c.env`), verifying the printer's TLS identity against
@@ -137,7 +137,7 @@ python dispatch.py x1c-pla --spool external --confirm-bed-clear --authorization-
 
 Preflight: IDLE, no HMS, print_error 0, external spool PLA (colour BECF00FF) the only
 filament. The X1C has no port-6000 JPEG camera; frames come from its RTSPS stream
-(`rtsps://192.168.0.14:322/streaming/live/1`) with ffmpeg, see `x1c/*.png`. The camera
+(`rtsps://<printer>:322/streaming/live/1`) with ffmpeg, see `x1c/*.png`. The camera
 looks across the chamber and shows only the front of the plate, which was clear; the
 chamber light was switched on for the second frame.
 
