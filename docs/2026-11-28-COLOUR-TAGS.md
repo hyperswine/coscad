@@ -67,6 +67,8 @@ It then:
 
 `--dry-run` stops after the checks and prints the start command it would send.
 
+**Address and serial.** Not in the repo, which is public: `BAMBU_HOST` and `BAMBU_SERIAL` in `~/.config/bambu/<printer>.env`, or `BAMBU_HOST_<PRINTER>` and `BAMBU_SERIAL_<PRINTER>`.
+
 **Secrets.** The access code comes from `BAMBU_ACCESS_CODE_<PRINTER>`, the printer's keys in `coscad/.env`, `BAMBU_ACCESS_CODE` in `~/.config/bambu/<printer>.env`, or `BAMBU_ACCESS_CODE`. It never appears on a command line or on disk:
 - mosquitto reads its options through a bash process substitution fed on stdin
 - curl reads its `user` line from stdin

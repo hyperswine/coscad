@@ -25,6 +25,8 @@
 # are accepted: any other alert, or the same code raised again, still refuses the send and still
 # marks the watch "attention". print-run.json records what was accepted.
 #
+# Address and serial (this repo is public): BAMBU_HOST and BAMBU_SERIAL in
+# ~/.config/bambu/<printer>.env, or BAMBU_HOST_<PRINTER> and BAMBU_SERIAL_<PRINTER>.
 # Secrets: the access code comes from BAMBU_ACCESS_CODE_<PRINTER>, the printer's keys in
 # coscad/.env, BAMBU_ACCESS_CODE in ~/.config/bambu/<printer>.env (mode 600), or BAMBU_ACCESS_CODE. It is never printed, written or put on a command line:
 # mosquitto reads its options from a bash process substitution fed on stdin, curl reads its
@@ -37,18 +39,19 @@ D = use "sol/lib/digest".
 T = use "tools".
 
 # ---------------------------------------------------------------- printers
+# The address and serial of each printer are not here: see `host` and `serial`.
 # physical: slicer extruder k (1-based) runs on physical extruder physical ! k.
 printer name = case name of
-    "x2d" -> {name = "x2d", host = "192.168.0.22", hostKey = "IP_ADDR", serial = "20P8BJ692700673",
+    "x2d" -> {name = "x2d", hostKey = "IP_ADDR",
               codeKeys = ["X2D_ACCESS_CODE", "ACCESS_CODE"], url = "ftp:///", md5 = True, ams2 = True,
               external = 255, externalOnly = [255], physical = [1, 0], fans = ["P2", "P10", "P3"], camera = "rtsps"}
-  | "x1c" -> {name = "x1c", host = "192.168.0.14", hostKey = "", serial = "00M09D550701167",
+  | "x1c" -> {name = "x1c", hostKey = "",
               codeKeys = ["X1C_ACCESS_CODE"], url = "file:///sdcard/", md5 = True, ams2 = False,
               external = 254, externalOnly = [], physical = [0], fans = ["P2", "P3"], camera = "rtsps"}
-  | "p1s" -> {name = "p1s", host = "192.168.0.27", hostKey = "", serial = "01P00A442400974",
+  | "p1s" -> {name = "p1s", hostKey = "",
               codeKeys = ["P1S_ACCESS_CODE"], url = "file:///sdcard/", md5 = False, ams2 = False,
               external = 254, externalOnly = [254], physical = [0], fans = ["P2", "P3"], camera = "jpeg"}
-  | "a1" -> {name = "a1", host = "192.168.0.63", hostKey = "", serial = "03919D4A1103804",
+  | "a1" -> {name = "a1", hostKey = "",
               codeKeys = ["A1_ACCESS_CODE"], url = "file:///sdcard/", md5 = True, ams2 = False,
               external = 254, externalOnly = [254], physical = [0], fans = [], camera = "jpeg"}
   | _ -> error "unknown printer '{name}' (x2d, x1c, p1s, a1)".
@@ -100,12 +103,16 @@ toInt s = if s == "" then 0 - 1 else case Try.parseInt s of Ok n -> n | Err _ ->
 # 1-based position of x in xs (0 when absent); `!` itself is 0-based.
 listIndex x xs = List.fold (fn acc i -> if acc < 1 and xs ! i == x then i + 1 else acc) 0 (List.range 0 (List.len xs - 1)).
 
+ownEnv p = dotenv "{envValue "HOME"}/.config/bambu/{p.name}.env".
 host p = env = dotenv "{repoRoot Unit}/.env";
-  firstNonEmpty [if p.hostKey == "" then "" else lookup p.hostKey env, p.host].
+  found = firstNonEmpty [envValue "BAMBU_HOST_{Str.upper p.name}", if p.hostKey == "" then "" else lookup p.hostKey env, lookup "BAMBU_HOST" (ownEnv p)];
+  if found == "" then error "no address for {p.name}: set BAMBU_HOST in ~/.config/bambu/{p.name}.env or BAMBU_HOST_{Str.upper p.name}" else found.
+serial p = found = firstNonEmpty [envValue "BAMBU_SERIAL_{Str.upper p.name}", lookup "BAMBU_SERIAL" (ownEnv p)];
+  if found == "" then error "no serial for {p.name}: set BAMBU_SERIAL in ~/.config/bambu/{p.name}.env or BAMBU_SERIAL_{Str.upper p.name}" else found.
 caFile unused = "{repoRoot Unit}/models/lib/bbl-ca.pem".
 accessCode p =
   env = dotenv "{repoRoot Unit}/.env";
-  own = dotenv "{envValue "HOME"}/.config/bambu/{p.name}.env";
+  own = ownEnv p;
   code = firstNonEmpty ([envValue "BAMBU_ACCESS_CODE_{Str.upper p.name}"] + List.map (fn k -> lookup k env) p.codeKeys +
     [lookup "BAMBU_ACCESS_CODE" own, envValue "BAMBU_ACCESS_CODE"]);
   if code == "" then error "no access code for {p.name}: set BAMBU_ACCESS_CODE_{Str.upper p.name}, {Str.join "/" p.codeKeys} in coscad/.env, or BAMBU_ACCESS_CODE in ~/.config/bambu/{p.name}.env" else code.
@@ -117,7 +124,7 @@ mqttOptions p code = Str.join nl ["-h {host p}", "-p 8883", "-u bblp", "-P {code
 # captures stop at 1 MiB, which 60 hex-encoded X2D reports overflowed on 2026-11-28).
 mqttScript = "o=$(cat; echo .); o=$\{o%.\}; mosquitto_sub -o <(printf '%s' \"$o\") -t \"device/$1/report\" -F %p -C \"$3\" -W \"$4\" | jq -c . & s=$!; sleep 1; mosquitto_pub -o <(printf '%s' \"$o\") -t \"device/$1/request\" -m \"$2\"; wait $s; exit 0".
 exchange p code message count seconds =
-  argv = ["bash", "-c", mqttScript, "bambu-mqtt", p.serial, message, str count, str seconds];
+  argv = ["bash", "-c", mqttScript, "bambu-mqtt", serial p, message, str count, str seconds];
   ProcessResult status stdout err = unwrap (Proc.query (P.withStdin (mqttOptions p code) (P.spec argv)));
   List.fold (fn acc line -> case J.parse line of Ok j -> acc + [j] | Err _ -> acc) [] (Str.lines stdout).
 pushall = "\{\"pushing\":\{\"sequence_id\":\"0\",\"command\":\"pushall\",\"version\":1,\"push_target\":1\}\}".
@@ -184,21 +191,21 @@ photo p code out =
   ssl = opensslForCamera Unit;
   u = if not (pathExists ssl) then error "photo needs OpenSSL 3 at {ssl} (brew install openssl@3, or set BAMBU_OPENSSL)" else Unit;
   script = if p.camera == "jpeg" then jpegCameraScript else cameraScript;
-  argv = ["sh", "-c", script, "camera", host p, p.serial, "{repoRoot Unit}/models/lib/bbl-camera-ca.pem", out, ssl];
+  argv = ["sh", "-c", script, "camera", host p, serial p, "{repoRoot Unit}/models/lib/bbl-camera-ca.pem", out, ssl];
   ProcessResult c stdout err = unwrap (Proc.query (P.withStdin (code + nl) (P.spec argv)));
   why = Str.trim err;
   if c == 0 then "" else if why == "" then "ffmpeg exited {c}" else "ffmpeg exited {c}: {why}".
 
 # ---------------------------------------------------------------- FTPS (curl)
-curlArgs p = ["curl", "-sS", "-K", "-", "--ssl-reqd", "--cacert", caFile Unit, "--connect-to", "{p.serial}:990:{host p}:990", "--max-time", "600"].
+curlArgs p = ["curl", "-sS", "-K", "-", "--ssl-reqd", "--cacert", caFile Unit, "--connect-to", "{serial p}:990:{host p}:990", "--max-time", "600"].
 curlUser code = "user = \"bblp:{code}\"" + nl.
 curl p code extra = unwrap (Proc.query (P.withStdin (curlUser code) (P.spec (curlArgs p + extra)))).
 # The listing only works when the certificate chains to the BBL CA and names this serial.
-identity p code = ProcessResult c _ err = curl p code ["--list-only", "ftps://{p.serial}:990/"];
-  if c == 0 then Unit else error "{p.name} at {host p} did not prove it is {p.serial}: {err}".
+identity p code = ProcessResult c _ err = curl p code ["--list-only", "ftps://{serial p}:990/"];
+  if c == 0 then Unit else error "{p.name} at {host p} did not prove it is {serial p}: {err}".
 remoteSha p code remote =
   ProcessResult c stdout err = unwrap (Proc.query (P.withStdin (curlUser code) (P.spec
-    (["bash", "-c", "\"$@\" -o - | shasum -a 256", "bambu-get"] + curlArgs p + ["ftps://{p.serial}:990/{remote}"]))));
+    (["bash", "-c", "\"$@\" -o - | shasum -a 256", "bambu-get"] + curlArgs p + ["ftps://{serial p}:990/{remote}"]))));
   case Str.words stdout of h :: _ -> h | [] -> "".
 
 # ---------------------------------------------------------------- spools and colours
@@ -404,14 +411,14 @@ dispatchWith otherPreset accept started job confirmed note dryRun =
   sha = unwrap (D.sha256File job.package);
   md5 = out ["md5", "-q", job.package];
   remote = job.remote;
-  rec0 = J.JObj ([("printer", J.JStr p.name), ("serial", J.JStr p.serial), ("package", J.JStr job.package), ("package_sha256", J.JStr sha),
+  rec0 = J.JObj ([("printer", J.JStr p.name), ("serial", J.JStr (serial p)), ("package", J.JStr job.package), ("package_sha256", J.JStr sha),
     ("package_md5", J.JStr md5), ("remote_name", J.JStr remote), ("bed_clear_owner_confirmed", J.JBool True), ("authorization_note", J.JStr note),
     ("before", summary report), ("plan", planJson p pl), ("phase", J.JStr "preflight"), ("dispatch_attempted", J.JBool False),
     ("events", J.JArr []), ("created_at", J.JStr (now Unit))] + (if accepted == [] then [] else [("accepted_stale_hms", J.JArr accepted)]) +
     (if List.len wrong == 0 then [] else [("accepted_other_preset", J.JArr (List.map (fn w -> J.JStr w) wrong))]));
   save r = putNow record (J.pretty r + nl);
   _ = save rec0;
-  ProcessResult upc _ uperr = curl p code ["-T", job.package, "ftps://{p.serial}:990/{remote}"];
+  ProcessResult upc _ uperr = curl p code ["-T", job.package, "ftps://{serial p}:990/{remote}"];
   back = remoteSha p code remote;
   _ = if back == sha then Unit else uploadFailed record rec0 "curl {upc}: {uperr}";
   rec1 = J.set "phase" (J.JStr "uploaded-verified") (J.set "remote_content_sha256" (J.JStr back) rec0);
