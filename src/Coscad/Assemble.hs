@@ -726,7 +726,7 @@ manifestJson src base (pw, pd, m) layout maxZ variants plates asmOnly =
             ++ [e | layout == LayoutRemovable, let (c, why) = removalClearance (designFacts v), e <- [("clearance_mm", jnum3 (max m c)), ("removal", JString why)]]
         )
     aj fp = jobj [("part", JString (fpName fp)), ("source", JString (fpSource fp))]
--- | The design stage (@coscad spec.assemble@): assembled view, packed
+-- | The design stage (@coscad design spec.assemble@): assembled view, packed
 -- plates, per-variant scads and the design manifest.
 processAssemble :: Emit -> FilePath -> IO (Either Failure ())
 processAssemble emit = processAssembleLayout emit Nothing

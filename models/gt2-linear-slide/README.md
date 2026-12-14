@@ -58,7 +58,7 @@ cut their own thread. The rail runs best dry or with a little PTFE.
 - Paths: the table along the rail, the carriage with nut and screw along its rails, both pulleys
   down their posts. The carriage is clear at both ends of the tension travel.
 - All three thread pairs have an angle with no overlap.
-- `coscad belt drive.json` (5 N of resistance at the table, bearing friction 0.3): holds from 2.7 N of
+- `coscad analyze belt drive.json` (5 N of resistance at the table, bearing friction 0.3): holds from 2.7 N of
   belt tension; a 10 N push on the peg stalls above 15.8 N. The tooth hold estimate is uncalibrated.
 
 ## Not known

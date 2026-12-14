@@ -1,8 +1,9 @@
 # CoScad Language Support for VS Code
 
 Language support for CoScad `.coscad` part files and `.assemble` assembly files,
-with compiler capability discovery for stress analysis, geometry backend selection
-and unsaved recursive project validation.
+with compiler capability discovery for stress analysis and unsaved recursive
+project validation. Version 0.8 targets the CoScad 2.0 command line
+(`coscad design`, `coscad export --openscad`, no `--backend`).
 
 ## Features
 
@@ -45,9 +46,10 @@ and unsaved recursive project validation.
   design problem (exit 2) and a compile error (exit 1) both show inline
 - Document symbols (numbers as constants) and go to definition for
   variables, parts, and assembly source paths
-- Commands: **Export OpenSCAD Source**, **Validate**, **Render to STL**,
+- Commands: **Export OpenSCAD Source** (`coscad export --openscad`), **Design
+  Stage** (`coscad design`), **Validate**, **Render to STL**,
   **Check Assembly**, **Manufacture (coscad next)**, **Build Plan** (with or
-  without step images), **Run Stress Analysis**, **Select Geometry Backend** and
+  without step images), **Run Stress Analysis** and
   **Doctor** (verify runtime dependencies); output commands save the active
   source and its dirty dependencies, then run in a
   COSCAD terminal opened in the file's folder
@@ -68,11 +70,12 @@ come from disk. Parser diagnostics remain available without a compiler. A
 compiler that predates `support`, `load` and `stress` is reported once, and its
 errors on those lines are ignored: the extension's parser owns them.
 
-The status bar shows the selected backend (or the compiler default). Since
-CoScad 1.6 geometry and planner images are always native and OpenSCAD is not
-needed; leave `coscad.backend` on `auto`. On a 1.6 compiler an `openscad`
-setting is refused with the reason, and `native-experimental` is passed as
-`native`. Older compilers keep their own backend list.
+The status bar shows the compiler version; click it to run **Doctor**. Geometry
+and planner images are always native and OpenSCAD is not needed. CoScad 2.0
+removed `--backend`, so 0.8 has no backend setting (a leftover `coscad.backend`
+setting is ignored). **Export OpenSCAD Source** and **Design Stage** use the 2.0
+command words and refuse, with the reason, to run against a 1.x compiler, which
+would read those words as file names.
 Capability
 probes are invalidated by configuration and direct executable changes. A compiler
 behind a wrapper such as `cabal run` should be refreshed by reloading the extension
@@ -107,7 +110,6 @@ See COSCADLANG.md for examples and a compact syntax reference.
 |---|---|---|
 | `coscad.executableCommand` | `coscad` | command that runs the compiler: a binary on PATH, a full path, or `cabal run coscad --` inside a checkout |
 | `coscad.workingDirectory` | `""` | working directory for that command; empty = the file's folder (`coscad.executablePath` is the deprecated name) |
-| `coscad.backend` | `auto` | leave on `auto` (native since CoScad 1.6); `native-experimental` and `openscad` only matter for older compilers |
 | `coscad.compilerDiagnostics` | `true` | validate parts and assemblies with the compiler and show its errors and warnings (as you type with `validate --json --stdin`, else on open/save); needs compiler 1.2.0.0 or newer |
 
 For a local checkout:

@@ -192,6 +192,7 @@ library
 executable coscad
   main-is: Main.hs
   other-modules:
+      Args
       Paths_coscad
   autogen-modules:
       Paths_coscad

@@ -83,11 +83,7 @@ experimentsTier t = do
   case nativeMesh (Scale (-1e-120,1e-120,1e-120) (Rectangle 1e120 1e120 1e120)) of
     Right tris -> assertT t "reflection parity survives determinant underflow" (abs (signedVolume tris-1)<1e-9) (show (signedVolume tris))
     Left err -> failT t "extreme reflected scale" err
-  expectErr t "unknown backend refused" (parseBackend "magic") ["unknown backend"] []
   assertT t "the only backend is native" (backendName == "native") backendName
-  assertT t "--backend=native and the earlier native-experimental are accepted"
-    (parseBackend "native" == Right () && parseBackend "native-experimental" == Right ()) ""
-  expectErr t "--backend=openscad names the retirement and the .scad export" (parseBackend "openscad") ["retired", "coscad part.coscad -o part.scad"] []
   loftChecks t
   let axial = defaultBeam {beamCells=(4,2,2),poisson=0,tipForceN=(1,0,0)}
   case solveBeam axial of
@@ -141,8 +137,10 @@ experimentsTier t = do
         content <- readFile dest
         assertT t "native CLI volume" (either (const False) (\ts -> abs (meshVolume ts-24)<1e-9) (parseStlAscii content)) content
       else return ()
-      (aliasCode,_,aliasErr) <- readProcessWithExitCode exe ["stl",src,"--backend=native","-o",dest] ""
-      assertT t "native STL CLI accepts --backend=native" (aliasCode==ExitSuccess) aliasErr
+      -- 2.0 removed --backend: every spelling is an unknown option (exit 1)
+      forM_ ["--backend=native","--backend=native-experimental","--backend=openscad"] $ \flag -> do
+        (gone,_,goneWhy) <- readProcessWithExitCode exe ["stl",src,flag,"-o",dest] ""
+        assertT t ("CLI refuses " ++ flag ++ " as an unknown option") (gone==ExitFailure 1 && "unknown option --backend" `isInfixOf` goneWhy) goneWhy
       writeFile src "main = ◉ 2 5\n"
       writeFile dest "previous valid output"
       (failed,_,why) <- readProcessWithExitCode exe ["stl",src,"-o",dest] ""
@@ -153,10 +151,6 @@ experimentsTier t = do
       environment <- getEnvironment
       (defaultCode,_,defaultErr) <- readCreateProcessWithExitCode ((proc exe ["stl",src,"-o",dest]) {env=Just (("COSCAD_OPENSCAD","/nonexistent/native-must-not-fallback"):("PATH","/nonexistent"):filter ((`notElem` ["COSCAD_OPENSCAD","PATH"]) . fst) environment)}) ""
       assertT t "stl renders with no OpenSCAD anywhere" (defaultCode==ExitSuccess) defaultErr
-      (retired,_,retiredWhy) <- readProcessWithExitCode exe ["stl",src,"--backend=openscad","-o",dest] ""
-      assertT t "CLI refuses --backend=openscad and points at the .scad export" (retired==ExitFailure 1 && "retired" `isInfixOf` retiredWhy && "part.scad" `isInfixOf` retiredWhy) retiredWhy
-      (badBackend,_,message) <- readProcessWithExitCode exe ["stl",src,"--backend=magic"] ""
-      assertT t "CLI rejects unknown backend" (badBackend==ExitFailure 1 && "unknown backend" `isInfixOf` message) message
   manifoldTier t >> indexedKernelTier t >> extrusionTier t >> revolveTier t >> nativePipelineTier t
 
 manifoldTier :: T -> IO ()

@@ -31,7 +31,7 @@ coscad check models/coupon-bending-test/fixture.assemble
 
 # Example: the holder, coupon and cap seated on the clamp rail (no weights); renders rail-example_asm.png
 coscad check models/coupon-bending-test/rail-example.assemble
-coscad models/coupon-bending-test/rail-example.assemble
+coscad design models/coupon-bending-test/rail-example.assemble
 
 # First-prototype bed (coupon, holder base + cap, cord-fit scrap)
 coscad next models/coupon-bending-test/prototype.assemble
@@ -40,7 +40,7 @@ coscad next models/coupon-bending-test/prototype.assemble
 coscad next models/coupon-bending-test/fixture.assemble
 
 # The rigid hanger in place, cut in half along the coupon; renders hanger_asm.png
-coscad models/coupon-bending-test/hanger.assemble
+coscad design models/coupon-bending-test/hanger.assemble
 
 # CoScad Hex20 FEA of the redesigned coupon (20 mm clamped root, 2.942 N at 6 mm hole center)
 coscad stress models/coupon-bending-test/coupon-fea.assemble \

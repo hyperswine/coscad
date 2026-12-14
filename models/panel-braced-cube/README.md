@@ -154,7 +154,7 @@ cd models/panel-braced-cube
 ```
 
 The separate-instance path also avoids a current limitation reproduced by
-`coscad back-side.assemble`: its optional fused assembly preview warns
+`coscad design back-side.assemble`: its optional fused assembly preview warns
 `indexed import changed volume; near-coincident operand is unresolved` while
 trying to boolean-union touching components. That fused preview is not used
 here. The individual print meshes, instance-based build-plan images and actual

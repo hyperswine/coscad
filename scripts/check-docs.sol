@@ -22,7 +22,7 @@ names prefix pattern input =
   findText pattern input |> List.map (fn match -> Str.slice match (Str.len prefix) (Str.len match)).
 whenMissing message present = if present then [] else [message].
 commandErrors cmds synopsis readme =
-  noCommands = whenMissing "app/Main.hs: no commands found in usage" (cmds != []);
+  noCommands = whenMissing "app/Main.hs: no commands found in the command table" (cmds != []);
   missing = List.concat (List.map (fn cmd ->
     whenMissing "man/coscad.1: SYNOPSIS does not list `{cmd}` (in --help)"
       (hasLine ("^\\.Cm " + cmd + "([^[:alnum:]_]|$)") synopsis) +
@@ -30,6 +30,14 @@ commandErrors cmds synopsis readme =
       (hasLine ("coscad " + cmd + "([^[:alnum:]_]|$)") readme)) cmds);
   extra = names ".Cm " "^\\.Cm [a-z]+" synopsis |> List.filter (fn cmd -> not (List.has cmd cmds));
   noCommands + missing + List.map (fn cmd -> "man/coscad.1: SYNOPSIS lists `{cmd}`, which --help does not") extra.
+# The analyses under `coscad analyze`: each needs a `.Cm analyze NAME` synopsis line and a README example.
+analysisErrors analyses synopsis readme =
+  whenMissing "app/Main.hs: no analyses found in the analyze table" (analyses != []) +
+  List.concat (List.map (fn a ->
+    whenMissing "man/coscad.1: SYNOPSIS does not list `analyze {a}` (in --help)"
+      (hasLine ("^\\.Cm analyze " + a + "([^[:alnum:]_]|$)") synopsis) +
+    whenMissing "README.md: never shows `coscad analyze {a}` (in --help)"
+      (hasLine ("coscad analyze " + a + "([^[:alnum:]_]|$)") readme)) analyses).
 exitCases = [("validate/plan design errors",["design error"]),("check overlaps",["overlap"]),
       ("next --strict printability warnings",["--strict","Fl -strict"]),("a part that does not fit the plate",["plate"]),
       ("constraint loops that do not close",["loop"]),("parts no fixed root reaches",["fixed root"]),
@@ -51,10 +59,12 @@ check u =
   mainHs = readPath "app/Main.hs";
   readme = readPath "README.md";
   man = readPath "man/coscad.1";
-  usage = section mainHs "usage h =" "\n\n";
-  cmds = names "\"  coscad " "\"  coscad [a-z]+" usage |> L.unique |> L.sortWith O.string;
+  # 2.0: commands are data (`Entry (Command "name" ...)`, and `analysis "name"` under
+  # `analyze`), and --help is generated from that table, so the table is what is checked.
+  cmds = (names "Entry (Command \"" "Entry \\(Command \"[a-z]+" mainHs + ["analyze"]) |> L.unique |> L.sortWith O.string;
+  analyses = names "analysis \"" "analysis \"[a-z]+" mainHs |> L.unique |> L.sortWith O.string;
   synopsis = section man ".Sh SYNOPSIS" ".Sh ";
-  usageErrors = commandErrors cmds synopsis readme;
+  usageErrors = commandErrors cmds synopsis readme + analysisErrors analyses synopsis readme;
   exits = statusErrors "coscad --help (app/Main.hs)" (section mainHs "Exit status:" "Diagnostics go") +
           statusErrors "man/coscad.1 EXIT STATUS" (section man ".Sh EXIT STATUS" "\n.Sh ") +
           statusErrors "README.md exit status" (section readme "exit 1\nmeans" "\n\n");

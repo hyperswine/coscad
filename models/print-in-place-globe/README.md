@@ -39,7 +39,7 @@ this directory). `verify.sol` (mesh checks, `validation.json` and `globe.stl`),
 `prepare.sol` (flattened presets and `globe-project.3mf`) and `toolpaths.sol`
 (`toolpath-validation.json`, also for `p1s/`) replace `verify.py`,
 `prepare_slice.py` and `verify_toolpaths.py`. The 72-pose sweep now intersects
-the parts in the CoScad kernel (`coscad mass` of `stand ∩ rotor` with the pose
+the parts in the CoScad kernel (`coscad analyze mass` of `stand ∩ rotor` with the pose
 applied) instead of trimesh and manifold3d on the STL files, and the toolpath
 check reads the G-code from `slice/globe-a1.gcode.3mf`. Run on the recorded
 meshes and G-code, the three scripts reproduce this directory's and `p1s/`'s

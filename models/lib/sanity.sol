@@ -116,7 +116,7 @@ condense path report =
     [("flags", Bambu.get "flags" report),
      ("suggestions", J.JArr (List.map (fn g -> J.JStr "body {Bambu.num "body" g}: {Bambu.text "do" g}") (Bambu.items "suggestions" report)))]).
 # placed: [{path, x, y}], each mesh with where its origin is on the plate; gcode "" when there is none to read.
-geometry bin gcode placed = J.JArr (List.map (fn m -> condense m.path (unwrap (J.parse (Bambu.out ([bin, "printcheck", m.path] +
+geometry bin gcode placed = J.JArr (List.map (fn m -> condense m.path (unwrap (J.parse (Bambu.out ([bin, "analyze", "printcheck", m.path] +
   (if gcode == "" then [] else ["--gcode", gcode, "--at", Bambu.show m.x, Bambu.show m.y])))))) placed).
 texts key e = List.map (fn f -> case J.text f of Ok t -> t | Err _ -> "") (Bambu.items key e).
 geometryLine e = w = Bambu.get "weakest" e;

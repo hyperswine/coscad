@@ -3,8 +3,7 @@
 -- OpenSCAD backend was retired (`.scad` remains an export format). Unsupported
 -- operations are explicit errors, never a fallback.
 module Coscad.Backend
-  ( parseBackend
-  , backendName
+  ( backendName
   , renderShape
   , nativeMesh
   , nativeCSGMesh
@@ -31,18 +30,10 @@ import Coscad.Validate (finite, validateShape)
 
 -- | There is one geometry backend, for good: CoScad's tessellation on the
 -- pinned Manifold kernel (docs/2026-12-05-MANIFOLD-ONLY.md). There is no
--- backend type to thread through the library. The name is still reported
--- (capabilities, doctor, manifests, stress reports) and @--backend=@ is
--- still parsed so older scripts keep working.
---
--- @native@ and its earlier spelling @native-experimental@ are accepted;
--- @openscad@ names the retired backend and says what to do instead.
-parseBackend :: String -> Either String ()
-parseBackend "native" = Right ()
-parseBackend "native-experimental" = Right ()
-parseBackend "openscad" = Left "the OpenSCAD backend was retired in coscad 1.6.0.0; geometry is always native. To work in OpenSCAD, export the part with `coscad part.coscad -o part.scad`"
-parseBackend name = Left ("unknown backend '" ++ name ++ "'; the only backend is native")
-
+-- backend type to thread through the library, and since 2.0 no @--backend=@
+-- flag either (it is an unknown option). The name is still reported in
+-- capabilities, doctor, manifests and stress reports, whose readers expect
+-- the field.
 -- | The name of the only geometry backend, as reported in output.
 backendName :: String
 backendName = "native"

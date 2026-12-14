@@ -115,6 +115,13 @@ instancesTier t = do
       config="experiments/assembly-fea/shelf-analysis.json"
   (ok,_,err) <- readProcessWithExitCode "coscad" ["stress",fixture,"--bonded",config,"-o",output] ""
   assertT t "assembly stress CLI writes report" (ok==ExitSuccess) err
+  -- 2.0: one stress command, flags in any order, --bonded never positional
+  (reordered,_,reorderedErr) <- readProcessWithExitCode "coscad" ["stress","-o",output,"--bonded="++config,fixture] ""
+  assertT t "assembly stress takes --bonded anywhere and in = form" (reordered==ExitSuccess) reorderedErr
+  (noBonded,_,noBondedErr) <- readProcessWithExitCode "coscad" ["stress",fixture,"-o",output] ""
+  assertT t "assembly stress without --bonded is a usage error naming it" (noBonded==ExitFailure 1 && "--bonded" `isInfixOf` noBondedErr) noBondedErr
+  (partFlag,_,partFlagErr) <- readProcessWithExitCode "coscad" ["stress",fixture,"--bonded",config,"--full"] ""
+  assertT t "--full is refused on an assembly" (partFlag==ExitFailure 1 && "--full" `isInfixOf` partFlagErr) partFlagErr
   before <- readFile output
   length before `seq` pure ()
   writeFile (dir </> "bad.json") "{}"

@@ -1,5 +1,5 @@
 .\" coscad(1) - CoScad compiler manual page (mdoc)
-.Dd December 6, 2026
+.Dd December 14, 2026
 .Dt COSCAD 1
 .Os
 .Sh NAME
@@ -7,8 +7,12 @@
 .Nd glyph/pipeline CAD language compiler: .coscad and .assemble to native STL, print beds, build plans and stress reports
 .Sh SYNOPSIS
 .Nm
-.Ar part.coscad
-.Op Fl o Ar part.scad
+.Ar command
+.Op Ar arguments
+.Op Ar options
+.Nm
+.Ar command
+.Fl -help
 .Nm
 .Cm validate
 .Op Fl -json
@@ -23,29 +27,29 @@
 .Ar spec.assemble
 .Op Fl o Ar instances.json
 .Nm
-.Cm mass
+.Cm analyze mass
 .Ar part.coscad | components.json
 .Op Fl -density Ar grams-per-cubic-centimetre
 .Op Fl o Ar report.json
 .Nm
-.Cm printcheck
+.Cm analyze printcheck
 .Ar part.coscad | mesh.stl
 .Op Fl -gcode Ar plate.gcode Op Fl -at Ar X Y
 .Op Fl o Ar report.json
 .Nm
-.Cm gears
+.Cm analyze gears
 .Ar mesh.json
 .Op Fl o Ar report.json
 .Nm
-.Cm belt
+.Cm analyze belt
 .Ar drive.json
 .Op Fl o Ar report.json
 .Nm
-.Cm float
+.Cm analyze float
 .Ar part.coscad | float.json
 .Op Fl o Ar report.json
 .Nm
-.Cm flight
+.Cm analyze flight
 .Ar flight.json
 .Op Fl o Ar report.json
 .Nm
@@ -53,10 +57,18 @@
 .Ar part.coscad
 .Op Fl o Ar out.coscad
 .Nm
+.Cm export
+.Fl -openscad
+.Ar part.coscad
+.Op Fl o Ar part.scad
+.Nm
+.Cm design
+.Op Fl -layout Ar name
 .Ar spec.assemble
 .Nm
 .Cm next
 .Op Fl -strict
+.Op Fl -layout Ar name
 .Op Fl o Ar base
 .Ar spec.assemble
 .Nm
@@ -83,12 +95,13 @@
 .Cm doctor
 .Nm
 .Cm capabilities
-.Fl -json
+.Op Fl -json
 .Nm
 .Cm stress
 .Ar part.coscad
 .Op Fl o Ar report.json
 .Op Fl -full
+.Op Fl -view
 .Nm
 .Cm stress
 .Ar spec.assemble
@@ -98,6 +111,30 @@
 .Nm
 .Fl -version | Fl -help
 .Sh DESCRIPTION
+Every invocation names a command; there are no bare-file modes.
+Options may come before or after the files, take their value as
+.Fl -flag Ar value
+or
+.Fl -flag Ns = Ns Ar value
+(a two-value option such as
+.Fl -at Ar X Y
+also takes
+.Fl -at Ns = Ns Ar X,Y ) ,
+and may be given once.
+An unknown option is an error (exit 1).
+.Fl o
+is short for
+.Fl -output .
+.Nm Ar command Fl -help
+(or
+.Nm Cm help Ar command )
+prints that command's options.
+The domain analyses are grouped under
+.Nm Cm analyze :
+.Cm gears , belt , float , flight , mass
+and
+.Cm printcheck .
+.Pp
 .Cm instances
 exports qualified physical leaves, composed transforms and dependency hashes.
 .Cm stress
@@ -139,10 +176,13 @@ The response includes canonical dependency paths, including missing references.
 The snapshot limit is 256 buffers and 8 Mi characters. Aliases of the same
 buffer path are rejected. Neither input mode writes source files.
 .Pp
-.Cm capabilities --json
+.Cm capabilities
 reports schema coscad.capabilities/1, compiler version, build default and
 geometry backend
 .Pq Ql native ,
+constant since 2.0 removed
+.Fl -backend
+and kept because older editor extensions validate the field,
 feature names (including
 .Ql openscad-retired )
 and material names/moduli.
@@ -180,11 +220,16 @@ The exported OpenSCAD source stays plain
 .Pq translate , rotate , union , difference , BOSL2 primitives .
 .Sh COMMANDS
 .Bl -tag -width Ds
-.It Nm Ar part.coscad Op Fl o Ar out.scad
+.It Nm Cm export Fl -openscad Ar part.coscad Op Fl o Ar out.scad
 Export one part as OpenSCAD source, for use in OpenSCAD.
 Nothing in
 .Nm
-reads it.
+reads it, and OpenSCAD does not need to be installed to write it; install
+OpenSCAD separately only to open the file.
+.Cm export
+takes exactly one format option;
+.Fl -openscad
+is the only format in 2.0.
 Writes
 .Pa part.scad
 next to the input unless
@@ -202,12 +247,9 @@ rounded cuboids and cylinders, ordinary tori, transforms, booleans, hulls,
 Minkowski sums, extrusions, round 2D offsets of a single outline, and lofts
 (triangulated the way BOSL2's skin does it).
 Unsupported operations are errors; there is no fallback.
-.Fl -backend=native
-(or the earlier
-.Fl -backend=native-experimental )
-is accepted by every rendering command for older scripts;
-.Fl -backend=openscad
-names the backend retired in 1.6.0.0 and is an error.
+There is no backend option: the 1.x
+.Fl -backend
+flag was removed in 2.0 and is now an unknown option.
 Manufacturing manifests record the geometry backend
 .Pq Ql native .
 .It Nm Cm words Ar part.coscad Op Fl o Ar out.coscad
@@ -221,8 +263,9 @@ is given.
 Constructs that have no word spelling yet (chamfered or rounded BOSL2
 primitives, arbitrary-axis rotations, mating frames, profiles beyond
 Triangle/Pentagon/Circle) are refused with an error naming the construct.
-.It Nm Ar spec.assemble
-Design stage.
+.It Nm Cm design Oo Fl -layout Ar name Oc Ar spec.assemble
+Design stage (in 1.x, a bare
+.Nm Ar spec.assemble ) .
 Renders the assembled view
 .Pq Pa spec_asm.png
 and the packed plate(s)
@@ -241,7 +284,7 @@ It never writes
 .Pa spec_manifest.json ;
 if it finds a design manifest left there by coscad 1.2 or earlier it prints a
 note to standard error and leaves the file in place.
-.It Nm Cm next Oo Fl -strict Oc Oo Fl o Ar base Oc Ar spec.assemble
+.It Nm Cm next Oo Fl -strict Oc Oo Fl -layout Ar name Oc Oo Fl o Ar base Oc Ar spec.assemble
 Manufacturing stage.
 Renders each variant once, chooses a print orientation where none was
 declared (scoring bed contact, overhang, height, and slenderness on the real
@@ -374,6 +417,17 @@ runs, for example when only some of them changed.
 Report the linked geometry kernel and the image renderer, and render a
 boolean test part natively against its known volume.
 Exit status 1 if the round trip disagrees.
+It also reports OpenSCAD as an optional tool: found through
+.Ev COSCAD_OPENSCAD ,
+then
+.Ev PATH ,
+then (macOS) the app bundle in
+.Pa /Applications ,
+or not found.
+OpenSCAD is only needed to open
+.Cm export --openscad
+output, so this line never fails
+.Cm doctor .
 .It Fl -version , Fl -help
 Print the version, or the command list with a language cheat sheet.
 .El
@@ -785,7 +839,8 @@ Check the binary on a new machine:
 $ coscad doctor
 geometry    native   CoScad tessellation + Manifold 3.5.2 kernel, linked statically (pinned by native-kernel.lock.json, with CrossSection)
 images      native   built-in CPU renderer for plan --png and site (no display or GPU needed)
-external    none     OpenSCAD and BOSL2 are not used; `coscad part.coscad` still exports .scad for OpenSCAD users
+external    none     OpenSCAD and BOSL2 are not used by any command
+openscad    optional not found; only needed to open `coscad export --openscad` output (macOS: brew install --cask openscad; Linux: your package manager or openscad.org)
 trip native ok       box 10 10 10 ⊖ zcyl 2 20 -> 874.67 mm^3 (expected 874.67), 216 triangles
 all good
 .Ed

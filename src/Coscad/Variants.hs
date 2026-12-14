@@ -170,7 +170,7 @@ type PackItem = (String, VKey, (Double, Double), Double)
 
 -- | Shelf-pack footprints onto as many plates as needed, with the margin
 -- around and between them. Shared by the design stage
--- (`coscad foo.assemble`) and the manufacturing stage (`coscad next`).
+-- (`coscad design foo.assemble`) and the manufacturing stage (`coscad next`).
 packBeds ::
   (Double, Double, Double) ->
   [(String, VKey, (Double, Double))] ->

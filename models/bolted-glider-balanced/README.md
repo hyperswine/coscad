@@ -120,7 +120,7 @@ and of positive volume; then all ten part-pair intersections, four seating inter
 (each seated part lowered 0.05 mm must overlap its mount), six screw paths and 18
 complete fastener envelopes. Each fit check is a CoScad kernel intersection: a scratch
 `.coscad` holding two solids placed by the assembly table (`assembly.sol`), measured
-with `coscad mass`, where an empty mesh counts as zero. It repeats the hand aerodynamic
+with `coscad analyze mass`, where an empty mesh counts as zero. It repeats the hand aerodynamic
 estimates above and renders `preview.png` with CoScad from the same placements. These
 Sol files replaced the Python verifier (trimesh, manifold3d, matplotlib) on
 6 December 2026, with the same verdicts.
@@ -189,7 +189,7 @@ plate-to-assembly transforms and hardware entries:
 ```sh
 python ../../scripts/slice-mass.py slice-mass-input.json -o mass-report.json \
   --components-out mass-components.json
-coscad mass mass-components.json
+coscad analyze mass mass-components.json
 ```
 
 Both reports match the original mass/CG within floating-point precision. These are
@@ -236,7 +236,7 @@ Preparation refuses to overwrite a job that already has a dispatch record.
 
 ## Vortex-lattice check, 22 November
 
-`coscad flight flight.json` models the wing, stabiliser and fin from
+`coscad analyze flight flight.json` models the wing, stabiliser and fin from
 `design.json` with the same airfoil assumptions as above. It puts the neutral
 point at **101.1 mm** (static margin **10.7%**), 4 mm ahead of the hand
 estimate. At the built -5.5 degree tail incidence it trims at CL 0.90,

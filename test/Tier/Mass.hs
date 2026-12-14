@@ -4,13 +4,14 @@ import Coscad.Backend (nativeMesh)
 import Coscad.Parser (parseProgram)
 import Coscad.Mesh
 import Coscad.Mass
-import Coscad.Mass.Command
 import Coscad.Json
+import Coscad.Mass.Command (processMass)
 import Coscad.Linalg (vadd, vsub, vlen)
 import Data.Either (isLeft)
 import System.Process (readProcessWithExitCode)
 import System.Exit (ExitCode(..))
 import System.FilePath ((</>))
+import Data.List (isInfixOf, isPrefixOf)
 
 massTier :: T -> IO ()
 massTier t = do
@@ -32,12 +33,16 @@ massTier t = do
   mapM_ (\(name,cs) -> assertT t name (isLeft (combineMass cs)) (show cs))
     [("no components",[]),("duplicate name",[body,body]),("negative mass",[Component "bad" "hardware" (-1) (0,0,0)])
     ,("unknown kind",[Component "bad" "infill" 1 (0,0,0)]),("nonfinite position",[Component "bad" "hardware" 1 (0/0,0,0)])]
-  assertT t "density unit/argument parsing" (massArgs ["a.coscad","--density","1.24","-o","out.json"] == Right ("a.coscad",Just 1.24,Just "out.json")) "args"
-  mapM_ (\args -> assertT t ("reject mass args "++show args) (isLeft (massArgs args)) "args")
-    [["a.coscad","--density","nan"],["a.coscad","--density","0"],["a.coscad","--density","1","--density","2"]]
   dir <- tempDir "mass"
   let source = dir </> "box.coscad"
   writeFile source "main = box 10 10 10\n"
+  -- density and output parsing, through the CLI's shared parser
+  (eqForm,eqOut,_) <- readProcessWithExitCode "coscad" ["analyze","mass","--density=1.24",source] ""
+  assertT t "analyze mass --density=VALUE is the same as --density VALUE" (eqForm == ExitSuccess && "\"density_g_cm3\": 1.24" `isInfixOf` eqOut) eqOut
+  mapM_ (\args -> do
+      (c,_,e) <- readProcessWithExitCode "coscad" (["analyze","mass",source] ++ args) ""
+      assertT t ("reject mass args "++show args) (c == ExitFailure 1 && "Error: " `isPrefixOf` e) e)
+    [["--density","nan"],["--density","0"],["--density","1","--density","2"],["--density"]]
   report <- processMass source (Just 1.24)
   case report of
     Left e -> failT t "solid report" (show e)
@@ -51,13 +56,13 @@ massTier t = do
   assertT t "manifest round trip" (componentManifest manifest == Right [Component "bolt" "hardware" 2 (4,5,6)]) (show manifest)
 
   let output = dir </> "report.json"
-  (ok,_,err) <- readProcessWithExitCode "coscad" ["mass",source,"--density","1.24","-o",output] ""
+  (ok,_,err) <- readProcessWithExitCode "coscad" ["analyze","mass",source,"--density","1.24","-o",output] ""
   assertT t "mass CLI writes JSON" (ok == ExitSuccess) err
   before <- readFile output
   length before `seq` pure ()
-  (badDensity,_,_) <- readProcessWithExitCode "coscad" ["mass",source,"--density","-1","-o",output] ""
+  (badDensity,_,_) <- readProcessWithExitCode "coscad" ["analyze","mass",source,"--density","-1","-o",output] ""
   after <- readFile output
   assertT t "invalid run preserves previous report" (badDensity /= ExitSuccess && before == after) after
-  (same,_,_) <- readProcessWithExitCode "coscad" ["mass",source,"-o",source] ""
+  (same,_,_) <- readProcessWithExitCode "coscad" ["analyze","mass",source,"-o",source] ""
   preserved <- readFile source
   assertT t "input cannot be overwritten" (same /= ExitSuccess && preserved == "main = box 10 10 10\n") preserved
