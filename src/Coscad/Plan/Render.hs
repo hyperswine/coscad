@@ -53,7 +53,7 @@ planMarkdown title m steps errs = unlines $
       ++ [ printf "- %d × %s (%s)" c p (if iFlexible i then "flexible" else matName (iMat i)) | (p, (c, i)) <- Map.toList (Map.fromListWith (\(a, x) (b, _) -> (a + b, x)) [(iPart i, (1 :: Int, i)) | i <- mInsts m]) ]
     matName mt = case mt of Aluminium -> "aluminium"; Printed -> "printed"; Steel -> "steel"
     preload =
-      let hosts = Map.fromListWith (++) [(nutHolder f, [f]) | f <- mFasts m, fNut f /= NoNut]
+      let hosts = Map.fromListWith (++) [(nutHolder f, [f]) | f <- mFasts m, preloads f]
        in if Map.null hosts then ["(no nuts to preload)"] else
             [ if all ((== Hex) . fNut) fs
                 then printf "- **%s**: %d hex nut%s — %s." h (length fs) (if length fs == 1 then "" else "s")
@@ -83,6 +83,8 @@ planMarkdown title m steps errs = unlines $
                     (if fInset f == 0 then "" else ", seat " ++ fmtMm (fInset f) ++ " mm below the face")
            else if fNut f == NoNut
              then printf "- Tighten: %s %s head through %s into %s (%s, threads into the part) — %s" (fSpec f) (fHead f) (fClamped f) (fHost f) (interfaceName f) (torqueWords (hostMat f) (fTorque f))
+           else if fNut f == Loose
+             then printf "- Tighten: %s %s head through %s into a loose hex nut held against %s (%s) — %s" (fSpec f) (fHead f) (fClamped f) (nutHolder f) (maybe "" (pocketLocation . fst) (fPocket f)) (torqueWords (hostMat f) (fTorque f))
            else if fNut f == Hex
              then printf "- Tighten: %s %s head through %s into the hex nut in %s (%s) — %s" (fSpec f) (fHead f) (fClamped f) (fHost f) (interfaceName f) (torqueWords (hostMat f) (fTorque f))
              else printf "- Tighten: %s %s head into %s T-nut on %s %s slot at %s mm — %s" (fSpec f) (fHead f) (nutWord f) (fHost f) (fFaceName f) (fmtMm (fAlong f)) (torqueWords (hostMat f) (fTorque f))
@@ -93,13 +95,13 @@ planMarkdown title m steps errs = unlines $
     turnsOf f = fromIntegral (round (10 * maybe 0 twTurns (Map.lookup (fId f, fClamped f) (gTwist (mGeo m)))) :: Integer) / 10 :: Double
     pitchWords f = case fKind f of Screw p -> " (" ++ showD p ++ " mm pitch); turn it by hand, it must spin freely"; _ -> ""
     nutsOn :: String -> String
-    nutsOn h = case [f | f <- mFasts m, nutHolder f == h, fNut f /= NoNut] of
+    nutsOn h = case [f | f <- mFasts m, nutHolder f == h, preloads f] of
       [] -> "no nuts"
       fs@(f0 : _) -> if all ((== Hex) . fNut) fs
         then printf "%d × M%s hex nut%s into the pocket%s %s" (length fs) (showD (fDiam f0)) (if length fs == 1 then "" else "s" :: String) (if length fs == 1 then "" else "s" :: String)
                (intercalate ", " [maybe ("for the " ++ fFaceName f ++ " screw") (\(pf, _) -> pocketLocation pf) (fPocket f) | f <- fs])
         else printf "%d × M%s %s nut%s (%s)" (length fs) (showD (fDiam f0)) (nutWord f0) (if length fs == 1 then "" else "s" :: String) (intercalate ", " [fFaceName f ++ " @ " ++ fmtMm (fAlong f) | f <- fs])
-    nutWord f = case fNut f of DropIn -> "drop-in"; SlideIn -> "slide-in"; Hex -> "hex"; NoNut -> "no"
+    nutWord f = case fNut f of DropIn -> "drop-in"; SlideIn -> "slide-in"; Hex -> "hex"; Loose -> "hex"; NoNut -> "no"
     nutLabel k = case k of "DropIn" -> "drop-in T-nut"; "SlideIn" -> "slide-in T-nut"; _ -> "hex nut"
     hostMat f = maybe Aluminium iMat (Map.lookup (fHost f) (mByName m))
 
@@ -132,7 +134,7 @@ planJson src m steps errs =
       ]
   where
     v3 (x, y, z) = jlist (map jnum3 [x, y, z])
-    partJ i = jobj ([("name", JString (iName i)), ("part", JString (iPart i)), ("material", JString (case iMat i of Aluminium -> "aluminium"; Printed -> "printed"; Steel -> "steel")), ("mass_g", jnum3 (iMass i)), ("centre_of_mass_mm", v3 (iCom i))] ++ [("flexible", JBool True) | iFlexible i])
+    partJ i = jobj ([("name", JString (iName i)), ("part", JString (iPart i)), ("material", JString (case iMat i of Aluminium -> "aluminium"; Printed -> "printed"; Steel -> "steel")), ("mass_g", jnum3 (iMass i)), ("centre_of_mass_mm", v3 (iCom i))] ++ [("flexible", JBool True) | iFlexible i] ++ [("slides_home", jobj [("from", v3 a), ("mm", jnum3 mm)]) | Just (a, mm) <- [iSlide i]])
     stepJ k s =
       jobj
         [ ("step", JNumber (fromIntegral k))

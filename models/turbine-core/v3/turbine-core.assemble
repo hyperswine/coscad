@@ -1,0 +1,34 @@
+// Build plan for the turbine core, version 3 (coscad plan).
+//
+// The part files are not in this folder: scripts/build-manual.sol writes each one from
+// turbine-core-v3.coscad, drawn in its place (the table is in scripts/manual-parts.sol).
+// The pads printed under the shaft and wheels are left out: they are broken off first.
+plate 256 256 6 250
+shaft ← shaft.coscad ×1 ▽bot material=pla
+compressor ← compressor.coscad ×1 ▽top material=pla
+nose_nut ← nose_nut.coscad ×1 ▽bot material=pla
+turbine_1 ← turbine_1.coscad ×1 ▽bot material=pla
+spacer_1 ← spacer_1.coscad ×1 ▽bot material=pla
+turbine_2 ← turbine_2.coscad ×1 ▽bot material=pla
+spacer_2 ← spacer_2.coscad ×1 ▽bot material=pla
+turbine_3 ← turbine_3.coscad ×1 ▽bot material=pla
+coupler_nut ← coupler_nut.coscad ×1 ▽bot material=pla
+
+fixed shaft 0 0 0 0 0 0
+fixed compressor 0 0 0 0 0 0
+fixed nose_nut 0 0 0 0 0 0
+fixed turbine_1 0 0 0 0 0 0
+fixed spacer_1 0 0 0 0 0 0
+fixed turbine_2 0 0 0 0 0 0
+fixed spacer_2 0 0 0 0 0 0
+fixed turbine_3 0 0 0 0 0 0
+fixed coupler_nut 0 0 0 0 0 0
+
+joint push compressor shaft axis=bot
+joint screw nose_nut shaft pitch=3 axis=bot
+joint push turbine_1 shaft axis=top
+joint push spacer_1 shaft axis=top
+joint push turbine_2 shaft axis=top
+joint push spacer_2 shaft axis=top
+joint push turbine_3 shaft axis=top
+joint screw coupler_nut shaft pitch=3 axis=top

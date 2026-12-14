@@ -1,0 +1,23 @@
+// Build plan for the DC hobby motor rack drive (coscad plan): the revision 2 holder and pinion, with the first
+// print's rack and keeper.
+//
+// The part files are not in this folder: scripts/build-manual.sol writes each one from
+// the two plates, drawn in its place (the table is in scripts/manual-parts.sol).
+// `motor` is a stand-in for the bought motor.
+plate 256 256 6 250
+holder ← holder.coscad ×1 ▽bot material=pla
+motor ← motor.coscad ×0 mass=17
+pinion ← pinion.coscad ×1 ▽bot material=pla
+rack ← rack.coscad ×1 ▽bot material=pla
+keeper ← keeper.coscad ×1 ▽bot material=pla
+
+fixed holder 0 0 0 0 0 0
+fixed motor 0 0 0 0 0 0
+fixed pinion 0 0 0 0 0 0
+fixed rack 2.356 0 0 0 0 0   // half a tooth along, so the teeth mesh
+fixed keeper 0 0 0 0 0 0
+
+joint push motor holder axis=bot
+joint push pinion motor axis=top
+joint drop rack holder axis=top
+joint push keeper holder axis=top

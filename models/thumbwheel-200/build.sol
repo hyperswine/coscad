@@ -63,4 +63,6 @@ save root name s = writePath "{root}/{name}.coscad" ("main = " + s + "\n").
   _ = if not (25.0 * pitch - 100.0 > 3.0 * pitch) then error "rack too short for the travel" else Unit;
   _ = save root "base" base;
   _ = save root "rack" car;
+  # The three controls by name, for the build plan (scripts/manual-parts.sol).
+  _ = writePath "{root}/controls-parts.coscad" ("wheel = " + wheel + "\nkeeper = " + keeper + "\ncap = " + cap + "\nmain = wheel\n");
   save root "controls" (union [wheel, move keeper 36.0 0.0 0.0, move cap 0.0 24.0 0.0]).

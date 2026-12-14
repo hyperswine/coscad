@@ -243,13 +243,16 @@ clearance 0.1
 - Mates only place geometry. They do not add hardware, and `validate` and `plan`
   can pass parts that overlap. Only `coscad check` tests for it.
 
-Hardware for `plan`: `fastener M4x16 clamped host face [×n at= nut=dropin|slidein|hex|none
+Hardware for `plan`: `fastener M4x16 clamped host face [×n at= nut=dropin|slidein|hex|loose|none
 pocket= head= through= torque=]`; with frames, `fastener M4x16 lid body @hole
 seat=@seat nut=hex pocket=@nut` (pocket normal points away from the head; screw
 length must exceed seat-to-seat distance by 3 mm or more). No hardware:
 `fastener peg pin host face`, or `joint push|drop|screw moving host [pitch=mm]
 [axis=face]` (`screw` needs `pitch=`; needs a `mate` or `axis=`). Settings:
-`plan beam=30 rest=bot,top`. Reference: [PLAN](2026-09-25-PLAN.md).
+`plan beam=30 rest=bot,top steady=hand` (`steady=hand`: hold an assembly that would
+tip). `nut=loose` is a nut held by hand against a flat face (framed form only);
+`slide=bot:60` on a part brings it in 60 mm below its seat, then slides it home.
+Reference: [PLAN](2026-09-25-PLAN.md).
 
 ## 6. Assembly stages
 

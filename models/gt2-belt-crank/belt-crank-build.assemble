@@ -1,0 +1,40 @@
+// Build plan for the GT2 belt crank (coscad plan).
+//
+// The part files are not in this folder: scripts/build-manual.sol writes each one from
+// belt-crank.coscad, drawn in its place (the table is in scripts/manual-parts.sol).
+// The carriage is lowered between the rails' open end and the drive post, 60 mm from its place, and slid in
+// (slide=lft:60). The belt is flexible=yes: it goes on with the two pulleys, which are lowered together, so
+// its own way in is not checked; the caps wait for it.
+// The screw joints turn about their mates' frames.
+plate 256 256 6 250
+base ← base.coscad ×1 ▽bot material=pla
+carriage ← carriage.coscad ×1 ▽bot material=pla slide=lft:60
+nut ← nut.coscad ×1 ▽bot material=pla
+tension_screw ← tension_screw.coscad ×1 ▽bot material=pla
+drive ← drive.coscad ×1 ▽bot material=pla
+idler ← idler.coscad ×1 ▽bot material=pla
+belt ← belt.coscad ×0 flexible=yes material=tpu mass=4
+cap_drive ← cap_drive.coscad ×1 ▽bot material=pla after=belt
+cap_idler ← cap_idler.coscad ×1 ▽bot material=pla after=belt
+crank ← crank.coscad ×1 ▽bot material=pla
+
+fixed base 0 0 0 0 0 0
+fixed carriage 0 0 0 0 0 0
+fixed nut 0 0 0 0 0 0
+fixed drive 0 0 0 0 0 0
+fixed idler 0 0 0 0 0 0
+fixed belt 0 0 0 0 0 0
+fixed crank 0 0 0 0 0 0
+mate tension_screw @neck nut @hole
+mate cap_drive @mouth base @post
+mate cap_idler @mouth carriage @post
+
+joint push carriage base axis=lft
+joint drop nut carriage axis=top
+joint screw tension_screw nut pitch=3
+joint drop drive base axis=top
+joint drop idler carriage axis=top
+joint screw cap_drive base pitch=3
+joint screw cap_idler carriage pitch=3
+joint drop crank drive axis=top
+plan rest=bot

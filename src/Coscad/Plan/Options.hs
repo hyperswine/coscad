@@ -29,6 +29,9 @@ validatePartHint (key, raw) = case key of
   "profile" -> enum "profile" ["2020"] raw
   "preload" -> enum "preload mode" ["hand", "placed"] raw
   "flexible" -> enum "flexible value" ["yes", "no"] raw
+  "slide" -> case break (== ':') raw of
+    (face, ':' : mm) -> validFace face >> numberHint key "distance in mm" (> 0) "greater than zero" mm
+    _ -> Left ("slide=" ++ raw ++ ": expected a side and a distance, e.g. slide=bot:65 (put in 65 mm below its seat, then slid up)")
   "ends" -> if length (splitComma raw) == 2
     then mapM_ (enum "rail end" ["open", "blocked"]) (splitComma raw)
     else Left "ends= expects two values: open,blocked (min end, max end)"
@@ -39,7 +42,7 @@ validatePartHint (key, raw) = case key of
 
 validateFastenerHint :: (String, String) -> Either String ()
 validateFastenerHint (key, raw) = case key of
-  "nut" -> enum "nut kind" ["dropin", "drop-in", "slidein", "slide-in", "hex", "captive", "none"] raw
+  "nut" -> enum "nut kind" ["dropin", "drop-in", "slidein", "slide-in", "hex", "captive", "loose", "none"] raw
   "head" -> enum "head" ["button", "socket"] raw
   "seat" -> validFrameOption raw
   "at" -> mapM_ (numberHint key "distance in mm" (>= 0) "non-negative") (splitComma raw)
@@ -99,9 +102,10 @@ validatePlanOpt (key, raw)
       Just n | n >= lo, n <= hi -> Right ()
       _ -> Left (at ++ "expected a number from " ++ showD lo ++ " to " ++ showD hi)
   | key == "rest" = mapM_ face (splitFaces raw)
+  | key == "steady" = if raw == "hand" then Right () else Left (at ++ "expected hand (an assembly that would tip over is held, not refused)")
   | otherwise = Left ("unknown plan option '" ++ key ++ "'" ++ suggestion known key ++ "; expected " ++ intercalate ", " known)
   where
-    known = ["beam", "astar", "rest", "step_parts"] ++ planWeightNames ++ map fst planSettingRanges
+    known = ["beam", "astar", "rest", "steady", "step_parts"] ++ planWeightNames ++ map fst planSettingRanges
     at = "plan " ++ key ++ "=" ++ raw ++ ": "
     number = case reads (if take 1 raw == "." then '0' : raw else raw) of
       [(n, "")] | not (isNaN n || isInfinite n) -> Just (n :: Double)

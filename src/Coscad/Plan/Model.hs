@@ -44,6 +44,7 @@ module Coscad.Plan.Model
   , isPegF
   , nutHolder
   , nutName
+  , preloads
   , readD
   , slender
   , torqueWords
@@ -92,13 +93,16 @@ data Inst = Inst
   , iCom :: V3 -- centre of mass, world frame (box centre until the geometry is prepared)
   , iPreloadInHand :: Bool
   , iFlexible :: Bool -- `flexible=yes`: a belt or cord, worked into place by hand
+  , iSlide :: Maybe (V3, Double) -- `slide=bot:65`: goes in beside its seat, that far towards that side, then slides home
   }
 
 -- | DropIn / SlideIn are T-nuts in a rail slot; Hex is a plain nut captive
 -- in a pocket of the host (`nut=hex pocket=<face>`: the face the pocket opens on).
+-- Loose is a plain nut held by hand behind the parts while the screw goes in
+-- (`nut=loose pocket=@frame`: the frame is the face it bears on).
 -- NoNut: the screw threads into the host itself (`nut=none`), or the joint is a
 -- friction peg (spec `peg`): nothing to preload.
-data NutKind = DropIn | SlideIn | Hex | NoNut deriving (Eq, Show)
+data NutKind = DropIn | SlideIn | Hex | Loose | NoNut deriving (Eq, Show)
 
 -- | The nut kind as it appears in plan JSON and on the site: the same
 -- words the `.assemble` `nut=` option takes.
@@ -107,6 +111,7 @@ nutName k = case k of
   DropIn -> "dropin"
   SlideIn -> "slidein"
   Hex -> "hex"
+  Loose -> "loose"
   NoNut -> "none"
 
 -- | How a joint is made. Bolt: a screw with a driver (`fastener M5x8`).
@@ -130,7 +135,7 @@ data Fast = Fast
   , fInset :: Double -- peg seating plane below the named outer face
   , fFace :: V3 -- outward normal of the host face = driver axis (head outward)
   , fNut :: NutKind
-  , fPocket :: Maybe (String, V3) -- hex nuts: the face the pocket opens on
+  , fPocket :: Maybe (String, V3) -- hex nuts: the face the pocket opens on (loose nuts: the face they bear on)
   , fPocketInClamped :: Bool -- the pocket is in the clamped part (`pocket=clamped.top`), not the host
   , fPos :: V3 -- point on the host face
   , fHeadPos :: V3 -- bearing seat under the screw head (also the driver start)
@@ -202,12 +207,14 @@ data Settings = Settings
   , setSweepStep :: Double -- mm, the finest step of an insertion sweep
   , setShell :: Double -- mm of solid perimeter on a printed part
   , setInfill :: Double -- infill fraction inside that shell
+  , setByHand :: Bool -- `steady=hand`: an assembly that would tip is held, not refused
   }
 
 settingsFrom :: [(String, String)] -> Settings
 settingsFrom opts = Settings (o "driver_angle" 30) (o "standing_angle" 17.5) (o "slender" 3) (o "driver_length" 45)
   (o "driver_margin" 2) (o "phase_tau" 2.5) (round (o "step_parts" 4)) (o "finger_size" 16) (o "contact" 0.1) (o "settle" 0.5)
   (o "sweep_step" 0.5) (o "shell" 0.85) (o "infill" 0.15)
+  (lookup "steady" opts == Just "hand")
   where o k d = fromMaybe d (lookup k opts >>= readD)
 
 -- | The six world faces, in a fixed order.
@@ -226,7 +233,7 @@ restName m d = maybe (dirName d) id (lookup True [(vlen (vsub d a) < 1e-9, nm) |
 -- | One way a part can come in: it travels along -apDir to its seat (apDir
 -- is the way it would leave). Measured once against every other part.
 data Approach = Approach
-  { apDir :: V3
+  { apDir :: V3 -- for a part that slides home, the way it leaves once it has slid out
   , apObstacles :: Map.Map String Sweep -- instances this path comes near
   , apZoneVol :: Double -- mm³ of finger room behind the part along apDir
   , apZoneNeed :: Double -- mm³ a fingertip needs there
@@ -258,11 +265,12 @@ data Geo = Geo
   , gContact :: Map.Map (String, String, Int) [(Double, Double)] -- p resting on q, rest direction k down: the contact patch
   , gApproach :: Map.Map String [Approach]
   , gTwist :: Map.Map (Int, String) Twist -- (screw joint, moving instance)
+  , gNutCover :: Map.Map Int [String] -- parts over the spot where a loose nut is held
   , gJointBits :: Map.Map Int Double -- the least alignment work of each joint over its sides and approaches
   }
 
 emptyGeo :: Geo
-emptyGeo = Geo False Map.empty Map.empty Map.empty Map.empty Map.empty Map.empty
+emptyGeo = Geo False Map.empty Map.empty Map.empty Map.empty Map.empty Map.empty Map.empty
 
 eps :: Double
 eps = 0.5
@@ -390,7 +398,14 @@ mkInstances ar asmShape = do
         , iMassHint = lookup "mass" hints >>= readD, iCom = bcenter bb
         , iPreloadInHand = (map toLower <$> lookup "preload" hints) == Just "hand"
         , iFlexible = (map toLower <$> lookup "flexible" hints) == Just "yes"
+        , iSlide = lookup "slide" hints >>= slideHint
         }
+
+-- | `slide=bot:65`: the side of its seat a part is put in at, and how far off.
+slideHint :: String -> Maybe (V3, Double)
+slideHint raw = case break (== ':') raw of
+  (face, ':' : mm) -> (,) <$> anchorDir face <*> readD mm
+  _ -> Nothing
 
 -- fastener library -------------------------------------------------
 headRadius :: String -> Double -> Double
@@ -492,6 +507,7 @@ mkFasteners sets constraints srcFile insts decls = do
             Just "slide-in" -> SlideIn
             Just "hex" -> Hex
             Just "captive" -> Hex
+            Just "loose" -> Loose
             Just "none" -> NoNut
             _ -> if isPeg then NoNut else DropIn
           isPeg = l <= 0
@@ -508,6 +524,7 @@ mkFasteners sets constraints srcFile insts decls = do
       pocket <- case pocketFace of
         Nothing -> Right Nothing
         Just pf -> maybe (Left (at ++ "unknown pocket face '" ++ pf ++ "' (top bot lft rt fwd bak, optionally clamped.<face>)")) (Right . Just . (,) pf) (anchorDir pf)
+      when (nutKind == Loose) $ Left (at ++ "nut=loose needs a host @frame, with seat=@frame under the head and pocket=@frame where the nut bears")
       when (nutKind /= Hex && pocket /= Nothing) $ Left (at ++ "pocket= only applies to nut=hex")
       let
           -- The head sits `thickness` above the clamped part's near face. With through= that is
@@ -564,6 +581,7 @@ framedFastener sets k fd d l clamped host = do
         Just "none" -> NoNut
         Just "hex" -> Hex
         Just "captive" -> Hex
+        Just "loose" -> Loose
         Just "slidein" -> SlideIn
         Just "slide-in" -> SlideIn
         _ -> DropIn
@@ -578,10 +596,10 @@ framedFastener sets k fd d l clamped host = do
   unless (coaxial headPos && dot3 n sn > 1-1e-8) $ Left "head seat and host hole frames must be coaxial with matching outward normals"
   when (gripTo pos < -1e-6) $ Left "head seat is behind the host interface; reverse the hole frame or fix the seating geometry"
   (inClamped, pocket, nutSeat, entry) <- case lookup "pocket" opts of
-    Nothing | nutKind == Hex -> Left "a framed hex-nut joint needs pocket=@frame at the nut bearing seat"
+    Nothing | nutKind `elem` [Hex, Loose] -> Left "a framed hex-nut joint needs pocket=@frame at the nut bearing seat"
             | otherwise -> Right (False, Nothing, Nothing, Nothing)
     Just raw -> do
-      when (nutKind /= Hex) $ Left "pocket= only applies to nut=hex"
+      when (nutKind `notElem` [Hex, Loose]) $ Left "pocket= only applies to nut=hex"
       let (inC, ref) = case break (== '.') raw of
             ("clamped", '.':r) -> (True,r)
             ("host", '.':r) -> (False,r)
@@ -691,11 +709,11 @@ buildPreds insts fasts = Map.fromListWith (++) (parts ++ nuts ++ screws ++ block
     -- nuts in a host go in after the host is placed (its slot or pocket must
     -- be reachable); nuts in the clamped part go in with the part in hand,
     -- before it is placed
-    inHand = nub ([fClamped f | f <- fasts, fNut f /= NoNut, fPocketInClamped f]
+    inHand = nub ([fClamped f | f <- fasts, preloads f, fPocketInClamped f]
                  ++ [iName i | i <- insts, iPreloadInHand i, iName i `elem` hosts])
     nuts = [(NNuts h, if h `elem` inHand then [] else [NPart h]) | h <- hosts]
     screws = [(NPart h, [NNuts h]) | h <- inHand] ++ concat
-      [ if fNut f == NoNut
+      [ if not (preloads f)
           then [(NFast (fId f), [NPart (fClamped f), NPart (fHost f)])]
           else [(NFast (fId f), [NPart (fClamped f), NPart (fHost f), NNuts (nutHolder f)]), (NPart (fClamped f), [NNuts (nutHolder f)])]
       | f <- fasts ]
@@ -715,7 +733,11 @@ nutHolder f = if fPocketInClamped f then fClamped f else fHost f
 
 -- | Parts that have nuts to preload (T-nuts or captive hex nuts).
 nutHosts :: [Fast] -> [String]
-nutHosts fasts = nub [nutHolder f | f <- fasts, fNut f /= NoNut]
+nutHosts fasts = nub [nutHolder f | f <- fasts, preloads f]
+
+-- | Does this fastener's nut go in before the screw? A loose nut is held to it.
+preloads :: Fast -> Bool
+preloads f = fNut f `notElem` [NoNut, Loose]
 
 isPegF :: Fast -> Bool
 isPegF f = fLen f <= 0

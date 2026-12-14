@@ -1,0 +1,12 @@
+// Build plan for the two-hand spinning top (coscad plan).
+//
+// The part files are not in this folder: scripts/build-manual.sol writes each one from
+// body.coscad and stem.coscad, drawn in its place (the table is in scripts/manual-parts.sol).
+plate 256 256 6 250
+body ← body.coscad ×1 ▽top material=pla
+stem ← stem.coscad ×1 ▽top material=pla
+
+fixed body 0 0 0 0 0 0
+fixed stem 0 0 0 0 0 0
+
+joint push stem body axis=top

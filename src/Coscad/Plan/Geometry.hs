@@ -108,13 +108,14 @@ measurePosed m cache byPart sets ctol sols = do
       as <- approachesOf m sets cache byName' p
       return (iName (plInst p), as)
     twists <- twistsOf m sets byName'
+    nutCover <- nutCoverOf m byName'
     let approachMap = Map.fromList approaches
         jointBits = Map.fromList
           [ (fId f, minimum (1e9 : bitsFor (fClamped f) (fHost f) ++ bitsFor (fHost f) (fClamped f)))
           | f <- mFasts m ]
         bitsFor mover other =
           [ swBits sw | a <- Map.findWithDefault [] mover approachMap, Just sw <- [Map.lookup other (apObstacles a)], not (swBlocked sw) ]
-        geo = Geo True ext foot contacts approachMap twists (Map.map (\b -> if b >= 1e9 then 0 else b) jointBits)
+        geo = Geo True ext foot contacts approachMap twists nutCover (Map.map (\b -> if b >= 1e9 then 0 else b) jointBits)
         byNameI = Map.fromList [(iName i, i) | i <- insts']
         m' = m {mInsts = insts', mByName = byNameI, mGeo = geo}
     either (ioError . userError) return (inferOrder m')
@@ -229,6 +230,10 @@ identityPose = (matIdentity, (0, 0, 0))
 
 volTol :: Double
 volTol = 0.05
+
+-- | The widest gap (mm) at which a peg or sleeve is still taken to be in its partner.
+looseFit :: Double
+looseFit = 0.6
 
 -- | Advance the moving solid along a one-parameter motion from x = 0 to
 -- lim, against one obstacle. `scale` is the most distance any point moves
@@ -397,15 +402,33 @@ approachesOf m sets cache byName p = do
       close a b = vlen (vsub a b) < 1e-6
       partners = map fst (jointPartners m n)
       screwPartners = [o | (o, f) <- jointPartners m n, isScrew f]
+      fitPartners = [o | (o, f) <- jointPartners m n, isPegF f]
       others = [q | q <- Map.elems byName, iName (plInst q) /= n]
+  -- A part that slides home (`slide=`) leaves in two legs: out along the
+  -- slide, then away in any direction from there. `off` is where the second
+  -- leg starts; it is the seat for every other part.
+  slideBlocked <- case iSlide i of
+    Nothing -> return Map.empty
+    Just (s, mm) -> Map.fromList . concat <$> forM others (\q -> do
+      let swept = fromCorners (bcorners (plBox p) ++ map (vadd (scale3 mm s)) (bcorners (plBox p)))
+          qn = iName (plInst q)
+      if not (boxesNear (setContact sets) swept (plBox q)) then return [] else do
+        (r, _) <- advance sets (plSolid p) (\t -> translated (scale3 t s) (plPose p)) 1 mm (plSolid q) (plPose q) (setContact sets)
+        bits <- if qn `elem` partners && r == Nothing then alignmentBits sets p q s mm else return 0
+        return [(qn, (r /= Nothing, bits))])
+  slideZone <- traverse (\(s, _) -> pushZone sets byName p s (maximum (map (dot3 s) (plVerts p)))) (iSlide i)
+  let off = maybe (0, 0, 0) (\(s, mm) -> scale3 mm s) (iSlide i)
+      startPose = translated off (plPose p)
+      startBox = fromCorners (map (vadd off) (bcorners (plBox p)))
+      sliding = iSlide i /= Nothing
   forM dirs $ \a -> do
-    let ds = map (dot3 a) (plVerts p)
+    let ds = map (dot3 a . vadd off) (plVerts p)
         (pa0, pa1) = (minimum ds, maximum ds)
     obs <- forM others $ \q -> do
       let qs = map (dot3 a) (plVerts q)
           qa1 = maximum qs
           travel = qa1 - pa0 + setContact sets
-          swept = fromCorners (bcorners (plBox p) ++ map (vadd (scale3 (max 0 travel) a)) (bcorners (plBox p)))
+          swept = fromCorners (bcorners startBox ++ map (vadd (scale3 (max 0 travel) a)) (bcorners startBox))
           qn = iName (plInst q)
       if travel <= 0 || not (boxesNear (setContact sets) swept (plBox q))
         then return Nothing
@@ -413,18 +436,23 @@ approachesOf m sets cache byName p = do
           -- a screw partner interlocks by design: its thread is checked by
           -- turning, not by a straight pull
           (blocked, touching) <- if qn `elem` screwPartners then return (False, max 0 (qa1 - pa0)) else do
-            b <- cached cache (relKey "path" i (plInst q) [a]) $ do
-              (r, lastNear) <- advance sets (plSolid p) (\t -> translated (scale3 t a) (plPose p)) 1 travel (plSolid q) (plPose q) (setContact sets)
+            -- a sleeve or peg with clearance never counts as touching, but it is
+            -- in its partner until it has come off the end: judge it by a loose fit
+            let fit = qn `elem` fitPartners
+            b <- cached cache (relKey (if fit then "fitpath" else "path") i (plInst q) (a : [off | sliding])) $ do
+              (r, lastNear) <- advance sets (plSolid p) (\t -> translated (scale3 t a) startPose) 1 travel (plSolid q) (plPose q) (if fit then max looseFit (setContact sets) else setContact sets)
               -- encoded: blocked as a negative number, else how far it stays touching
               return (maybe lastNear (const (-1)) r)
             return (b < 0, max 0 b)
-          bits <- if qn `elem` partners && qn `notElem` screwPartners && not blocked
+          bits <- if not sliding && qn `elem` partners && qn `notElem` screwPartners && not blocked
             then cached cache (relKey "bits" i (plInst q) [a]) (alignmentBits sets p q a (max 0 (qa1 - pa0)))
             else return 0
           return (Just (qn, Sweep blocked bits touching))
-    zone <- pushZone sets byName p a (pa1)
+    zone <- maybe (pushZone sets byName p a pa1) return slideZone
     let (zv, need, occ) = zone
-    let obsMap = Map.fromList [o | Just o <- obs]
+        slideSweeps = Map.map (\(b, bits) -> Sweep b bits 0) slideBlocked
+        bothLegs x y = Sweep (swBlocked x || swBlocked y) (swBits x + swBits y) (max (swTravel x) (swTravel y))
+        obsMap = Map.unionWith bothLegs slideSweeps (Map.fromList [o | Just o <- obs])
     return (Approach a obsMap zv need occ [q | (q, sw) <- Map.toList obsMap, swBlocked sw])
   where
     isScrew f = case fKind f of Screw _ -> True; _ -> False
@@ -474,6 +502,19 @@ pushZone sets byName p a top = do
     (vol, _) <- orFail (solidOverlap zone identityPose (plSolid q) (plPose q) False)
     return [(iName (plInst q), vol) | vol > volTol]
   return (zoneVol, need, Map.fromList (concat occ))
+
+-- | For each loose nut, the parts (other than the one it bears on) that are
+-- in the space it is held in.
+nutCoverOf :: Model -> Map.Map String Placed -> IO (Map.Map Int [String])
+nutCoverOf m byName = fmap Map.fromList $ parallel
+  [ do let (u, v) = basis n
+           (cu, cv, c) = (dot3 u seat, dot3 v seat, dot3 n seat)
+       zone <- boxSolid u v n (cu - 4, cu + 4) (cv - 4, cv + 4) (c + 0.2, c + 3)
+       covers <- forM [q | q <- Map.elems byName, iName (plInst q) /= nutHolder f] $ \q -> do
+         (vol, _) <- orFail (solidOverlap zone identityPose (plSolid q) (plPose q) False)
+         return [iName (plInst q) | vol > volTol]
+       return (fId f, concat covers)
+  | f <- mFasts m, fNut f == Loose, Just (_, n) <- [fPocket f], Just seat <- [fPocketSeat f] ]
 
 -- | A box solid spanning the given ranges along the right-handed basis (u, v, a).
 boxSolid :: V3 -> V3 -> V3 -> (Double, Double) -> (Double, Double) -> (Double, Double) -> IO Solid

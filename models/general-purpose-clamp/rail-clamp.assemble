@@ -1,0 +1,14 @@
+// Build plan for the 2020-compatible rail clamp (coscad plan).
+//
+// The part files are not in this folder: scripts/build-manual.sol writes each one from
+// rail-clamp-plate.coscad, drawn in its place (the table is in scripts/manual-parts.sol).
+// The screw is shown part way in. It turns about its mate's frame.
+plate 256 256 6 250
+body ← body.coscad ×1 ▽bot material=pla
+thumbscrew ← thumbscrew.coscad ×1 ▽bot material=pla
+
+fixed body 0 0 0 0 0 0
+mate thumbscrew @axis body @hole
+
+joint screw thumbscrew body pitch=4
+plan rest=bak

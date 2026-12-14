@@ -78,6 +78,15 @@ and this project adheres to the
   note naming what it cannot slide straight past. The plans of the GT2 linear
   slide and both tall lifts now include their belt.
 
+- **More of what a build plan can say.** `nut=loose` is a hex nut held against
+  a flat face by hand, not preloaded into a pocket. `slide=FACE:MM` on a part
+  brings it in beside its seat and then slides it home. `plan steady=hand`
+  accepts an assembly that has to be held while it would tip over. A peg or
+  sleeve with clearance is no longer brought up through the bench: it has to
+  come off the end of what it fits. Seventeen more models have build plans in
+  the manual, the belt propeller drive, one-cylinder engine, bow launcher and
+  both bolted gliders among them.
+
 - **Belt and gear analysis fixes.** `coscad belt` refuses layouts no belt can
   follow: overlapping or touching pulleys (not only neighbours), a span
   through a pulley it does not join, and a wrong-side pulley the belt would
