@@ -1,7 +1,8 @@
 # 1U box in printed halves, and a three-tier shelf for it
 
 Drawn 2026-12-11. Bed 1 of the box (the left tray half) was sent to the X2D the same day and
-bed 2 (the right tray half) on 2026-12-13; see Print. Nothing else is sliced.
+bed 2 (the right tray half) on 2026-12-13; both came out well and are bolted together with four
+upper M3 screws for now. The shelf's first plate went to the X1C on 2026-12-14; see Print.
 
 ![Shelf with three boxes](rack_asm.png)
 
@@ -40,14 +41,17 @@ cables; no power supply. It does not hang from rack ears: it sits on ledges in t
 - Tier pitch is **48 mm, not 1U**: ledge 3 + box 43.6 + 1.4 clear.
 - Four cross ties, front and rear, top and bottom. Each is two halves lapped in the middle
   with two M3 bolts; each end takes an M3 self-tapping screw through the side panel.
-- Three beds: a side panel and four tie halves on each of two, the rest on the third.
+- Two plates, a side panel and four tie halves on each (`parts/shelf_plates.coscad`). `coscad next`
+  packs it as three beds, and `print.sol` refuses two of them: next plans the side panels lying down
+  but writes their STLs standing.
 
 `rack.assemble` puts three boxes in the shelf for the overlap check and the picture.
 
 ## Print
 
 `print.json` slices one of `box.assemble`'s beds at a time (`--bed N`): black PETG (GFG00), 0.2 mm
-layers, 3 walls, 20 % infill, mouse-ear brim, no supports.
+layers, 3 walls, 20 % infill, no supports. It asks for a mouse-ear brim, but the Bambu command-line slicer draws
+none, so both trays printed without one.
 
 - **Bed 1, left tray half, X2D, 2026-12-11** (`x2d-bed1/`,
   `server-1u-box-x2d-bed1-cool10-20261211-131141`): 208 layers, 5.12 h, 200.1 g, AMS slot 3,
@@ -55,11 +59,26 @@ layers, 3 walls, 20 % infill, mouse-ear brim, no supports.
   the dashboard the same day.
 - **Bed 2, right tray half, X2D, 2026-12-13** (`x2d-bed2/`,
   `server-1u-box-x2d-bed2-cool10-20261213-153618`): same settings and spool as bed 1, 208 layers,
-  5.11 h, 200.1 g, bed confirmed clear by the owner. First layer reached. Outcome not recorded.
+  5.11 h, 200.1 g, bed confirmed clear by the owner. Came out well (owner, 2026-12-14).
+- **Bed 3, first lid half, X2D, 2026-12-14** (`x2d-bed3/`): same settings and spool, 25 layers, 2.28 h,
+  106.1 g. Outcome not recorded.
+- **Second lid half, X1C, 2026-12-14** (`lid/`): green PETG Basic, 2.52 h, 106.3 g. It has its own job, placed
+  clear of the X1C's cutter corner, which bed 4 of the assembly enters. Outcome not recorded.
 - The slice reports 426 mm2 of overhang flatter than 45 degrees with nothing under it: the tops
   of the fan opening, the seam window and the bolt holes, left as bridges.
 - The mass of the PETG spool is not set in the ledger, so whether 200 g was left on it was not
   checked.
+
+The shelf has two jobs, `shelf-left` and `shelf-right`, with the same settings and modelled mouse ears
+to trim off: about 4 h and 155 g each.
+
+```
+sol models/print.sol slice models/server-1u/shelf-right --printer x2d
+```
+
+- **`shelf-left`, X1C, 2026-12-14:** green PETG Basic. Printed well (owner, 2026-12-14).
+- **`shelf-right`, X2D, 2026-12-14:** black PETG Basic, AMS slot 3, 3.7 h, 156 g. Printed
+  well (owner, 2026-12-14).
 
 ## Checked
 

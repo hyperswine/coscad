@@ -1,0 +1,33 @@
+{
+  "name": "turbofan-pip-petg",
+  "model": "../turbofan.coscad",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "#000000",
+      "idx": "GFG00",
+      "preset": "petg",
+      "note": "black PETG (GFG00), X2D AMS slot 3, owner's request 2026-12-11"
+    }
+  ],
+  "parts": [
+    {
+      "name": "main",
+      "filament": "petg"
+    }
+  ],
+  "supports": "petg",
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "15%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "5",
+    "enable_support": "1",
+    "support_type": "normal(auto)",
+    "support_on_build_plate_only": "1",
+    "brim_type": "no_brim"
+  }
+}

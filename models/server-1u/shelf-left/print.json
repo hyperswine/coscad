@@ -1,0 +1,21 @@
+{
+  "name": "server-1u-shelf-left",
+  "model": "../parts/shelf_plates.coscad",
+  "filaments": [
+    {"key": "petg", "material": "PETG", "colour": "#0ACC38", "idx": "GFG00", "preset": "petg", "note": "green Bambu PETG Basic on the X1C's external spool"}
+  ],
+  "parts": [
+    {"name": "shelf-left", "main": "plate_left", "filament": "petg"}
+  ],
+  "position": [0, 0],
+  "machine": {"bed_exclude_area": []},
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "20%",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  }
+}

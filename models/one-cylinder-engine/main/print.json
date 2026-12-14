@@ -1,0 +1,14 @@
+{
+  "name": "one-cylinder-engine",
+  "model": "../engine.coscad",
+  "filaments": [{"key": "main", "material": "PLA", "colour": "#FFFFFF", "idx": "GFSNL04", "preset": "sunlu-pla-plus", "note": "white SUNLU PLA+ 2.0 in the A1's AMS slot 1"}],
+  "parts": [{"name": "engine", "main": "plate_main", "filament": "main"}],
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "20%",
+    "sparse_infill_pattern": "gyroid",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  }
+}
