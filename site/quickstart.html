@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quickstart · CoScad</title>
+<meta name="description" content="Write, validate and export a first CoScad part in a few minutes.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="index.html">CoScad</a><nav><a href="index.html">Home</a><a href="install.html">Install</a><a href="quickstart.html" aria-current="page">Quickstart</a><a href="language.html">Language</a><a href="examples.html">Examples</a><a href="https://github.com/hyperswine/coscad">GitHub</a></nav></div></header>
+<main class="wrap">
+
+<h1>Quickstart</h1>
+<p>Check the install, then write a first part:</p>
+<pre><code>coscad doctor
+cat &gt; bracket.coscad &lt;&lt;&#x27;EOF&#x27;
+// a plate with a post on top and a hole through both
+plate = box 40 30 4
+post  = zcyl 5 20
+main  = plate |&gt; at top post |&gt; cutat top 0 0 -10 (zcyl 2 60)
+EOF</code></pre>
+<div class="split"><div>
+<p>Each line defines a name, and <code>main</code> is the one that gets rendered. <code>box</code> and <code>zcyl</code> are centred shapes. <code>|&gt; at top post</code> places the post on the plate's top anchor, and <code>cutat top 0 0 -10 (…)</code> cuts a hole centred 10 mm below that anchor.</p>
+</div><figure><img src="img/quick.png" width="640" height="480" alt="The quickstart part"></figure></div>
+<pre><code>coscad validate bracket.coscad   # checks only, writes nothing
+coscad stl bracket.coscad        # writes bracket.stl, prints volume and bounds
+coscad words bracket.coscad      # prints the part in the word spelling
+coscad export --openscad bracket.coscad   # writes bracket.scad</code></pre>
+<p>On a 2.0 build, <code>coscad stl</code> prints:</p>
+<pre><code>Wrote bracket.stl: 416 triangles, volume 6065.866 mm^3, bounds [-20.00 -15.00 -2.00] .. [20.00 15.00 22.00]</code></pre>
+<h2>The same part in glyphs</h2>
+<p>Glyphs are an equal spelling, and you can mix both in one file:</p>
+<pre><code>main = (▣ 40 30 4 0 ⌖ top zcyl 5 20) ⊖ zcyl 2 60</code></pre>
+<h2>From parts to a print</h2>
+<ul>
+<li>List parts in an <code>.assemble</code> file. The repository's <a href="https://github.com/hyperswine/coscad/tree/main/examples/assemble"><code>examples/assemble/</code></a> folder has many.</li>
+<li><code>coscad design frame.assemble</code> shows the assembled view and the packed plates.</li>
+<li><code>coscad next frame.assemble</code> writes print-ready <code>bedN.stl</code> files for your slicer.</li>
+<li><code>coscad plan frame.assemble</code> writes the build instructions.</li>
+</ul>
+<h2>Getting help</h2>
+<p>Every command has its own help: <code>coscad &lt;command&gt; --help</code>. Options accept both <code>--flag VALUE</code> and <code>--flag=VALUE</code>, and unknown options are rejected.</p>
+<p>Exit status: 0 means success, 1 means the command could not run (usage, file, syntax or geometry error), and 2 means the design has a problem.</p>
+
+</main>
+<footer class="wrap"><p>CoScad is MIT licensed, © 2026 Jasen Qin (hyperswine). Source, issues and the full reference are on <a href="https://github.com/hyperswine/coscad">GitHub</a>.</p></footer>
+</body>
+</html>

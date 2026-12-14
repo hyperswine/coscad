@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examples · CoScad</title>
+<meta name="description" content="CoScad example parts with their source and renders.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="index.html">CoScad</a><nav><a href="index.html">Home</a><a href="install.html">Install</a><a href="quickstart.html">Quickstart</a><a href="language.html">Language</a><a href="examples.html" aria-current="page">Examples</a><a href="https://github.com/hyperswine/coscad">GitHub</a></nav></div></header>
+<main class="wrap">
+<h1>Examples</h1>
+<p>Each picture is a render of the STL that <code>coscad stl</code> writes for the source next to it. The line under each title is coscad's own report for that file.</p>
+<article class="example" id="quick">
+<figure><img src="img/quick.png" width="640" height="480" loading="lazy" alt="Render of Quickstart part"></figure>
+<div><h2>Quickstart part</h2><p>Word spelling with pipeline stages: a post placed on a top anchor, and a hole cut relative to it.</p>
+<p class="stat"><code>Wrote quick.stl: 416 triangles, volume 6065.866 mm^3, bounds [-20.00 -15.00 -2.00] .. [20.00 15.00 22.00]</code></p>
+<pre class="scroll"><code>// a plate with a post on top and a hole through both
+plate = box 40 30 4
+post  = zcyl 5 20
+main  = plate |&gt; at top post |&gt; cutat top 0 0 -10 (zcyl 2 60)</code></pre></div></article>
+<article class="example" id="bracket">
+<figure><img src="img/bracket.png" width="640" height="480" loading="lazy" alt="Render of 2020 seam bracket"></figure>
+<div><h2>2020 seam bracket</h2><p>A glyph-spelled bracket for 2020 aluminium extrusion: a plate, flange, gusset and key, with M5, M3 and tool-access holes. · <a href="https://github.com/hyperswine/coscad/blob/main/examples/bracket.coscad"><code>examples/bracket.coscad</code></a></p>
+<p class="stat"><code>Wrote bracket.stl: 682 triangles, volume 2638.930 mm^3, bounds [-1.00 -7.50 0.00] .. [16.00 7.50 20.00]</code></p>
+<pre class="scroll"><code>// 2020 seam bracket, CoScad edition
+// rail face at x=0, bracket in +x, rail top at z=20
+
+plate  = χ 2.5 (ζ 10 (▣ 5 15 20 0))
+flange = χ 8 (ζ 17.5 (▣ 16 15 5 0))
+
+// BOSL2 wedge profile is in the YZ plane (right angle at -Y,-Z);
+// rotate -90 about Z to put the vertical face at -X, then mirror
+// in Z so the flat face sits up under the flange
+gusset = χ 8.5 (ζ 8.1 (⇋ 0 0 1 (ω -90 (⊿ 15 15 14.2))))
+
+// anti-rotation key into the slot mouth
+key = χ -0.5 (ζ 10 (▣ 1 15 5.8 0))
+
+// M5 clearance into the side-slot T-nut (d5.4)
+m5 = χ 2.5 (ζ 10 (xcyl 2.7 12))
+
+// socket-head + hex key access tunnel (d10)
+tunnel = χ 15.5 (ζ 10 (xcyl 5.0 21))
+
+// M3 pilot through the flange (d2.8)
+m3 = χ 10 (ζ 16 (zcyl 1.4 10))
+
+solid = plate ⊕ flange ⊕ gusset ⊕ key
+main  = solid ⊖ m5 ⊖ tunnel ⊖ m3</code></pre></div></article>
+<article class="example" id="loft">
+<figure><img src="img/loft.png" width="640" height="480" loading="lazy" alt="Render of Funnel (lofts)"></figure>
+<div><h2>Funnel (lofts)</h2><p>Numeric bindings and lofts over 2D profiles, including a lug lofted from a circle to a triangle. · <a href="https://github.com/hyperswine/coscad/blob/main/examples/loft.coscad"><code>examples/loft.coscad</code></a></p>
+<p class="stat"><code>Wrote loft.stl: 1484 triangles, volume 8252.720 mm^3, bounds [-20.00 -20.00 0.00] .. [25.46 20.00 52.00]</code></p>
+<pre class="scroll"><code>// Funnel: numeric bindings + lofts over 2D profiles.
+// Numbers are plain definitions; arithmetic goes in parentheses or on
+// the right-hand side of a numeric definition. A loft skins its
+// profiles bottom to top (BOSL2 skin, method &quot;distance&quot;, so profiles
+// may have different vertex counts).
+
+r_top = 20
+r_bot = 8
+h = 40
+wall = 2
+neck = 12                       // straight spout below the cone
+
+// outer skin: spout -&gt; cone; the spout is two equal circles
+outer = loft 0 (⭘ r_bot) neck (⭘ r_bot) (neck + h) (⭘ r_top)
+
+// inner void, 1 mm proud at both ends so the boolean is clean
+inner = loft -1 (⭘ (r_bot - wall)) neck (⭘ (r_bot - wall)) (neck + h + 1) (⭘ (r_top - wall))
+
+// a triangular lug lofted from a circle: different vertex counts are fine
+lug = ⭘ 3 |&gt; loft 6 (ω 30 (△ 4))
+
+main = outer ⊖ inner ⊕ (χ (r_top + 2) (ζ (neck + h - 6) lug))</code></pre></div></article>
+<article class="example" id="gear_test">
+<figure><img src="img/gear_test.png" width="640" height="480" loading="lazy" alt="Render of Eight-tooth gear"></figure>
+<div><h2>Eight-tooth gear</h2><p>2D profiles extruded and combined, with the teeth placed by hand. · <a href="https://github.com/hyperswine/coscad/blob/main/examples/gear_test.coscad"><code>examples/gear_test.coscad</code></a></p>
+<p class="stat"><code>Wrote gear_test.stl: 868 triangles, volume 508.845 mm^3, bounds [-12.00 -12.00 0.00] .. [12.00 12.00 2.00]</code></p>
+<details><summary>Show source (33 lines)</summary><pre class="scroll"><code>// Test the gear generation concept
+// Simple 8-tooth gear with direct values
+
+// Base gear body
+c1 = ⭘ 10
+s1 = ⮕ 2 c1
+
+// Inner hole
+c2 = ⭘ 5
+s2 = ⮕ 2 c2
+
+// Base gear with hole
+base_gear = s1 ⊖ s2
+
+// Single tooth
+tooth_profile = △ 2
+tooth = ⮕ 2 tooth_profile
+
+// Position teeth manually for 8-tooth gear (45 degree spacing)
+tooth1 = χ 10 tooth                    // 0 degrees
+tooth2 = χ 7.07 (ψ 7.07 (ω 45 tooth)) // 45 degrees
+tooth3 = ψ 10 (ω 90 tooth)            // 90 degrees
+tooth4 = χ -7.07 (ψ 7.07 (ω 135 tooth)) // 135 degrees
+tooth5 = χ -10 (ω 180 tooth)          // 180 degrees
+tooth6 = χ -7.07 (ψ -7.07 (ω 225 tooth)) // 225 degrees
+tooth7 = ψ -10 (ω 270 tooth)          // 270 degrees
+tooth8 = χ 7.07 (ψ -7.07 (ω 315 tooth)) // 315 degrees
+
+// Combine all teeth
+all_teeth = tooth1 ⊕ tooth2 ⊕ tooth3 ⊕ tooth4 ⊕ tooth5 ⊕ tooth6 ⊕ tooth7 ⊕ tooth8
+
+// Final gear
+main = base_gear ⊕ all_teeth</code></pre></details></div></article>
+<article class="example" id="offset_demo">
+<figure><img src="img/offset_demo.png" width="640" height="480" loading="lazy" alt="Render of 2D offset"></figure>
+<div><h2>2D offset</h2><p>A sharp triangle beside the same triangle rounded with a 2D offset. · <a href="https://github.com/hyperswine/coscad/blob/main/examples/offset_demo.coscad"><code>examples/offset_demo.coscad</code></a></p>
+<p class="stat"><code>Wrote offset_demo.stl: 220 triangles, volume 8465.956 mm^3, bounds [-32.50 -15.98 0.00] .. [43.00 15.99 10.00]</code></p>
+<pre class="scroll"><code>// Simple demonstration of offset operation
+// Shows how offset can be used to create rounded profiles
+
+// Original sharp profile (triangle)
+sharp_profile = △ 15
+
+// Create a small circle for offsetting
+offset_circle = ⭘ 3
+
+// Apply offset to round the triangle edges
+rounded_profile = sharp_profile ↯ offset_circle
+
+// Extrude both for comparison
+sharp_extruded = ⮕ 10 sharp_profile
+rounded_extruded = ⮕ 10 rounded_profile
+
+// Position them side by side
+sharp_positioned = χ -25 sharp_extruded
+rounded_positioned = χ 25 rounded_extruded
+
+// Combine for comparison
+comparison = sharp_positioned ⊕ rounded_positioned
+
+// Main shape
+main = comparison</code></pre></div></article>
+<article class="example" id="aerofold_phone_stand">
+<figure><img src="img/aerofold_phone_stand.png" width="640" height="480" loading="lazy" alt="Render of AeroFold phone stand"></figure>
+<div><h2>AeroFold phone stand</h2><p>A full printable part built from Bézier outlines, extrusions and booleans. · <a href="https://github.com/hyperswine/coscad/blob/main/examples/aerofold_phone_stand.coscad"><code>examples/aerofold_phone_stand.coscad</code></a></p>
+<p class="stat"><code>Wrote aerofold_phone_stand.stl: 6738 triangles, volume 76996.245 mm^3, bounds [-44.00 -50.00 0.00] .. [44.00 48.00 98.49]</code></p>
+<details><summary>Show source (37 lines)</summary><pre class="scroll"><code>// AeroFold phone stand — Coscad remake
+// Units: millimetres. Main coordinates: X width, Y front(-)/rear(+), Z up.
+// Functional envelope: 88 x 98 x 98.482 mm; 20 degree rearward phone lean.
+// The original selective 3D edge chamfers are represented by chamfered 2D profiles.
+
+// Rounded forked base and front charging/cable opening
+base_outline = ✎ -44 -48 -43.967371 -48.206011 -43.934742 -48.412023 -43.902113 -48.618034 -43.80742 -48.803879 -43.712727 -48.989725 -43.618034 -49.175571 -43.470546 -49.323058 -43.323058 -49.470546 -43.175571 -49.618034 -42.989725 -49.712727 -42.803879 -49.80742 -42.618034 -49.902113 -42.412023 -49.934742 -42.206011 -49.967371 -42 -50 -14 -50 14 -50 42 -50 42.206011 -49.967371 42.412023 -49.934742 42.618034 -49.902113 42.803879 -49.80742 42.989725 -49.712727 43.175571 -49.618034 43.323058 -49.470546 43.470546 -49.323058 43.618034 -49.175571 43.712727 -48.989725 43.80742 -48.803879 43.902113 -48.618034 43.934742 -48.412023 43.967371 -48.206011 44 -48 44 -20.241367 44 7.517267 44 35.2759 43.993575 35.368234 43.98715 35.460568 43.980725 35.552902 43.961573 35.643456 43.942421 35.734011 43.92327 35.824565 43.891761 35.911594 43.860252 35.998623 43.828743 36.085652 43.785485 36.167478 43.742226 36.249304 43.698967 36.33113 43.644792 36.406177 43.590617 36.481223 43.536443 36.556269 40.557526 40.130969 37.578609 43.705669 34.599693 47.280369 34.517455 47.36311 34.435217 47.445852 34.35298 47.528593 34.257578 47.595733 34.162176 47.662872 34.066775 47.730011 33.96113 47.779492 33.855485 47.828974 33.749841 47.878455 33.637188 47.908763 33.524536 47.939071 33.411883 47.969379 33.295672 47.979586 33.179461 47.989793 33.06325 48 11.021083 48 -11.021083 48 -33.06325 48 -33.179461 47.989793 -33.295672 47.979586 -33.411883 47.969379 -33.524536 47.939071 -33.637188 47.908763 -33.749841 47.878455 -33.855485 47.828974 -33.96113 47.779492 -34.066775 47.730011 -34.162176 47.662872 -34.257578 47.595733 -34.35298 47.528593 -34.435217 47.445852 -34.517455 47.36311 -34.599693 47.280369 -37.578609 43.705669 -40.557526 40.130969 -43.536443 36.556269 -43.590617 36.481223 -43.644792 36.406177 -43.698967 36.33113 -43.742226 36.249304 -43.785485 36.167478 -43.828743 36.085652 -43.860252 35.998623 -43.891761 35.911594 -43.92327 35.824565 -43.942421 35.734011 -43.961573 35.643456 -43.980725 35.552902 -43.98715 35.460568 -43.993575 35.368234 -44 35.2759 -44 7.517267 -44 -20.241367 -44 -48
+notch_outline = ✎ -16 -52 -5.333333 -52 5.333333 -52 16 -52 16 -33.333333 16 -14.666667 16 4 14 7.333333 12 10.666667 10 14 3.333333 14 -3.333333 14 -10 14 -12 10.666667 -14 7.333333 -16 4 -16 -14.666667 -16 -33.333333 -16 -52
+base_outer = ⮕ 4 base_outline
+base_notch = ζ -1 (⮕ 6 notch_outline)
+base_rib = χ -16.2 (ψ -24 (▬ 32.4 10 4))
+base = (base_outer ⊖ base_notch) ⊕ base_rib
+
+// Back panel, extended 3 mm into the base for a supported junction
+back_outline = ✎ -41 -3 -13.666667 -3 13.666667 -3 41 -3 41 30.88 41 64.76 41 98.64 40.666667 98.973333 40.333333 99.306667 40 99.64 13.333333 99.64 -13.333333 99.64 -40 99.64 -40.333333 99.306667 -40.666667 98.973333 -41 98.64 -41 64.76 -41 30.88 -41 -3
+back = ψ -18 (ζ 4 (θ -20 (ψ 2.5 (θ 90 (⮕ 5 back_outline)))))
+
+// Pointed hexagonal openings; their roofs avoid flat overhangs
+hex_left_outline = ✎ -24 82 -21.333333 77.833333 -18.666667 73.666667 -16 69.5 -16 61.166667 -16 52.833333 -16 44.5 -18.666667 40.333333 -21.333333 36.166667 -24 32 -26.666667 36.166667 -29.333333 40.333333 -32 44.5 -32 52.833333 -32 61.166667 -32 69.5 -29.333333 73.666667 -26.666667 77.833333 -24 82
+hex_mid_outline = ✎ 0 82 2.666667 77.833333 5.333333 73.666667 8 69.5 8 61.166667 8 52.833333 8 44.5 5.333333 40.333333 2.666667 36.166667 0 32 -2.666667 36.166667 -5.333333 40.333333 -8 44.5 -8 52.833333 -8 61.166667 -8 69.5 -5.333333 73.666667 -2.666667 77.833333 0 82
+hex_right_outline = ✎ 24 82 26.666667 77.833333 29.333333 73.666667 32 69.5 32 61.166667 32 52.833333 32 44.5 29.333333 40.333333 26.666667 36.166667 24 32 21.333333 36.166667 18.666667 40.333333 16 44.5 16 52.833333 16 61.166667 16 69.5 18.666667 73.666667 21.333333 77.833333 24 82
+hex_left = ψ -18 (ζ 4 (θ -20 (ψ 5 (θ 90 (⮕ 10 hex_left_outline)))))
+hex_mid = ψ -18 (ζ 4 (θ -20 (ψ 5 (θ 90 (⮕ 10 hex_mid_outline)))))
+hex_right = ψ -18 (ζ 4 (θ -20 (ψ 5 (θ 90 (⮕ 10 hex_right_outline)))))
+
+// Continuous 45-degree seat/retaining-arm profiles, 27 mm wide each
+arm_outline = ✎ -15 1 -21.333333 7.333333 -27.666667 13.666667 -34 20 -34 23.666667 -34 27.333333 -34 31 -33 31 -32 31 -31 31 -31 27.333333 -31 23.666667 -31 20 -25.666667 20 -20.333333 20 -15 20 -15 13.666667 -15 7.333333 -15 1
+arm_left = χ -41 (ω 90 (θ 90 (⮕ 27 arm_outline)))
+arm_right = χ 14 (ω 90 (θ 90 (⮕ 27 arm_outline)))
+
+// Rear A-frame legs, 8 mm wide and 6 mm profile thickness
+leg_outline = ✎ 36.082875 0.299725 28.483547 31.956146 20.884218 63.612567 13.28489 95.268987 15.229639 95.735837 17.174389 96.202687 19.119139 96.669537 26.718467 65.013116 34.317796 33.356695 41.917125 1.700275 39.972375 1.233425 38.027625 0.766575 36.082875 0.299725
+leg_left = χ -38 (ω 90 (θ 90 (⮕ 8 leg_outline)))
+leg_right = χ 30 (ω 90 (θ 90 (⮕ 8 leg_outline)))
+
+solid = base ⊕ back ⊕ arm_left ⊕ arm_right ⊕ leg_left ⊕ leg_right
+main = solid ⊖ hex_left ⊖ hex_mid ⊖ hex_right</code></pre></details></div></article>
+</main>
+<footer class="wrap"><p>CoScad is MIT licensed, © 2026 Jasen Qin (hyperswine). Source, issues and the full reference are on <a href="https://github.com/hyperswine/coscad">GitHub</a>.</p></footer>
+</body>
+</html>

@@ -28,6 +28,18 @@
     "softprops/action-gh-release": {
       "tag": "v2",
       "revision": "3bb12739c298aeb8a4eeaf626c5b8d85266b0e65"
+    },
+    "actions/configure-pages": {
+      "tag": "v5",
+      "revision": "983d7736d9b0ae728b81ab479565c72886d7745b"
+    },
+    "actions/upload-pages-artifact": {
+      "tag": "v5",
+      "revision": "fc324d3547104276b827a68afc52ff2a11cc49c9"
+    },
+    "actions/deploy-pages": {
+      "tag": "v5",
+      "revision": "368f82528645a54fb793d4d04e342629a3f51346"
     }
   }
 }

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoScad</title>
+<meta name="description" content="CoScad: a small language and CLI for 3D-printable parts, from source to checked STL, beds and build plans.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="index.html">CoScad</a><nav><a href="index.html" aria-current="page">Home</a><a href="install.html">Install</a><a href="quickstart.html">Quickstart</a><a href="language.html">Language</a><a href="examples.html">Examples</a><a href="https://github.com/hyperswine/coscad">GitHub</a></nav></div></header>
+<main class="wrap">
+
+<section class="hero">
+  <div>
+    <h1>Parts as short text files.</h1>
+    <p class="lead">CoScad is a small language and command-line tool for 3D-printable parts. You write a part in a few lines, using
+    words or compact glyphs (both spellings are equal), and <code>coscad</code> turns it into a checked STL with its volume and bounds. Assemblies go further: packed print beds and step-by-step build instructions.</p>
+    <p class="actions"><a class="button" href="install.html">Install</a> <a class="button ghost" href="quickstart.html">Quickstart</a></p>
+  </div>
+  <figure><img src="img/quick.png" width="640" height="480" alt="Render of the quickstart part: a plate with a post and a hole through both"></figure>
+</section>
+<pre><code>// a plate with a post on top and a hole through both
+plate = box 40 30 4
+post  = zcyl 5 20
+main  = plate |&gt; at top post |&gt; cutat top 0 0 -10 (zcyl 2 60)</code></pre>
+<p class="note">This is the quickstart part, rendered from the STL that <code>coscad stl</code> writes for it (volume 6065.866 mm³).</p>
+<div class="grid3">
+  <div><h3>Native geometry</h3><p>Every command meshes with the pinned Manifold kernel compiled into the binary. You don't need OpenSCAD, a GPU or a display server.</p></div>
+  <div><h3>From part to print</h3><p><code>design</code> lays out the assembly, <code>next</code> writes oriented, packed <code>bedN.stl</code> files, and <code>plan</code> writes the build instructions.</p></div>
+  <div><h3>Checks built in</h3><p><code>validate</code>, interference <code>check</code>, <code>stress</code> and the <code>analyze</code> reports (gears, belt, mass, printcheck and more) run against the real meshes.</p></div>
+</div>
+
+</main>
+<footer class="wrap"><p>CoScad is MIT licensed, © 2026 Jasen Qin (hyperswine). Source, issues and the full reference are on <a href="https://github.com/hyperswine/coscad">GitHub</a>.</p></footer>
+</body>
+</html>

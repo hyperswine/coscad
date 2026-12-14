@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install · CoScad</title>
+<meta name="description" content="Install CoScad with Homebrew on macOS and Linux, from a release archive, or from source.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="index.html">CoScad</a><nav><a href="index.html">Home</a><a href="install.html" aria-current="page">Install</a><a href="quickstart.html">Quickstart</a><a href="language.html">Language</a><a href="examples.html">Examples</a><a href="https://github.com/hyperswine/coscad">GitHub</a></nav></div></header>
+<main class="wrap">
+
+<h1>Install</h1>
+<h2>Homebrew (macOS and Linux)</h2>
+<p>Supported: macOS 15 or newer on Apple Silicon, and Linux x86-64 or arm64 with glibc 2.36 or newer (Debian 12, Ubuntu 23.04 and later).</p>
+<pre><code>brew install hyperswine/tap/coscad
+coscad --version
+coscad doctor</code></pre>
+<p>This downloads a checksum-verified prebuilt binary. Its only dependency is GMP. You also get <code>man coscad</code>, the docs under <code>$(brew --prefix)/share/doc/coscad</code>, and the examples under <code>$(brew --prefix)/share/coscad/examples</code>.</p>
+<h2>OpenSCAD is optional</h2>
+<p>coscad never runs OpenSCAD. <code>coscad export --openscad part.coscad</code> writes <code>.scad</code> text. To open those files, install OpenSCAD yourself:</p>
+<pre><code>brew install --cask openscad     # macOS
+# Linux: your package manager, or https://openscad.org/downloads.html</code></pre>
+<p><code>coscad doctor</code> reports whether it finds OpenSCAD on PATH or through <code>COSCAD_OPENSCAD</code>. A missing OpenSCAD never fails doctor.</p>
+<h2>Release archives</h2>
+<p>Each GitHub release has <code>coscad-&lt;version&gt;-&lt;os&gt;-&lt;arch&gt;.tar.gz</code> archives, listed in <code>SHA256SUMS</code>, plus the VS Code extension (<code>.vsix</code>). To use an archive, put <code>coscad</code> on your PATH and copy <code>man/coscad.1</code> into a <code>man1</code> directory on your MANPATH.</p>
+<h2>From source</h2>
+<p>You need GHC 9.8 and cabal, both available from <a href="https://www.haskell.org/ghcup/">ghcup</a>. The geometry kernel is vendored and compiled in, so the build needs no CMake or downloads.</p>
+<pre><code>cabal update
+cabal install exe:coscad --install-method=copy --installdir=bin</code></pre>
+<h2>Uninstall</h2>
+<p>coscad creates no configuration, cache or data directory. <code>brew uninstall coscad</code> removes everything it installed and leaves only the files you wrote (STL, beds, plans), plus OpenSCAD or the VS Code extension if you installed them separately.</p>
+
+</main>
+<footer class="wrap"><p>CoScad is MIT licensed, © 2026 Jasen Qin (hyperswine). Source, issues and the full reference are on <a href="https://github.com/hyperswine/coscad">GitHub</a>.</p></footer>
+</body>
+</html>
