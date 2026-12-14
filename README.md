@@ -29,8 +29,9 @@ Choose the installation for your workflow.
 
 The examples below describe this checkout. For a released binary, use the README packaged with that version.
 
-On Apple Silicon with macOS 15 or newer, install the prebuilt native-kernel
-release from the shared [Homebrew tap](https://github.com/hyperswine/homebrew-tap):
+On macOS 15 or newer (Apple Silicon), or Linux x86-64 or arm64 with glibc 2.36 or newer
+(Debian 12, Ubuntu 23.04 and later), install the prebuilt release from the shared
+[Homebrew tap](https://github.com/hyperswine/homebrew-tap):
 
 ```sh
 brew install hyperswine/tap/coscad
@@ -40,10 +41,16 @@ coscad --version
 This downloads a checksum-verified binary; GHC, Cabal and a source checkout
 are not required. It installs `coscad`, `man coscad`, the docs under
 `$(brew --prefix)/share/doc/coscad`, and the examples under
-`$(brew --prefix)/share/coscad/examples`.
+`$(brew --prefix)/share/coscad/examples`. It depends only on GMP. OpenSCAD is
+**not** needed or installed: `coscad export --openscad` writes `.scad` text, and
+if you want to open those files, install OpenSCAD separately (`brew install
+--cask openscad` on macOS, your package manager or
+[openscad.org](https://openscad.org/downloads.html) on Linux). `coscad doctor`
+says whether it finds one. coscad creates no configuration, cache or data
+directory, so `brew uninstall coscad` leaves only the files you wrote.
 
 Prebuilt binaries for macOS and Linux are attached to each GitHub
-release (`coscad-<os>-<arch>.tar.gz`) with the man page
+release (`coscad-<version>-<os>-<arch>.tar.gz`, listed in `SHA256SUMS`) with the man page
 and examples; put `coscad` on your PATH and, if you want `man coscad`,
 copy `man/coscad.1` into a `man1` directory on your MANPATH. Or build
 from source with [cabal](https://www.haskell.org/cabal/) and GHC 9.8
@@ -352,8 +359,15 @@ publisher remains to be implemented.
    `v<version>`, push the tag: the release workflow runs every test tier
    (native geometry included, OpenSCAD oracle off), checks the tag against
    `coscad --version`, and attaches binaries.
-2. The release workflow packages the tested executable with `scripts/package-release.sol`.
-   Homebrew updates can use `scripts/update-formula.sol`; inspect its arguments before publishing.
+2. The release workflow packages the tested executable with `scripts/package-release.sol`
+   as `coscad-<version>-<os>-<arch>.tar.gz` for macOS arm64, Linux x86-64 and Linux arm64,
+   and publishes them with one `SHA256SUMS`. The Linux binaries are built on Debian 12, so
+   they need glibc 2.36 or newer; the workflow fails if that floor rises. Each
+   `release.json` records `minimum_glibc`.
+3. The Homebrew formula lives only in
+   [hyperswine/homebrew-tap](https://github.com/hyperswine/homebrew-tap) (`Formula/coscad.rb`).
+   After the release is published, update its version and the three `sha256` values
+   from `SHA256SUMS`.
 
 ## Print photos
 

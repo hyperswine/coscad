@@ -42,7 +42,6 @@ extra-source-files:
     scripts/package-release.sol
     scripts/render-boats.sol
     scripts/slice-prepared.sol
-    scripts/update-formula.sol
     scripts/sol-only-check.sol
     models/tesseract-v3-threaded/*.sol
     test/native/bridge_smoke.cpp

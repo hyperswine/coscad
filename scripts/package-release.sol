@@ -15,16 +15,25 @@ pipeline spec = case Proc.pipeline spec of
 textFile path content = pipeline (PipelineSpec [P.spec ["cat"]] (PipeBytes (unwrap (Utf8.encode content)))
                               (PipePublish path True) PipeOutputInherit 0 PipeFail).
 tar dir argv = P.spec (["tar"] + argv) |> P.inDir dir |> P.withEnv "COPYFILE_DISABLE" "1".
-metadata root binary system arch =
+versionOf binary =
   versionLine = query [binary,"--version"];
-  version = if Str.startsWith "coscad " versionLine then Str.slice versionLine 7 (Str.len versionLine) else versionLine;
+  if Str.startsWith "coscad " versionLine then Str.slice versionLine 7 (Str.len versionLine) else versionLine.
+# The newest glibc symbol version the binary needs is its glibc floor: the
+# oldest Linux it runs on. Recorded so the formula and README can state it
+# from the build rather than from the build image's name.
+glibcFloor binary =
+  found = query ["sh","-c","objdump -T \"$1\" | grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -uV | tail -n 1","sh",binary];
+  if found == "" then error "objdump found no glibc symbol versions in {binary}" else found.
+metadata root binary system arch =
+  version = versionOf binary;
   caps = unwrap (J.parse (query [binary,"capabilities","--json"]));
   _ = if and (J.get "default_backend" caps == Ok (J.JStr "native")) (J.get "backends" caps == Ok (J.strs ["native"]))
       then Unit else error "Release must be the native-only build (pinned kernel linked)";
   kernel = unwrap (J.parse (readPath "{root}/native-kernel.lock.json"));
   meta = J.JObj [("name",J.JStr "coscad"),("version",J.JStr version),("system",J.JStr system),("arch",J.JStr arch),
                  ("revision",J.JStr (query ["git","-C",root,"rev-parse","HEAD"])),
-                 ("minimum_macos",if system == "macos" then J.JStr "15.0" else J.JNull),("native_kernel",kernel)];
+                 ("minimum_macos",if system == "macos" then J.JStr "15.0" else J.JNull),
+                 ("minimum_glibc",if system == "linux" then J.JStr (glibcFloor binary) else J.JNull),("native_kernel",kernel)];
   if system != "macos" then meta else
     lines = Str.lines (query ["otool","-L",binary]);
     deps = case lines of header :: rest -> rest | [] -> error "otool returned no executable header";
@@ -38,7 +47,9 @@ packageRelease root binary out =
   system = if query ["uname","-s"] == "Darwin" then "macos" else "linux";
   machine = query ["uname","-m"];
   arch = if machine == "aarch64" then "arm64" else machine;
-  name = "coscad-{system}-{arch}";
+  # The version is in the archive name so that every release's assets are
+  # distinct files (the formula and SHA256SUMS name them exactly).
+  name = "coscad-{versionOf binary}-{system}-{arch}";
   report = metadata root binary system arch;
   work = tempDir "coscad-release";
   stage = "{work}/{name}";
