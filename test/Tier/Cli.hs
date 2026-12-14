@@ -14,7 +14,8 @@ import Data.Maybe (isJust, fromMaybe)
 import System.Directory
 import System.Exit (ExitCode (..))
 import System.FilePath
-import System.Process (readProcessWithExitCode)
+import System.Process (CreateProcess (..), proc, readCreateProcessWithExitCode, readProcessWithExitCode)
+import System.Environment (getEnvironment)
 import Harness
 import Tier.Manufacturing
 import Tier.Assembly
@@ -60,13 +61,13 @@ cliTier t = do
       assertT t "--version exits 0 and names the version" (c0 == ExitSuccess && "coscad " `isPrefixOf` o0) (show (c0, o0))
       (c1, _, e1) <- run []
       assertT t "no arguments is a usage error (exit 1)" (c1 == ExitFailure 1 && not (null e1)) (show (c1, e1))
-      (c2, o2, e2) <- run [dir </> "missing.coscad"]
+      (c2, o2, e2) <- run ["export", "--openscad", dir </> "missing.coscad"]
       assertT t "missing file: exit 1, Error: on stderr, nothing on stdout" (c2 == ExitFailure 1 && "Error: " `isPrefixOf` e2 && "not found" `isInfixOf` e2 && null o2) (show (c2, o2, e2))
       (c2v, o2v, e2v) <- run ["validate", dir </> "missing.coscad"]
       assertT t "validate missing file: exit 1, Error: on stderr" (c2v == ExitFailure 1 && "Error: " `isPrefixOf` e2v && "not found" `isInfixOf` e2v && null o2v) (show (c2v, o2v, e2v))
       let variantsDir = dir </> "variants"
       writeVariantCollisions variantsDir
-      (cv, _, ev) <- run [variantsDir </> "top.assemble"]
+      (cv, _, ev) <- run ["design", variantsDir </> "top.assemble"]
       design <- manifestVariants "scad" <$> readFile (variantsDir </> "top_design.json")
       scads <- mapM (doesFileExist . (variantsDir </>)) ["top_part_a_base_asis.scad", "top_part_b_base_asis.scad"]
       assertT t "design stage: same part name in two subassemblies gets two variant ids and scads"
@@ -75,7 +76,7 @@ cliTier t = do
       -- design stage and the plate's max height / size
       writeFile (dir </> "post.coscad") "main = box 10 10 200\n"
       writeFile (dir </> "tallplate.assemble") "plate 180 180 6 180\npost ← post.coscad ×1 ▽bot\n"
-      (ch, _, eh) <- run [dir </> "tallplate.assemble"]
+      (ch, _, eh) <- run ["design", dir </> "tallplate.assemble"]
       dh <- readJson (dir </> "tallplate_design.json")
       assertT t "design stage: a part over the plate's max height warns (exit 0) and plate.max_z is recorded"
         (ch == ExitSuccess && any (\l -> "Warning: post_bot: about 200 mm tall standing on ▽bot, over the plate's max height of 180 mm" `isPrefixOf` l) (lines eh)
@@ -83,7 +84,7 @@ cliTier t = do
         (show (ch, eh))
       writeFile (dir </> "wide.coscad") "main = box 300 20 5\n"
       writeFile (dir </> "wide.assemble") "plate 180 180 6\nwide ← wide.coscad ×1\n"
-      (cw, _, ew) <- run [dir </> "wide.assemble"]
+      (cw, _, ew) <- run ["design", dir </> "wide.assemble"]
       assertT t "design stage: a footprint bigger than the plate either way is a design error (exit 2) naming the file and part"
         (cw == ExitFailure 2 && ("Error: " ++ dir </> "wide.assemble: wide_1 footprint") `isPrefixOf` firstLine ew && "even turned 90 degrees" `isInfixOf` ew) (show (cw, ew))
       writeFile (dir </> "ok.coscad") "r = 5\nmain = ● r\n"
@@ -107,7 +108,7 @@ cliTier t = do
       writeFile (loops </> "typo.assemble") "l1 ← link.coscad ×1\nl2 ← link.coscad ×1\nfixed l1\nmate l9 @a l1 @b\n"
       let ring = loops </> "ring.assemble"
           ringFirst = "Error: " ++ ring ++ ":17:1: conflicting assembly constraints"
-      forM_ [ (["validate", ring], "validate"), ([ring], "design stage"), (["next", ring], "next")
+      forM_ [ (["validate", ring], "validate"), (["design", ring], "design stage"), (["next", ring], "next")
             , (["plan", ring], "plan"), (["check", ring], "check"), (["site", loops </> "site", ring], "site") ] $ \(args, label) -> do
         (c, o, e) <- run args
         assertT t (label ++ ": constraint loop conflict exits 2 with the closing mate first and every mate as a note")
@@ -116,7 +117,7 @@ cliTier t = do
       forM_ [("float.assemble", ":3:1: underconstrained"), ("roots.assemble", ":5:1: conflicting assembly constraints")] $ \(f, want) -> do
         (c, o, e) <- run ["validate", loops </> f]
         assertT t ("validate " ++ f ++ ": design error exits 2 at the right line") (c == ExitFailure 2 && ("Error: " ++ loops </> f ++ want) `isPrefixOf` firstLine e && null o) (show (c, o, e))
-      forM_ [["validate"], [], ["next"], ["plan"], ["check"]] $ \cmd -> do
+      forM_ [["validate"], ["design"], ["next"], ["plan"], ["check"]] $ \cmd -> do
         (c, o, e) <- run (cmd ++ [loops </> "typo.assemble"])
         assertT t (unwords ("coscad" : cmd) ++ " with an unknown instance: input error exits 1")
           (c == ExitFailure 1 && ("Error: " ++ loops </> "typo.assemble" ++ ":4:1: unknown constrained instance") `isPrefixOf` firstLine e && not ("Wrote" `isInfixOf` o)) (show (c, o, e))
@@ -126,20 +127,22 @@ cliTier t = do
       (c7, _, e7) <- run ["next", dir </> "ok.coscad"]
       assertT t "next on a .coscad is a usage error" (c7 == ExitFailure 1 && "Error: " `isPrefixOf` e7) (show (c7, e7))
       (c7s, _, e7s) <- run ["next", "--strict"]
-      assertT t "next --strict without a file is a usage error naming --strict" (c7s == ExitFailure 1 && "next [--strict]" `isInfixOf` e7s) (show (c7s, e7s))
+      assertT t "next --strict without a file is a usage error pointing at next --help" (c7s == ExitFailure 1 && "next takes <spec.assemble>" `isInfixOf` e7s && "coscad next --help" `isInfixOf` e7s) (show (c7s, e7s))
       (_, helpOut, _) <- run ["--help"]
-      assertT t "--help documents next --strict and its exit 2" ("next [--strict]" `isInfixOf` helpOut && "next --strict printability warnings" `isInfixOf` helpOut) helpOut
+      (_, nextHelp, _) <- run ["next", "--help"]
+      assertT t "--help documents next --strict and its exit 2" ("--strict" `isInfixOf` nextHelp && "exit 2 when any part has a printability warning" `isInfixOf` nextHelp && "next --strict printability warnings" `isInfixOf` helpOut) (helpOut ++ nextHelp)
+      cli2Tier t bin dir
       -- design stage + plan on the corner pair fixture, read back as JSON
       planFiles <- listDirectory "examples/assemble/plan"
       forM_ ("corner_pair.assemble" : filter ((== ".coscad") . takeExtension) planFiles) $ \f -> copyFile ("examples/assemble/plan" </> f) (dir </> f)
-      (c8, o8, e8) <- run [dir </> "corner_pair.assemble"]
+      (c8, o8, e8) <- run ["design", dir </> "corner_pair.assemble"]
       mf <- readJson (dir </> "corner_pair_design.json")
       noNext <- not <$> doesFileExist (dir </> "corner_pair_manifest.json")
       assertT t "design stage: exit 0, corner_pair_design.json parses with schema, plate and placements; no _manifest.json" (c8 == ExitSuccess && null e8 && noNext && ("Wrote " ++ dir </> "corner_pair_design.json") `isInfixOf` o8 && either (const False) (\v -> (asString =<< lookupKey "schema" v) == Just "coscad.design/1" && isJust (lookupKey "plate" v) && maybe False (not . null) (asArray =<< lookupKey "placements" v)) mf) (show (c8, o8, e8, noNext, either id (const "parsed") mf))
       -- a design manifest left under the old name by coscad 1.2 gets a migration note, and is kept
       let legacy = "{\"source\": \"corner_pair.assemble\", \"plate\": {\"w\": 220, \"d\": 220}, \"placements\": []}\n"
       writeFile (dir </> "corner_pair_manifest.json") legacy
-      (c8b, _, e8b) <- run [dir </> "corner_pair.assemble"]
+      (c8b, _, e8b) <- run ["design", dir </> "corner_pair.assemble"]
       kept <- readFile (dir </> "corner_pair_manifest.json")
       assertT t "design stage: old design manifest under _manifest.json gets a migration note on stderr and is left in place"
         (c8b == ExitSuccess && "Note: " `isPrefixOf` e8b && "corner_pair_design.json" `isInfixOf` e8b && "coscad next" `isInfixOf` e8b && kept == legacy) (show (c8b, e8b))
@@ -186,5 +189,97 @@ cliTier t = do
       assertT t "Coscad.Json round-trips escapes" (decode (Coscad.Json.encode awkward) == Right awkward) (Coscad.Json.encode awkward)
       _ <- return (asNumber JNull)
       return ()
+
+
+-- | The 2.0 command surface: no bare-file modes, analyses under `analyze`,
+-- no `--backend`, help on every command, unknown options refused
+-- everywhere, both `--flag VALUE` and `--flag=VALUE`, and the optional
+-- OpenSCAD line in doctor.
+cli2Tier :: T -> FilePath -> FilePath -> IO ()
+cli2Tier t bin dir = do
+  let run args = readProcessWithExitCode bin args ""
+  writeFile (dir </> "cube.coscad") "main = box 4 5 6\n"
+  writeFile (dir </> "pair.assemble") "c ← cube.coscad ×1\nasm = c\n"
+  (cb, ob, eb) <- run [dir </> "cube.coscad"]
+  assertT t "2.0: a bare .coscad is an error naming coscad export --openscad"
+    (cb == ExitFailure 1 && null ob && ("coscad export --openscad " ++ dir </> "cube.coscad") `isInfixOf` eb) (show (cb, eb))
+  (ca, _, ea) <- run [dir </> "pair.assemble"]
+  assertT t "2.0: a bare .assemble is an error naming coscad design"
+    (ca == ExitFailure 1 && ("coscad design " ++ dir </> "pair.assemble") `isInfixOf` ea) (show (ca, ea))
+  forM_ ["gears", "belt", "float", "flight", "mass", "printcheck"] $ \name -> do
+    (c, _, e) <- run [name, dir </> "cube.coscad"]
+    assertT t ("2.0: top-level " ++ name ++ " names coscad analyze " ++ name)
+      (c == ExitFailure 1 && ("coscad analyze " ++ name) `isInfixOf` e) (show (c, e))
+  (cu, _, eu) <- run ["frobnicate"]
+  assertT t "an unknown command is exit 1 pointing at --help" (cu == ExitFailure 1 && "unknown command 'frobnicate'" `isInfixOf` eu) eu
+  let everyCommand = map (: []) ["validate", "stl", "export", "words", "design", "next", "plan", "site", "calibrate", "instances", "stress", "check", "doctor", "capabilities"]
+        ++ map (\a -> ["analyze", a]) ["gears", "belt", "float", "flight", "mass", "printcheck"]
+  forM_ everyCommand $ \cmd -> do
+    (ch, oh, eh) <- run (cmd ++ ["--help"])
+    assertT t ("coscad " ++ unwords cmd ++ " --help: exit 0, usage on stdout")
+      (ch == ExitSuccess && null eh && ("Usage: coscad " ++ unwords cmd) `isPrefixOf` oh && "--help" `isInfixOf` oh) (show (ch, oh, eh))
+    (cp, op, _) <- run ("help" : cmd)
+    assertT t ("coscad help " ++ unwords cmd ++ " prints the same help") (cp == ExitSuccess && op == oh) op
+    (cx, _, ex) <- run (cmd ++ ["--bogus", dir </> "cube.coscad"])
+    assertT t ("coscad " ++ unwords cmd ++ " refuses an unknown option")
+      (cx == ExitFailure 1 && ("Error: " ++ unwords cmd ++ ": unknown option --bogus") `isPrefixOf` ex && "--help" `isInfixOf` ex) ex
+  (cah, oah, _) <- run ["analyze", "--help"]
+  assertT t "coscad analyze --help lists the six analyses"
+    (cah == ExitSuccess && all (`isInfixOf` oah) ["gears", "belt", "float", "flight", "mass", "printcheck"]) oah
+  -- --flag VALUE, --flag=VALUE and -o, before or after the file, are the same
+  forM_ [ (["stl", dir </> "cube.coscad", "-o", dir </> "a.stl"], "a.stl")
+        , (["stl", "-o", dir </> "b.stl", dir </> "cube.coscad"], "b.stl")
+        , (["stl", "--output=" ++ dir </> "c.stl", dir </> "cube.coscad"], "c.stl")
+        , (["stl", "--output", dir </> "d.stl", dir </> "cube.coscad"], "d.stl") ] $ \(args, out) -> do
+    (c, _, e) <- run args
+    made <- doesFileExist (dir </> out)
+    assertT t ("stl writes " ++ out ++ " with " ++ unwords (take 2 (drop 1 args))) (c == ExitSuccess && made) e
+  (cd, _, ed) <- run ["stl", dir </> "cube.coscad", "-o", dir </> "x.stl", "-o", dir </> "y.stl"]
+  assertT t "an option given twice is refused" (cd == ExitFailure 1 && "given more than once" `isInfixOf` ed) ed
+  (cm, _, em) <- run ["stl", dir </> "cube.coscad", "-o"]
+  assertT t "an option without its value is refused" (cm == ExitFailure 1 && "needs FILE" `isInfixOf` em) em
+  (cs, _, es) <- run ["plan", "--png=yes", dir </> "pair.assemble"]
+  assertT t "a switch given a value is refused" (cs == ExitFailure 1 && "takes no value" `isInfixOf` es) es
+  -- export: OpenSCAD source with no OpenSCAD installed; a format is required
+  (ce, _, ee) <- run ["export", "--openscad", dir </> "cube.coscad", "-o", dir </> "cube-out.scad"]
+  scad <- readFile (dir </> "cube-out.scad")
+  assertT t "export --openscad writes .scad source" (ce == ExitSuccess && "cuboid(" `isInfixOf` scad) (show (ce, ee, take 200 scad))
+  (cn, _, en) <- run ["export", dir </> "cube.coscad"]
+  assertT t "export without a format names --openscad" (cn == ExitFailure 1 && "--openscad" `isInfixOf` en) en
+  -- design keeps --layout, in both forms
+  forM_ [["--layout", "compact"], ["--layout=compact"]] $ \flag -> do
+    (c, _, e) <- run (["design", dir </> "pair.assemble"] ++ flag)
+    assertT t ("design accepts " ++ unwords flag) (c == ExitSuccess) e
+  (cl, _, el) <- run ["design", "--layout=sideways", dir </> "pair.assemble"]
+  assertT t "design refuses an unknown layout" (cl == ExitFailure 1 && "sideways" `isInfixOf` el) el
+  -- stress on a part: flags before the file
+  (cpf, _, epf) <- run ["stress", "--bonded", "x.json", dir </> "cube.coscad"]
+  assertT t "stress refuses --bonded on a .coscad part" (cpf == ExitFailure 1 && "--bonded" `isInfixOf` epf) epf
+  -- capabilities keeps the fields older tools validate, and advertises 2.0
+  (cc, oc, _) <- run ["capabilities"]
+  assertT t "capabilities: schema /1, constant native backend, 2.0 features"
+    (cc == ExitSuccess && case decode oc of
+      Right j -> lookupKey "backends" j == Just (JArray [JString "native"])
+        && all (\f -> maybe False (JString f `elem`) (asArray =<< lookupKey "features" j)) ["design-command", "export-openscad", "analyze-group", "command-help"]
+      _ -> False) oc
+  -- doctor reports OpenSCAD as optional and never fails because of it
+  environment <- getEnvironment
+  let fake = dir </> "fake-openscad"
+      without = filter ((/= "COSCAD_OPENSCAD") . fst) environment
+      doctorWith v = readCreateProcessWithExitCode ((proc bin ["doctor"]) {env = Just (("COSCAD_OPENSCAD", v) : without)}) ""
+      openscadLines = filter ("openscad " `isPrefixOf`) . lines
+  writeFile fake "#!/bin/sh\nexit 0\n"
+  perms <- getPermissions fake
+  setPermissions fake (setOwnerExecutable True perms)
+  (cf, of', _) <- doctorWith fake
+  assertT t "doctor: OpenSCAD found via COSCAD_OPENSCAD is reported, exit 0"
+    (cf == ExitSuccess && case openscadLines of' of
+      [l] -> ("found    " ++ fake ++ " (COSCAD_OPENSCAD)") `isInfixOf` l && "export --openscad" `isInfixOf` l
+      _ -> False) of'
+  (cg, og, _) <- doctorWith (dir </> "no-such-openscad")
+  assertT t "doctor: a missing OpenSCAD is an optional line, still exit 0"
+    (cg == ExitSuccess && "all good" `isInfixOf` og && case openscadLines og of
+      [l] -> "optional" `isInfixOf` l && "not an executable file" `isInfixOf` l && "brew install --cask openscad" `isInfixOf` l
+      _ -> False) og
 
 -- ------------------------------------------------------------------

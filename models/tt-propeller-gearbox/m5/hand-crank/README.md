@@ -29,7 +29,7 @@ The crank is held down only by gravity and your hand. It lifts straight out, so 
 ## Checks
 
 - `coscad check hand-crank.assemble` with the base, input gear, new cover, crank, sleeve and knob in place finds no overlaps. Clearances: stub to socket 0.1 mm, journal to cover hole 0.3 mm, sleeve to knob 0.2 mm.
-- `coscad gears crank-sweep.json` turns the crank through 360° in 5° steps past 5 mm socket-cap heads on the two input-end cover screws. The nearest approach is 2.5 mm. The handle screw's tip ends 2 mm below the arm, outside the circle of cover-screw heads.
+- `coscad analyze gears crank-sweep.json` turns the crank through 360° in 5° steps past 5 mm socket-cap heads on the two input-end cover screws. The nearest approach is 2.5 mm. The handle screw's tip ends 2 mm below the arm, outside the circle of cover-screw heads.
 - `coscad plan hand-crank.assemble` produces a 7-step build with the gearbox flat on the bench and no flips. It loads the nuts first and tightens the cover screws at the cover step. The bill of materials covers all the screws and nuts. The plan is on the manual site under Builds, as hand-crank.
 - The gear train itself is the physically tested one and was not re-checked.
 

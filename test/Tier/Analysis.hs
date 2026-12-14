@@ -89,7 +89,7 @@ analysisTier t = do
       assertT t "Lewis root stress for 22 teeth"
         (maybe False (\s -> abs (s - (176/16.5) / (4*1.5*0.331)) < 1e-9) lewisDriver) (show lewisDriver)
   wrong <- gearSpecFile "reversed" 1
-  (code,_,_) <- readProcessWithExitCode "coscad" ["gears",wrong,"-o",dir </> "reversed-report.json"] ""
+  (code,_,_) <- readProcessWithExitCode "coscad" ["analyze","gears",wrong,"-o",dir </> "reversed-report.json"] ""
   assertT t "reversed rack interferes and exits 2" (code == ExitFailure 2) (show code)
   assertT t "Lewis factor for a rack" (lewisFormFactor 0 == 0.485) "rack"
 
@@ -204,7 +204,7 @@ analysisTier t = do
         (maybe False (\x -> abs (x - 20) < 1e-9) (at ["drive","torque_needed_n_mm"] >>= asNumber)) (show (at ["drive"]))
       assertT t "no warnings" (at ["verdict"] == Just (JString "ok")) (show (at ["warnings"]))
   beltSlack <- beltFile "belt-slack" [("tension_n",JNumber 1)]
-  (beltCode,_,beltErr) <- readProcessWithExitCode "coscad" ["belt",beltSlack,"-o",dir </> "belt-slack-report.json"] ""
+  (beltCode,_,beltErr) <- readProcessWithExitCode "coscad" ["analyze","belt",beltSlack,"-o",dir </> "belt-slack-report.json"] ""
   assertT t "a tension under the holding tension warns and exits 2" (beltCode == ExitFailure 2 && "goes slack" `isInfixOf` beltErr) (show (beltCode, beltErr))
   slackText <- readFile (dir </> "belt-slack-report.json")
   assertT t "a span pushed below zero tension is flagged goes_slack"
@@ -289,7 +289,7 @@ analysisTier t = do
   shortRep <- processBelt short
   assertT t "a belt shorter than its path with no tensioner warns"
     (either (const False) (\v -> fieldAt v ["verdict"] == Just (JString "warnings") && any ("shorter than the path" `isInfixOf`) (warningsOf v)) shortRep) (show (fmap warningsOf shortRep))
-  (shortCode,_,shortErr) <- readProcessWithExitCode "coscad" ["belt",short,"-o",dir </> "short-report.json"] ""
+  (shortCode,_,shortErr) <- readProcessWithExitCode "coscad" ["analyze","belt",short,"-o",dir </> "short-report.json"] ""
   assertT t "a belt shorter than its path exits 2" (shortCode == ExitFailure 2 && "shorter" `isInfixOf` shortErr) (show (shortCode, shortErr))
   halfTooth <- beltSpecFile "half-tooth" [("pitch_mm",JNumber 2),("teeth",JNumber 70.5)]
     [pb "motor" 0 0 [teeth20,("drive",JObject [])], pb "load" 50 0 [teeth20]] []
@@ -396,7 +396,7 @@ analysisTier t = do
       assertT t "tail moves the neutral point aft of the wing's"
         (maybe False (\x -> x > 40 && x < 58) (field ["stability","neutral_point_x_mm"] v)) (show (field ["stability","neutral_point_x_mm"] v))
   tailHeavy <- flightFile "tail-heavy" 200 [rectWing, tail' (-3)]
-  (flightExit,_,_) <- readProcessWithExitCode "coscad" ["flight",tailHeavy,"-o",dir </> "tail-heavy-report.json"] ""
+  (flightExit,_,_) <- readProcessWithExitCode "coscad" ["analyze","flight",tailHeavy,"-o",dir </> "tail-heavy-report.json"] ""
   assertT t "CG behind the neutral point is unstable and exits 2" (flightExit == ExitFailure 2) (show flightExit)
   heavyText <- readFile (dir </> "tail-heavy-report.json")
   assertT t "non-finite results are written as null" (either (const False) (const True) (decode heavyText)) (take 200 heavyText)

@@ -133,7 +133,7 @@ Two things in the plan input are worth knowing:
   pose, so its hex boss no longer lines up with the pinion's hex hole. A
   wound spiral can't be drawn as a rigid part.
 - **Overdraw stop:** 1 mm behind the carriage at full draw.
-- **The assembled-view PNG** from `coscad launcher.assemble` fails
+- **The assembled-view PNG** from `coscad design launcher.assemble` fails
   (near-coincident faces where parts rest on each other). `built.png` is the
   plan's last step render instead.
 

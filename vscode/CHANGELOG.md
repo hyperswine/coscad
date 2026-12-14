@@ -1,5 +1,17 @@
 # Changelog for the CoScad VS Code extension
 
+## 0.8.0 - unreleased (ships with CoScad 2.0.0.0)
+
+- Follow the CoScad 2.0 command line: **Export OpenSCAD Source** runs
+  `coscad export --openscad part.coscad` (it was the bare `coscad part.coscad`),
+  and the new **Design Stage** command runs `coscad design spec.assemble` (it was
+  the bare `coscad spec.assemble`, reached through the same command). Both
+  refuse to run against a 1.x compiler.
+- Remove the `coscad.backend` setting and **Select Geometry Backend**: 2.0 has
+  no `--backend` option. The status bar shows the compiler version and runs
+  **Doctor** when clicked.
+- Accept a capabilities document without the 1.x `backends` field.
+
 ## 0.7.3 - 2026-12-02
 
 - Parse the numeric functions (`sqrt`, `sin`, `cos`, ... and `pi`), `repeat i n

@@ -487,22 +487,22 @@ not known yet.
 
 ### Belt analysis of the crank build (2026-12-11)
 
-`belt-crank.json` is the crank build's belt for `coscad belt`
+`belt-crank.json` is the crank build's belt for `coscad analyze belt`
 ([method and limits](../../docs/2026-12-11-BELT-DRIVE.md)): the five axles from `lift-tall.coscad`,
 the idler as the tensioner with its 7 mm of travel either way, each screw with its thread (lead 12,
 mean radius 3.525, flank 46.5 degrees) and its bore on the post.
 
 ```
-coscad belt models/gt2-screw-lift/belt-crank.json
+coscad analyze belt models/gt2-screw-lift/belt-crank.json
 ```
 
 **Inputs that are guesses:** friction 0.3 everywhere (PLA on PLA, dry); 0.38 N on each screw, a
-third of a solid PLA platform (115 g by `coscad mass`; the printed one is lighter); a hand pushing
+third of a solid PLA platform (115 g by `coscad analyze mass`; the printed one is lighter); a hand pushing
 20 N on the 40 mm crank; 10 N of static belt tension. The tension on the built lift was not measured.
 
 What it says with every fit as drawn, taking the listed order as the direction that raises the
 platform (each screw's `raises`, default `forward`; the other direction lowers it). These were re-run
-on 2026-12-12, when `coscad belt` stopped charging the raising torque in both directions; `raises:
+on 2026-12-12, when `coscad analyze belt` stopped charging the raising torque in both directions; `raises:
 "both"` gives the earlier figures:
 
 | | |
@@ -642,7 +642,7 @@ the facets of the gear's seat on the hub's cone (0.4 mm3).
   stop when moved 0.1 to 0.3 mm (the key stops the hub rising, the back cone stops the pinion
   moving out). The only overlap with the base is the socket's crush ribs (6.7 mm3).
 - The drive does not touch the belt, the pulley, the base, or the platform at its lowest position.
-- `coscad gears` on the pair: verdict ok, no interference over a tooth pitch, backlash 0.37 mm at
+- `coscad analyze gears` on the pair: verdict ok, no interference over a tooth pitch, backlash 0.37 mm at
   the pitch circle.
 
 ### Stress analysis (PLA, solid, linear)
@@ -751,7 +751,7 @@ the way through**, "for some reason". The printer shows FAILED with fail_reason 
 - Which of the four parts failed, and how, is not recorded. No photo.
 - Three quarters of 196 layers is about layer 147, 29 mm up. The three standing parts are 37 to
   39 mm tall, so it was near their tops. That is arithmetic, not an observation.
-- `coscad printcheck` did not flag this plate: the weakest body has a tip index of 79.6 mm2
+- `coscad analyze printcheck` did not flag this plate: the weakest body has a tip index of 79.6 mm2
   against a watch level of 40. With the footed turbofan this is the second failure the check
   missed.
 - So the split from the first failure, and the tree supports, did not cure it. Standing threaded

@@ -4,7 +4,7 @@ Owner reported on 2026-10-27 that the P1S has just been loaded with SUNLU
 PLA+ 2.0. Colour, AMS slot/external feed and spool calibration are unspecified.
 This report is also in `models/printer-filament-log.jsonl`.
 
-Use `shelf-bracket-p1s.assemble`, then `coscad next --backend=native`.
+Use `shelf-bracket-p1s.assemble`, then `coscad next`.
 The P1S machine preset allows 250 mm Z, so this assembly declares that limit.
 The bracket is 60 x 40 x 50 mm and its model/print Z orientation is unchanged.
 

@@ -1,5 +1,5 @@
 -- | Read-only native geometry/component mass reports. No manufacturing or dispatch.
-module Coscad.Mass.Command (massArgs, processMass) where
+module Coscad.Mass.Command (processMass) where
 
 import Coscad.Backend (nativeCSGMesh)
 import Coscad.Json
@@ -7,7 +7,7 @@ import Coscad.Mass
 import Coscad.Mesh (meshVolumeCentre, triArea)
 import Coscad.Parser (parseProgramFull)
 import Coscad.Report
-import Coscad.Validate (readFinite, finite)
+import Coscad.Validate (finite)
 import qualified Data.ByteString as BS
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as Text
@@ -15,18 +15,6 @@ import qualified Crypto.Hash.SHA256 as SHA
 import Numeric (showHex)
 import Control.Monad (unless)
 import System.FilePath (takeExtension)
-
-massArgs :: [String] -> Either String (FilePath, Maybe Double, Maybe FilePath)
-massArgs = go Nothing Nothing Nothing
-  where
-    go (Just f) d o [] = Right (f,d,o)
-    go Nothing _ _ [] = Left "mass needs a .coscad or component .json file"
-    go f Nothing o ("--density":v:rest) = case readFinite v of
-      Just d | d > 0 -> go f (Just d) o rest
-      _ -> Left "mass: density must be positive finite g/cm3"
-    go f d Nothing ("-o":v:rest) | not (null v) && take 1 v /= "-" = go f d (Just v) rest
-    go Nothing d o (v:rest) | not (null v) && take 1 v /= "-" = go (Just v) d o rest
-    go _ _ _ _ = Left "usage: coscad mass <part.coscad|components.json> [--density g/cm3] [-o report.json]"
 
 processMass :: FilePath -> Maybe Double -> IO (Either Failure JValue)
 processMass input density = runCommand $ do

@@ -136,7 +136,7 @@ agree to within 0.1 mm³ of symmetric difference, measured in the CoScad kernel.
 2026-12-06: `../verify.sol`, `../prepare.sol` and `../toolpaths.sol` replace
 `verify.py`, `prepare_slice.py`, `prepare_coupon.py`, `verify_toolpaths.py` and
 `support_roots.py`. The sweeps and the two controls intersect the parts in the
-CoScad kernel (`coscad mass` of `a ∩ b` with the pose applied); the first screw
+CoScad kernel (`coscad analyze mass` of `a ∩ b` with the pose applied); the first screw
 pose (7 mm, 0 degrees) leaves only a zero-volume contact sheet, which counts as
 no interference and is named in the output. Run on the recorded meshes and
 G-code, the scripts reproduce `toolpath-validation.json` (606 support layers,

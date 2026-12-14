@@ -45,7 +45,7 @@ only, 30 degree threshold) placed support only in z 0.2-0.8 under the fan blades
 sliced with the Bambu PLA Basic preset at 220 C and `job.json` records white. Outcome not yet reported.
 
 **The X1C print failed too (owner, 2026-12-10).** Where and how was not said. It is the same mesh as the
-X2D failure, without the blade feet (shallow start 0.51 in `coscad printcheck`). Recorded with
+X2D failure, without the blade feet (shallow start 0.51 in `coscad analyze printcheck`). Recorded with
 `print.sol outcome`.
 
 **Printing (2026-12-09):** sent to the X2D at 18:24 from `pla-pure/print.json` (`pla-pure/x2d/`), Bambu PLA
@@ -87,7 +87,7 @@ stopped in the first few millimetres: the ring, the hub and the nine feet are do
 on one side carry loose strands. So widening the footprint did not cure it. Not known: whether those blades
 left the bed or the strands began on blades that stayed stuck, and so whether the cause is bed hold at all
 (the other candidates are the overhanging blade edge printed at speed with the fan on, and a nozzle strike on
-a curled edge). `coscad printcheck` did not flag this job.
+a curled edge). `coscad analyze printcheck` did not flag this job.
 
 A brim must stay off: it would join the fan to the nacelle. After printing, free the rotor by pushing the
 tail cone down and twisting; clear the small supports under the fan from the front.

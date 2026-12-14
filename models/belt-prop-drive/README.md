@@ -55,7 +55,7 @@ The manual shows both builds step by step, from `coscad plan`: [crank](https://m
 ## Checks
 
 - `coscad check belt-drive-crank.assemble` (37 parts) and `belt-drive-motor.assemble` (34 parts) find no overlaps. Both include `belt.coscad`, the belt's cord as a thin band along the computed path. So the check confirms the belt touches only the pulleys and idlers it wraps, and clears every post, cap, bar, pillar and the crank.
-- `coscad gears crank-sweep.json` turns the crank a full revolution past the drive-bar screw heads, with at least 1.5 mm clearance.
+- `coscad analyze gears crank-sweep.json` turns the crank a full revolution past the drive-bar screw heads, with at least 1.5 mm clearance.
 - Not checked: belt tension and tooth jump under load, idler friction, the printed tooth fit on the real belt, and running speed or thrust.
 
 While building this, `models/lib/num.sol` turned out to give wrong `sin` and `cos` for angles below about −2.4 rad: Sol's `%` keeps the sign, so the quadrant index went negative. It is fixed. The SG90 rack and lift, thumbwheel, spiral launcher and captive-spring models regenerate unchanged.

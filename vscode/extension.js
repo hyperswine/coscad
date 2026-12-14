@@ -17,7 +17,7 @@ const LIVE_DELAY_MS = 400 // pause after typing before validating the buffer
 let client
 let compilerDiagnostics
 let validationQueue
-let backendStatus
+let compilerStatus
 let discoveredCapabilities = null
 
 function config() {
@@ -28,8 +28,7 @@ function config() {
   return {
     command: settings.get('executableCommand', 'coscad'),
     cwd,
-    compilerDiagnostics: settings.get('compilerDiagnostics', true),
-    backend: settings.get('backend', 'auto')
+    compilerDiagnostics: settings.get('compilerDiagnostics', true)
   }
 }
 
@@ -105,21 +104,13 @@ function registerFileCommand(context, id, allowedExtensions, makeArgs) {
     if (id === 'coscad.stress' && !info.capabilities?.features?.includes('stress')) {
       vscode.window.showErrorMessage('This compiler does not advertise stress analysis. Update the compiler.'); return
     }
-    let backend = config().backend
-    const retired = info.capabilities?.features?.includes('openscad-retired')
-    // CoScad 1.6 renamed native-experimental to native; keep old settings working.
-    if (backend === 'native-experimental' && info.capabilities?.backends.includes('native')) backend = 'native'
-    if (['stl','stress','check','next','plan','site'].includes(args[0]) && backend !== 'auto') {
-      if (backend === 'openscad' && retired) {
-        vscode.window.showErrorMessage('CoScad retired the OpenSCAD backend in 1.6.0.0; geometry is always native. Set coscad.backend to auto. To work in OpenSCAD, use COSCAD: Export OpenSCAD Source.'); return
-      }
-      if (['plan','site'].includes(args[0]) && !info.capabilities?.features?.includes('image-backends')) {
-        vscode.window.showErrorMessage('This compiler cannot select the planner image backend. Update the compiler or use the auto backend.'); return
-      }
-      if (!info.capabilities?.backends.includes(backend)) {
-        vscode.window.showErrorMessage(`Backend ${backend} is unavailable in this compiler build.`); return
-      }
-      args.push(`--backend=${backend}`)
+    // CoScad 2.0 named the 1.x bare-file modes (`design`, `export --openscad`),
+    // grouped the analyses under `analyze` and removed --backend, so no backend
+    // is passed. A 1.x compiler would read these command words as file names,
+    // so refuse them with the reason instead of running something else.
+    const needs = { design: 'design-command', export: 'export-openscad', analyze: 'analyze-group' }[args[0]]
+    if (needs && !info.capabilities?.features?.includes(needs)) {
+      vscode.window.showErrorMessage(`coscad ${args[0]} needs CoScad 2.0 or newer (this compiler is ${info.version || 'older'}). Update the compiler.`); return
     }
     runInTerminal(args, document.fileName)
   }))
@@ -339,11 +330,11 @@ function compilerUsable(cwd) {
       }
       const run = await runCompiler(['capabilities','--json'], cwd, 10000)
       let capabilities = null
-      try { const value=JSON.parse(run.stdout); if (!run.error && value.schema==='coscad.capabilities/1' && Array.isArray(value.backends) && Array.isArray(value.features)) capabilities=value } catch {}
+      try { const value=JSON.parse(run.stdout); if (!run.error && value.schema==='coscad.capabilities/1' && Array.isArray(value.features)) capabilities=value } catch {}
       if (key === probeKey) { discoveredCapabilities = capabilities; notifyServer() }
-      if (backendStatus && key === probeKey) {
-        backendStatus.text = `CoScad: ${config().backend === 'auto' ? capabilities?.default_backend || 'compiler default' : config().backend}`
-        backendStatus.tooltip = capabilities ? `Compiler ${capabilities.version}; available backends: ${capabilities.backends.join(', ')}. Click to select.` : 'Legacy compiler: capability discovery unavailable.'
+      if (compilerStatus && key === probeKey) {
+        compilerStatus.text = `CoScad ${capabilities?.version || version.join('.')}`
+        compilerStatus.tooltip = capabilities ? `Compiler ${capabilities.version}; geometry is always native. Click to run COSCAD: Doctor.` : 'Legacy compiler: capability discovery unavailable.'
       }
       return { ok: true, capabilities, version: version.join('.') }
     })
@@ -409,7 +400,8 @@ function activate(context) {
   client = new LanguageClient('coscadLanguageServer', 'COSCAD Language Server', serverOptions, clientOptions)
 
   // commands (coscad.runmain keeps its historical id: compile the active file)
-  registerFileCommand(context, 'coscad.runmain', ['.coscad', '.assemble'], file => [file])
+  registerFileCommand(context, 'coscad.runmain', ['.coscad'], file => ['export', '--openscad', file])
+  registerFileCommand(context, 'coscad.design', ['.assemble'], file => ['design', file])
   registerFileCommand(context, 'coscad.validate', ['.coscad', '.assemble'], file => ['validate', file])
   registerFileCommand(context, 'coscad.stress', ['.coscad'], file => ['stress', file, '--full'])
   registerFileCommand(context, 'coscad.stl', ['.coscad'], file => ['stl', file])
@@ -459,15 +451,9 @@ function activate(context) {
       validationQueue.reset()
     }
   }))
-  backendStatus = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 20)
-  backendStatus.text='CoScad: detecting compiler'; backendStatus.command='coscad.selectBackend'; backendStatus.show()
-  context.subscriptions.push(backendStatus, vscode.commands.registerCommand('coscad.selectBackend', async () => {
-    const doc=vscode.window.activeTextEditor?.document
-    const info=await compilerUsable(config().cwd || (doc ? path.dirname(doc.fileName) : process.cwd()))
-    const choices=['auto',...(info.capabilities?.backends || [])]
-    const selected=await vscode.window.showQuickPick(choices,{placeHolder:'Geometry backend (auto uses this compiler build’s default)'})
-    if (selected) await vscode.workspace.getConfiguration('coscad').update('backend',selected,vscode.ConfigurationTarget.Workspace)
-  }))
+  compilerStatus = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 20)
+  compilerStatus.text='CoScad: detecting compiler'; compilerStatus.command='coscad.doctor'; compilerStatus.show()
+  context.subscriptions.push(compilerStatus)
   validationQueue.reset()
 
   client.start().then(notifyServer, error => {

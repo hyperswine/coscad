@@ -8,6 +8,45 @@ and this project adheres to the
 
 ## Unreleased
 
+### Breaking: the 2.0 command line
+
+- **Every invocation names a command.** `coscad spec.assemble` is now
+  **`coscad design spec.assemble`** (`--layout NAME` unchanged), and the
+  OpenSCAD source export `coscad part.coscad [-o part.scad]` is now
+  **`coscad export --openscad part.coscad [-o part.scad]`**. A bare file
+  argument is an error (exit 1) that names the new command. `export` takes a
+  format flag so that other formats can be added later; writing `.scad` never
+  needed OpenSCAD and still does not.
+- **`--backend` is gone.** `--backend=native`, `--backend=native-experimental`
+  and `--backend=openscad` are unknown options (exit 1). Drop the flag; geometry
+  has been native-only since 1.6.0.0. `capabilities` keeps its constant
+  `default_backend`/`backends` fields (`native`) for older tools.
+- **Analyses moved under `coscad analyze`:** `gears`, `belt`, `float`,
+  `flight`, `mass` and `printcheck` are `coscad analyze gears ...` and so on.
+  The old top-level names are errors that name the new form.
+- **One `stress` grammar.** The input's type chooses the analysis: a `.coscad`
+  part takes `--full`, `--view` and `-o`; a `.assemble` model needs
+  `--bonded FILE` (anywhere on the line, no longer only straight after the
+  file) and takes `--preview` and `-o`. Mixing the two sets is an error.
+- **One argument parser for every command.** Options may come before or after
+  the files, every value option takes `--flag VALUE` or `--flag=VALUE`
+  (`--at X Y` also takes `--at=X,Y`), `-o` is short for `--output`, an option
+  may be given once, and an unknown option is an error on every command (in
+  1.x only `validate` checked). `coscad <command> --help` and
+  `coscad help <command>` print each command's options (exit 0).
+  `capabilities` no longer needs `--json` (still accepted).
+- Exit status is unchanged: 0 ok, 1 could not run, 2 design problem.
+- `coscad doctor` reports OpenSCAD as an optional tool (found via
+  `COSCAD_OPENSCAD`, PATH or the macOS app bundle, or not found); it is only
+  needed to open `export --openscad` output and never fails doctor.
+- `Coscad.Backend.parseBackend` and `Coscad.Mass.Command.massArgs` are removed
+  from the library; the CLI parses its own arguments.
+- VS Code extension 0.8.0: **Export OpenSCAD Source** and the new **Design
+  Stage** command use the 2.0 words; the `coscad.backend` setting and
+  **Select Geometry Backend** are removed.
+
+### Other changes since 1.6.0.0
+
 - **Belts in build plans.** `flexible=yes` on a part tells `coscad plan` it
   bends (a belt, cord or cable): its own way in is not checked, the parts it
   would shut in are planned before it, and it gets a step of its own with a

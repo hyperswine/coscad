@@ -1,4 +1,4 @@
--- | Single-part commands: `coscad part.coscad` (to .scad) and
+-- | Single-part commands: `coscad export --openscad part.coscad` (to .scad) and
 -- `coscad stl part.coscad` (to .stl, with the numbers a human would
 -- otherwise check by hand).
 module Coscad.Part (compilePart, renderPart, scadPathFor) where

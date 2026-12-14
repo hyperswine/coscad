@@ -1,7 +1,7 @@
 // Exercise extension activation and commands with a minimal VS Code host.
 const assert=require('assert/strict'), Module=require('module'), fs=require('fs'),os=require('os'),path=require('path')
 const original=Module._load, commands=new Map(), errors=[], terminals=[], notifications=[], checks=[]
-const events={}, settings={executableCommand:'test-coscad',backend:'auto',compilerDiagnostics:true}
+const events={}, settings={executableCommand:'test-coscad',compilerDiagnostics:true}
 const disposable=()=>({dispose(){}})
 const listeners={}
 const on=name=>fn=>{(listeners[name]??=[]).push(fn);events[name]=(...args)=>listeners[name].forEach(callback=>callback(...args));return disposable()}
@@ -57,46 +57,36 @@ async function run(){
   await commands.get('coscad.next')()
   assert.equal(terminals.length,0,'failed dependency save blocks manufacturing')
   part.save=async function(){this.isDirty=false;return true}
-  settings.backend='native-experimental'
   await commands.get('coscad.next')()
-  assert(terminals.at(-1).includes('--backend=native-experimental'))
+  assert.match(terminals.at(-1),/ next \S*root\.assemble$/,'next runs the assembly with no backend flag')
   assert(!part.isDirty)
   await commands.get('coscad.planPng')()
-  assert(terminals.at(-1).includes('--backend=native-experimental'), 'image commands honor the selected backend')
-  capabilities.features=capabilities.features.filter(f=>f!=='image-backends')
-  settings.executableCommand='legacy-image-coscad';events.config({affectsConfiguration:()=>true})
-  const legacyTerminals=terminals.length
-  await commands.get('coscad.planPng')()
-  assert.equal(terminals.length,legacyTerminals,'old compilers cannot silently ignore image backend selection')
-  assert(errors.some(e=>e.includes('cannot select the planner image backend')))
-  capabilities.features.push('image-backends')
-  settings.executableCommand='test-coscad';events.config({affectsConfiguration:()=>true})
+  assert.match(terminals.at(-1),/ plan --png \S*root\.assemble$/)
   vscode.window.activeTextEditor.document=part
   await commands.get('coscad.stress')()
-  assert.match(terminals.at(-1),/stress .*--full --backend=native-experimental/)
-  capabilities.backends=['openscad'];settings.executableCommand='other-coscad'
-  events.config({affectsConfiguration:()=>true})
-  const before=terminals.length
-  await commands.get('coscad.stress')()
-  assert.equal(terminals.length,before,'unavailable backend is refused after configuration change')
-  assert(errors.some(e=>e.includes('unavailable')))
-  // CoScad 1.6: one native backend; an openscad setting is refused with the reason,
-  // and the older native-experimental name is translated.
-  capabilities.version='1.6.0.0';capabilities.default_backend='native';capabilities.backends=['native']
-  capabilities.features=[...capabilities.features,'openscad-retired'];settings.executableCommand='retired-coscad'
-  events.config({affectsConfiguration:()=>true})
-  settings.backend='openscad'
-  const beforeRetired=terminals.length
-  await commands.get('coscad.stress')()
-  assert.equal(terminals.length,beforeRetired,'a retired OpenSCAD selection runs nothing')
-  assert(errors.some(e=>e.includes('retired the OpenSCAD backend')))
-  settings.backend='native-experimental'
-  await commands.get('coscad.stress')()
-  assert.match(terminals.at(-1),/--backend=native(\s|$)/,'native-experimental is mapped to native on a 1.6 compiler')
+  assert.match(terminals.at(-1),/stress \S*part\.coscad --full$/)
+  assert(!terminals.some(t=>t.includes('--backend')),'2.0 removed --backend; the extension never passes it')
+  // the 2.0 command words need a 2.0 compiler: a 1.x one would read them as file names
+  const before1x=terminals.length
+  await commands.get('coscad.runmain')()
+  assert.equal(terminals.length,before1x,'export --openscad is not sent to a 1.x compiler')
+  assert(errors.some(e=>e.includes('needs CoScad 2.0')))
+  capabilities.version='2.0.0.0';capabilities.features=[...capabilities.features,'design-command','export-openscad','analyze-group']
+  settings.executableCommand='v2-coscad';events.config({affectsConfiguration:()=>true})
+  await commands.get('coscad.runmain')()
+  assert.match(terminals.at(-1),/ export --openscad \S*part\.coscad$/)
+  vscode.window.activeTextEditor.document=root
+  await commands.get('coscad.design')()
+  assert.match(terminals.at(-1),/ design \S*root\.assemble$/)
+  // a compiler whose capabilities lack the 1.x backends fields still counts
+  delete capabilities.backends;delete capabilities.default_backend
+  settings.executableCommand='no-backends-coscad';events.config({affectsConfiguration:()=>true})
+  await commands.get('coscad.design')()
+  assert.match(terminals.at(-1),/ design \S*root\.assemble$/)
   const n=checks.length;settings.compilerDiagnostics=false;events.config({affectsConfiguration:()=>true})
   await new Promise(r=>setTimeout(r,30))
   assert.equal(checks.length,n,'disabled diagnostics launch no new validations')
-  console.log('Extension host integration passed (project stdin, capabilities, dependent saves, stress/backend commands, configuration changes)')
+  console.log('Extension host integration passed (project stdin, capabilities, dependent saves, stress, design and export commands, configuration changes)')
  } finally {await extension.deactivate();context.subscriptions.forEach(d=>d.dispose());fs.rmSync(dir,{recursive:true,force:true})}
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

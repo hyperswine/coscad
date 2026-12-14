@@ -237,7 +237,7 @@ startProbe compiler dir prefix probe =
   (name, expr) = probe;
   path = "{dir}/{name}.coscad";
   _ = writeNow path (prefix + "main = {expr}\n");
-  spec = PipelineSpec [P.spec [compiler, "mass", path]] (PipeBytes (Bytes.empty Unit)) (PipeCapture 65536) (PipeCapture 65536) 0 PipeFail;
+  spec = PipelineSpec [P.spec [compiler, "analyze", "mass", path]] (PipeBytes (Bytes.empty Unit)) (PipeCapture 65536) (PipeCapture 65536) 0 PipeFail;
   case Proc.start spec of Ok job -> (name, job) | Err why -> error "could not start coscad mass for {name}: {why}".
 volumeOf : String -> String -> F64 .
 volumeOf name out = case J.parse out |>? J.get "volume_mm3" of

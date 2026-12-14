@@ -76,7 +76,7 @@ overlap kit name a b = case kit of Kit k -> case a of Solid ea sa -> case b of S
   path = "{k.scratch}/{name}.coscad";
   _ = writeNow path ("// verify.sol scratch check: {name}\np1 = {ea}\np2 = {eb}\nmain = " +
       A.placed sa "p1" + " ∩ " + A.placed sb "p2" + "\n");
-  case Proc.query (P.spec [k.compiler, "mass", path]) of
+  case Proc.query (P.spec [k.compiler, "analyze", "mass", path]) of
       Ok (ProcessResult 0 out err) -> A.real (unwrap (J.get "volume_mm3" (unwrap (J.parse out))))
     | Ok (ProcessResult 1 out err) ->
         if lastLine err == "Error: native: empty mesh" then 0.0
@@ -209,7 +209,7 @@ preview kit dir = case kit of Kit k ->
     List.map (fn part -> "{alias part} ← {dir}/{part}.coscad ×1") A.parts +
     ["asm = " + Str.join " ⊕ " (List.map (fn part -> A.placed (A.place k.design part) (alias part)) A.parts)];
   _ = writeNow "{out}/glider.assemble" (Str.join "\n" lines + "\n");
-  _ = case Proc.query (P.spec [k.compiler, "{out}/glider.assemble"]) of
+  _ = case Proc.query (P.spec [k.compiler, "design", "{out}/glider.assemble"]) of
       Ok (ProcessResult 0 o e) -> Unit
     | Ok (ProcessResult code o e) -> error "verify.sol: preview render exited {code}: {e}{o}"
     | Err why -> error "verify.sol: preview render: {why}";

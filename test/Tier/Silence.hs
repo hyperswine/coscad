@@ -69,7 +69,7 @@ silenceTier t = do
       writeFile (dir </> "unplaced.assemble") "blk ← blk.coscad ×1\nextra ← blk.coscad ×2\nasm = blk\n"
       writeFile (dir </> "ok.assemble") "blk ← blk.coscad ×2\nnut ← blk.coscad ×0\nasm = blk ⊕ (blk |> move 30 0 0) ⊕ (nut |> move 60 0 0) ⊕ (nut |> move 90 0 0)\n"
       writeFile (dir </> "nested.assemble") "pair ← ok.assemble ×2\nasm = pair ⊕ (pair |> move 0 40 0)\n"
-      let run f = readProcessWithExitCode bin [dir </> f] ""
+      let run f = readProcessWithExitCode bin ["design", dir </> f] ""
       writeFile (dir </> "floating.coscad") "main = box 10 10 10\n  |> roty 45\n  |> at top 0 0 0 (box 1 1 1)\n"
       (cv, ov, ev) <- readProcessWithExitCode bin ["validate", dir </> "floating.coscad"] ""
       assertT t "validate: prints anchor warnings with file:line:col on stderr, exit 0 (the editor reads them)"

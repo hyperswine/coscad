@@ -13,7 +13,7 @@ a part can still be exported as `.scad` for people who continue in OpenSCAD.
 
 ```
 .coscad  ──coscad stl──▶ .stl                          (one part)
-.assemble ─coscad───▶  asm + plate PNGs + _design.json  (design stage)
+.assemble ─coscad design▶ asm + plate PNGs + _design.json (design stage)
 .assemble ─coscad next▶ bedN.stl + _manifest.json       (manufacturing)
 bed STL   → external slicer → printer
 ```
@@ -98,29 +98,32 @@ See the [cutover record](docs/2026-11-13-SOL-ONLY.md) for supported commands and
 functionality still to restore. `coscad doctor` checks the linked native kernel.
 
 ```sh
-coscad part.coscad           # -> part.scad (an export for OpenSCAD users)
 coscad validate part.coscad # source checks, no output files
 coscad validate model.assemble # source + rigid constraint checks
 coscad validate --json --stdin part.coscad < buffer  # JSON diagnostics for unsaved text
 coscad validate --json --project-stdin model.assemble < snapshot.json # recursive editor buffers
-coscad capabilities --json # build features, supported backends and materials
+coscad capabilities --json # build features and materials, for tools
 coscad stl part.coscad       # -> part.stl (+ part.scad export), prints volume + bounds
+coscad export --openscad part.coscad # -> part.scad (an export for OpenSCAD users; OpenSCAD itself is not needed)
 coscad words part.coscad     # -> render a part back as the word (!simple) vocabulary
-coscad frame.assemble        # -> _asm.png view, packed _plate(N).png, frame_design.json (+ .scad exports)
+coscad design frame.assemble # -> _asm.png view, packed _plate(N).png, frame_design.json (+ .scad exports)
 coscad next frame.assemble   # -> frame_bed1.stl ... + frame_manifest.json
 coscad check frame.assemble  # interference / clearance check on real meshes
 coscad instances model.assemble -o instances.json # qualified physical leaves and transforms
-coscad stress experiments/assembly-fea/shelf.assemble --bonded experiments/assembly-fea/shelf-analysis.json # experimental bonded assembly FEA
-coscad gears models/sg90-rack/press-fit/gear-mesh.json # gear mesh sweep: interference, backlash, contact pairs, Lewis stress
-coscad belt models/gt2-screw-lift/belt-crank.json # belt drive: path, teeth in mesh, tensions, tooth hold, drag that makes it jump
-coscad float models/beach-outrigger/float.json # hydrostatics: draft, trim, righting-arm curve, downflooding
-coscad flight models/bolted-glider-balanced/flight.json # vortex lattice: neutral point, trim speed, glide ratio, stall check
 coscad stress bracket.coscad # deflection, peak stress and safety factor from the part's support/load lines; JSON references exact mesh
 coscad stress bracket.coscad --view # also a page that shows the stress and the deformed shape, a picture per load case, and the surface field
-coscad printcheck part.stl # a mesh in print position: what each body stands on (contact, tip index, shallow starts); no verdict
+coscad stress experiments/assembly-fea/shelf.assemble --bonded experiments/assembly-fea/shelf-analysis.json # experimental bonded assembly FEA
+coscad analyze gears models/sg90-rack/press-fit/gear-mesh.json # gear mesh sweep: interference, backlash, contact pairs, Lewis stress
+coscad analyze belt models/gt2-screw-lift/belt-crank.json # belt drive: path, teeth in mesh, tensions, tooth hold, drag that makes it jump
+coscad analyze float models/beach-outrigger/float.json # hydrostatics: draft, trim, righting-arm curve, downflooding
+coscad analyze flight models/bolted-glider-balanced/flight.json # vortex lattice: neutral point, trim speed, glide ratio, stall check
+coscad analyze mass part.coscad --density 1.24 # uniform-solid mass and centre (or explicit components from JSON)
+coscad analyze printcheck part.stl # a mesh in print position: what each body stands on (contact, tip index, shallow starts); no verdict
 coscad plan frame.assemble   # numbered build steps, preload sheet, BOM, step scenes
 coscad calibrate times.json  # fit the plan's cost weights to timed builds (seconds per term)
 coscad site out/ *.assemble  # phone-first static site: step images, search across builds
+coscad doctor                # linked kernel, renderer, optional tools, native round trip
+coscad stl --help            # every command has its own --help (also: coscad help stl)
 coscad --help                # command + language cheat sheet
 ```
 
@@ -200,26 +203,26 @@ A line starting with `|>` continues the previous definition.
   explicit regions to experimental Hex20 FEA. Exact-grid and sampled geometry
   support separate material definitions. The sampled schema adds pressure loads,
   compliant patches and a face preview. See [assembly analysis](docs/2026-11-10-ASSEMBLY-ANALYSIS-INTEGRATION.md).
-- **Mass and balance**: `coscad mass part.coscad --density 1.24` reports uniform-solid
-  mass and centre; `coscad mass components.json` combines explicit part/hardware masses.
+- **Mass and balance**: `coscad analyze mass part.coscad --density 1.24` reports uniform-solid
+  mass and centre; `coscad analyze mass components.json` combines explicit part/hardware masses.
   The checkout includes `scripts/slice-mass.sol` for sliced-filament mass analysis.
   See [mass analysis](docs/2026-11-10-MASS-ANALYSIS.md) for schemas and limitations.
-- **Print geometry**: `coscad printcheck part.stl` reports, for each body of a mesh in print
+- **Print geometry**: `coscad analyze printcheck part.stl` reports, for each body of a mesh in print
   position, its bed contact, how its feet grow in the first millimetre, a tip index (contact x half
   width / height) and shallow undersides that rise from the bed; `--gcode plate.gcode --at X Y` adds
   the sliced brim and supports. Numbers, flags and what could be done about each; no verdict.
-- **Gear mesh**: `coscad gears mesh.json` sweeps a driver through one tooth with the
+- **Gear mesh**: `coscad analyze gears mesh.json` sweeps a driver through one tooth with the
   driven part linked by a ratio, on the real meshes, and reports interference, gap,
   backlash, tooth pairs in contact and an optional Lewis root stress.
-- **Belt drive**: `coscad belt drive.json` takes pulley centres, tooth counts, the belt's length and
+- **Belt drive**: `coscad analyze belt drive.json` takes pulley centres, tooth counts, the belt's length and
   the loads (lead screws, bearings, a drag torque) and reports the path, teeth in mesh, what the
   tensioner's travel covers, span tensions, what each pulley's teeth hold against the pull on them,
   the least tension that holds and the drag at each pulley that makes the belt jump. Arithmetic on
   the layout, with friction as an input; warnings exit 2.
-- **Hydrostatics**: `coscad float part.coscad` (or a coscad.float/1 spec with an
+- **Hydrostatics**: `coscad analyze float part.coscad` (or a coscad.float/1 spec with an
   envelope, opening and payload) reports draft, trim, reserve buoyancy and the
   righting-arm curve over heel with the downflooding angle.
-- **Flight**: `coscad flight flight.json` solves a vortex lattice over the wing,
+- **Flight**: `coscad analyze flight flight.json` solves a vortex lattice over the wing,
   tail and fin and reports neutral point, static margin, trim speed, glide ratio
   and which part of the span stalls first.
 - **Stress**: `coscad stress` solves a part's `support`/`load` lines with

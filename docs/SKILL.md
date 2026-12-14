@@ -50,7 +50,7 @@ main = plate
 ```sh
 coscad validate plate.coscad            # no files written
 coscad stl plate.coscad -o plate.stl    # also writes plate.scad; prints triangles, volume, bounds
-coscad plate.coscad -o plate.scad       # .scad export only
+coscad export --openscad plate.coscad -o plate.scad       # .scad export only
 coscad words plate.coscad               # rewrite as !simple words (see limits in section 8)
 ```
 
@@ -262,7 +262,7 @@ Run in this order; each reads the `.assemble` afresh.
 |---|---|---|
 | `coscad validate F.assemble` | nothing | sources, constraint solve, screw reach |
 | `coscad check F.assemble` | nothing | `OVERLAP` (exit 2), `contact`, `WARN` gap below `clearance` (exit 0) |
-| `coscad F.assemble` (design) | `F_asm.png`, `F_plate.png`, `F_design.json`, `.scad` exports | look at the PNGs; plates are provisional (bounding boxes): the printed bed is `next`'s |
+| `coscad design F.assemble` (design) | `F_asm.png`, `F_plate.png`, `F_design.json`, `.scad` exports | look at the PNGs; plates are provisional (bounding boxes): the printed bed is `next`'s |
 | `coscad next [--strict] [-o BASE] F.assemble` | `F_bedN.stl`, per-part STLs, `F_manifest.json` (`coscad.next/1`); with `-o`, `BASE_…` instead | orientation, packing, printability warnings |
 | `coscad plan [--png] F.assemble` | `F_plan.md`, `F_plan.json`, `F_stepN.scad`/`.png`, `F_final.png` | ordered steps, preload sheet, BOM, torque |
 | `coscad site DIR F.assemble...` | static site in `DIR` | `site --index DIR name...` reorders without replanning |
@@ -315,14 +315,14 @@ is a singular point load. `coscad capabilities --json` lists materials.
 [INTEGRATION](2026-11-10-ASSEMBLY-ANALYSIS-INTEGRATION.md) and
 [FEA-STEPS](2026-11-30-ASSEMBLY-FEA-STEPS.md) (current caps, printed infill, spring joints).
 
-**Print geometry.** `coscad printcheck part.stl` (or `.coscad`; the mesh as it will sit on the bed)
+**Print geometry.** `coscad analyze printcheck part.stl` (or `.coscad`; the mesh as it will sit on the bed)
 lists each body weakest first: bed contact, height, footprint width, a tip index (contact x half
 width / height, for ranking only) and flags for a foot that starts on little, a shallow underside
 rising from the bed, a tip index under 40 mm2, or a body in the air, each with a `could:` line.
 `--gcode plate.gcode --at X Y` adds the sliced brim and supports. No verdict, exit 0.
 [PRINT-GEOMETRY-CHECK](2026-12-10-PRINT-GEOMETRY-CHECK.md).
 
-**Mass.** `coscad mass part.coscad --density 1.24` (g/cm3, solid; without it
+**Mass.** `coscad analyze mass part.coscad --density 1.24` (g/cm3, solid; without it
 `mass_g` is null), or explicit components in one frame:
 
 ```json
@@ -331,7 +331,7 @@ rising from the bed, a tip index under 40 mm2, or a body in the air, each with a
   {"name": "bolt", "kind": "hardware", "mass_g": 10, "center_mm": [110, 0, 0]}]}
 ```
 
-**Gears.** `coscad gears mesh.json`: both parts modelled in mesh position. This
+**Gears.** `coscad analyze gears mesh.json`: both parts modelled in mesh position. This
 is `models/sg90-rack/press-fit/gear-mesh.json` (22 teeth driving a rack):
 
 ```json
@@ -348,7 +348,7 @@ direction with the wrong sign), `loses contact`, `backlash over limit`.
 `pressure_deg` is 20 (default) or 14.5 for the Lewis check; others are refused.
 `"backlash": false` checks interference only (a clearance sweep).
 
-**Belt.** `coscad belt drive.json`: a closed toothed belt from its layout, no meshes. Pulleys in
+**Belt.** `coscad analyze belt drive.json`: a closed toothed belt from its layout, no meshes. Pulleys in
 the order the belt meets them; mm, N, N mm.
 
 ```json
@@ -368,7 +368,7 @@ a belt longer or shorter than its path, a span going slack, tensions that do not
 drive, the drag at each pulley that makes the belt jump); any warning exits 2. The tooth hold
 figure is an uncalibrated estimate and friction is an input: [BELT-DRIVE](2026-12-11-BELT-DRIVE.md).
 
-**Float.** `coscad float hull.coscad` (solid PLA, fresh water) or a spec. Hull
+**Float.** `coscad analyze float hull.coscad` (solid PLA, fresh water) or a spec. Hull
 length along x. Without a `displacer`, an **open** hull displaces only its walls
 and reads as sinking; give the closed envelope and the opening.
 
@@ -382,7 +382,7 @@ and reads as sinking; give the closed envelope and the opening.
 `float` has no verdict and exits 0 even when the part sinks: read
 `upright.floats`, `reserve_buoyancy_g`, `stability.downflooding_heel_deg`.
 
-**Flight.** `coscad flight flight.json`: x aft, y right, z up, mm. The first
+**Flight.** `coscad analyze flight flight.json`: x aft, y right, z up, mm. The first
 surface is the reference.
 
 ```json
@@ -412,7 +412,7 @@ behind the neutral point), `no positive trim`, `stalls at trim` (here, with a
   `--stdin` for unsaved text, or `--project-stdin` for a `coscad.project/1`
   snapshot (`{"schema": ..., "files": [{"path": absolute, "text": ...}]}`).
 - `stl` is for `.coscad`; `next`, `plan`, `check` need `.assemble`.
-  `--backend=openscad` is an error.
+  There is no `--backend` since 2.0 (an unknown option); every command has `--help`.
 - **Disconnected pieces are not reported by `stl`.** Wrap the part in a one-line
   `.assemble` and run `check`: the part then lists as `p#1, p#2`.
 - **Rotations are about the origin**, not the part. `box |> x 10 |> rotz 90`
@@ -449,7 +449,7 @@ behind the neutral point), `no positive trim`, `stalls at trim` (here, with a
 3. For fits, intersect with the nominal mate (expect empty), then with the mate
    shifted by the tolerance (expect a volume).
 4. `coscad check` for assemblies; every `contact` should be one you intended.
-5. Look at a picture: `coscad F.assemble` renders `F_asm.png` headlessly. A single
+5. Look at a picture: `coscad design F.assemble` renders `F_asm.png` headlessly. A single
    part: `p ← part.coscad ×1` and `asm = p`.
 6. `coscad next --strict` before slicing. Print a coupon for new fits; nothing
    here proves a printed fit or strength.
