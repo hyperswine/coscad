@@ -45,6 +45,20 @@ and this project adheres to the
   Stage** command use the 2.0 words; the `coscad.backend` setting and
   **Select Geometry Backend** are removed.
 
+### Breaking: the public Haskell API
+
+- **`Lib` is removed.** It re-exported `Coscad.Shape`, `Coscad.Geometry`,
+  `Coscad.Codegen`, `Coscad.Stdlib` and `Coscad.Dsl`; import those modules
+  directly (examples/haskell/ shows how).
+- **CLI internals are no longer library API.** `Coscad.Doctor`, `Coscad.Site`,
+  `Coscad.Plan.Calibrate`, `Coscad.Mass.Command`, `Coscad.Stress.Command` and
+  the trial solvers `Coscad.Stress.Experiment`, `Coscad.Stress.Cad`,
+  `Coscad.Stress.Tetra` (with their solver `Coscad.Stress.Linear`) moved to
+  the private sublibrary `coscad-internal` under `src-internal/`. The
+  `coscad` executable, `coscad-experiments` and the test suite use it;
+  packages that depend on `coscad` cannot. The public library goes from 72
+  exposed modules to 63.
+
 ### Other changes since 1.6.0.0
 
 - **Belts in build plans.** `flexible=yes` on a part tells `coscad plan` it

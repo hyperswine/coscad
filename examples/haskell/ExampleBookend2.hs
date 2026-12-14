@@ -1,6 +1,10 @@
 module ExampleBookend2 where
 
-import Lib
+import Coscad.Codegen
+import Coscad.Dsl
+import Coscad.Geometry
+import Coscad.Shape
+import Coscad.Stdlib
 
 -- Bookend design
 -- Total dimensions: 15cm tall, 8cm wide

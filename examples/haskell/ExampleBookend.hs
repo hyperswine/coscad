@@ -1,6 +1,7 @@
 module ExampleBookend where
 
-import Lib (D, PD (..), Shape (..), writeScad)
+import Coscad.Codegen (writeScad)
+import Coscad.Shape (D, PD (..), Shape (..))
 
 {-
 wₜ = total width

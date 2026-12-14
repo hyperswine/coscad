@@ -63,7 +63,6 @@ library
       Coscad.Diagnose
       Coscad.Directive
       Coscad.Dim
-      Coscad.Doctor
       Coscad.Dsl
       Coscad.Flight
       Coscad.Format
@@ -78,7 +77,6 @@ library
       Coscad.Loft
       Coscad.Manifold
       Coscad.Mass
-      Coscad.Mass.Command
       Coscad.Mesh
       Coscad.Mesh.Distance
       Coscad.Mesh.Indexed
@@ -92,7 +90,6 @@ library
       Coscad.Plan.Model
       Coscad.Plan.Options
       Coscad.Plan.Geometry
-      Coscad.Plan.Calibrate
       Coscad.Plan.Render
       Coscad.Plan.Search
       Coscad.PrintCheck
@@ -105,12 +102,8 @@ library
       Coscad.Section
       Coscad.Sweep
       Coscad.Solid
-      Coscad.Site
       Coscad.Stress.Bonded
       Coscad.Stress.Assembly
-      Coscad.Stress.Cad
-      Coscad.Stress.Experiment
-      Coscad.Stress.Tetra
       Coscad.Stress.Sparse
       Coscad.Stress.Timing
       Coscad.Stress.Multigrid
@@ -120,16 +113,9 @@ library
       Coscad.Stress.View
       Coscad.Stress.Material
       Coscad.Stress.Part
-      Coscad.Stress.Command
       Coscad.Validate
       Coscad.Variants
       Coscad.Words
-      Lib
-  other-modules:
-      Coscad.Stress.Linear
-      Paths_coscad
-  autogen-modules:
-      Paths_coscad
   hs-source-dirs:
       src
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
@@ -189,6 +175,46 @@ library
   else
     extra-libraries: stdc++
 
+-- The modules here are the command line's own, not library API: the
+-- report writers behind `coscad doctor`, `site`, `calibrate`, `stress` and
+-- `analyze mass`, and the Hex8/Tet4 trial solvers that only
+-- coscad-experiments and the test suite run. A private sublibrary (rather
+-- than moving them into app/) lets the executables and the tests share one
+-- copy while the public `coscad` library exposes only the documented API.
+-- They live in src-internal/ because a second component reading src/ would
+-- recompile the public modules and trip -Wmissing-home-modules.
+library coscad-internal
+  exposed-modules:
+      Coscad.Doctor
+      Coscad.Mass.Command
+      Coscad.Plan.Calibrate
+      Coscad.Site
+      Coscad.Stress.Cad
+      Coscad.Stress.Command
+      Coscad.Stress.Experiment
+      Coscad.Stress.Linear
+      Coscad.Stress.Tetra
+  other-modules:
+      Paths_coscad
+  autogen-modules:
+      Paths_coscad
+  hs-source-dirs:
+      src-internal
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
+  build-depends:
+      base >=4.7 && <5
+    , array >=0.5 && <0.6
+    , bytestring
+    , cryptohash-sha256 >=0.11 && <0.12
+    , containers
+    , coscad
+    , directory
+    , filepath
+    , JuicyPixels >=3.3 && <3.4
+    , process
+    , text
+  default-language: Haskell2010
+
 executable coscad
   main-is: Main.hs
   other-modules:
@@ -203,6 +229,7 @@ executable coscad
       base >=4.7 && <5
     , containers
     , coscad
+    , coscad-internal
     , directory
     , filepath
     , megaparsec
@@ -253,6 +280,7 @@ test-suite coscad-test
     , array >=0.5 && <0.6
     , containers
     , coscad
+    , coscad-internal
     , directory
     , filepath
     , JuicyPixels >=3.3 && <3.4
@@ -269,6 +297,7 @@ executable coscad-experiments
       base >=4.7 && <5
     , containers
     , coscad
+    , coscad-internal
     , time
   default-language: Haskell2010
 
