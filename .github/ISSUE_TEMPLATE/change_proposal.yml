@@ -1,0 +1,52 @@
+name: Feature or change proposal
+description: Propose a new feature, or a change to the language, command line or Haskell API
+labels: ["proposal", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Since 2.0, every change starts here. See CONTRIBUTING.md and docs/2026-12-14-V2-RELEASE-CRITERIA.md:
+        additions can land in 2.x; anything that changes what an existing file, command line or program does waits for 3.0.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - language (.coscad / .assemble)
+        - command line
+        - Haskell API
+        - analysis (stress, analyze ...)
+        - manufacturing (design, next, plan)
+        - VS Code extension
+        - install / release / docs
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What can't you do today, or what is awkward? A real model or command line helps.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should change? Show the syntax, command or signature you have in mind.
+    validations:
+      required: true
+  - type: dropdown
+    id: compat
+    attributes:
+      label: Compatibility
+      options:
+        - addition only (nothing existing changes)
+        - changes existing behaviour (3.0)
+        - not sure
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
