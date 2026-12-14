@@ -16,10 +16,16 @@ permissions:
 env:
   MACOSX_DEPLOYMENT_TARGET: "15.0"
   TAG: ${{ inputs.tag || github.ref_name }}
+  # The Linux binaries are built on Debian 12 so that they run on glibc 2.36
+  # and newer (Debian 12, Ubuntu 23.04, RHEL 10, ...). Building on trixie
+  # (glibc 2.41) pulls in GLIBC_2.38 symbols (C23 strtol and friends), and
+  # 1.6.0.0's x86-64 archive needed glibc 2.43. The build fails if the floor
+  # creeps above this value.
+  GLIBC_FLOOR: "2.36"
 
 jobs:
   build:
-    name: ${{ matrix.os }}
+    name: build ${{ matrix.artifact }}
     runs-on: ${{ matrix.os }}
     container: ${{ matrix.container }}
     strategy:
@@ -27,15 +33,15 @@ jobs:
       matrix:
         include:
           - os: ubuntu-24.04
-            artifact: coscad-linux-x86_64
-            container: debian:trixie
+            artifact: linux-x86_64
+            container: debian:bookworm
           - os: ubuntu-24.04-arm
-            artifact: coscad-linux-arm64
-            container: debian:trixie
+            artifact: linux-arm64
+            container: debian:bookworm
           # macos-latest (macos-26) pairs a CLT SDK with an older Xcode
           # linker: "tapi error ... unknown architecture arm64e.x1-macos".
           - os: macos-15
-            artifact: coscad-macos-arm64
+            artifact: macos-arm64
             container: ""
     steps:
       # git has to be installed before checkout. The compiler packages are
@@ -50,10 +56,12 @@ jobs:
         if: runner.os == 'Linux'
       - uses: ./.github/actions/setup-haskell
         with:
-          cache-prefix: ${{ matrix.os }}
-      # The pinned native kernel (native-kernel.lock.json) is vendored under
-      # third-party/ and linked statically into the released binary by cabal.
+          cache-prefix: ${{ matrix.os }}-${{ matrix.container || 'host' }}
+      # The pinned Sol runner links libgit2 1.9, which Debian 12 does not
+      # have, so on Linux the suite and the packaging run in the
+      # linux-package job (Debian 13) against these exact binaries.
       - uses: ./.github/actions/setup-sol
+        if: runner.os == 'macOS'
       - run: cabal update
       - name: Build
         run: cabal build --enable-tests all
@@ -61,9 +69,13 @@ jobs:
       # goldens, on the exact binary that ships. OpenSCAD is only the test
       # oracle; it is switched off here and its checks run in ci.yml.
       - name: Test
+        if: runner.os == 'macOS'
         run: cabal test --test-show-details=direct
         env:
           COSCAD_OPENSCAD: none
+      - name: Test the Haskell examples
+        if: runner.os == 'Linux'
+        run: cabal test haskell-examples --test-show-details=direct
       - name: Tag matches package version
         shell: sh
         run: |
@@ -72,17 +84,78 @@ jobs:
           have=$(cabal run -v0 coscad -- --version | awk '{print $2}')
           test "$want" = "$have" || { echo "tag $TAG but coscad --version says $have"; exit 1; }
       - name: Install
+        shell: sh
         run: |
           mkdir -p dist-bin
           cp "$(cabal list-bin exe:coscad)" dist-bin/coscad
+          if [ "$RUNNER_OS" = Linux ]; then cp "$(cabal list-bin test:coscad-test)" dist-bin/coscad-test; fi
+      - name: glibc floor
+        if: runner.os == 'Linux'
+        shell: sh
+        run: |
+          floor=$(objdump -T dist-bin/coscad | grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -uV | tail -n 1)
+          echo "coscad needs glibc $floor"
+          test "$(printf '%s\n%s\n' "$floor" "$GLIBC_FLOOR" | sort -V | tail -n 1)" = "$GLIBC_FLOOR" \
+            || { echo "glibc floor $floor is above $GLIBC_FLOOR"; exit 1; }
       - name: Sign macOS executable
         if: runner.os == 'macOS'
         run: codesign --force --sign - dist-bin/coscad
       - name: Package binary and native notices
+        if: runner.os == 'macOS'
+        run: '"$SOL" scripts/package-release.sol --binary dist-bin/coscad'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: runner.os == 'macOS'
+        with:
+          name: coscad-${{ matrix.artifact }}
+          path: dist-release/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: runner.os == 'Linux'
+        with:
+          name: bin-${{ matrix.artifact }}
+          path: dist-bin/*
+          if-no-files-found: error
+
+  # The Debian 12 binaries are tested and packaged on Debian 13, where the
+  # pinned Sol runner works: the whole suite (some tiers run Sol scripts)
+  # with the shipped coscad on PATH, then the archive.
+  linux-package:
+    name: test and package ${{ matrix.artifact }}
+    needs: build
+    runs-on: ${{ matrix.os }}
+    container: debian:trixie
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            artifact: linux-x86_64
+          - os: ubuntu-24.04-arm
+            artifact: linux-arm64
+    steps:
+      - name: git for checkout
+        run: apt-get update && apt-get install -y git ca-certificates
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: ./.github/actions/setup-debian
+      - uses: ./.github/actions/setup-sol
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: bin-${{ matrix.artifact }}
+          path: dist-bin
+      - name: Test
+        shell: sh
+        env:
+          COSCAD_OPENSCAD: none
+        run: |
+          chmod +x dist-bin/coscad dist-bin/coscad-test
+          PATH="$PWD/dist-bin:$PATH" dist-bin/coscad-test
+      - name: Package binary and native notices
         run: '"$SOL" scripts/package-release.sol --binary dist-bin/coscad'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: ${{ matrix.artifact }}
+          name: coscad-${{ matrix.artifact }}
           path: dist-release/*
           if-no-files-found: error
 
@@ -108,37 +181,45 @@ jobs:
           path: vscode/*.vsix
 
   install-test:
-    needs: build
+    name: install test ${{ matrix.artifact }}
+    needs: [build, linux-package]
     strategy:
+      fail-fast: false
       matrix:
         include:
+          # The oldest supported Debian: proves the glibc floor on a clean system.
           - os: ubuntu-24.04
-            artifact: coscad-linux-x86_64
-            container: debian:trixie
+            artifact: linux-x86_64
+            container: debian:bookworm
           - os: ubuntu-24.04-arm
-            artifact: coscad-linux-arm64
-            container: debian:trixie
+            artifact: linux-arm64
+            container: debian:bookworm
           - os: macos-15
-            artifact: coscad-macos-arm64
+            artifact: macos-arm64
     runs-on: ${{ matrix.os }}
     container: ${{ matrix.container }}
     steps:
       - name: Linux runtime and checksum tools
         if: runner.os == 'Linux'
         run: apt-get update && apt-get install -y libgmp10 zlib1g libstdc++6 libdigest-sha-perl
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: ${{ matrix.artifact }}
+          name: coscad-${{ matrix.artifact }}
       - name: Verify and run the downloaded archive on a fresh runner
-        env:
-          ARCHIVE: ${{ matrix.artifact }}
+        shell: sh
         run: |
-          shasum -a 256 -c "$ARCHIVE.tar.gz.sha256"
-          tar -xzf "$ARCHIVE.tar.gz"
-          cd "$ARCHIVE"
+          set -eu
+          sum=$(ls coscad-*-${{ matrix.artifact }}.tar.gz.sha256)
+          archive=${sum%.sha256}
+          shasum -a 256 -c "$sum"
+          tar -xzf "$archive"
+          cd "${archive%.tar.gz}"
+          ./coscad --version
           ./coscad doctor
           ./coscad stl examples/bracket.coscad -o "$RUNNER_TEMP/bracket.stl"
           test -s "$RUNNER_TEMP/bracket.stl"
+          ./coscad export --openscad examples/bracket.coscad -o "$RUNNER_TEMP/bracket.scad"
+          test -s "$RUNNER_TEMP/bracket.scad"
           test -s man/coscad.1
 
   publish:
@@ -151,8 +232,18 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           path: artifacts
+          pattern: coscad-*
+          merge-multiple: true
+      # One checksum file for every asset, so the tap formula and anyone
+      # downloading by hand verify against the same list.
+      - name: SHA256SUMS
+        working-directory: artifacts
+        run: |
+          rm -f ./*.sha256
+          sha256sum -- *.tar.gz *.vsix | sort -k 2 > SHA256SUMS
+          cat SHA256SUMS
       - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: ${{ env.TAG }}
-          files: artifacts/**/*
+          files: artifacts/*
           generate_release_notes: true
