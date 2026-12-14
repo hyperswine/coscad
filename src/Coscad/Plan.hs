@@ -20,7 +20,7 @@ import Coscad.Plan.Search
 import Control.Monad (forM_, unless, when)
 import Coscad.Assemble
 import Coscad.Image (renderScenes)
-import Coscad.Codegen (showD)
+import Coscad.Format (showD)
 import Coscad.Geometry
 import Coscad.IO (writeFileUtf8)
 import Data.List (nub)

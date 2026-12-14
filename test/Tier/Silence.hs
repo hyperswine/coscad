@@ -7,7 +7,7 @@ module Tier.Silence
 where
 
 import Coscad.Geometry (anchorWarnings, formatAnchorWarning)
-import Coscad.Next (processNext)
+import Coscad.Next (defaultNextOptions, processNext)
 import Coscad.Part (compilePart)
 import Coscad.Report (Diag (..), Failure (..), collecting)
 import Coscad.Parser (parseProgramNamed)
@@ -91,7 +91,7 @@ silenceTier t = do
         (case missing of Left (Failure 1 (l : _)) -> "not found" `isInfixOf` l; _ -> False) (show missing)
       writeFile (dir </> "tilted.coscad") "main = box 10 10 10 |> roty 45 |> at top 0 0 0 (box 1 1 1)\n"
       compiled <- compilePart emitL (dir </> "tilted.coscad") (Just (dir </> "tilted.scad"))
-      underRun <- processNext emitL (dir </> "under.assemble")
+      underRun <- processNext emitL defaultNextOptions (dir </> "under.assemble")
       diags <- readL
       assertT t "library: warnings reach the emitter (anchor and count), results are values"
         (compiled == Right () && either (const True) (const True) underRun

@@ -17,9 +17,9 @@
 --
 -- Exit code 2 if any OVERLAP is found (1 means the check could not run).
 module Coscad.Check
-  ( processCheck
-  , processCheckIn
-  , processCheckWith
+  ( CheckOptions (..)
+  , defaultCheckOptions
+  , processCheck
   , splitBodies
   , splitSolidBodies
   , splitIndexedSolids
@@ -128,19 +128,28 @@ aabbGap ((ax0, ay0, az0), (ax1, ay1, az1)) ((bx0, by0, bz0), (bx1, by1, bz1)) =
    in sqrt (gx * gx + gy * gy + gz * gz)
 
 -- ------------------------------------------------------------------
-processCheck :: Emit -> FilePath -> IO (Either Failure ())
-processCheck emit = processCheckWith emit False
+-- | How @coscad check@ runs. One record replaces the 1.x chain
+-- processCheck, processCheckWith and processCheckIn, which differed only by
+-- the arguments they added.
+data CheckOptions = CheckOptions
+  { checkKeepTemp :: Bool
+    -- ^ @--keep-temp@: keep the scratch renders and print their folder
+  , checkScratch :: Maybe FilePath
+    -- ^ render here instead of a fresh folder under the system temp
+    -- directory (the tests use it); a fresh folder is never shared with
+    -- another running check
+  }
 
--- | Scratch renders go to a fresh folder under the system temp directory
--- (never shared with another running check) and are deleted afterwards
--- unless `keepTemp` (--keep-temp), which names the folder.
-processCheckWith :: Emit -> Bool -> FilePath -> IO (Either Failure ())
-processCheckWith emit keepTemp = processCheckIn emit keepTemp Nothing
+-- | Fresh scratch folder, deleted afterwards.
+defaultCheckOptions :: CheckOptions
+defaultCheckOptions = CheckOptions {checkKeepTemp = False, checkScratch = Nothing}
 
--- | As 'processCheckWith', with an explicit scratch directory (tests).
--- Overlaps are listed on stdout and fail with exit 2 and no further text.
-processCheckIn :: Emit -> Bool -> Maybe FilePath -> FilePath -> IO (Either Failure ())
-processCheckIn emit keepTemp scratch path = runCommand $ do
+-- | @coscad check spec.assemble@. Overlaps are listed on stdout and fail
+-- with exit 2 and no further text.
+processCheck :: Emit -> CheckOptions -> FilePath -> IO (Either Failure ())
+processCheck emit opts path = runCommand $ do
+  let keepTemp = checkKeepTemp opts
+      scratch = checkScratch opts
   dir <- maybe (scratchDir "check") return scratch
   createDirectoryIfMissing True dir
   res <- loadAssembly emit [] path

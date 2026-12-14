@@ -58,6 +58,17 @@ and this project adheres to the
   `coscad` executable, `coscad-experiments` and the test suite use it;
   packages that depend on `coscad` cannot. The public library goes from 72
   exposed modules to 63.
+- **One entry point per command, no positional-argument chains.**
+  `Coscad.Next.processNextWith`, `processNextLayout` and `processNextTo` are
+  gone: call `processNext emit opts file` with
+  `defaultNextOptions { nextLayout, nextStrict, nextOutput }`.
+  `Coscad.Check.processCheckWith` and `processCheckIn` are gone: call
+  `processCheck emit opts file` with
+  `defaultCheckOptions { checkKeepTemp, checkScratch }`.
+  `Coscad.Assemble.processAssembleLayout` is gone: `processAssemble` takes the
+  `Maybe Layout` itself (`Nothing` keeps the file's).
+- `Coscad.Codegen` no longer re-exports `showD`; import it from
+  `Coscad.Format`.
 
 ### Other changes since 1.6.0.0
 

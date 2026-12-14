@@ -9,11 +9,11 @@
 module Main (main) where
 
 import Args
-import Coscad.Assemble (processAssembleLayout)
+import Coscad.Assemble (processAssemble)
 import Coscad.Backend (backendName)
-import Coscad.Check (processCheckWith)
+import Coscad.Check (CheckOptions (..), defaultCheckOptions, processCheck)
 import Coscad.Doctor (runDoctor)
-import Coscad.Next (processNextTo)
+import Coscad.Next (NextOptions (..), processNext)
 import Coscad.Variants (Layout, layoutNames, parseLayout)
 import Coscad.Part (compilePart, renderPart)
 import Coscad.Plan (processPlan)
@@ -186,7 +186,7 @@ commands =
         let f = theFile p
         needExt ".assemble" f
         layout <- layoutOf "design" p
-        processAssembleLayout stderrEmit layout f >>= finish
+        processAssemble stderrEmit layout f >>= finish
   , Entry (Command "next" "<spec.assemble>" (1, Just 1)
       [ Opt ["--strict"] [] "exit 2 when any part has a printability warning"
       , layoutOpt
@@ -196,7 +196,7 @@ commands =
         let f = theFile p
         needExt ".assemble" f
         layout <- layoutOf "next" p
-        processNextTo stderrEmit layout (switch "--strict" p) (value "--output" p) f >>= finish
+        processNext stderrEmit NextOptions {nextLayout = layout, nextStrict = switch "--strict" p, nextOutput = value "--output" p} f >>= finish
   , Entry (Command "plan" "<spec.assemble>" (1, Just 1) [Opt ["--png"] [] "also render one PNG per step"]
       "build instructions: ordered steps, preload sheet, bill of materials" [])
       $ \p -> needExt ".assemble" (theFile p) >> processPlan stderrEmit (switch "--png" p) (theFile p) >>= finish
@@ -252,7 +252,7 @@ commands =
   , Entry (Command "check" "<spec.assemble>" (1, Just 1) [Opt ["--keep-temp"] [] "keep the temporary meshes for inspection"]
       "interference and clearance check on the real meshes"
       ["Exit 2 when parts overlap."])
-      $ \p -> needExt ".assemble" (theFile p) >> processCheckWith stderrEmit (switch "--keep-temp" p) (theFile p) >>= finish
+      $ \p -> needExt ".assemble" (theFile p) >> processCheck stderrEmit defaultCheckOptions {checkKeepTemp = switch "--keep-temp" p} (theFile p) >>= finish
   , Entry (Command "doctor" "" (0, Just 0) []
       "report the linked kernel, the image renderer and optional tools, and run a native round trip"
       ["Exit 1 only when the native round trip disagrees; optional tools never fail doctor."])

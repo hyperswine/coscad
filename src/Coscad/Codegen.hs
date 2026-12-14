@@ -8,7 +8,6 @@ module Coscad.Codegen
   , indent
   , pathOf
   , renderScad
-  , showD
   , showPaths
   , showPoints
   , usesBosl2

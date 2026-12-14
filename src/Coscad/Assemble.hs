@@ -15,7 +15,6 @@ module Coscad.Assemble
   , nextManifestPath
   , nextSchema
   , processAssemble
-  , processAssembleLayout
   , resolveAssembly
   )
 where
@@ -23,7 +22,7 @@ where
 import Control.Monad (unless, void, when)
 import Coscad.Codegen
 import Coscad.Constraint (AsmError (..), Constraint (..), Tolerance (..), defaultTolerance, errorText, solveConstraints)
-import Coscad.Format (roundTo3)
+import Coscad.Format (roundTo3, showD)
 import Coscad.Geometry
 import Coscad.Plan.Options
 import Coscad.Image (Scene (..), SceneObject (..), defaultView, renderScenes)
@@ -728,13 +727,12 @@ manifestJson src base (pw, pd, m) layout maxZ variants plates asmOnly =
     aj fp = jobj [("part", JString (fpName fp)), ("source", JString (fpSource fp))]
 -- | The design stage (@coscad design spec.assemble@): assembled view, packed
 -- plates, per-variant scads and the design manifest.
-processAssemble :: Emit -> FilePath -> IO (Either Failure ())
-processAssemble emit = processAssembleLayout emit Nothing
-
--- | 'processAssemble' with @--layout=NAME@, which overrides the file's
--- @plate … layout=@.
-processAssembleLayout :: Emit -> Maybe Layout -> FilePath -> IO (Either Failure ())
-processAssembleLayout emit layoutArg inputFile = runCommand $ do
+--
+-- The layout (@--layout NAME@) overrides the file's @plate … layout=@;
+-- 'Nothing' keeps the file's. 1.x also had processAssembleLayout, which
+-- this one function now covers.
+processAssemble :: Emit -> Maybe Layout -> FilePath -> IO (Either Failure ())
+processAssemble emit layoutArg inputFile = runCommand $ do
   r <- loadAssembly emit [] inputFile
   case r of
     Left err -> abort (asmFailure err)
