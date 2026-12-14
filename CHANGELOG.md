@@ -27,6 +27,17 @@ Migrating from 1.x:
 | `processNextTo e l s o f` | `processNext e defaultNextOptions {nextLayout = l, nextStrict = s, nextOutput = o} f` |
 | `processCheckWith e k f` | `processCheck e defaultCheckOptions {checkKeepTemp = k} f` |
 
+### Release, install and process
+
+- **Licence: MIT** (was GPL-3.0-only), `Copyright (c) 2026 Jasen Qin (hyperswine)`.
+- Release archives are named `coscad-<version>-<os>-<arch>.tar.gz` and listed in one
+  `SHA256SUMS`. Linux binaries are built on Debian 12 and need glibc 2.36 or newer
+  (1.6.0.0's Linux x86-64 archive needed 2.43); `release.json` records `minimum_glibc`.
+- The Homebrew formula lives only in hyperswine/homebrew-tap; the in-repo
+  `Formula/coscad.rb` and `scripts/update-formula.sol` are gone. The formula depends only
+  on GMP. OpenSCAD is an optional, separate install.
+- Changes after 2.0 start as GitHub issues (templates and CONTRIBUTING.md).
+
 ### Breaking: the 2.0 command line
 
 - **Every invocation names a command.** `coscad spec.assemble` is now
