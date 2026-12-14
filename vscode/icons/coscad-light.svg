@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- CoSCAD Toolpath: two nested outlines carry the C3 silhouette at editor sizes. -->
+  <path d="M2.55 2.6H10.6l2.85 2.85v7.95H6.2L2.55 9.75z M5.35 5.35H9.7l1.05 1.05v4.25H7.2L5.35 8.8z" fill="none" stroke="#1a5fa6" stroke-width="1.16" stroke-linecap="round" stroke-linejoin="round" />
+  <title>CoSCAD Toolpath file icon for light backgrounds</title>
+</svg>

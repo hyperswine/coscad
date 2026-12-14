@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Rounded mounting plate with nested toolpaths, from the selected C3 artwork. -->
+  <title>CoSCAD Toolpath blueprint mark</title>
+  <rect x="0" y="0" width="160" height="160" rx="19" fill="#102e56" stroke="none" stroke-width="0" />
+  <path d="M14 10v140" fill="none" stroke="#2b5378" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+  <path d="M28 10v140" fill="none" stroke="#2b5378" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+  <path d="M42 10v140" fill="none" stroke="#2b5378" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+  <path d="M56 10v140" fill="none" stroke="#2b5378" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+  <path d="M70 10v140" fill="none" stroke="#2b5378" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+  <path d="M84 10v140" fill="none" stroke="#2b5378" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+  <path d="M98 10v140" fill="none" stroke="#2b5378" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+  <path d="M112 10v140" fill="none" stroke="#2b5378" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+  <path d="M126 10v140" fill="none" stroke="#2b5378" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+  <path d="M140 10v140" fill="none" stroke="#2b5378" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+  <path d="M10 14h140" fill="none" stroke="#2b5378" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+  <path d="M10 28h140" fill="none" stroke="#2b5378" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+  <path d="M10 42h140" fill="none" stroke="#2b5378" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+  <path d="M10 56h140" fill="none" stroke="#2b5378" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+  <path d="M10 70h140" fill="none" stroke="#2b5378" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+  <path d="M10 84h140" fill="none" stroke="#2b5378" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+  <path d="M10 98h140" fill="none" stroke="#2b5378" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+  <path d="M10 112h140" fill="none" stroke="#2b5378" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+  <path d="M10 126h140" fill="none" stroke="#2b5378" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+  <path d="M10 140h140" fill="none" stroke="#2b5378" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+  <g transform="translate(-16 -12) scale(1)">
+    <path d="M52 33H132L154 55V111Q154 135 130 135H69L38 108V47Q38 33 52 33Z" fill="#163c66" stroke="#e0f4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M55 45H126L142 60V109Q142 123 128 123H73L50 103V49Q50 45 55 45Z" fill="none" stroke="#7bdaff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M64 56H121L131 66V107Q131 112 125 112H79L61 98V59Q61 56 64 56Z" fill="none" stroke="#7bdaff" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity=".8" />
+    <circle cx="83" cy="76" r="8" fill="#102e56" stroke="#e0f4ff" stroke-width="1.5" />
+    <path d="M71 76h24m-12 -12v24" fill="none" stroke="#7bdaff" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity=".55" />
+    <circle cx="110" cy="94" r="8" fill="#102e56" stroke="#e0f4ff" stroke-width="1.5" />
+    <path d="M98 94h24m-12 -12v24" fill="none" stroke="#7bdaff" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity=".55" />
+    <polyline points="38.00,118.00 38.00,150.00" fill="none" stroke="#7bdaff" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity=".83" />
+    <polyline points="154.00,118.00 154.00,150.00" fill="none" stroke="#7bdaff" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity=".83" />
+    <polyline points="38.00,150.00 154.00,150.00" fill="none" stroke="#7bdaff" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity=".83" />
+    <polyline points="36.00,147.00 40.00,153.00" fill="none" stroke="#7bdaff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+    <polyline points="152.00,147.00 156.00,153.00" fill="none" stroke="#7bdaff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M28 135v-13m0 13h13" fill="none" stroke="#7bdaff" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="m 17.126465,112.89697 h 0.734863 l 1.244141,2.25244 1.240722,-2.25244 h 0.7417 l -1.637207,2.81299 V 118 h -0.693848 v -2.29004 z" style="font-size:7px;font-family:monospace;letter-spacing:0;fill:#7bdaff" aria-label="Y" />
+    <path d="m 43.293945,134.89697 h 0.7417 l 1.121093,1.92432 1.141602,-1.92432 h 0.741699 L 45.512207,137.29639 47.149414,140 H 46.407715 L 45.156738,137.80225 43.806641,140 h -0.745118 l 1.708985,-2.70361 z" style="font-size:7px;font-family:monospace;letter-spacing:0;fill:#7bdaff" aria-label="X" />
+  </g>
+</svg>

@@ -37,8 +37,8 @@
         ],
         "configuration": "./language-configuration.json",
         "icon": {
-          "light": "icon.png",
-          "dark": "icon.png"
+          "light": "./icons/coscad-light.svg",
+          "dark": "./icons/coscad-dark.svg"
         }
       }
     ],
