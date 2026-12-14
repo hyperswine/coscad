@@ -34,6 +34,7 @@ at the first three.
 | [2026-09-25-PLAN](2026-09-25-PLAN.md) | fasteners, material hints and `coscad plan` |
 | [2026-10-15-PIPELINE-LOCK](2026-10-15-PIPELINE-LOCK.md) | pipeline pins, deliberate upgrades and recovery |
 | [SKILL](SKILL.md) | the agent skill file |
+| [REFERENCE](REFERENCE.md) | every command, both spellings of every construct, the public Haskell API, external tools and paths (2.0) |
 
 ## The record, oldest first
 
@@ -102,3 +103,5 @@ at the first three.
 | 2026-12-10 | [SHAPE-DEFS-AND-SWEEP](2026-12-10-SHAPE-DEFS-AND-SWEEP.md) | `shape NAME(a, b) = ...` definitions with numeric parameters, and `sweep` of a 2D profile along a 3D path (mitred, no twist); imports and local shape names looked into, not built |
 | 2026-12-10 | [SECTIONS-FRAMES-CHAMFERS](2026-12-10-SECTIONS-FRAMES-CHAMFERS.md) | booleans, holes and offsets inside offset, revolve and loft profiles (kernel 2D sections); `in @frame (stages)`; `chamfer` / `fillet` on one box edge; `extrude h c` rim chamfer |
 | 2026-12-11 | [BELT-DRIVE](2026-12-11-BELT-DRIVE.md) | `coscad belt`: a toothed belt drive from its layout: path, teeth in mesh, tensioner range, span tensions, tooth hold, least holding tension, the drag at each pulley that makes the belt jump; the tooth hold estimate is not calibrated |
+| 2026-12-14 | [V2-INTENT](2026-12-14-V2-INTENT.md) | why 2.0 looks as it does: commands instead of file modes, `export --openscad`, no `--backend`, `analyze`, one parser, equal glyph and word spellings, the private `coscad-internal` library, one entry point per command, MIT |
+| 2026-12-14 | [V2-RELEASE-CRITERIA](2026-12-14-V2-RELEASE-CRITERIA.md) | what 2.0 freezes (files that compile, the CLI, the public API), the exit criteria for the tag, and the rule that changes after 2.0 start as GitHub issues (proposed) |

@@ -432,14 +432,36 @@ output, so this line never fails
 Print the version, or the command list with a language cheat sheet.
 .El
 .Sh ENVIRONMENT
+Geometry and images need nothing outside the binary, and
 .Nm
-reads no environment variables for rendering: geometry and images need
-nothing outside the binary.
-The test suite (not the installed command) uses
+creates no configuration, cache or data directory.
+.Bl -tag -width COSCAD_OPENSCAD
+.It Ev FEA_TIMINGS
+When set and not empty, solver phase timings are printed to stderr.
+Results are unchanged.
+.It Ev COSCAD_OPENSCAD
+Read only by
+.Cm doctor ,
+to report an OpenSCAD executable on its optional line;
+.Ql none
+counts as unset.
+OpenSCAD is only needed to open
+.Cm export --openscad
+output.
+.It Ev TMPDIR
+Where
+.Cm check
+puts its scratch renders (deleted afterwards unless
+.Fl -keep-temp ) .
+.El
+.Pp
+The test suite (not the installed command) also uses
 .Ev COSCAD_OPENSCAD
 and
 .Ev COSCAD_BOSL2
 to find OpenSCAD and BOSL2 for its optional oracle checks.
+The repository's Sol scripts have their own variables; see
+.Pa docs/REFERENCE.md .
 .Sh LANGUAGE
 One definition per line,
 .Ql name = expression .
@@ -857,6 +879,9 @@ and invalid loft profiles.
 A kernel failure or an unsupported operation is an error, never a silent
 fallback.
 .Sh SEE ALSO
+.Pa REFERENCE.md
+lists every command, both spellings of every construct, the public
+Haskell API, and the external tools and paths.
 The full language reference, the topological-modelling guide, and the
 manufacturing guide ship as
 .Pa LANGEXTENSION.md ,

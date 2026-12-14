@@ -6,7 +6,37 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to the
 [Haskell Package Versioning Policy](https://pvp.haskell.org/).
 
-## Unreleased
+## 2.0.0.0 - unreleased
+
+2.0 freezes the language, the command line and the public Haskell API (see
+[docs/2026-12-14-V2-RELEASE-CRITERIA.md](docs/2026-12-14-V2-RELEASE-CRITERIA.md));
+after it, changes start as GitHub issues. The licence is now MIT. The reasons
+for each breaking change below are in
+[docs/2026-12-14-V2-INTENT.md](docs/2026-12-14-V2-INTENT.md); the full surface
+is in [docs/REFERENCE.md](docs/REFERENCE.md).
+
+Migrating from 1.x:
+
+| 1.x | 2.0 |
+|---|---|
+| `coscad spec.assemble` | `coscad design spec.assemble` |
+| `coscad part.coscad -o part.scad` | `coscad export --openscad part.coscad -o part.scad` |
+| `coscad gears …` (also belt, float, flight, mass, printcheck) | `coscad analyze gears …` |
+| `--backend=native` | remove it |
+| `import Lib` | import `Coscad.Shape`, `Coscad.Dsl`, `Coscad.Codegen`, `Coscad.Geometry`, `Coscad.Stdlib` |
+| `processNextTo e l s o f` | `processNext e defaultNextOptions {nextLayout = l, nextStrict = s, nextOutput = o} f` |
+| `processCheckWith e k f` | `processCheck e defaultCheckOptions {checkKeepTemp = k} f` |
+
+### Release, install and process
+
+- **Licence: MIT** (was GPL-3.0-only), `Copyright (c) 2026 Jasen Qin (hyperswine)`.
+- Release archives are named `coscad-<version>-<os>-<arch>.tar.gz` and listed in one
+  `SHA256SUMS`. Linux binaries are built on Debian 12 and need glibc 2.36 or newer
+  (1.6.0.0's Linux x86-64 archive needed 2.43); `release.json` records `minimum_glibc`.
+- The Homebrew formula lives only in hyperswine/homebrew-tap; the in-repo
+  `Formula/coscad.rb` and `scripts/update-formula.sol` are gone. The formula depends only
+  on GMP. OpenSCAD is an optional, separate install.
+- Changes after 2.0 start as GitHub issues (templates and CONTRIBUTING.md).
 
 ### Breaking: the 2.0 command line
 
