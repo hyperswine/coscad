@@ -100,6 +100,8 @@ restsOn m d under p =
 -- placed parts) and balance on that support.
 supported :: Model -> V3 -> [Inst] -> Inst -> Bool -> Either String ()
 supported m d placed p held
+  -- a belt hangs on what it goes round, wherever that is
+  | iFlexible p = if any (bIntersects (iBox p) . iBox) placed then Right () else Left (iName p ++ " is flexible: what it goes round must be placed first")
   | not (null placed) && heightMin m d p < benchLevel m d placed - ctolOf m = Left (iName p ++ " would go under the assembly; flip first")
   | onBenchNow = Right ()
   | held && any (bIntersects (iBox p) . iBox) placed = Right ()
@@ -118,7 +120,7 @@ supported m d placed p held
 -- bench, or (repeatedly) joined by a made joint that holds, resting
 -- balanced on, or captured by parts already known to stay.
 grounded :: Model -> V3 -> Set.Set Node -> [Inst] -> Set.Set String
-grounded m d placedNodes placed = grow (Set.fromList [iName i | i <- placed, onBench m d placed i])
+grounded m d placedNodes placed = grow (Set.fromList [iName i | i <- placed, iFlexible i || onBench m d placed i])
   where
     grow g =
       let more = [iName i | i <- placed, not (Set.member (iName i) g), joinedTo placedNodes m g i || restsOn m d [q | q <- placed, Set.member (iName q) g] i || captured m (Just d) g i]
@@ -174,7 +176,7 @@ turnPieces m placedNodes placed =
       grow g =
         let more = [iName i | i <- placed, not (Set.member (iName i) g), joinedTo placedNodes m g i || captured m Nothing g i]
          in if null more then g else grow (foldr Set.insert g more)
-      body = grow body0
+      body = Set.union (Set.fromList [iName i | i <- placed, iFlexible i]) (grow body0)
    in pieces m placedNodes [iName i | i <- placed, not (Set.member (iName i) body)]
 
 driverBox :: Fast -> BBox
@@ -383,6 +385,7 @@ tryPlace m st node = case sRest st of
         Right ( Map.unionsWith (+) [term "part" 1, approachTerms, turnTerms, term "vertical" (if null vertical && not standing then 0 else 1), term "shrink" (if shrink then 1 else 0)]
               , [h ++ " is not lying flat in this step; hold its T-nut with a finger while starting the screw" | h <- vertical]
                   ++ [n ++ " stands on end in this step; steady it until it is braced" | standing]
+                  ++ [flexNote m placedSet p | iFlexible p]
               , entry )
       NNuts h -> case nutCanEnter (mByName m) (Just d) placed (mFasts m) h of
         Just why -> Left why
@@ -422,6 +425,18 @@ tryPlace m st node = case sRest st of
         w = mWeights m
     Right st { sPlaced = placedNodes', sCost = sCost st + price w allTerms, sOrder = sOrder st + price w (orderOnly allTerms)
              , sMoves = MPlace node (warns ++ handWarn) allTerms entry : sMoves st, sLoose = after }
+
+-- | What to say when a flexible part goes on. A placed part it shuts in on
+-- every side (a pulley between its flanges) could not have passed it in a
+-- straight line, so the two go on together or with the part slack.
+flexNote :: Model -> Set.Set String -> Inst -> String
+flexNote m placedSet p =
+  n ++ " is flexible: work it into place by hand (its way in is not checked)"
+    ++ (if null shut then "" else ". It cannot slide straight past " ++ intercalate ", " shut
+          ++ ": put it round them before they go on and lower them together, or slacken it and ease it over")
+  where
+    n = iName p
+    shut = [q | q <- Set.toAscList placedSet, as@(_ : _) <- [Map.findWithDefault [] q (gApproach (mGeo m))], all ((n `elem`) . apBlockers) as]
 
 orderOnly :: Terms -> Terms
 orderOnly = Map.filterWithKey (\k _ -> k `notElem` workTerms)
@@ -633,9 +648,12 @@ beamSearch m width = go (0 :: Int) [St Set.empty Nothing 0 0 [] []] [] Nothing
 -- along the opposite); stTerms: the step's cost terms.
 data Step = Step {stRest :: V3, stFlip :: Bool, stParts :: [String], stNuts :: [String], stFasts :: [Int], stWarn :: [String], stTerms :: Terms, stEntry :: [(String, V3)]}
 
-toSteps :: Int -> [Move] -> [Step]
-toSteps maxParts = finish . foldl' add (Nothing, [])
+-- | A flexible part gets a step of its own: it is a job by itself.
+toSteps :: Model -> [Move] -> [Step]
+toSteps m = finish . foldl' add (Nothing, [])
   where
+    maxParts = setStepParts (mSettings m)
+    alone p = maybe False iFlexible (Map.lookup p (mByName m))
     finish (cur, acc) = reverse (maybe acc (: acc) cur)
     plus s ts = s {stTerms = Map.unionWith (+) (stTerms s) ts}
     add (cur, acc) mv = case mv of
@@ -644,7 +662,7 @@ toSteps maxParts = finish . foldl' add (Nothing, [])
         Nothing -> (Nothing, acc) -- cannot happen: a flip always comes first
         Just s -> case node of
           NPart p
-            | null (stFasts s) && null (stNuts s) && length (stParts s) < maxParts -> (Just (plus s ts) {stParts = stParts s ++ [p], stWarn = stWarn s ++ warns, stEntry = stEntry s ++ ent p entry}, acc)
+            | null (stFasts s) && null (stNuts s) && length (stParts s) < maxParts && not (any alone (p : stParts s)) -> (Just (plus s ts) {stParts = stParts s ++ [p], stWarn = stWarn s ++ warns, stEntry = stEntry s ++ ent p entry}, acc)
             | otherwise -> (Just (Step (stRest s) False [p] [] [] warns ts (ent p entry)), s : acc)
           NNuts h
             | null (stFasts s) -> (Just (plus s ts) {stNuts = stNuts s ++ [h], stWarn = stWarn s ++ warns}, acc)

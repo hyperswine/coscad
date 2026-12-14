@@ -91,6 +91,7 @@ data Inst = Inst
   , iMassHint :: Maybe Double -- `mass=` on the part, which the mesh never overrides
   , iCom :: V3 -- centre of mass, world frame (box centre until the geometry is prepared)
   , iPreloadInHand :: Bool
+  , iFlexible :: Bool -- `flexible=yes`: a belt or cord, worked into place by hand
   }
 
 -- | DropIn / SlideIn are T-nuts in a rail slot; Hex is a plain nut captive
@@ -388,6 +389,7 @@ mkInstances ar asmShape = do
         , iAxis = axis, iEnds = ends, iTorque = lookup "torque" hints >>= readD, iMass = mass
         , iMassHint = lookup "mass" hints >>= readD, iCom = bcenter bb
         , iPreloadInHand = (map toLower <$> lookup "preload" hints) == Just "hand"
+        , iFlexible = (map toLower <$> lookup "flexible" hints) == Just "yes"
         }
 
 -- fastener library -------------------------------------------------
@@ -801,6 +803,9 @@ buildModel ar = do
   insts <- mkInstances ar asmS
   let sets = settingsFrom (arPlanOpts ar)
   fasts <- mkFasteners sets (arConstraints ar) (arSource ar) insts (arFasteners ar)
+  case [(iName i, o) | f <- fasts, (n, o) <- [(fClamped f, fHost f), (fHost f, fClamped f)], i <- insts, iName i == n, iFlexible i] of
+    (n, o) : _ -> Left ("part '" ++ n ++ "' is flexible=yes, so it cannot be in a fastener or joint (with '" ++ o ++ "'); use after= to say when it goes on")
+    [] -> Right ()
   ordered <- partPreds ar insts
   let byName = Map.fromList [(iName i, i) | i <- insts]
       errs = designErrors insts fasts

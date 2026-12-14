@@ -1,7 +1,7 @@
 // Belt propeller drive, hand-crank version (coscad check / plan). Parts written by build.sol in one assembled frame.
 plate 256 256 6
 base ← base.coscad ×1 ▽bot material=pla
-belt ← belt.coscad ×0 ▽bot mass=7
+belt ← belt.coscad ×0 flexible=yes material=tpu mass=7
 drive ← drive.coscad ×1 ▽bot material=pla
 output ← output.coscad ×1 ▽bot material=pla
 outputBar ← outputBar.coscad ×1 ▽bot material=pla

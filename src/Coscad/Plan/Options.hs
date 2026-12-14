@@ -28,6 +28,7 @@ validatePartHint (key, raw) = case key of
   "material" -> enum "material" ["printed", "pla", "petg", "abs", "asa", "tpu", "nylon", "pc", "aluminium", "aluminum", "steel"] raw
   "profile" -> enum "profile" ["2020"] raw
   "preload" -> enum "preload mode" ["hand", "placed"] raw
+  "flexible" -> enum "flexible value" ["yes", "no"] raw
   "ends" -> if length (splitComma raw) == 2
     then mapM_ (enum "rail end" ["open", "blocked"]) (splitComma raw)
     else Left "ends= expects two values: open,blocked (min end, max end)"

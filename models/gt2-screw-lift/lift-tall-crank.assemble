@@ -4,13 +4,14 @@
 //
 // The part files are not in this folder. scripts/build-manual.sol writes each one from
 // lift-tall.coscad (its definitions and one `main = PART in its place`), as it does for the
-// gearbox. Three things here are stand-ins, because the planner moves each part in one straight
+// gearbox. Two things here are stand-ins, because the planner moves each part in one straight
 // line:
 //   - `base` comes with the tensioner (carriage, nut, tension screw) already in. The carriage is
 //     lowered inside the frame and then slid along its rails, two moves.
-//   - the belt is left out. It is drawn meshed into the teeth and goes on by hand with the screws.
 //   - `platform` has its three threaded bores opened to plain 9.4 mm holes and is shown wound
 //     down. The real one is stood on the three screw tips and wound down with the drive pulley.
+// The belt is drawn without teeth and is flexible=yes: it goes on by hand with the screws, so the
+// planner does not check its way in, but keeps every other part clear of it.
 plate 256 256 6 250
 base ← base.coscad ×1 ▽bot material=pla
 rod_a ← rod_a.coscad ×1 ▽bot material=pla
@@ -21,7 +22,8 @@ screw_a ← screw_a.coscad ×1 ▽bot material=pla
 screw_b ← screw_b.coscad ×1 ▽bot material=pla
 screw_c ← screw_c.coscad ×1 ▽bot material=pla
 idler ← idler.coscad ×1 ▽bot material=pla
-platform ← platform.coscad ×1 ▽bot material=pla
+belt ← belt.coscad ×0 flexible=yes material=tpu mass=4
+platform ← platform.coscad ×1 ▽bot material=pla after=belt
 crank ← crank.coscad ×1 ▽bot material=pla
 handle ← handle.coscad ×1 ▽bot material=pla
 
@@ -34,6 +36,7 @@ fixed screw_a 0 0 0 0 0 0
 fixed screw_b 0 0 0 0 0 0
 fixed screw_c 0 0 0 0 0 0
 fixed idler 0 0 0 0 0 0
+fixed belt 0 0 0 0 0 0
 fixed platform 0 0 0 0 0 0
 fixed crank 0 0 0 0 0 0
 fixed handle 0 0 0 0 0 0

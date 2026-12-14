@@ -8,6 +8,12 @@ and this project adheres to the
 
 ## Unreleased
 
+- **Belts in build plans.** `flexible=yes` on a part tells `coscad plan` it
+  bends (a belt, cord or cable): its own way in is not checked, the parts it
+  would shut in are planned before it, and it gets a step of its own with a
+  note naming what it cannot slide straight past. The plans of the GT2 linear
+  slide and both tall lifts now include their belt.
+
 - **Belt and gear analysis fixes.** `coscad belt` refuses layouts no belt can
   follow: overlapping or touching pulleys (not only neighbours), a span
   through a pulley it does not join, and a wrong-side pulley the belt would

@@ -342,6 +342,28 @@ planEaseTier t = do
   assertT t "calibrate: non-negative least squares recovers the generating weights"
     (all (\(k, w) -> abs (Map.findWithDefault (-1) k fitted - w) < 1e-6) [("flip", 12), ("insert", 1.5), ("part", 20)] && fitR2 > 0.999999) (show fitted)
   assertT t "calibrate: weights never go negative" (all (>= 0) (nnls [[1, 1], [1, 2], [1, 3]] [3, 2, 1])) (show (nnls [[1, 1], [1, 2], [1, 3]] [3, 2, 1]))
+  -- a belt: a closed loop between the flanges of two pulleys
+  let beltParts =
+        [ ("base.coscad", "main = box 100 40 4 |> z -2 |> add (zcyl 3 20 |> move -30 0 10) |> add (zcyl 3 20 |> move 30 0 10)\n")
+        , ("wheel.coscad", "main = zcyl 10 8 |> add (zcyl 12 1 |> z 4.5) |> add (zcyl 12 1 |> z -4.5) |> cut (zcyl 3.2 20) |> z 5.2\n")
+        , ("belt.coscad", "main = (zcyl 10.8 6 |> x -30 |> hull (zcyl 10.8 6 |> x 30)) |> cut (zcyl 10.05 8 |> x -30 |> hull (zcyl 10.05 8 |> x 30)) |> z 5.2\n") ]
+      beltAsm hint extra = "base ← base.coscad ×1\nleft ← wheel.coscad ×1\nright ← wheel.coscad ×1\nbelt ← belt.coscad ×0" ++ hint
+        ++ "\nfixed base 0 0 0 0 0 0\nfixed left -30 0 0 0 0 0\nfixed right 30 0 0 0 0 0\nfixed belt 0 0 0 0 0 0\njoint drop left base axis=top\njoint drop right base axis=top\n" ++ extra
+      beltPlan hint extra = run "belt-drive.assemble" beltParts (beltAsm hint extra)
+  rigidBelt <- beltPlan "" ""
+  expectErr t "plan: a rigid belt between pulley flanges has no order" rigidBelt ["each block another's way in", "belt"] []
+  flexBelt <- beltPlan " flexible=yes" ""
+  case flexBelt of
+    Left e -> failT t "plan: a flexible belt goes on" e
+    Right ps -> do
+      assertT t "plan: a flexible belt goes on last, in a step of its own"
+        (map ssParts (drop (length (psSteps ps) - 1) (psSteps ps)) == [["belt"]]) (show (map ssParts (psSteps ps)))
+      assertT t "plan: the belt's step names the pulleys it cannot slide past"
+        (any ("cannot slide straight past left, right" `isInfixOf`) (concatMap ssWarnings (psSteps ps))) (show (map ssWarnings (psSteps ps)))
+  jointedBelt <- beltPlan " flexible=yes" "joint drop belt left axis=top\n"
+  expectErr t "plan: a flexible part cannot be in a joint" jointedBelt ["flexible=yes", "after="] []
+  badFlex <- beltPlan " flexible=maybe" ""
+  expectErr t "plan: flexible= takes yes or no" badFlex ["flexible value"] []
   -- Tesseract III from its joints alone: no ordering hints
   t3 <- tempDir "plan-tesseract-iii"
   let src = "models/tesseract-v3-threaded"

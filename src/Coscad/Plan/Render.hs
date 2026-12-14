@@ -49,7 +49,7 @@ planMarkdown title m steps errs = unlines $
     bom =
       [ printf "- %d × %s %s head screw" c s h | ((s, h), c) <- Map.toList (Map.fromListWith (+) [((fSpec f, fHead f), 1 :: Int) | f <- mFasts m, not (isPegF f)]) ]
       ++ [ printf "- %d × M%s %s" c (showD d) (nutLabel k) | ((d, k), c) <- Map.toList (Map.fromListWith (+) [((fDiam f, show (fNut f)), 1 :: Int) | f <- mFasts m, fNut f /= NoNut]) ]
-      ++ [ printf "- %d × %s (%s)" c p (matName (iMat i)) | (p, (c, i)) <- Map.toList (Map.fromListWith (\(a, x) (b, _) -> (a + b, x)) [(iPart i, (1 :: Int, i)) | i <- mInsts m]) ]
+      ++ [ printf "- %d × %s (%s)" c p (if iFlexible i then "flexible" else matName (iMat i)) | (p, (c, i)) <- Map.toList (Map.fromListWith (\(a, x) (b, _) -> (a + b, x)) [(iPart i, (1 :: Int, i)) | i <- mInsts m]) ]
     matName mt = case mt of Aluminium -> "aluminium"; Printed -> "printed"; Steel -> "steel"
     preload =
       let hosts = Map.fromListWith (++) [(nutHolder f, [f]) | f <- mFasts m, fNut f /= NoNut]
@@ -131,7 +131,7 @@ planJson src m steps errs =
       ]
   where
     v3 (x, y, z) = jlist (map jnum3 [x, y, z])
-    partJ i = jobj [("name", JString (iName i)), ("part", JString (iPart i)), ("material", JString (case iMat i of Aluminium -> "aluminium"; Printed -> "printed"; Steel -> "steel")), ("mass_g", jnum3 (iMass i)), ("centre_of_mass_mm", v3 (iCom i))]
+    partJ i = jobj ([("name", JString (iName i)), ("part", JString (iPart i)), ("material", JString (case iMat i of Aluminium -> "aluminium"; Printed -> "printed"; Steel -> "steel")), ("mass_g", jnum3 (iMass i)), ("centre_of_mass_mm", v3 (iCom i))] ++ [("flexible", JBool True) | iFlexible i])
     stepJ k s =
       jobj
         [ ("step", JNumber (fromIntegral k))

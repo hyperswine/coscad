@@ -346,7 +346,8 @@ boxesNear k ((a, b, c), (d, e, f)) ((p, q, r), (s, t, u)) =
 -- ------------------------------------------------------------------
 -- contact patches
 
--- | For each pair that touches and each rest direction with the second
+-- | (Nothing rests on a flexible part: a belt carries no weight.)
+-- For each pair that touches and each rest direction with the second
 -- below the first, the patch where the first rests on the second: the
 -- overlap of the first, lowered by `settle` (it drops that far to come to
 -- rest in a seat with print clearance), with the second.
@@ -354,7 +355,7 @@ contactPatches :: Settings -> [V3] -> [Placed] -> IO (Map.Map (String, String, I
 contactPatches sets axes pls = do
   let ctol = setContact sets + setSettle sets
       pairs = [ (p, q, k, a)
-              | p <- pls, q <- pls, iName (plInst p) /= iName (plInst q), boxesNear ctol (plBox p) (plBox q)
+              | p <- pls, q <- pls, iName (plInst p) /= iName (plInst q), not (iFlexible (plInst q)), boxesNear ctol (plBox p) (plBox q)
               , (k, a) <- zip [0 :: Int ..] axes
               , let pLow = maximum (map (dot3 a) (plVerts p)) -- deepest point along "down"
                     qLow = maximum (map (dot3 a) (plVerts q))
@@ -378,6 +379,8 @@ lattice = [vnormed (x, y, z) | x <- [-1, 0, 1], y <- [-1, 0, 1], z <- [-1, 0, 1]
 -- joint, mate-frame and own axis the part has, and the combined way out of
 -- two or three joints. Each is swept against every instance it comes near.
 approachesOf :: Model -> Settings -> Cache -> Map.Map String Placed -> Placed -> IO [Approach]
+approachesOf _ _ _ _ p
+  | iFlexible (plInst p) = return [] -- it bends on its way in: no straight path to measure
 approachesOf m sets cache byName p = do
   let i = plInst p
       n = iName i

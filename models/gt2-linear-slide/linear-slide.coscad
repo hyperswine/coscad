@@ -199,6 +199,22 @@ s = 104
 belt = ((pillar (r_pitch + 0.366) belt_w |> hull (pillar (r_pitch + 0.366) belt_w |> x at_x))
   |> cut ((pillar (r_od - 0.76) 20 |> z -5) |> hull (pillar (r_od - 0.76) 20 |> move at_x 0 -5)))
   |> z (zmid - belt_w / 2)
+// The belt of ../gt2-belt-tpu as it sits when fitted, teeth and all, for the build plan: 270 teeth,
+// 31 round each pulley and 104 on each run. The back is the bought belt's 0.62; the printed belt's
+// is 0.85.
+b_land = r_od                          // the surface between the teeth
+b_back = 0.62
+b_in   = pillar b_land 20 |> z -5
+b_tip  = b_land - 0.76 + 0.555
+b_arc  = (pillar 0.555 belt_w |> x b_tip) |> hull (box 0.4 1.3 belt_w |> move (b_land + 0.1) 0 (belt_w / 2))
+b_run  = b_arc |> rotz -90
+belt_on = ((pillar (b_land + b_back) belt_w |> hull (pillar (b_land + b_back) belt_w |> x cd))
+  |> cut (b_in |> hull (b_in |> x cd))
+  |> add (repeat i 31 (b_arc |> rotz (90 + i * step)))
+  |> add (repeat i 31 (b_arc |> rotz (i * step - 90)) |> x cd)
+  |> add (repeat i 104 (b_run |> x (2 + i * pitch)))
+  |> add (repeat i 104 (b_run |> rotz 180 |> x (2 + i * pitch))))
+  |> z (zmid - belt_w / 2)
 idler_on    = idler |> move at_x 0 seat
 drive_on    = drive |> z seat
 carriage_on = carriage |> rotz 180 |> x at_x

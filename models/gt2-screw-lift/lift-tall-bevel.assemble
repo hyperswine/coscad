@@ -3,9 +3,10 @@
 // hub, the crank arm and nut at the back. lift-tall-crank.assemble is the direct-crank build.
 //
 // The part files are not in this folder. scripts/build-manual.sol writes each one from
-// lift-tall.coscad, and the same three stand-ins apply: `base` comes with the tensioner in, the
-// belt is left out, and `platform` has plain 9.4 mm bores and is shown wound down. Here the arm's
-// nut is a fourth: its thread is opened to a plain 8.8 mm bore so it can be drawn going straight on.
+// lift-tall.coscad, and the same two stand-ins apply: `base` comes with the tensioner in
+// and `platform` has plain 9.4 mm bores and is shown wound down. Here the arm's
+// nut is a third: its thread is opened to a plain 8.8 mm bore so it can be drawn going straight on.
+// The belt is flexible=yes, as there.
 plate 256 256 6 250
 base ← base.coscad ×1 ▽bot material=pla
 rod_a ← rod_a.coscad ×1 ▽bot material=pla
@@ -21,7 +22,8 @@ screw_a ← screw_a.coscad ×1 ▽bot material=pla after=arm_nut
 screw_b ← screw_b.coscad ×1 ▽bot material=pla after=arm_nut
 screw_c ← screw_c.coscad ×1 ▽bot material=pla after=arm_nut
 idler ← idler.coscad ×1 ▽bot material=pla after=screw_a,screw_b,screw_c
-platform ← platform.coscad ×1 ▽bot material=pla
+belt ← belt.coscad ×0 flexible=yes material=tpu mass=4
+platform ← platform.coscad ×1 ▽bot material=pla after=belt
 arm ← arm.coscad ×1 ▽fwd material=pla
 arm_nut ← arm_nut.coscad ×1 ▽fwd material=pla
 
@@ -39,6 +41,7 @@ fixed screw_a 0 0 0 0 0 0
 fixed screw_b 0 0 0 0 0 0
 fixed screw_c 0 0 0 0 0 0
 fixed idler 0 0 0 0 0 0
+fixed belt 0 0 0 0 0 0
 fixed platform 0 0 0 0 0 0
 fixed arm 0 0 0 0 0 0
 fixed arm_nut 0 0 0 0 0 0

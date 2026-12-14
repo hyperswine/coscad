@@ -482,6 +482,18 @@ belt = ((bo |> hull (bo |> x s) |> hull (bo |> move s s 0)
     |> hull (pillar (r_od - 0.76) 20 |> move d_x d_y -5)
     |> hull (pillar (r_idl - 0.1) 20 |> move ix i_y -5)))
   |> z (zmid - belt_w / 2)
+// The same loop for the build plan, without teeth: its inside runs on the pulleys' surfaces (0.05
+// clear), so it overlaps nothing.
+bp_s = r_os + 0.05
+bp_d = r_od + 0.05
+bp_i = 12 - 0.254 + 0.05
+belt_on = ((pillar (bp_s + 0.62) belt_w |> hull (pillar (bp_s + 0.62) belt_w |> x s) |> hull (pillar (bp_s + 0.62) belt_w |> move s s 0)
+    |> hull (pillar (bp_d + 0.62) belt_w |> move d_x d_y 0)
+    |> hull (pillar (bp_i + 0.62) belt_w |> move ix i_y 0))
+  |> cut (pillar bp_s 20 |> hull (pillar bp_s 20 |> x s) |> hull (pillar bp_s 20 |> move s s 0)
+    |> hull (pillar bp_d 20 |> move d_x d_y 0)
+    |> hull (pillar bp_i 20 |> move ix i_y 0) |> z -5))
+  |> z (zmid - belt_w / 2)
 turn = lift / lead * 360 + phase
 phase = 60                  // screw angle at which the platform threads mesh in the model
 screw_on = screw |> rotz turn |> z seat

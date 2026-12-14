@@ -234,7 +234,7 @@ clearance 0.1
   is 220 x 220, margin 6, height 250, which may not be your printer.
 - `×N` prints N; `×0` is a bought part (placed, not printed). `▽bot` is the face
   on the bed; undeclared parts are oriented by `next`. `key=value` hints ride
-  along (`material=`, `mass=`, `brim=`, `after=`, `profile=2020`, ...).
+  along (`material=`, `mass=`, `brim=`, `after=`, `profile=2020`, `flexible=yes` for a belt or cord in `plan`, ...).
 - Placement is **either** `fixed`/`mate` (one alias with ×0 or ×1 per physical
   copy; every component needs a `fixed` root; `fixed a x y z rx ry rz` poses it)
   **or** an expression, `asm = base ⊕ (post |> z 18)`. Not both.

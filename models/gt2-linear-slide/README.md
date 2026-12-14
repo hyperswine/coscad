@@ -53,6 +53,8 @@ cut their own thread. The rail runs best dry or with a little PTFE.
   slot. A strip with GT2 teeth fits the slot with none, and collides when pulled 0.2 mm along.
 - Table at both ends of its stroke: clear of pulleys, knob, carriage and stop (3 mm off the idler's
   flange, 1 mm off the drive's). Between 0.25 and 0.35 mm of play sideways, about 0.35 mm up.
+- The build plan includes the belt, drawn in place with its 270 teeth (`belt_on`): no overlap with
+  either pulley or the slot.
 - Paths: the table along the rail, the carriage with nut and screw along its rails, both pulleys
   down their posts. The carriage is clear at both ends of the tension travel.
 - All three thread pairs have an angle with no overlap.
@@ -62,6 +64,9 @@ cut their own thread. The rail runs best dry or with a little PTFE.
 ## Not known
 
 - The belt slot is new: 0.9 mm wide for a belt back of 0.62 mm by the standard. The belt has not been measured.
+- The printed TPU belt ([gt2-belt-tpu](../gt2-belt-tpu/README.md)) has a 0.85 mm back, so in the model it only
+  just fits that slot: no overlap when it sits 0.15 mm inwards of its pitch line, overlap at 0 and at 0.18. Expect
+  a snug press. If it will not go in, widen the slot (`sl_y`, `sl_l`) and reprint the table.
 - How much the table rocks. The rail's play over a 55 mm table allows about 0.7 degrees of yaw.
 - 60-tooth pulleys are new; 90 teeth in the same profile works on the belt crank.
 - No stress analysis was run.

@@ -86,7 +86,7 @@ planSummary path = do
 
 summarise :: Model -> [String] -> St -> PlanSummary
 summarise model errs st =
-  let steps = toSteps (setStepParts (mSettings model)) (reverse (sMoves st))
+  let steps = toSteps model (reverse (sMoves st))
       summ s = StepSummary (restName model (stRest s)) (stFlip s) (stParts s) (stNuts s)
         [(fSpec f, fClamped f, fHost f, nutName (fNut f)) | i <- stFasts s, let f = mFastById model Map.! i] (stWarn s)
         (Map.toList (stTerms s)) (stEntry s)
@@ -121,7 +121,7 @@ processPlanSummary emit png path = runCommand $ do
       writeFileUtf8 (base ++ "_plan.md") (planMarkdown title model [] (errs ++ why))
       abort (designFailures (designLines ++ map ((path ++ ": ") ++) why))
     Right st -> do
-      let steps = toSteps (setStepParts (mSettings model)) (reverse (sMoves st))
+      let steps = toSteps model (reverse (sMoves st))
       writeFileUtf8 (base ++ "_plan.md") (planMarkdown title model steps errs)
       writeFileUtf8 (base ++ "_plan.json") (planJson path model steps errs)
       printf "Wrote %s_plan.md (%d steps, %d flips, cost %s)\n" base (length steps) (length (filter stFlip steps)) (showD (sCost st))
