@@ -3,14 +3,14 @@ cabal-version: 2.4
 -- older spec versions silently skip dotted names such as clipper.core.h.
 
 name:           coscad
-version:        1.6.0.0
+version:        2.0.0.0
 description:    Please see the README on GitHub at <https://github.com/hyperswine/coscad#readme>
 homepage:       https://github.com/hyperswine/coscad#readme
 bug-reports:    https://github.com/hyperswine/coscad/issues
 author:         Jasen Qin
 maintainer:     jasen.qin33@gmail.com
-copyright:      2025 Jasen Qin
-license:        GPL-3.0-only
+copyright:      2026 Jasen Qin (hyperswine)
+license:        MIT
 license-file:   LICENSE
 build-type:     Simple
 extra-source-files:
