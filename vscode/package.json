@@ -4,7 +4,7 @@
   "description": "CoScad language support: highlighting, hover, completion, in-editor and compiler diagnostics, and commands for OpenSCAD export, validate, STL, design, check, next, plan, stress and doctor",
   "version": "0.8.0",
   "publisher": "hyperswine",
-  "license": "GPL-3.0-only",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/hyperswine/coscad.git",

@@ -1,5 +1,7 @@
 # coscad
 
+[![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+
 A concise glyph/pipeline CAD language in Haskell with its own geometry: parts
 are tessellated by the compiler and combined by the pinned Manifold kernel, with
 an assembly layer, a manufacturing stage that emits print-ready per-bed STLs,
@@ -475,3 +477,11 @@ axle bearings are built into the native compiler and available in every syntax
 mode, with no runtime library lookup. See [stdlib/README.md](stdlib/README.md)
 for parameter units, coordinate conventions, tolerances and runnable coupons.
 Haskell users can import `Coscad.Stdlib`.
+
+## Licence
+
+MIT, Copyright (c) 2026 Jasen Qin (hyperswine); see [LICENSE](LICENSE).
+CoScad 2.0.0.0 is the first MIT release; 1.6.0.0 and earlier were
+GPL-3.0-only. The vendored kernel and libraries under `third-party/`
+(Manifold, Clipper2, BOSL2) keep their own licences in each directory's
+`LICENSE` file, and the release archive ships those notices.
