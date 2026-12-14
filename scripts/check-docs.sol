@@ -71,8 +71,14 @@ check u =
   docs = ["README.md"] + files ["find","docs","-maxdepth","1","-name","*.md","-print0"] + ["man/coscad.1"];
   stale = List.concat (List.map staleIn docs);
   moduleMap = section readme "## Module map" "\n## ";
-  modules = files ["find","src/Coscad","-name","*.hs","-print0"];
-  absent = List.filter (fn path -> not (Str.contains (Str.slice path 11 (Str.len path)) moduleMap)) modules;
+  modules = files ["find","src/Coscad","src-internal/Coscad","-name","*.hs","-print0"];
+  # Public modules may be listed under their parent (Parser/Core.hs), so they
+  # match by the path below src/Coscad/; the CLI's private modules
+  # (src-internal/) must be listed by full path, so the map shows which side
+  # of the public API each one is on.
+  listed = fn path -> if Str.contains "src-internal/" path then Str.contains path moduleMap
+                      else Str.contains (Str.slice path 11 (Str.len path)) moduleMap;
+  absent = List.filter (fn path -> not (listed path)) modules;
   index = readPath "docs/README.md";
   dated = files ["find","docs","-maxdepth","1","-name","20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]-*.md","-print0"];
   unindexed = List.filter (fn path -> not (Str.contains "({Str.slice path 5 (Str.len path)})" index)) dated;

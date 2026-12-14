@@ -7,7 +7,7 @@ import qualified ExampleBookend as B1
 import qualified ExampleBookend2 as B2
 import qualified ExampleGear as G
 import qualified ExampleZigZag as Z
-import Lib (renderScad)
+import Coscad.Codegen (renderScad)
 import System.Exit (exitFailure)
 
 main :: IO ()

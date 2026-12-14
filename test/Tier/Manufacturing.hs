@@ -23,7 +23,7 @@ import Coscad.Geometry (mApply, rodMat)
 import Coscad.Linalg (downMat)
 import Coscad.Json (asArray, asNumber, asString, decode, lookupKey)
 import Coscad.Mesh (Tri, meshBounds, meshVolume)
-import Coscad.Next (FffTerms (..), fffTerms, instanceBrim, processNext)
+import Coscad.Next (FffTerms (..), defaultNextOptions, fffTerms, instanceBrim, processNext)
 import Coscad.Printability
 import Coscad.Report (silent)
 import Coscad.Shape (Shape (..))
@@ -379,7 +379,7 @@ printabilityProbes t = do
         , ("diagwall_bot", ["tall, narrow"], Nothing), ("post_bot", ["tall, narrow"], Nothing), ("cup_bot", [], Nothing)
         , ("hhole_bot", [], Nothing), ("chamf_bot", [], Nothing), ("dome_bot", [], Nothing), ("hook_bot", ["flat overhang"], Just (70, 90)) ]
   variants <- fmap concat $ forM ["a", "b"] $ \asm -> do
-    r <- processNext silent (dir </> asm <.> "assemble")
+    r <- processNext silent defaultNextOptions (dir </> asm <.> "assemble")
     case r of
       Left e -> failT t ("printability probes: coscad next " ++ asm) (show e) >> return []
       Right () -> do

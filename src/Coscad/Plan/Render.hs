@@ -12,7 +12,8 @@ where
 import Coscad.Plan.Model
 import Coscad.Plan.Search
 
-import Coscad.Codegen (gen, showD, usesBosl2)
+import Coscad.Codegen (gen, usesBosl2)
+import Coscad.Format (showD)
 import Coscad.Geometry
 import Coscad.Image (Scene (..), SceneObject (..), defaultView)
 import Coscad.Shape (Shape (..))

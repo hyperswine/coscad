@@ -1,6 +1,10 @@
 module ExampleGear where
 
-import Lib
+import Coscad.Codegen
+import Coscad.Dsl
+import Coscad.Geometry
+import Coscad.Shape
+import Coscad.Stdlib
 
 -- Gear generation using functional programming
 -- Parameters: number of teeth, gear radius, inner radius, thickness

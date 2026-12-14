@@ -57,7 +57,7 @@ import Coscad.Instance (Aff, affApply, instancesOf, numberedInstances)
 import Coscad.Assemble
 import Coscad.Plan.Options
 import Coscad.Constraint (Constraint (..))
-import Coscad.Codegen (showD)
+import Coscad.Format (showD)
 import Coscad.Geometry
 import Coscad.Validate (finite, readFinite, maxQuantity)
 import Coscad.Shape

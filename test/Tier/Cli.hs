@@ -31,11 +31,12 @@ exportListTier t = do
           let p = d </> e
           isDir <- doesDirectoryExist p
           if isDir then walk p else return [p | takeExtension p == ".hs"]
-  files <- walk "src/Coscad"
+  -- src-internal/ holds the CLI's private sublibrary; the same rules apply.
+  files <- (++) <$> walk "src/Coscad" <*> walk "src-internal/Coscad"
   selfExports <- fmap concat $ forM files $ \f -> do
     src <- readFile f
     return [f | l <- lines src, "module " `isPrefixOf` l, let ws = words l, length ws > 2, "(module" `elem` ws, (ws !! 1) `elem` map (filter (`notElem` ",)")) (drop 2 ws)]
-  assertT t "every module under src/Coscad has an explicit export list" (null selfExports) (show selfExports)
+  assertT t "every module under src/Coscad and src-internal/Coscad has an explicit export list" (null selfExports) (show selfExports)
   -- library code never exits or prints diagnostics: commands return a
   -- Failure and take an Emit for warnings; only app/Main.hs prints and exits
   offenders <- fmap concat $ forM files $ \f -> do

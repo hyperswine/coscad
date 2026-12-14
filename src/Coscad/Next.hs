@@ -5,16 +5,14 @@ module Coscad.Next
   ( FffTerms (..)
   , fffTerms
   , instanceBrim
+  , NextOptions (..)
+  , defaultNextOptions
   , processNext
-  , processNextWith
-  , processNextLayout
-  , processNextTo
   )
 where
 
 import Coscad.Assemble
-import Coscad.Codegen
-import Coscad.Format (roundTo3)
+import Coscad.Format (roundTo3, showD)
 import Coscad.Backend (backendName, renderShape)
 import Coscad.Geometry
 import Coscad.IO (writeFileUtf8)
@@ -166,25 +164,33 @@ chooseOrientation maxZ Nothing tris =
           let (sc, m, lbl) = foldl1 (\a@(s1, _, _) b@(s2, _, _) -> if s2 > s1 + 1e-6 then b else a) scored
            in Right (Orientation m lbl "auto" sc)
 
-processNext :: Emit -> FilePath -> IO (Either Failure ())
-processNext emit = processNextWith emit False
+-- | How @coscad next@ runs. 1.x had a chain of four entry points
+-- (processNext, processNextWith, processNextLayout, processNextTo), each
+-- adding one positional argument to the last; one options record keeps a
+-- single entry point, and a new option no longer needs a new name.
+data NextOptions = NextOptions
+  { nextLayout :: Maybe Layout
+    -- ^ @--layout NAME@: overrides the file's @plate … layout=@
+  , nextStrict :: Bool
+    -- ^ @--strict@: any printability warning makes the stage exit 2 after
+    -- the beds and manifest are written, so they can still be inspected
+  , nextOutput :: Maybe FilePath
+    -- ^ @-o BASE@: write BASE_next_*.stl, BASE_bedN.stl and
+    -- BASE_manifest.json instead of beside the assembly, so a print job can
+    -- keep its own manifest without touching the model folder's records
+  }
 
--- | @coscad next [--strict]@. With @strict@, any printability warning
--- makes the stage exit 2 (the design has a problem) after the beds and
--- manifest are written, so they can still be inspected.
-processNextWith :: Emit -> Bool -> FilePath -> IO (Either Failure ())
-processNextWith emit = processNextLayout emit Nothing
+-- | The file's own layout, not strict, outputs beside the assembly.
+defaultNextOptions :: NextOptions
+defaultNextOptions = NextOptions {nextLayout = Nothing, nextStrict = False, nextOutput = Nothing}
 
--- | @coscad next --layout=NAME@ overrides the file's @plate … layout=@.
-processNextLayout :: Emit -> Maybe Layout -> Bool -> FilePath -> IO (Either Failure ())
-processNextLayout emit layoutArg strict = processNextTo emit layoutArg strict Nothing
-
--- | @coscad next -o BASE@ writes the meshes, beds and manifest as
--- BASE_next_*.stl, BASE_bedN.stl and BASE_manifest.json instead of beside
--- the assembly, so a print job can keep its own manifest without
--- touching the model folder's print records.
-processNextTo :: Emit -> Maybe Layout -> Bool -> Maybe FilePath -> FilePath -> IO (Either Failure ())
-processNextTo emit layoutArg strict outBase inputFile = runCommand $ do
+-- | @coscad next spec.assemble@: orient the parts, pack the beds, write
+-- the meshes and the manifest.
+processNext :: Emit -> NextOptions -> FilePath -> IO (Either Failure ())
+processNext emit opts inputFile = runCommand $ do
+  let layoutArg = nextLayout opts
+      strict = nextStrict opts
+      outBase = nextOutput opts
   r <- loadAssembly emit [] inputFile
   case r of
     Left err -> abort (asmFailure err)

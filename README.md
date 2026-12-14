@@ -255,6 +255,11 @@ tests and the JavaScript editor tests remain; the retired Python tests do not.
 
 ## Module map
 
+Modules under `src/` are the public `coscad` library. The ones under
+`src-internal/` belong to the command line and to `coscad-experiments`; they are
+built as a private sublibrary so the tests can reach them, but they are not
+API and may change in any release.
+
 ```
 src/Coscad/Shape.hs     AST + bezier evaluation (pure data)
 src/Coscad/Linalg.hs    vectors, 3x3 matrices, rotations, bed orientation
@@ -283,16 +288,13 @@ src/Coscad/Plan.hs      `coscad plan` CLI and summaries, over:
   Plan/Geometry.hs      mesh mass, contacts, approach sweeps, joint alignment and turning, burial order
   Plan/Search.hs        support/holding/access predicates, A*/beam search, steps
   Plan/Render.hs        plan Markdown, JSON, per-step scenes
-  Plan/Calibrate.hs     `coscad calibrate`: fit cost weights to timed builds
 src/Coscad/Solid.hs     kernel solids kept alive across queries: posed gap and overlap
 src/Coscad/Image.hs     cached native scene meshing, CPU depth-buffer rendering and PNG encoding
-src/Coscad/Site.hs      `coscad site` static build-instruction pages
 src/Coscad/Mesh.hs      ASCII STL in/out, stable volume/centroid moments, bounds
 src/Coscad/Instance.hs  shared instance numbering and affine transforms
 src/Coscad/Assembly/Instances.hs recursive physical-instance export and source hashes
 src/Coscad/Stress/Assembly.hs explicit assembly regions to bonded Hex20 bridge
 src/Coscad/Mass.hs      explicit component and hardware mass aggregation
-src/Coscad/Mass/Command.hs solid/component mass command and source provenance
 src/Coscad/Json.hs      minimal JSON encode/decode for manifests
 src/Coscad/IO.hs        UTF-8 file IO, scratch directories
 src/Coscad/Report.hs    command failures (exit status + lines) and warning emitters
@@ -305,10 +307,6 @@ src/Coscad/Profile.hs   2D contours under in-plane transforms, shared by lofts, 
 src/Coscad/Section.hs   a whole 2D expression (booleans, holes, offsets) as a program for the kernel's 2D evaluator
 src/Coscad/Sweep.hs     where a 2D profile sits at each point of a 3D path (frames, mitred corners)
 src/Coscad/Manifold.hs  optional pinned C++ geometry kernel bridge
-src/Coscad/Stress/Experiment.hs  bounded isotropic Hex8 solver and beam validation
-src/Coscad/Stress/Cad.hs  exact rectilinear CAD grid, supports and surface loads
-src/Coscad/Stress/Tetra.hs  experimental conforming Tet4/Tet10 solver for curved parts
-src/Coscad/Stress/Linear.hs  shared sparse solver and residual checks
 src/Coscad/Stress/Material.hs material properties and strength assumptions
 src/Coscad/Stress/Bonded.hs  experimental matching-interface multi-body Hex20 solve
 src/Coscad/Stress/Hex20.hs   quadratic hexahedra and stress recovery
@@ -321,14 +319,23 @@ src/Coscad/Gear.hs           gear mesh analysis
 src/Coscad/Hydro.hs          hydrostatic equilibrium
 src/Coscad/Stress/Timing.hs  solver timing
 src/Coscad/Stress/Part.hs    part regions, solve and safety report
-src/Coscad/Stress/Command.hs stress CLI and report output
 src/Coscad/Stress/Field.hs   surface field export and the per-case picture (stress --view)
 src/Coscad/Stress/View.hs    the self-contained viewer page (stress --view)
 src/Coscad/Part.hs      single-part compile / stl commands
 src/Coscad/Stdlib.hs    printable connection recipes (threads, globe joints, captive hardware)
 src/Coscad/Diagnose.hs  `coscad validate`, structured diagnostics, --json output
-src/Coscad/Doctor.hs    `coscad doctor`
-src/Lib.hs              re-export shim for the embedded Haskell DSL
+
+Private to the executables (library coscad-internal, not public API):
+src-internal/Coscad/Doctor.hs    `coscad doctor`
+src-internal/Coscad/Site.hs      `coscad site` static build-instruction pages
+src-internal/Coscad/Plan/Calibrate.hs  `coscad calibrate`: fit cost weights to timed builds
+src-internal/Coscad/Mass/Command.hs solid/component mass command and source provenance
+src-internal/Coscad/Stress/Command.hs stress CLI and report output
+src-internal/Coscad/Stress/Experiment.hs  bounded isotropic Hex8 solver and beam validation
+src-internal/Coscad/Stress/Cad.hs  exact rectilinear CAD grid, supports and surface loads
+src-internal/Coscad/Stress/Tetra.hs  experimental conforming Tet4/Tet10 solver for curved parts
+src-internal/Coscad/Stress/Linear.hs  shared sparse solver and residual checks
+
 app/Main.hs             CLI dispatch only
 experiments/Main.hs     coscad-experiments numerical trial CLI (JSON results)
 examples/haskell/       embedded-DSL samples (compile-checked by the haskell-examples suite)
@@ -435,7 +442,7 @@ Parameterized thread pairs, globe stand/socket joints, pin/bore fits and captive
 axle bearings are built into the native compiler and available in every syntax
 mode, with no runtime library lookup. See [stdlib/README.md](stdlib/README.md)
 for parameter units, coordinate conventions, tolerances and runnable coupons.
-Haskell users can import `Coscad.Stdlib` (also re-exported by `Lib`).
+Haskell users can import `Coscad.Stdlib`.
 
 ## Licence
 

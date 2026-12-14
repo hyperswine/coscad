@@ -1,6 +1,10 @@
 module ExampleZigZag where
 
-import Lib
+import Coscad.Codegen
+import Coscad.Dsl
+import Coscad.Geometry
+import Coscad.Shape
+import Coscad.Stdlib
 
 -- | Create a zigzag spring using rectangles (simplified positioning)
 zigzagSpring3D n h angleDeg lineWidth thickness =

@@ -89,7 +89,7 @@ repo path name =
   _ = if git path ["status","--porcelain","--untracked-files=normal"] != "" then refuse "{name} has uncommitted changes; commit or isolate them before pinning/checking" else Unit;
   [("repository", J.JStr name), ("revision", J.JStr (git path ["rev-parse","HEAD"])), ("layout", J.JNum 1), ("tree", J.JStr (git path ["rev-parse","HEAD^\{tree}"]))].
 # The tools, not the user's evolving designs or generated plans.
-toolSource name = List.any (fn prefix -> Str.startsWith prefix name) ["src/","app/","scripts/","vscode/","test/",".github/"] or
+toolSource name = List.any (fn prefix -> Str.startsWith prefix name) ["src/","src-internal/","app/","scripts/","vscode/","test/",".github/"] or
   List.has name ["coscad.cabal","cabal.project","cabal.project.freeze","ci-actions.lock.json"].
 source root =
   listed = case capture (P.spec ["git","-C",root,"ls-files","--cached","--others","--exclude-standard","-z"]) of
