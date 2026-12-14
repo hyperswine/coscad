@@ -9,10 +9,17 @@ with a current `coscad` first on PATH (the builder stages the site beside OUTDIR
 and swaps it in with two renames).
 
 Build pages are cached in `OUTDIR-cache` (`MANUAL_CACHE` overrides it), one
-entry per build keyed by a hash of its input files and the `coscad` binary.
-An update replans only the builds whose inputs changed, and every build after a
-compiler change. Delete the folder to force a full replan; `--force` on the
-updater rebuilds the site but still reuses cached pages.
+entry per build keyed by a hash of its input files and the compiler. By default
+the compiler is the `coscad` binary on PATH, byte for byte. The updater, which
+has just installed it from its own checkout, sets `MANUAL_COMPILER=checkout`:
+then it is the source a build page is made from (every module `Coscad.Site`
+imports, the geometry kernel and the build settings), so a change to the stress
+or gear commands keeps every plan. `sol scripts/build-manual.sol --key` prints
+it. Delete the folder to force a full replan; `--force` on the updater rebuilds
+the site but still reuses cached pages.
+
+Builds that need planning run four at once (`MANUAL_JOBS` changes it), the one
+that took longest last time first (`OUTDIR-cache/.seconds`).
 
 **Serving machine** (mac mini, on the tailnet): a checkout at `~/srv/coscad`,
 the compiler installed to `~/srv/bin`, the site at `~/srv/manual-www`, nginx
@@ -38,6 +45,10 @@ proxies to the mini over Tailscale (`proxy_pass http://100.107.153.43:6210`).
 
 Pushing to `main` updates https://manual.cswine.cloud within about five minutes plus
 build time. With the build cache, a push that leaves the compiler and plan inputs
-alone needs no replanning; a compiler change still replans everything (about 7
-minutes here, 15 or so on the mini). Build time (a minute or two for the compiler build and the native plan renders;
+alone needs no replanning, and neither does a compiler change outside the planner
+and geometry. A change to those replans everything: the 40 builds took 35 minutes
+one at a time on a 10-core Mac, 12.7 four at once (1.6 GB) and 10.4 six at once
+(2.4 GB), and 12 seconds with nothing to plan (2026-12-14). The two-tier shelf
+alone takes ten, so more than six gains nothing. One at a time took the mini 43.
+Build time (a minute or two for the compiler build and the native plan renders;
 since 2026-10-29 the site needs no OpenSCAD or BOSL2, only pandoc and mandoc).

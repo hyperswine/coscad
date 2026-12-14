@@ -1,6 +1,6 @@
 # Assemble the documentation pages, man page and the rendered assembly guides.
-# Build pages are cached per build by a hash of its inputs and the coscad binary,
-# so an update replans only the builds that changed.
+# Build pages are cached per build by a hash of its inputs and the compiler, so an
+# update replans only the builds that changed, several at once, slowest first.
 
 Git = use "sol/lib/git".
 P = use "sol/lib/proc".
@@ -130,11 +130,11 @@ assemblies site scratch sol cache =
   _ = command ["mkdir","-p","{site}/builds",cache];
   # Fingerprint every build before planning any: builds that share an input
   # folder (plan/) write their outputs into it.
-  compiler = line ["sh","-c","shasum -a 256 \"$(command -v coscad)\" | cut -c1-64"];
+  compiler = compilerKey Unit;
   shared = folderHash "{scratch}/tank-model-2020";
   keyed = List.map (fn part -> (part, line ["sh","-c","printf '%s\\n' \"$@\" | shasum -a 256 | cut -c1-16","key",
       compiler, shared, part, folderHash "{scratch}/{folderOf part}"])) plans;
-  _ = List.map (fn pk -> (part, key) = pk; siteBuild site scratch cache part key) keyed;
+  _ = siteBuilds site scratch sol cache keyed;
   gearPage = "{site}/builds/tt-m5-gearbox/index.html";
   notes = output ["pandoc","-f","gfm","-t","html5","models/tt-propeller-gearbox/m5/README.md"];
   intro = "<section><p>The illustrated steps cover the housing and five gears. See the assembly notes for the motor mount, propeller collar, spacers and eight M5 fasteners.</p><details><summary>Full assembly notes and hardware</summary>{notes}</details></section>";
@@ -167,6 +167,70 @@ folderOf part = Str.slice part 0 (Str.find 47 part).
 # Content hash of a folder's files (names and bytes), short form.
 folderHash dir = line ["sh","-c","cd \"$1\" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256 | cut -c1-16","hash",dir].
 
+# What the saved plans depend on in the compiler. By default the `coscad` on PATH, byte for
+# byte. manual-update.sol has just installed it from this checkout, and says so with
+# MANUAL_COMPILER=checkout: then it is the source a build page is made from, so a change to
+# the stress or gear commands keeps every plan.
+compilerKey u = if T.env "MANUAL_COMPILER" "" == "checkout" then sourceKey Unit else binaryKey Unit.
+
+binaryKey u = line ["sh","-c","shasum -a 256 \"$(command -v coscad)\" | cut -c1-64"].
+
+# Every module Coscad.Site imports, directly or not, with the geometry kernel, the build
+# settings and the tools that compile them. app/ is left out: for `site` it only reads the
+# arguments. The cabal file's lists of modules and packaged files are left out too. An import
+# with no file to its name means the tree is not laid out as this expects: then the whole binary.
+sourceKey u =
+  sources = lines (output ["find","src","src-internal","-name","*.hs"]);
+  imports = lines (output ["grep","-rE","^import .*Coscad\\.","src","src-internal","--include=*.hs"]);
+  edges = List.map (fn l -> at = Str.find 58 l; (Str.slice l 0 at, moduleFile sources (Str.slice l (at + 1) (Str.len l)))) imports;
+  files = reach edges [moduleFile sources "import Coscad.Site"] |> L.sortWith O.string;
+  if List.any (fn f -> f == "") files then binaryKey Unit else
+    line (["sh","-c","set -e; \{ shasum -a 256 \"$@\"; find cbits third-party -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256; sed -E '/^ +(Coscad|Tier|Oracle)[A-Za-z0-9.]*$/d; /^    (scripts|models|experiments|stdlib|test)\\//d' coscad.cabal; cat cabal.project cabal.project.freeze; ghc --numeric-version; c++ --version | head -1; \} | shasum -a 256 | cut -c1-64","source"] + files).
+
+lines text = Str.split 10 text |> List.filter (fn l -> l != "").
+
+# "import qualified Coscad.Mesh as M" -> "src/Coscad/Mesh.hs", in whichever source folder has it.
+moduleFile sources text =
+  named = Str.split 32 (Str.replace "(" " " text) |> List.filter (Str.startsWith "Coscad.");
+  case named of [] -> "" | name :: rest ->
+    tail = "/" + Str.replace "." "/" name + ".hs";
+    case List.filter (fn f -> f == "src" + tail or f == "src-internal" + tail) sources of file :: more -> file | [] -> "".
+
+# What `start` leads to. Each round adds one import's depth, and no chain of imports is longer
+# than the edges; a round that finds nothing new leaves nothing for the rest to do.
+reach edges start =
+  (seen, fresh) = List.fold (fn state e -> grow edges state) (start, start) edges;
+  seen.
+
+grow edges state =
+  (seen, fresh) = state;
+  if fresh == [] then state else
+    next = List.filter (fn e -> (from, to) = e; List.any (fn f -> f == from) fresh) edges |> List.map (fn e -> (from, to) = e; to);
+    new = List.fold (fn acc f -> if List.any (fn s -> s == f) (acc + seen) then acc else f :: acc) [] next;
+    (new + seen, new).
+
+# Plan the builds in MANUAL_JOBS processes at once (4 unless set): most of one plan's work is
+# one thread's. The longest last time goes first, so none is left running alone at the end; a
+# build never timed counts as long.
+siteBuilds site scratch sol cache keyed =
+  _ = command ["mkdir","-p","{cache}/.seconds"];
+  timed = List.map (fn pk -> (part, key) = pk; (lastSeconds cache (B.baseName part), pk)) keyed;
+  slowest = L.sortWith (fn a b -> (s, x) = a; (t, y) = b; O.int t s) timed;
+  queue = Str.join "" (List.map (fn t -> (s, pk) = t; (part, key) = pk; "{part}\n{key}\n") slowest);
+  workers = PipelineSpec [P.spec ["xargs","-P",T.env "MANUAL_JOBS" "4","-n","2",sol,"scripts/build-manual.sol","--one",site,scratch,cache]]
+    (PipeBytes (unwrap (Utf8.encode queue))) PipeOutputInherit PipeOutputInherit 0 PipeFail;
+  case Proc.pipeline workers of
+    Ok (PipelineResult 0 _ _ _) -> Unit
+  | Ok (PipelineResult code _ _ _) -> error "a build failed to plan (xargs exited {code})"
+  | Err why -> error (str why).
+
+# Read through a process: the workers rewrite these files, and a transactional read of one
+# would be a conflict at commit.
+lastSeconds cache name =
+  unwrap (Try.parseInt (line ["sh","-c","cat \"$1\" 2>/dev/null || echo 100000","seconds","{cache}/.seconds/{name}"])).
+
+now u = unwrap (Try.parseInt (line ["date","+%s"])).
+
 # One build's pages: reuse the cached copy when its inputs and the compiler are
 # unchanged, otherwise plan it alone and replace its cache entry.
 siteBuild site scratch cache part key =
@@ -177,11 +241,15 @@ siteBuild site scratch cache part key =
     command ["cp","-R",cached,"{site}/builds/{name}"]
   else
     out = tempDir "coscad-manual-build";
+    started = now Unit;
     _ = command ["coscad","site",out,"{scratch}/{part}.assemble"];
     _ = command ["rm","-rf","{cache}/{name}"];
     _ = command ["mkdir","-p","{cache}/{name}"];
     _ = command ["cp","-R","{out}/{name}",cached];
     _ = command ["rm","-rf",out];
+    seconds = now Unit - started;
+    _ = put "{cache}/.seconds/{name}" "{seconds}\n";
+    _ = print "{name}: planned in {seconds} s";
     command ["cp","-R",cached,"{site}/builds/{name}"].
 
 # Swap the finished site in: stage a copy beside the output (same file system), then two renames.
@@ -214,4 +282,9 @@ build outputDir =
   _ = command ["rm","-rf",site,scratch];
   print "manual built at {outputDir} ({revision})".
 
->! case args Unit of [out] -> build out | ["--stage",dir] -> stage dir (case unwrap (Env.get "SOL") of EnvText path -> (if path == "" then "sol" else path) | EnvMissing -> "sol") | _ -> error "usage: build-manual.sol OUTDIR, or --stage DIR".
+>! case args Unit of
+    ["--stage",dir] -> stage dir (T.env "SOL" "sol")
+  | ["--key"] -> print (compilerKey Unit)
+  | ["--one",site,scratch,cache,part,key] -> siteBuild site scratch cache part key
+  | [out] -> build out
+  | _ -> error "usage: build-manual.sol OUTDIR, --stage DIR, or --key".

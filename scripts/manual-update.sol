@@ -33,7 +33,8 @@ update www bin flag =
     _ = tailLog "1" ["cabal","update"];
     _ = tailLog "3" ["cabal","install","exe:coscad","--install-method=copy","--overwrite-policy=always","--installdir={bin}"];
     _ = command ["coscad","doctor"];
-    _ = command [sol Unit,"scripts/build-manual.sol",www];
+    # The compiler was installed from this checkout, so saved plans go by its source.
+    _ = command ["env","MANUAL_COMPILER=checkout",sol Unit,"scripts/build-manual.sol",www];
     print "{stamp Unit} done".
 
 poll flag =
