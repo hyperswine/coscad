@@ -77,8 +77,7 @@ with the compiler and the kernel, and `plan --png`, `site` and the design stage
 draw images with a built-in CPU renderer, without a display server or a GPU.
 The renderer caches meshes across steps, fits an orthographic view, highlights
 new parts and uses a depth buffer with antialiasing. Nothing external is
-needed. `--backend=native` is accepted for older scripts; `--backend=openscad`
-is an error that points at the `.scad` export. Check the binary with:
+needed. (1.x's `--backend` flag is gone in 2.0; see the [CHANGELOG](CHANGELOG.md).) Check the binary with:
 
 ```sh
 coscad doctor
@@ -87,7 +86,40 @@ coscad doctor
 which reports the linked kernel and renderer and renders a boolean test part
 against its known volume.
 
-## Quick start
+## Quickstart
+
+Install (see above), then check the binary and make a first part:
+
+```sh
+coscad doctor                       # kernel, renderer, a native round trip
+cat > bracket.coscad <<'EOF'
+// a plate with a post on top and a hole through both
+plate = box 40 30 4
+post  = zcyl 5 20
+main  = plate |> at top post |> cutat top 0 0 -10 (zcyl 2 60)
+EOF
+coscad validate bracket.coscad      # checks only, writes nothing
+coscad stl bracket.coscad           # -> bracket.stl (and its bracket.scad export), prints volume and bounds
+coscad words bracket.coscad         # the same part in the word spelling
+```
+
+The same part in glyphs, an equal spelling (mix them freely):
+
+```
+main = (▣ 40 30 4 0 ⌖ top zcyl 5 20) ⊖ zcyl 2 60
+```
+
+From parts to a print:
+
+- put parts in an `.assemble` file (`examples/assemble/` has many);
+- `coscad design frame.assemble` shows the assembled view and packed plates;
+- `coscad next frame.assemble` writes print-ready `bedN.stl` files for your slicer;
+- `coscad plan frame.assemble` writes the build instructions.
+
+`coscad <command> --help` shows any command's options, `coscad --help` prints the language
+cheat sheet, and [docs/REFERENCE.md](docs/REFERENCE.md) has everything.
+
+## Commands
 
 The main branch now uses repository-owned Sol scripts only. The prior Python/Bash
 pipeline, print automation and reference harnesses are preserved in the
@@ -378,6 +410,8 @@ Nothing in the build or the test suite reads them. Renders and diagrams
 
 [docs/README.md](docs/README.md) indexes every page by date. The ones to start with:
 
+- [Reference](docs/REFERENCE.md): every command, both spellings of every construct, the public Haskell API, external tools and paths
+- [2.0 intent](docs/2026-12-14-V2-INTENT.md) and [2.0 release criteria](docs/2026-12-14-V2-RELEASE-CRITERIA.md): why 2.0 looks as it does, and what it freezes
 - [Language reference](docs/2025-07-14-LANGEXTENSION.md)
 - [Topological modelling](docs/2026-07-24-TOPOLOGICAL.md): anchors, pipelines, and the stable-datum rule
 - [Manufacturing](docs/2026-07-24-MANUFACTURING.md): .assemble and coscad next
