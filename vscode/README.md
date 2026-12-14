@@ -147,7 +147,7 @@ protocol features and TextMate highlighting.
 
 ## License
 
-GPL-3.0-only, like the compiler (see LICENSE).
+MIT, like the compiler (see LICENSE). Copyright (c) 2026 Jasen Qin (hyperswine).
 
 Frame-based hardware is supported in assembly files:
 
