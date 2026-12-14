@@ -1,0 +1,29 @@
+{
+  "name": "two-cylinder-engine-bolts-petg",
+  "model": "../engine.coscad",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PETG",
+      "colour": "#000000",
+      "idx": "GFG00",
+      "preset": "petg",
+      "note": "black Bambu PETG Basic in the X2D AMS slot 3"
+    }
+  ],
+  "parts": [
+    {
+      "name": "bolts",
+      "main": "plate_bolts",
+      "filament": "main"
+    }
+  ],
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  }
+}
