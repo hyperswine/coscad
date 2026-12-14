@@ -15,6 +15,13 @@ for each breaking change below are in
 [docs/2026-12-14-V2-INTENT.md](docs/2026-12-14-V2-INTENT.md); the full surface
 is in [docs/REFERENCE.md](docs/REFERENCE.md).
 
+**The print driver left the repository.** `models/print.sol`, its libraries
+(`models/lib/bambu.sol`, `bed.sol`, `filament.sol`, `sanity.sol`), the printer
+certificates and `models/presets/` are gone, with the twelve per-job scripts
+that used them. Slicing and sending are now a separate tool, `cofab`, which
+reads the same `print.json` files. `coscad` itself is unchanged. See
+[docs/2026-12-14-PRINT-TOOL-SPLIT.md](docs/2026-12-14-PRINT-TOOL-SPLIT.md).
+
 Migrating from 1.x:
 
 | 1.x | 2.0 |

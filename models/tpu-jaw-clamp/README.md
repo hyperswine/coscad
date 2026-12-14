@@ -41,7 +41,7 @@ TPU for AMS. The frame lies on its side and the screw stands on its knob, as in 
 with tree supports from the bed in PLA, the prime tower, and a 10-minute fan cool-down:
 
 ```
-sol models/print.sol slice tpu-jaw-clamp --printer x2d
+cofab slice tpu-jaw-clamp --printer x2d
 ```
 
 4.49 h, 59.9 g PLA and 9.8 g TPU (tower included), 123 tool changes, 372 layers. Sent 2026-12-07 at 19:58

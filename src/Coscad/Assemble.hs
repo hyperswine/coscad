@@ -66,7 +66,7 @@ import qualified Text.Megaparsec.Char.Lexer as L
 --   foo_asm.png          assembled view, rendered natively (if asm defined)
 --   foo_plate.png        all printable instances packed on the bed, rendered natively;
 --                        provisional: packed from bounding boxes. The bed that is printed
---                        is `coscad next`'s (measured meshes), and models/print.sol's
+--                        is `coscad next`'s (measured meshes), and the print tool's
 --                        assembly jobs slice that and keep the slicer's picture of it
 --   foo_asm.scad, foo_plate.scad, foo_part_<v>.scad
 --                        the same geometry as OpenSCAD source: an export for
@@ -415,7 +415,7 @@ plateStmt = statementKeyword "plate" *> onStatementLine (do
 -- the auxiliary nozzle is 235.5 x 256 x 256 mm. Set the 4th argument for
 -- those, or for a smaller machine (@plate 180 180 6 180@ for an A1 mini).
 -- The number stays 250 so an assembly that does not name a printer still
--- fits a stock X1C or P1S. See models/presets/README.md.
+-- fits a stock X1C or P1S.
 defaultMaxZ :: Double
 defaultMaxZ = 250
 

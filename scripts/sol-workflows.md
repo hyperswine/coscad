@@ -162,7 +162,8 @@ grid one to one and a half minutes and 0.5 GB.
 `workflow.json` before the stage starts, captures its log, enforces the stage
 deadline and records a failure before exiting. `--slice` first checks the
 slice pins with `pipeline-lock.sol --scope slice --check`, then writes an A1
-`print.json` and slices through `models/print.sol slice` (never `send`), and
+`print.json` and slices through `cofab slice` (never `send`; `cofab` is the separate print tool,
+named by `COFAB` or found on PATH), and
 checks the exported settings and support toolpaths. It refuses to start when
 `pipeline.lock.json` is missing. `SOL` selects the runner for the child
 scripts.

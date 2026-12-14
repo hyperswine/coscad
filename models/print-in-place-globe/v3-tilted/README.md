@@ -49,8 +49,8 @@ print): 9.05 h, 114 g PLA, 25.3 g PETG, 856 nozzle switches. The PETG trees star
 plate, cooler than PETG's usual 70 C; whether they hold is not yet known.
 
 ```
-sol models/print.sol slice print-in-place-globe/v3-tilted --printer x2d
-sol models/print.sol send  print-in-place-globe/v3-tilted --printer x2d --dry-run
+cofab slice print-in-place-globe/v3-tilted --printer x2d
+cofab send  print-in-place-globe/v3-tilted --printer x2d --dry-run
 ```
 
 Sent to the X2D on 2026-11-30 (`x2d/print-run.json`); it reached the first layer with no errors.
@@ -64,7 +64,7 @@ slice explain stringing better:
 
 - **The PLA retracted 0.4 mm on the Bowden nozzle.** The external spool
   feeds the X2D's Bowden-type nozzle, where Bambu's PLA Basic value is 3 mm.
-  Our copy of the preset (`models/presets/x2d/filament/pla-basic.json`) listed
+  Our copy of the preset (`cofab's presets/x2d/filament/pla-basic.json`) listed
   only the "Direct Drive Standard" variant, so the slicer applied the
   direct-drive value. With the six variants restored, a re-slice retracts
   3.0 mm for PLA and still 0.4 mm for the PETG on the direct-drive nozzle.
@@ -156,7 +156,7 @@ slice does not reduce. It stands on a 24 x 40 mm piece of the foot and the
 cup, with the 5 mm brim. Sent to the X2D 2026-12-03 (`demo/x2d/print-run.json`).
 It paused at layer 112 of 669 (z 22.4 mm, 27%) on the camera's "possible print shift or
 collapse" detection (error 0500-8099, the same code the prime tower failures raised), and
-was cancelled at the owner's request on 2026-12-03 (`print.sol stop`). That is below the
+was cancelled at the owner's request on 2026-12-03 (`cofab stop`). That is below the
 end of the cup and the nozzle switches, so it says nothing about the crown. At those layers
 the G-code is printing the PETG cup and, in PLA, "floating vertical shell" and top surfaces:
 PLA laid where the slice has nothing of its own underneath, which here is the PETG cup it

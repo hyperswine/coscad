@@ -75,7 +75,7 @@ Note on `holder_base` printability: standing on `▽rt` gives a height/width rat
 it in step with the part files.
 
 ```
-sol models/print.sol slice coupon-bending-test --printer p1s --job p1s-prototype --colour "#00AE42"
+cofab slice coupon-bending-test --printer p1s --job p1s-prototype --colour "#00AE42"
 ```
 
 - Solid: 4 walls, 100% zig-zag infill at 0 degrees, so the coupon's lines run along the beam.
@@ -124,7 +124,7 @@ chamfers of the coupon and cord-fit bar may get small supports too). The side-ly
 overlaps the cap in the plate layout, so its part expression moves it 27 mm along -y.
 
 ```
-sol models/print.sol slice models/coupon-bending-test/pla --printer x1c --colour "#FFFFFF"
+cofab slice models/coupon-bending-test/pla --printer x1c --colour "#FFFFFF"
 ```
 
 X1C, white PLA Basic on the external spool: 0.81 h, 25.9 g, 150 layers. Sent 2026-12-04
@@ -154,7 +154,7 @@ copies in `prototype-plate.coscad`):
 1, threshold 30). Sliced for the X1C in white PLA Basic into `pla/x1c-v2/`:
 
 ```
-sol models/print.sol slice coupon-bending-test/pla --printer x1c --colour "#FFFFFF" --job x1c-v2
+cofab slice coupon-bending-test/pla --printer x1c --colour "#FFFFFF" --job x1c-v2
 ```
 
 0.79 h, 25.6 g, 150 layers. The G-code's support paths all lie in the open coupon slot of the holder
@@ -181,7 +181,7 @@ is PLA Basic's flow ratio. 62.6 mm is also a whole number of 0.2 mm layers (313)
 not cut mid-layer.
 
 ```
-sol models/print.sol slice coupon-bending-test/weight-solid --printer x1c --colour "#FFFFFF"
+cofab slice coupon-bending-test/weight-solid --printer x1c --colour "#FFFFFF"
 ```
 
 - **Slice:** X1C, white PLA Basic on the external spool (629.8 g left by the ledger). 3 walls,
@@ -265,7 +265,7 @@ each head) and both nuts (grip down) on one plate. PLA, 0.2 mm layers, 4 walls, 
 supports:
 
 ```
-sol models/print.sol slice coupon-bending-test/hanger --printer a1 --colour "#FFFFFF"
+cofab slice coupon-bending-test/hanger --printer a1 --colour "#FFFFFF"
 ```
 
 A1, white PLA Basic from the AMS: 1.07 h, 9.8 g, 404 layers, no support paths. Sent 2026-12-06 at

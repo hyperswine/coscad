@@ -50,7 +50,6 @@ geometry kernel is vendored.
 cabal build all
 COSCAD_OPENSCAD=none cabal test all          # OpenSCAD is only an optional test oracle
 sol scripts/sol-only-check.sol && sol scripts/check-docs.sol
-sol models/lib/bed-check.sol && sol models/lib/sanity-check.sol
 (cd vscode && npm ci && npm test)            # if you touched the extension
 ```
 

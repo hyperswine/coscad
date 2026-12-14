@@ -40,12 +40,12 @@ Bambu TPU for AMS, black, on the X2D's textured plate at 35 C, nozzle 230 C. 0.2
 walls (the classic wall generator left the tooth cores empty), no supports or brim:
 
 ```
-sol models/print.sol slice gt2-belt-tpu --printer x2d
+cofab slice gt2-belt-tpu --printer x2d
 ```
 
 0.62 h, 4 g, 30 layers. Sent 2026-12-07 at 17:56 (`x2d/print-run.json`); it started its first layer
 with no new errors. **It printed well** (owner, 2026-12-07). It had no fan cool-down in its G-code; the fans
-were run for 10 minutes afterwards with `print.sol cool`. The filament preset `presets/x2d/filament/tpu-ams.json` is Bambu Studio's system
+were run for 10 minutes afterwards with `cofab cool`. The filament preset `presets/x2d/filament/tpu-ams.json` is Bambu Studio's system
 profile `Bambu TPU for AMS @BBL X2D 0.4 nozzle` with its inherited values resolved, laid over the
 X2D PETG preset so every key is present; it is not an export from Bambu Studio.
 

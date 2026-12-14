@@ -62,7 +62,7 @@ pipeline.lock.writer
 *_part_*.scad
 *_next_*.scad
 !models/**/*_next_*.scad
-# An assembly print job's next/ folder (models/print.sol): its manifest is the record; the part
+# An assembly print job's next/ folder (the print tool, cofab): its manifest is the record; the part
 # scenes are regenerated from the sources its job.json hashes.
 models/**/next/*.scad
 examples-next/bracket_seam.scad
@@ -80,7 +80,7 @@ models/**/view/*.html
 *[-_]stress-field.json
 
 # Print records: what a printer was sent and what it reported. They hold printer serials, network
-# addresses, spool ids and local paths, and this repo is public. They stay on disk: models/print.sol
+# addresses, spool ids and local paths, and this repo is public. They stay on disk: the print tool (cofab)
 # reads print-run.json to refuse a second send and to list outcomes, so a fresh clone has neither.
 models/**/print-run.json
 models/**/*-print-run*.json
@@ -100,7 +100,7 @@ models/**/camera-diagnostics-*/mac-decoder.json
 models/printer-checks.json
 models/printer-filament.json
 models/printer-filament-log.jsonl
-# Slicer inputs written with absolute paths on this machine; `print.sol slice` writes them again.
+# Slicer inputs written with absolute paths on this machine; `cofab slice` writes them again.
 models/**/assemble-list.json
 models/**/slice-command.json
 # Printer settings and secrets in any folder.

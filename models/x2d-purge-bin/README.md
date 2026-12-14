@@ -21,13 +21,13 @@ is room, but that one hangs from the printer.
 
 ## Print
 
-`sol models/print.sol slice x2d-purge-bin --printer p1s --colour "#FFF144" --cooldown`
+`cofab slice x2d-purge-bin --printer p1s --colour "#FFF144" --cooldown`
 
 P1S, yellow SUNLU PLA from the external spool, 0.2 mm layers, two walls, no
 supports, no brim: 122 g, 2.46 h, then 10 minutes of fans.
 
 This is the first job with the fan cool-down on the P1S. Its end G-code has
-no air-purification step to anchor to, so `models/lib/bambu.sol` now puts
+no air-purification step to anchor to, so `cofab's lib/bambu.sol` now puts
 the fan run after the hotend is switched off and before the bed is lowered.
 That placement is untested on the printer.
 

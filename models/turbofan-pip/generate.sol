@@ -4,7 +4,13 @@
 # (2026-12-10: replaces gen.py, which the repository's Sol-only rule does not allow; the three
 # files it writes are byte for byte what gen.py wrote.)
 N = use "../lib/num".
-Bambu = use "../lib/bambu".
+P = use "sol/lib/proc".
+nl = Str.fromCode 10.
+repoRoot unused = Str.trim (unwrap (P.output (Proc.query (P.spec ["git", "rev-parse", "--show-toplevel"])))).
+# Written by an external process, so the file lands now, not at the end of the transaction.
+putNow path text = ProcessResult code _ err = unwrap (Proc.query (P.withStdin text (P.spec
+    ["sh", "-c", "cat > \"$1.tmp\" && mv \"$1.tmp\" \"$1\"", "put", path])));
+  if code == 0 then Unit else error "cannot write {path}: {err}".
 
 f2 x = N.fixed 2 x.
 f3 x = N.fixed 3 x.
@@ -96,11 +102,11 @@ renameLine names prefix line =
 prefixed lines prefix =
   body = List.filter (fn l -> not (Str.startsWith "//" l)) lines;
   names = List.filter (fn s -> s != "") (List.map nameOf body);
-  Str.join Bambu.nl (List.map (fn l -> renameLine names prefix l) body).
+  Str.join nl (List.map (fn l -> renameLine names prefix l) body).
 
->! dir = "{Bambu.repoRoot Unit}/models/turbofan-pip";
-  u1 = Bambu.putNow "{dir}/rotor.coscad" (Str.join Bambu.nl rotor + Bambu.nl);
-  u2 = Bambu.putNow "{dir}/stator.coscad" (Str.join Bambu.nl stator + Bambu.nl);
-  u3 = Bambu.putNow "{dir}/turbofan.coscad" ("// Print-in-place turbofan: rotor and stator in print position (fan on the bed). Two separate bodies, 0.35 mm bearing gap." + Bambu.nl
-    + prefixed rotor "r" + Bambu.nl + prefixed stator "s" + Bambu.nl + "main = r_main ⊕ s_main" + Bambu.nl);
+>! dir = "{repoRoot Unit}/models/turbofan-pip";
+  u1 = putNow "{dir}/rotor.coscad" (Str.join nl rotor + nl);
+  u2 = putNow "{dir}/stator.coscad" (Str.join nl stator + nl);
+  u3 = putNow "{dir}/turbofan.coscad" ("// Print-in-place turbofan: rotor and stator in print position (fan on the bed). Two separate bodies, 0.35 mm bearing gap." + nl
+    + prefixed rotor "r" + nl + prefixed stator "s" + nl + "main = r_main ⊕ s_main" + nl);
   print "wrote rotor.coscad, stator.coscad and turbofan.coscad in {dir}".

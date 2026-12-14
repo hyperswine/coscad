@@ -1,5 +1,6 @@
 # Reproduce the shelf bracket stress, manufacturing and instruction workflow. Never prints.
-# --slice prepares A1 G-code through models/print.sol after checking the slice pins.
+# --slice prepares A1 G-code through cofab (the print tool, a separate program: COFAB names it,
+# else `cofab` on PATH) after checking the slice pins.
 Git = use "sol/lib/git".
 C = use "sol/lib/cli".
 D = use "sol/lib/digest".
@@ -11,7 +12,7 @@ O = use "std/order".
 T = use "../models/lib/tools".
 
 sources = ["shelf-bracket.coscad","shelf-bracket.assemble","shelf-bracket-process.json"].
-tools = ["scripts/shelf-bracket-workflow.sol","scripts/pipeline-lock.sol","models/print.sol","models/lib/bambu.sol"].
+tools = ["scripts/shelf-bracket-workflow.sol","scripts/pipeline-lock.sol"].
 env key fallback = T.env key fallback.
 native value = List.has value [J.JStr "native",J.JStr "native-experimental"].
 query argv = P.output (Proc.query (P.spec argv)).
@@ -78,7 +79,7 @@ inspectManufacturing out =
            else Err "manufacturing orientation/material differs from this analysis workflow"
   | _ -> Err "manufacturing orientation/material differs from this analysis workflow"))).
 
-# The job models/print.sol slices: the copied part as it stands, PLA on the A1, the
+# The job cofab slices: the copied part as it stands, PLA on the A1, the
 # workflow's process settings and the 5 mm outer brim the assembly reserves.
 printJob process = J.JObj [("name",J.JStr "shelf-bracket"),("model",J.JStr "shelf-bracket.coscad"),
   ("filaments",J.JArr [J.JObj [("key",J.JStr "pla"),("material",J.JStr "PLA"),("colour",J.JStr ""),("idx",J.JStr ""),("preset",J.JStr "pla")]]),
@@ -146,7 +147,7 @@ shelfWorkflow root out bin opts =
   result = if slicing then
       settings = requireResult out plan (jsonFile process);
       _ = publish "{out}/print.json" (J.pretty (printJob settings) + "\n");
-      sliced = step plan "slice" ["env","COSCAD={bin}",sol,"{root}/models/print.sol","slice",out,"--printer","a1"] 600;
+      sliced = step plan "slice" ["env","COSCAD={bin}",env "COFAB" "cofab","slice",out,"--printer","a1"] 600;
       J.set "verified_slice_settings" (requireResult out sliced (verifyPackage "{out}/a1/slice/shelf-bracket-a1.gcode.3mf" process scratch)) sliced
     else plan;
   files = requireResult out result (query ["find",out,"-maxdepth","1","-type","f","!","-name","workflow.json","-print0"]);

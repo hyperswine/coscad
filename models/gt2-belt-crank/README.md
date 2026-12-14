@@ -15,7 +15,7 @@ alone the base is about 47 times stiffer in bending (second moment 256 -> about 
 the base needs printing again: `base-v2/print.json`, 2.26 h and 87 g on the X1C.
 
 ```
-sol models/print.sol slice gt2-belt-crank/base-v2 --printer x1c --colour "#FFFFFF"
+cofab slice gt2-belt-crank/base-v2 --printer x1c --colour "#FFFFFF"
 ```
 
 ![assembled](preview.png)
@@ -113,8 +113,8 @@ posts upright, caps mouth up, screw knob down, nut flat. The four corners of the
 modelled mouse ears (0.2 mm discs), so the slicer's own brim is off.
 
 ```
-sol models/print.sol slice gt2-belt-crank --printer x1c --colour "#FFFFFF"
-sol models/print.sol send  gt2-belt-crank --printer x1c --dry-run
+cofab slice gt2-belt-crank --printer x1c --colour "#FFFFFF"
+cofab send  gt2-belt-crank --printer x1c --dry-run
 ```
 
 | printer | job | time | PLA | note |

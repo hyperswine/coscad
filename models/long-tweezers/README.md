@@ -12,8 +12,8 @@ plane and the bending stress runs along the extruded lines.
 - Arms are unstressed when open (no creep at rest).
 
 `sol design.sol` writes the models. From the repository root,
-`sol models/print.sol slice long-tweezers --printer x1c|a1|p1s|x2d` slices and
-`sol models/print.sol send long-tweezers --printer P --dry-run` checks the printer; the process
+`cofab slice long-tweezers --printer x1c|a1|p1s|x2d` slices and
+`cofab send long-tweezers --printer P --dry-run` checks the printer; the process
 settings and the stress report the slice requires are in `print.json` ([docs/2026-11-30-PRINT-DRIVER.md](../../docs/2026-11-30-PRINT-DRIVER.md)).
 
 ## FEA (one arm, unit loads, superposed: `analysis.sol`, results in `fea/operating-points.txt`)

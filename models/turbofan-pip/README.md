@@ -39,14 +39,14 @@ only, 30 degree threshold) placed support only in z 0.2-0.8 under the fan blades
 - Slice `slice/turbofan.gcode.3mf` (P1S, PLA, 0.20 mm, 4 walls, 15% gyroid, no brim): 3 h 13 m, 91 g,
   640 layers, no slicer warnings. **Not printed.**
 
-**Printing (2026-12-08):** sent to the X1C at 17:24 from `print.json` with `print.sol` (`x1c/`, 3.56 h with a
+**Printing (2026-12-08):** sent to the X1C at 17:24 from `print.json` with `cofab` (`x1c/`, 3.56 h with a
 20-minute fan cool-down, 91.7 g, supports on the bed only). The X1C's spool is **black SUNLU PLA+ 2.0**
 (owner, 2026-12-08), although the printer reports it as white generic PLA (`FFFFFFFF`, GFA00); the job was
 sliced with the Bambu PLA Basic preset at 220 C and `job.json` records white. Outcome not yet reported.
 
 **The X1C print failed too (owner, 2026-12-10).** Where and how was not said. It is the same mesh as the
 X2D failure, without the blade feet (shallow start 0.51 in `coscad analyze printcheck`). Recorded with
-`print.sol outcome`.
+`cofab outcome`.
 
 **Printing (2026-12-09):** sent to the X2D at 18:24 from `pla-pure/print.json` (`pla-pure/x2d/`), Bambu PLA
 Pure (GFA19, AMS slot 4), same process settings, 10-minute cool-down, 640 layers, printer estimate 3 h 27 m.

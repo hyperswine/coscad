@@ -10,7 +10,7 @@ surface to judge: PLA laid straight on PETG contact layers with no gap.
 
 ## Print
 
-`sol models/print.sol slice x2d-support-test --printer x2d --job x2d-petg-trees --cooldown`
+`cofab slice x2d-support-test --printer x2d --job x2d-petg-trees --cooldown`
 
 0.2 mm layers, three walls, 15% infill, no brim, tree supports from the bed
 only with three PETG contact layers and zero top gap, prime tower on, then
@@ -26,9 +26,9 @@ multi-extruder printers". The X2D's second nozzle cannot reach x < 20.5 mm,
 and with a small part the slicer's default tower position fell there.
 The printed job placed the tower itself, at x 180, y 170.
 
-Since then the shared X2D preset (`models/presets/x2d/process.json`) places
+Since then the shared X2D preset (`cofab's presets/x2d/process.json`) places
 the tower at x 200, y 200, the back right of the bed and inside both
-nozzles' reach, and `models/print.sol` refuses to slice when the parts come
+nozzles' reach, and `cofab` refuses to slice when the parts come
 within 8 mm of it. This model's `print.json` no longer sets a position; a
 re-slice with the default gave the same time and material. A job can still
 set `wipe_tower_x` and `wipe_tower_y` in its own process settings.

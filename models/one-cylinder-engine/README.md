@@ -13,8 +13,8 @@ and two motor sleeves. Two jobs: `main/` (4.9 h, 144 g on the A1 in PLA) and `bo
 kept apart because tall threaded parts have come off the bed before.
 
 ```
-sol models/print.sol slice models/one-cylinder-engine/main --printer a1
-sol models/print.sol slice models/one-cylinder-engine/bolts --printer a1
+cofab slice models/one-cylinder-engine/main --printer a1
+cofab slice models/one-cylinder-engine/bolts --printer a1
 ```
 
 ## Assembly

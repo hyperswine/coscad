@@ -6,9 +6,9 @@ The PLA twin of [../petg-fea-coupon](../petg-fea-coupon/README.md): the same 100
 is left open; `--colour` picks the loaded spool.
 
 ```
-sol models/print.sol slice pla-x2d-fea-coupon --printer x2d --colour "#0ACC38"   # green, external spool
-sol models/print.sol slice pla-x2d-fea-coupon --printer x1c --colour "#FFFFFF"   # white, external spool
-sol models/print.sol send  pla-x2d-fea-coupon --printer x1c --dry-run
+cofab slice pla-x2d-fea-coupon --printer x2d --colour "#0ACC38"   # green, external spool
+cofab slice pla-x2d-fea-coupon --printer x1c --colour "#FFFFFF"   # white, external spool
+cofab send  pla-x2d-fea-coupon --printer x1c --dry-run
 ```
 
 Planned for the X2D, so both bars would come from one printer (`x2d/`: green PLA Basic, 220/55 C, 0.4 h,

@@ -167,7 +167,8 @@ coscad --help                # command + language cheat sheet
 ```
 
 The VS Code extension lives in `vscode/` (`npm ci && npm test && npm run package`,
-or take the `.vsix` attached to a release). The current repository print driver is `models/print.sol`.
+or take the `.vsix` attached to a release). Slicing and sending prints is not part of this repository: see
+[docs/2026-12-14-PRINT-TOOL-SPLIT.md](docs/2026-12-14-PRINT-TOOL-SPLIT.md).
 
 Errors carry `file:line:col` and quote the offending line — an unknown
 name, a stray glyph, a circular definition, a duplicate, or a 2D/3D

@@ -21,7 +21,7 @@ chamfer and the shaft narrow going up.
 
 ## Print
 
-`sol models/print.sol slice beacon-tower --printer x2d --job x2d --cooldown`
+`cofab slice beacon-tower --printer x2d --job x2d --cooldown`
 
 Settings: 0.2 mm layers, three walls, 15% infill, no brim. Supports are snug
 normal supports, allowed on the model, in black PETG with three top and two

@@ -42,7 +42,7 @@ cables; no power supply. It does not hang from rack ears: it sits on ledges in t
 - Four cross ties, front and rear, top and bottom. Each is two halves lapped in the middle
   with two M3 bolts; each end takes an M3 self-tapping screw through the side panel.
 - Two plates, a side panel and four tie halves on each (`parts/shelf_plates.coscad`). `coscad next`
-  packs it as three beds, and `print.sol` refuses two of them: next plans the side panels lying down
+  packs it as three beds, and `cofab` refuses two of them: next plans the side panels lying down
   but writes their STLs standing.
 
 `rack.assemble` puts three boxes in the shelf for the overlap check and the picture.
@@ -73,7 +73,7 @@ The shelf has two jobs, `shelf-left` and `shelf-right`, with the same settings a
 to trim off: about 4 h and 155 g each.
 
 ```
-sol models/print.sol slice models/server-1u/shelf-right --printer x2d
+cofab slice models/server-1u/shelf-right --printer x2d
 ```
 
 - **`shelf-left`, X1C, 2026-12-14:** green PETG Basic. Printed well (owner, 2026-12-14).

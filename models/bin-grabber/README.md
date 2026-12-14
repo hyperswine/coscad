@@ -32,8 +32,8 @@ turning the claw 45 degrees to fit the corner. Lifting the bin by the claw is no
 PETG, solid, 8 walls, no supports, no brim: `print.json`. From the repository root:
 
 ```
-sol models/print.sol slice bin-grabber --printer x2d --cooldown
-sol models/print.sol send  bin-grabber --printer x2d --dry-run
+cofab slice bin-grabber --printer x2d --cooldown
+cofab send  bin-grabber --printer x2d --dry-run
 ```
 
 | printer | job | time | PETG | note |

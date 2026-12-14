@@ -401,9 +401,6 @@ version CI pins). The runner is `sol` on PATH, or the `SOL` variable.
 | `SOL` | scripts that start other Sol scripts | `sol` on PATH |
 | `BAMBU_STUDIO` | `scripts/lib/pins.sol`, `scripts/pipeline-lock.sol` (slicing) | `/Applications/BambuStudio.app/Contents/MacOS/BambuStudio` (macOS only) |
 | `BAMBU_PROFILES` | `pins.sol`, `project3mf.sol`, `pipeline-lock.sol` | `~/Library/Application Support/BambuStudio/system/BBL` (macOS only) |
-| `BAMBU_HOST`, `BAMBU_SERIAL`, `BAMBU_ACCESS_CODE` (or their `_<PRINTER>` forms) | `models/lib/bambu.sol`: LAN printer access for sending jobs | none; read from the environment or `~/.config/bambu/<printer>.env` (the access code also from `coscad/.env`) |
-| `BAMBU_OPENSSL` | `models/lib/bambu.sol` (camera) | the Homebrew OpenSSL 3 |
-| `FILAMENT_LEDGER_REMOTE` | `models/lib/filament.sol`, `sanity.sol` | none; also read from `~/.config/bambu/dashboard.env` |
 | `MANUAL_CACHE` | `scripts/build-manual.sol` | `<output dir>-cache` |
 | `COSCAD_PIN_ROOT` | `scripts/pipeline-lock.sol` | `.` (the current directory) |
 | `COSCAD_MASS_SCRIPTS` | `scripts/slice-mass.sol` | `scripts` |

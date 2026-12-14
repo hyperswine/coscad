@@ -28,7 +28,7 @@ catch 0.2 mm below the lip. **Checked in the model:** the seated clip does not o
 Four clips on the X2D in black TPU for AMS, solid, arachne walls, no supports:
 
 ```
-sol models/print.sol slice tpu-rail-clip --printer x2d
+cofab slice tpu-rail-clip --printer x2d
 ```
 
 0.27 h, 2.5 g, 40 layers, 10-minute fan cool-down in the G-code. Sent 2026-12-08 at 04:30

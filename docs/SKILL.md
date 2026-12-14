@@ -273,10 +273,9 @@ Run in this order; each reads the `.assemble` afresh.
 file; see [BED-LAYOUTS](2026-11-30-BED-LAYOUTS.md). `next --strict` still writes
 its beds, then exits 2 on any warning. Details: [MANUFACTURING](2026-07-24-MANUFACTURING.md)
 (its Python slicer/printer sections are historical). Slicing and sending are
-outside the compiler: `sol models/print.sol` with a `print.json`
-([PRINT-DRIVER](2026-11-30-PRINT-DRIVER.md)). A `print.json` with `"assembly"` instead of
-`"model"` slices `next`'s bed as packed, one slicer object per placement, and checks the
-package against the manifest ([ASSEMBLY-PRINT-JOBS](2026-12-06-ASSEMBLY-PRINT-JOBS.md)).
+outside the compiler and outside this repository: a separate tool, `cofab`, takes the STL from
+`coscad stl`, the manifest from `coscad next`, or a job folder with a `cofab.json` or `print.json`
+([PRINT-TOOL-SPLIT](2026-12-14-PRINT-TOOL-SPLIT.md)).
 Never send a print unless the user asked for that print.
 
 ## 7. Analysis

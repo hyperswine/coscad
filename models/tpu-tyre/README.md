@@ -19,7 +19,7 @@ Change `outer_r`, `bore_r` and `w` at the top of the file for another wheel.
 ## Print
 
 `print.json`, P1S, external spool. Sliced with the new shared preset
-`models/presets/p1s/filament/tpu.json` (Generic TPU, GFU99: 240 C, bed 35 C, 3.2 mm3/s). The
+`cofab's presets/p1s/filament/tpu.json` (Generic TPU, GFU99: 240 C, bed 35 C, 3.2 mm3/s). The
 spool is SUNLU TPU 95A, black (owner, 2026-12-12, said after the job was sent). Bambu Studio
 02.08 ships SUNLU profiles for PLA and PETG only, none for TPU, so Generic TPU is the nearest
 system profile; its `print.json` note still says only "TPU 95A".
@@ -34,7 +34,7 @@ Slice: 0.91 h, 8.1 g, 70 layers.
 
 It printed relatively well and is what the owner expected: fairly rubbery but also rigid, and it
 deforms like a small toy tyre. There was quite a lot of stringing inside the central cavity.
-Recorded with `print.sol outcome` as ok.
+Recorded with `cofab outcome` as ok.
 
 The strings were not investigated. The nozzle crosses the open bore on its travels, the preset
 retracts only 0.4 mm at 240 C, and the spool was not dried. Things to try on the next TPU job,

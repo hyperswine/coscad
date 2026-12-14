@@ -184,9 +184,9 @@ PLA, 0.2 mm layers, 4 walls, 25 % gyroid, no supports. Three plates, all from `l
 `v2/` holds the two revision 2 parts that replace the platform and drive pulley of `parts/`:
 
 ```
-sol models/print.sol slice gt2-screw-lift/base  --printer x1c --colour "#FFFFFF"
-sol models/print.sol slice gt2-screw-lift/parts --printer x1c --colour "#FFFFFF"
-sol models/print.sol slice gt2-screw-lift/v2    --printer p1s --colour "#FFFFFF"
+cofab slice gt2-screw-lift/base  --printer x1c --colour "#FFFFFF"
+cofab slice gt2-screw-lift/parts --printer x1c --colour "#FFFFFF"
+cofab slice gt2-screw-lift/v2    --printer p1s --colour "#FFFFFF"
 ```
 
 | plate | footprint | time | PLA | note |
@@ -389,7 +389,7 @@ stem up and the handle thread up. Sliced for the X2D in PLA Pure on 2026-12-09: 
 supports. Not sent.
 
 ```
-sol models/print.sol slice gt2-screw-lift/tall-drive --printer x2d
+cofab slice gt2-screw-lift/tall-drive --printer x2d
 ```
 
 ### Not known
@@ -772,7 +772,7 @@ mattered is not known.
 The owner's remark: quite a lot of prints have failed on the X2D in PLA Pure, quite a few of them
 with threads, and it is not clear what is going on.
 
-What the run records hold (`sol models/print.sol outcomes --all`):
+What the run records hold (`cofab outcomes --all`):
 
 | X2D job in PLA Pure | Outcome |
 |---|---|

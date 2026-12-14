@@ -12,7 +12,7 @@ Owner's measurements: the monitor is 23.8 mm thick at its top edge and 35.8 mm a
 
 ```
 coscad check on-monitor.assemble      # mount on a stand-in monitor edge with a stand-in phone
-sol models/print.sol slice monitor-phone-mount --printer x1c --colour "#FFFFFF"
+cofab slice monitor-phone-mount --printer x1c --colour "#FFFFFF"
 ```
 
 Rev 1 sliced for the X1C (`x1c/`: white PLA, 0.76 h, 23.8 g, no supports). Not printed yet; fit on
