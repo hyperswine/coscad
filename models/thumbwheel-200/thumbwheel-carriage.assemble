@@ -1,0 +1,23 @@
+// Build plan for the hand-driven 200 mm carriage (coscad plan).
+//
+// The part files are not in this folder: scripts/build-manual.sol writes each one from
+// base.coscad, rack.coscad and controls-parts.coscad, drawn in its place (the table is in scripts/manual-parts.sol).
+// The keeper and cap print closed face down and are turned over to fit.
+plate 256 256 6 250
+base ← base.coscad ×1 ▽bot material=pla
+rack ← rack.coscad ×1 ▽bot material=pla
+wheel ← wheel.coscad ×1 ▽bot material=pla
+keeper ← keeper.coscad ×1 ▽top material=pla
+cap ← cap.coscad ×1 ▽top material=pla
+
+fixed base 0 0 0 0 0 0
+fixed rack 0 0 0 0 0 0
+fixed wheel 0 0 0 0 0 0
+fixed keeper 0 0 0 0 0 0
+fixed cap 0 0 0 0 0 0
+
+joint drop rack base axis=top
+joint drop wheel base axis=top
+joint push keeper base axis=top
+joint push cap base axis=top
+plan rest=bot

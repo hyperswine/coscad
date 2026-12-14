@@ -143,9 +143,12 @@ captured m rest g i = case Map.findWithDefault [] (iName i) (gApproach (mGeo m))
 -- in its way (and at least 1 mm), take the part down through the bench?
 throughBench :: Model -> V3 -> [Inst] -> Set.Set String -> Inst -> Approach -> Bool
 throughBench m d placed placedSet p a =
-  let down = dot3 (apDir a) d
+  let slid = maybe 0 (\(s, mm) -> mm * dot3 s d) (iSlide p) -- lowest at the end of its slide out
+      low = heightMin m d p - max 0 slid
+      down = dot3 (apDir a) d
       need = 1 + maximum (0 : [swTravel sw | (q, sw) <- Map.toList (apObstacles a), Set.member q placedSet])
-   in down > 1e-6 && not (null placed) && heightMin m d p - need * down < benchLevel m d placed - ctolOf m
+   in not (null placed) && (slid > 1e-6 && low < benchLevel m d placed - ctolOf m
+        || down > 1e-6 && heightMin m d p - slid - need * down < benchLevel m d placed - ctolOf m)
 
 -- | Group parts into pieces that move together (made joints that hold).
 pieces :: Model -> Set.Set Node -> [String] -> [[String]]
@@ -224,10 +227,21 @@ obbIntersects ab i =
       candidates = axesA ++ axesB ++ [c | ea <- axesA, eb <- axesB, let c = cross ea eb, vlen c > 1e-6]
    in not (any separated candidates)
 
+-- | A loose nut is held to the screw by hand: its face must be open, and off
+-- the bench by the length of screw that comes through.
+looseNutBlocked :: Model -> V3 -> [Inst] -> Fast -> Maybe String
+looseNutBlocked m d placed f = case (fNut f, fPocket f, fPocketSeat f) of
+  (Loose, Just (_, n), Just seat)
+    | dot3 n d > 0.5, negate (dot3 seat d) - fReach f < benchLevel m d placed - ctolOf m ->
+        Just ("no room under " ++ nutHolder f ++ " to hold the nut for " ++ fSpec f ++ ": its face is on the bench; flip first")
+    | b : _ <- [iName i | i <- placed, iName i `elem` Map.findWithDefault [] (fId f) (gNutCover (mGeo m))] ->
+        Just ("the nut for " ++ fSpec f ++ " cannot be held against " ++ nutHolder f ++ ": " ++ b ++ " covers it")
+  _ -> Nothing
+
 nutCanEnter :: Map.Map String Inst -> Maybe V3 -> [Inst] -> [Fast] -> String -> Maybe String
 nutCanEnter byName rest placed fasts h =
   let host = byName Map.! h
-      here = [f | f <- fasts, nutHolder f == h, fNut f /= NoNut]
+      here = [f | f <- fasts, nutHolder f == h, preloads f]
       others = [i | i <- placed, iName i /= h]
       -- a hex nut drops into its pocket from the pocket face: that face
       -- must not be on the bench, and nothing may cover it there
@@ -371,7 +385,8 @@ tryPlace m st node = case sRest st of
                             || (fHost f == n && Set.member (fClamped f) placedSet && (fKind f == Bolt || isScrewJoint f))) (mFasts m)
         supported m d placed p held
         let placed' = p : placed
-        unless (stable m d placed') (Left ("assembly would tip after placing " ++ n))
+        let tips = not (stable m d placed')
+        when (tips && not (setByHand sets)) (Left ("assembly would tip after placing " ++ n))
         (entry, approachTerms) <- chooseApproach m d placedSet p
         turnTerms <- twistTerms m placedSet n
         let hostsOfP = nub [fHost f | f <- mFasts m, fClamped f == n]
@@ -382,10 +397,12 @@ tryPlace m st node = case sRest st of
             accessibleNow f = accessible (mByName m) placed' f == Nothing
             standing = (iRail p || slender (setSlender sets) p) && abs (dot3 (iAxis p) d) > standingSin && not bracedNow
             shrink = polyArea (supportPoly m d placed') < polyBefore - 1
-        Right ( Map.unionsWith (+) [term "part" 1, approachTerms, turnTerms, term "vertical" (if null vertical && not standing then 0 else 1), term "shrink" (if shrink then 1 else 0)]
+        Right ( Map.unionsWith (+) [term "part" 1, approachTerms, turnTerms, term "vertical" (if null vertical && not standing then 0 else 1), term "shrink" (if shrink then 1 else 0), term "hand" (if tips then 1 else 0)]
               , [h ++ " is not lying flat in this step; hold its T-nut with a finger while starting the screw" | h <- vertical]
                   ++ [n ++ " stands on end in this step; steady it until it is braced" | standing]
+                  ++ ["The assembly would tip over with " ++ n ++ " on it: hold it steady from here until it stands by itself" | tips]
                   ++ [flexNote m placedSet p | iFlexible p]
+                  ++ [slideNote p s out | Just s <- [iSlide p], Just out <- [entry]]
               , entry )
       NNuts h -> case nutCanEnter (mByName m) (Just d) placed (mFasts m) h of
         Just why -> Left why
@@ -399,6 +416,7 @@ tryPlace m st node = case sRest st of
         unless (isPegF f) $
           when (dot3 (fFace f) d > 0.5 && minimum [negate (dot3 c d) | c <- bcorners (driverBox f)] < benchLevel m d placed + 3) $
             Left ("driver for " ++ fSpec f ++ " into " ++ fHost f ++ " would come from under the bench; flip first")
+        mapM_ Left (looseNutBlocked m d placed f)
         let up = vneg d
             offAxis = not (isPegF f) && dot3 (fFace f) up < cos (setDriverAngle sets * pi / 180)
             siblings = [g | g <- mFasts m, fClamped g == fClamped f, fId g /= i, not (isPegF g), not (Set.member (NFast (fId g)) (sPlaced st))]
@@ -437,6 +455,12 @@ flexNote m placedSet p =
   where
     n = iName p
     shut = [q | q <- Set.toAscList placedSet, as@(_ : _) <- [Map.findWithDefault [] q (gApproach (mGeo m))], all ((n `elem`) . apBlockers) as]
+
+-- | What to say when a part goes in beside its seat and slides home.
+slideNote :: Inst -> (V3, Double) -> V3 -> String
+slideNote p (from, mm) out =
+  iName p ++ " goes in two moves: bring it in from the " ++ side out ++ ", " ++ fmtMm mm ++ " mm from its seat, then slide it " ++ fmtMm mm ++ " mm towards the " ++ side (vneg from)
+  where side v = let s = dirName v in if take 1 s == "(" then "direction " ++ s else takeWhile (/= ')') s ++ ")"
 
 orderOnly :: Terms -> Terms
 orderOnly = Map.filterWithKey (\k _ -> k `notElem` workTerms)

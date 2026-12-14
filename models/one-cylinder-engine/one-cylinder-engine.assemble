@@ -1,0 +1,47 @@
+// Build plan for the one-cylinder engine (coscad plan), stood upright.
+//
+// The part files are not in this folder: scripts/build-manual.sol writes each one from
+// engine.coscad, drawn in its place (the table is in scripts/manual-parts.sol).
+// The piston goes in beside its seat and slides home: slide=bot:60 puts it in front of the engine
+// under the cylinder, where its ridges line up with the grooves, and then up. The clip goes in the same
+// way, from behind: under the shaft, then up onto its groove (slide=bot:17); its mouth is drawn
+// 1.1 mm wider than it prints, because the real one has to spring open to pass the neck.
+// A screw joint turns about its mate's frame, so the four bolts are mated, not fixed.
+// The hand crank is shown; a motor sleeve goes on the same way.
+plate 256 256 6 250
+base ← base.coscad ×1 ▽bot material=pla
+frame ← frame.coscad ×1 ▽bot material=pla
+piston ← piston.coscad ×1 ▽bot material=pla slide=bot:60 after=bolt_foot_left,bolt_foot_right
+crank ← crank.coscad ×1 ▽bot material=pla
+clip ← clip.coscad ×1 ▽bot material=pla slide=bot:17
+rod ← rod.coscad ×1 ▽bot material=pla after=clip
+bolt_foot_left ← bolt.coscad ×1 ▽bot material=pla
+bolt_foot_right ← bolt.coscad ×1 ▽bot material=pla
+bolt_crank ← bolt.coscad ×1 ▽bot material=pla
+bolt_piston ← bolt.coscad ×1 ▽bot material=pla
+handle ← handle.coscad ×1 ▽bot material=pla after=bolt_crank,bolt_piston
+
+fixed base 0 0 0 0 0 0
+fixed frame 0 0 0 0 0 0
+fixed piston 0 0 0 0 0 0
+fixed crank 0 0 0 0 0 0
+fixed clip 0 0 0 0 0 0
+fixed rod 0 0 0 0 0 0
+fixed handle 0 0 0 0 0 0
+mate bolt_foot_left @shoulder base @left_hole gap=0.3
+mate bolt_foot_right @shoulder base @right_hole gap=0.3
+mate bolt_crank @shoulder crank @pin
+mate bolt_piston @shoulder piston @pin
+
+joint drop frame base axis=top
+joint screw bolt_foot_left base pitch=3
+joint screw bolt_foot_right base pitch=3
+joint push piston frame axis=bot
+joint push crank frame axis=fwd
+joint push clip crank axis=bot
+joint push rod crank axis=fwd
+joint push rod piston axis=fwd
+joint screw bolt_crank crank pitch=3
+joint screw bolt_piston piston pitch=3
+joint push handle crank axis=bak
+plan rest=bot

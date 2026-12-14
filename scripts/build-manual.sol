@@ -8,6 +8,7 @@ B = use "sol/lib/base".
 L = use "std/list".
 O = use "std/order".
 T = use "../models/lib/tools".
+M = use "manual-parts".
 
 pages = [("README","Overview"),("docs/ORBIT-TOWER","Orbit Tower notes"),("docs/LANGEXTENSION","Language"),
          ("docs/TOPOLOGICAL","Topological"),("docs/MANUFACTURING","Manufacturing"),("docs/PLAN","Build plans"),
@@ -16,52 +17,11 @@ pages = [("README","Overview"),("docs/ORBIT-TOWER","Orbit Tower notes"),("docs/L
 
 plans = ["plan/corner_pair","corner/corner","plan/cube","bow3/bow3","ball/ball","tesseract/tesseract","orbit-tower/orbit-tower","tank/tank","spiral/spiral-launcher-build","sg90/sg90-rack","gearbox/tt-m5-gearbox","handcrank/hand-crank",
   "server1u/server-1u-box","server1u/server-1u-shelf","cube110/panel-braced-cube","orbit2/orbit-tower-v2",
-  "watertank/water-tank-floor-corner","watertank/water-tank-unit-bay","coupon/coupon-rail-example","bowglider/bow-glider","lift/lift-tall-crank","liftbevel/lift-tall-bevel","slide/linear-slide"].
-
-# The tall lift's planned parts, each in its assembled place (see lift-tall-crank.assemble for
-# the two stand-ins: the tensioner in the base, plain bores in the platform).
-liftParts = [
-  ("base","base |> add (carriage |> rotz 180 |> move ix i_y 0) |> add (nut |> roty 90 |> move (nut_x + 0.25 + nut_t) 0 ax |> rotz 180 |> move ix i_y 0) |> add (tscrew |> roty -90 |> move (x_end + knob_h) 0 ax |> rotz 180 |> move i_x i_y 0)"),
-  ("rod_a","rod |> move (s / 2) rod_in 0"),
-  ("rod_b","rod |> move (s - rod_in) (s / 2) 0"),
-  ("pivot","pivot |> move d_x d_y 0"),
-  ("pulley","drive |> move d_x d_y z_dp"),
-  ("screw_a","screw_on"),
-  ("screw_b","screw_on |> x s"),
-  ("screw_c","screw_on |> move s s 0"),
-  ("idler","idler |> move ix i_y seat"),
-  ("belt","belt_on"),
-  ("platform","(platform |> cut plan_bore |> cut (plan_bore |> x s) |> cut (plan_bore |> move s s 0)) |> z (seat + hub)"),
-  ("crank","crank |> move d_x d_y stub_top"),
-  ("handle","handle |> rotz 180 |> rotx 180 |> move ck_len 0 (1 + ck_t + handle_h + 0.6) |> move d_x d_y stub_top")].
-
-# The right-angle crank build: the same lift with the bevel drive in place of the pivot, crank and
-# handle. The hub and pulley are turned with the gear, which is posed for its teeth to mesh, so the
-# hexagons line up. The arm's nut has a plain bore (see lift-tall-bevel.assemble).
-bevelParts = List.filter (fn pm -> (part, _) = pm; not (List.has part ["pivot","crank","handle","pulley"])) liftParts + [
-  ("bracket","bracket_open |> move d_x d_y 0"),
-  ("pinion_shaft","pinion_on"),
-  ("bearing_cap","cap |> move d_x d_y 0"),
-  ("bevel_gear","gear_on"),
-  ("hub","bhub |> rotz bv_ph |> move d_x d_y z_dp"),
-  ("pulley","drive |> rotz bv_ph |> move d_x d_y z_dp"),
-  ("key","key |> move d_x d_y 21.8"),
-  ("arm","arm |> rotz (0 - 30 - bv_ang) |> rotx -90 |> move d_x (d_y + bv_j1) z_bv"),
-  ("arm_nut","armnut |> cut (zcyl 4.4 30) |> rotz 75 |> z (ck_t + 6) |> rotz (0 - 30 - bv_ang) |> rotx -90 |> move d_x (d_y + bv_j1) z_bv")].
-
-# The linear slide's planned parts, each in its assembled place (see linear-slide.assemble for the
-# stand-in: the tensioner in the base). The frames are the axes of the three screw
-# joints, measured from the base's corner at (x_start, -64, 0).
-slideParts = [
-  ("base","base |> add carriage_on |> add nut_on |> add screw_on |> frame stop_hole bot+lft+fwd top bak (stop_x - x_start) (ry + 64) (z_rail + 6.05) |> frame drive_post bot+lft+fwd top bak (0 - x_start) 64 (seat + hd + play + 0.42) |> frame idler_post bot+lft+fwd top bak (at_x - x_start) 64 (seat + hp + play + 0.42)"),
-  ("table","table_on"),
-  ("stop","stop_on |> frame seat top bot bak"),
-  ("pulley","drive_on"),
-  ("idler","idler_on"),
-  ("belt","belt_on"),
-  ("cap_drive","cap_d |> frame seat bot bot bak"),
-  ("cap_idler","cap_i |> frame seat bot bot bak"),
-  ("knob","knob_on")].
+  "watertank/water-tank-floor-corner","watertank/water-tank-unit-bay","coupon/coupon-rail-example","bowglider/bow-glider","lift/lift-tall-crank","liftbevel/lift-tall-bevel","slide/linear-slide",
+  "beltdrive/belt-drive-crank","beltdrive/belt-drive-motor","engine/one-cylinder-engine","beltcrank/belt-crank-build","shortlift/screw-lift",
+  "sg90lift/sg90-lift","sg90twin/sg90-lift-twin","thumbwheel/thumbwheel-carriage","dcrack/dc-motor-rack","turbine/turbine-core",
+  "clamp/rail-clamp","launcher/bow-launcher","glider/bolted-glider","glider2/bolted-glider-balanced","shelf2/two-tier-shelf",
+  "spring/captive-spring","top/two-hand-top"].
 
 output argv = unwrap (P.output (Proc.query (P.spec argv))).
 
@@ -116,13 +76,17 @@ documents site scratch revision stamp =
   head = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>man coscad</title><link rel=\"stylesheet\" href=\"manual.css\"></head><body>\n";
   put "{site}/man.html" (head + nav + man + foot + "</body></html>\n").
 
-# One build from a single file of named solids: each planned part is the model's definitions with one main, beside its assembly.
-liftBuild defs parts dir assembly =
+# One build of scripts/manual-parts.sol: each planned part is its model's definitions with one main, beside the assembly.
+liftBuild scratch build =
+  (folder, model, assembly, parts) = build;
+  dir = "{scratch}/{folder}";
   _ = command ["mkdir","-p",dir];
-  _ = List.map (fn pm -> (part, main) = pm; put "{dir}/{part}.coscad" (defs + "\nplan_bore = zcyl 4.7 80\nmain = {main}\n")) parts;
-  command ["cp",assembly,dir].
+  _ = List.map (fn pm -> (part, source, main) = pm;
+    put "{dir}/{part}.coscad" (output ["sed","s/^main =/part =/","{model}/{source}"] + "\nplan_bore = zcyl 4.7 80\nmain = {main}\n")) parts;
+  command ["cp","{model}/{assembly}.assemble",dir].
 
-assemblies site scratch sol cache =
+# Every build's inputs, in one folder each under `scratch`. `--stage DIR` stops here, to plan one by hand.
+stage scratch sol =
   _ = List.map (fn name -> command ["cp","-R","examples/assemble/{name}","{scratch}/{name}"]) ["plan","bow3","ball"];
   _ = copyShapes "models/tesseract-v3-threaded" "{scratch}/tesseract" "";
   _ = command [sol,"models/tesseract-v3-threaded/instructions.sol","models/tesseract-v3-threaded/tesseract.assemble","{scratch}/tesseract/tesseract.assemble"];
@@ -150,20 +114,19 @@ assemblies site scratch sol cache =
   _ = copyBuild "models/water-tank-2020" "{scratch}/watertank" "floor-corner" "water-tank-floor-corner";
   _ = copyBuild "models/water-tank-2020" "{scratch}/watertank" "unit-bay" "water-tank-unit-bay";
   _ = copyBuild "models/pla-bow-launcher" "{scratch}/bowglider" "glider-build" "bow-glider";
-  # The tall lift is one file of named solids; each planned part is that file with one main.
-  lift = "models/gt2-screw-lift";
-  liftDefs = output ["sed","/^main =/d","{lift}/lift-tall.coscad"];
-  _ = liftBuild liftDefs liftParts "{scratch}/lift" "{lift}/lift-tall-crank.assemble";
-  _ = liftBuild liftDefs bevelParts "{scratch}/liftbevel" "{lift}/lift-tall-bevel.assemble";
-  # The linear slide is one file of named solids too.
-  slide = "models/gt2-linear-slide";
-  slideDefs = output ["sed","/^main =/d","{slide}/linear-slide.coscad"];
-  _ = liftBuild slideDefs slideParts "{scratch}/slide" "{slide}/linear-slide.assemble";
+  _ = copyShapes "models/belt-prop-drive" "{scratch}/beltdrive" "belt-drive-crank";
+  _ = copyShapes "models/belt-prop-drive" "{scratch}/beltdrive" "belt-drive-motor";
+  _ = copyBuild "models/two-tier-2020-shelf" "{scratch}/shelf2" "shelf" "two-tier-shelf";
+  # Models with no file of their own for each part.
+  _ = List.map (fn build -> liftBuild scratch build) M.builds;
   # the coupon example clamps in ../general-purpose-clamp/rail-body.coscad
   _ = copyBuild "models/coupon-bending-test" "{scratch}/coupon" "rail-example" "coupon-rail-example";
   _ = command ["mkdir","-p","{scratch}/general-purpose-clamp"];
   _ = command ["cp","models/general-purpose-clamp/rail-body.coscad","{scratch}/general-purpose-clamp/"];
-  _ = command ["find",scratch,"-name","*.png","-delete"];
+  command ["find",scratch,"-name","*.png","-delete"].
+
+assemblies site scratch sol cache =
+  _ = stage scratch sol;
   _ = command ["mkdir","-p","{site}/builds",cache];
   # Fingerprint every build before planning any: builds that share an input
   # folder (plan/) write their outputs into it.
@@ -173,7 +136,7 @@ assemblies site scratch sol cache =
       compiler, shared, part, folderHash "{scratch}/{folderOf part}"])) plans;
   _ = List.map (fn pk -> (part, key) = pk; siteBuild site scratch cache part key) keyed;
   gearPage = "{site}/builds/tt-m5-gearbox/index.html";
-  notes = output ["pandoc","-f","gfm","-t","html5","{gearbox}/README.md"];
+  notes = output ["pandoc","-f","gfm","-t","html5","models/tt-propeller-gearbox/m5/README.md"];
   intro = "<section><p>The illustrated steps cover the housing and five gears. See the assembly notes for the motor mount, propeller collar, spacers and eight M5 fasteners.</p><details><summary>Full assembly notes and hardware</summary>{notes}</details></section>";
   # Read through a process: a transactional read of a page this statement then republishes
   # immediately is a conflict at commit.
@@ -191,6 +154,8 @@ assemblies site scratch sol cache =
   slidePage = "{site}/builds/linear-slide/index.html";
   slideIntro = "<section><p>A table on a dovetail rail, pulled by the closed 540 mm GT2 loop and turned with a knob: 159 mm of travel, 120 mm for each turn. Everything but the belt is printed. <b>This slide has not been assembled yet, so the fits are untried.</b></p><p>What the pictures do not show. <b>Before step 1</b>, fit the tensioner: drop the nut into the carriage and wind the tension screw fully in, turn its knob flat side down, and slide the carriage into its rails, knob first, until the knob meets the pin on the wall. <b>The belt</b> has its own picture (step 5) but goes on with the pulleys, so take steps 3 to 5 as one: put it round both, teeth inwards, and lower the two onto their posts together, hexagon up on the drive post, letting the front run enter the slot in the table's arm. Press the belt down to the slot's floor. <b>Last</b>, wind the tension screw out of the nut until the belt is lightly taut. Keep it light, and slacken it for storage.</p></section>";
   _ = put slidePage (output ["cat",slidePage] |> Str.replace "<main>" ("<main>" + slideIntro));
+  _ = List.map (fn note -> (name, html) = note; page = "{site}/builds/{name}/index.html";
+    put page (output ["cat",page] |> Str.replace "<main>" ("<main><section>" + html + "</section>"))) M.notes;
   _ = List.map (fn part -> name = B.baseName part;
     command ["test","-s","{site}/builds/{name}/{name}_plan.json"]) plans;
   _ = command (["coscad","site","--index","{site}/builds"] + List.map B.baseName plans);
@@ -249,4 +214,4 @@ build outputDir =
   _ = command ["rm","-rf",site,scratch];
   print "manual built at {outputDir} ({revision})".
 
->! case args Unit of [out] -> build out | _ -> error "usage: build-manual.sol OUTDIR".
+>! case args Unit of [out] -> build out | ["--stage",dir] -> stage dir (case unwrap (Env.get "SOL") of EnvText path -> (if path == "" then "sol" else path) | EnvMissing -> "sol") | _ -> error "usage: build-manual.sol OUTDIR, or --stage DIR".

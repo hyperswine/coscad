@@ -1,0 +1,35 @@
+// Build plan for the PLA bow launcher (coscad plan). The glider it throws has its own plan, glider-build.assemble.
+//
+// The part files are not in this folder: scripts/build-manual.sol writes each one from
+// the part files here, drawn in its place (the table is in scripts/manual-parts.sol).
+// The carriage goes on from the rail's front, so it waits for nothing and the riser waits for it.
+// Each screw goes right through the riser with the limb tab or the rail between, so its head and its nut
+// are both on the riser.
+// The string, the glue under the bumper, the carriage's own M3 screw and the drop-in latch pin are not modelled.
+plate 256 256 6 250
+rail ← rail.coscad ×1 ▽bot material=pla
+carriage ← carriage.coscad ×1 ▽bot material=pla
+riser ← riser.coscad ×1 ▽bot material=pla after=carriage
+limb_right ← limb_right.coscad ×1 ▽lft material=pla
+limb_left ← limb_left.coscad ×1 ▽lft material=pla
+bumper ← bumper.coscad ×1 ▽bot material=tpu
+
+fixed rail 0 0 0 0 0 0
+fixed carriage 0 0 0 0 0 0
+fixed riser 0 0 0 0 0 0
+fixed limb_right 0 0 0 0 0 0
+fixed limb_left 0 0 0 0 0 0
+fixed bumper 0 0 0 0 0 0
+
+joint push carriage rail axis=rt
+joint push riser rail axis=rt
+fastener M4x60 riser rail @hole_1 seat=@seat_1 nut=loose pocket=clamped.@nut_1
+fastener M4x60 riser rail @hole_2 seat=@seat_2 nut=loose pocket=clamped.@nut_2
+joint push limb_right riser axis=bak
+joint push limb_left riser axis=fwd
+fastener M4x35 riser limb_right @hole_ra seat=@seat_ra nut=loose pocket=clamped.@nut_ra
+fastener M4x35 riser limb_right @hole_rb seat=@seat_rb nut=loose pocket=clamped.@nut_rb
+fastener M4x35 riser limb_left @hole_la seat=@seat_la nut=loose pocket=clamped.@nut_la
+fastener M4x35 riser limb_left @hole_lb seat=@seat_lb nut=loose pocket=clamped.@nut_lb
+joint push bumper riser axis=lft
+plan rest=lft,bot steady=hand

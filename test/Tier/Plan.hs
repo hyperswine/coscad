@@ -364,6 +364,54 @@ planEaseTier t = do
   expectErr t "plan: a flexible part cannot be in a joint" jointedBelt ["flexible=yes", "after="] []
   badFlex <- beltPlan " flexible=maybe" ""
   expectErr t "plan: flexible= takes yes or no" badFlex ["flexible value"] []
+  -- a nut held to the screw by hand: under a raised slab it can be, on the bench it cannot
+  let slab feet = "slab = box 60 40 6 |> z 33 |> frame hole top top bak |> frame nut bot bot bak |> cutat top (zcyl 2.2 20)\nmain = slab" ++ feet ++ "\n"
+      legs = " |> add (box 6 40 30 |> move -27 0 15) |> add (box 6 40 30 |> move 27 0 15)"
+      lidded nut = "table ← table.coscad ×1\nlid ← lid.coscad ×1\nfixed table\nmate lid @foot table @hole\nfastener M4x16 lid table @hole seat=@seat pocket=@nut nut=" ++ nut ++ "\nplan rest=bot\n"
+      lid = ("lid.coscad", "main = box 30 30 4 |> frame foot bot bot bak |> frame seat top top bak |> cutat top (zcyl 2.2 20)\n")
+  looseUp <- run "loose.assemble" [("table.coscad", slab legs), lid] (lidded "loose")
+  assertT t "plan: a loose nut is held under a raised slab" (either (const False) (const True) looseUp) (either id (const "") looseUp)
+  _ <- processPlanSummary silent False (dir </> "loose.assemble")
+  looseMd <- readFile (dir </> "loose_plan.md")
+  assertT t "plan: a loose nut is not preloaded, and the step says what it is held against"
+    ("into a loose hex nut held against table" `isInfixOf` looseMd && not ("- Preload:" `isInfixOf` looseMd)) looseMd
+  looseDown <- run "loose.assemble" [("table.coscad", slab ""), lid] (lidded "loose")
+  expectErr t "plan: a loose nut cannot be held with its face on the bench" looseDown ["to hold the nut", "on the bench"] []
+  looseFace <- run "loose-face.assemble" [hole, peg] (base ++ "asm = host ⊕ (peg |> move 0 0 2)\nfastener M4x16 peg host top nut=loose\n")
+  expectErr t "plan: nut=loose needs frames" looseFace ["nut=loose needs a host @frame"] []
+  -- a peg in a blind hole over a crossbar: in from the side, then up
+  let raised :: Double -> (String, String)
+      raised tall = ("raised.coscad", "main = (box 60 60 10 |> z " ++ show (tall + 5) ++ " |> cut (zcyl 3.2 8 |> z " ++ show (tall + 4) ++ ")) |> add (box 6 60 " ++ show tall ++ " |> move -27 0 " ++ show (tall / 2) ++ ") |> add (box 6 60 " ++ show tall ++ " |> move 27 0 " ++ show (tall / 2) ++ ") |> add (box 60 10 8 |> z 4)\n")
+      under tall hint = run "under.assemble" [raised tall, ("pin.coscad", "main = zcyl 3 24\n")]
+        ("raised ← raised.coscad ×1\npin ← pin.coscad ×1" ++ hint ++ "\nfixed raised\nfixed pin 0 0 " ++ show (tall - 4) ++ " 0 0 0\njoint push pin raised axis=bot\nplan rest=bot\n")
+  straight <- under 40 ""
+  expectErr t "plan: a pin cannot come straight up through a crossbar" straight ["pin"] []
+  twoMoves <- under 40 " slide=bot:10"
+  case twoMoves of
+    Left e -> failT t "plan: a sliding part goes in from the side, then home" e
+    Right ps -> assertT t "plan: a sliding part goes in from the side, then home"
+      (any ("goes in two moves" `isInfixOf`) (concatMap ssWarnings (psSteps ps))) (show (map ssWarnings (psSteps ps)))
+  low <- under 20 " slide=bot:10"
+  expectErr t "plan: the slide itself needs room above the bench" low ["pin"] []
+  forM_ ["bot", "side:10", "bot:0", "bot:x"] $ \v -> do
+    r <- under 40 (" slide=" ++ v)
+    expectErr t ("plan: slide=" ++ v ++ " is refused") r ["slide"] []
+  -- a sleeve with clearance round a standing shaft still has to come off its end
+  sleeveUp <- run "sleeve.assemble" [("shaft.coscad", "main = zcyl 4 60 |> z 30 |> add (zcyl 15 4 |> z 30)\n"), ("sleeve.coscad", "main = zcyl 15 20 |> cut (zcyl 4.3 30) |> z 17\n")]
+    "shaft ← shaft.coscad ×1\nsleeve ← sleeve.coscad ×1\nfixed shaft\nfixed sleeve\njoint push sleeve shaft axis=bot\nplan rest=bot\n"
+  expectErr t "plan: a loose sleeve does not come up through the bench" sleeveUp ["sleeve"] []
+  -- a heavy arm over a narrow foot: refused, unless a hand steadies it
+  let tippy extra = run "tippy.assemble" [("foot.coscad", "main = box 20 20 30\n"), ("arm.coscad", "main = box 120 10 10 |> x 50\n")]
+        ("foot ← foot.coscad ×1\narm ← arm.coscad ×1\nfixed foot\nfixed arm 0 0 20 0 0 0\njoint push arm foot axis=top\nplan rest=bot\n" ++ extra)
+  tips <- tippy ""
+  expectErr t "plan: an assembly that would tip is refused" tips ["tip"] []
+  held <- tippy "plan steady=hand\n"
+  case held of
+    Left e -> failT t "plan: steady=hand holds an assembly that would tip" e
+    Right ps -> assertT t "plan: steady=hand holds an assembly that would tip, and says so"
+      (any ("hold it steady" `isInfixOf`) (concatMap ssWarnings (psSteps ps))) (show (map ssWarnings (psSteps ps)))
+  badSteady <- tippy "plan steady=foot\n"
+  expectErr t "plan: steady= takes hand only" badSteady ["expected hand"] []
   -- Tesseract III from its joints alone: no ordering hints
   t3 <- tempDir "plan-tesseract-iii"
   let src = "models/tesseract-v3-threaded"

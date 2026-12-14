@@ -1,0 +1,30 @@
+// Build plan for the twin SG90 lead-screw lift (coscad plan).
+//
+// The part files are not in this folder: scripts/build-manual.sol writes each one from
+// plate.coscad, drawn in its place (the table is in scripts/manual-parts.sol).
+// `platform` is a stand-in: its two threaded bores are opened to plain holes, because the planner moves a part
+// in a straight line. The real one is threaded onto both screws first, hubs level, and goes in with them.
+plate 256 256 6 250
+base ← base.coscad ×1 ▽bot material=pla
+servo_left ← servo_left.coscad ×0 mass=9
+servo_right ← servo_right.coscad ×0 mass=9
+screw_left ← screw_left.coscad ×1 ▽bot material=pla
+screw_right ← screw_right.coscad ×1 ▽bot material=pla
+platform ← platform.coscad ×1 ▽bot material=pla
+cap ← cap.coscad ×1 ▽bot material=pla
+
+fixed base 0 0 0 0 0 0
+fixed servo_left 0 0 0 0 0 0
+fixed servo_right 0 0 0 0 0 0
+fixed screw_left 0 0 0 0 0 0
+fixed screw_right 0 0 0 0 0 0
+fixed platform 0 0 0 0 0 0
+fixed cap 0 0 0 0 0 0
+
+joint push servo_left base axis=top
+joint push servo_right base axis=top
+joint push screw_left servo_left axis=top
+joint push screw_right servo_right axis=top
+joint drop platform screw_left axis=top
+joint push cap base axis=top
+plan rest=bot

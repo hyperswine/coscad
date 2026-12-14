@@ -1,0 +1,37 @@
+// Build plan for the first GT2 screw lift, the servo one (coscad plan).
+//
+// The part files are not in this folder: scripts/build-manual.sol writes each one from
+// lift.coscad, drawn in its place (the table is in scripts/manual-parts.sol).
+// Two things are stand-ins, as in the tall lift's plans: `base` comes with the tensioner (carriage, nut and
+// tension screw) already in, and `platform` has its threaded bores opened to plain holes and is shown wound
+// down. The real platform is stood on the three screw tips and wound down with the drive pulley.
+// The belt is flexible=yes: it goes on by hand with the screws.
+plate 256 256 6 250
+base ← base.coscad ×1 ▽bot material=pla
+servo ← servo.coscad ×0 mass=9
+pulley ← pulley.coscad ×1 ▽bot material=pla
+screw_a ← screw_a.coscad ×1 ▽bot material=pla
+screw_b ← screw_b.coscad ×1 ▽bot material=pla
+screw_c ← screw_c.coscad ×1 ▽bot material=pla
+idler ← idler.coscad ×1 ▽bot material=pla
+belt ← belt.coscad ×0 flexible=yes material=tpu mass=4
+platform ← platform.coscad ×1 ▽bot material=pla after=belt
+
+fixed base 0 0 0 0 0 0
+fixed servo 0 0 0 0 0 0
+fixed pulley 0 0 0 0 0 0
+fixed screw_a 0 0 0 0 0 0
+fixed screw_b 0 0 0 0 0 0
+fixed screw_c 0 0 0 0 0 0
+fixed idler 0 0 0 0 0 0
+fixed belt 0 0 0 0 0 0
+fixed platform 0 0 0 0 0 0
+
+joint push servo base axis=top
+joint push pulley servo axis=top
+joint drop screw_a base axis=top
+joint drop screw_b base axis=top
+joint drop screw_c base axis=top
+joint drop idler base axis=top
+joint drop platform screw_a axis=top
+plan rest=bot

@@ -43,12 +43,14 @@ Pulley teeth: each groove is a 0.7 mm radius round, 0.75 mm deep, with the outsi
 
 ## Assembly
 
-1. Fit the legs: a nut in each leg's top pocket, then an M5 × 12 down through the floor corner.
+1. Fit the legs: a nut in each leg's top pocket, then an M5 × 12 down through the floor corner. The nut's pocket is open at the top, so the screw clamps the nut to the floor and the leg hangs on the nut's fit: if one drops off, glue the nut into it.
 2. Put each idler on its post, cap it, and screw it down through the floor into a nut. Run the tensioner's screw through the slot, finger tight, at the inner end.
-3. Set the two pulleys on their floor pins. Fit the output bar over the output journal and the drive bar over the drive journal, each with two M5 × 25.
-4. Thread the belt along the path in the picture, teeth inward round the pulleys and the convex idlers, and its smooth back on the neck, notch and tensioner idlers. Slide the tensioner out until the belt is taut, then tighten its screw.
+3. Set the two pulleys on their floor pins.
+4. Before either bar goes on (a bar, its pillars and its shaft make a closed ring the belt cannot pass), thread the belt along the path in the picture, teeth inward round the pulleys and the convex idlers, and its smooth back on the neck, notch and tensioner idlers. Slide the tensioner out until the belt is taut, then tighten its screw. Fit the output bar over the output journal and the drive bar over the drive journal, each with two M5 × 25.
 5. Fit a propeller, its spacer and the collar as on the M5 gearbox.
-6. **Crank:** drop the crank stub into the drive socket through the bar and fit the handle as in `../tt-propeller-gearbox/m5/hand-crank`. **Motor:** replace the drive bar with the motor plate, lay the TT motor on it with the shaft down into the socket, and clamp it with the bridge.
+6. **Crank:** drop the crank stub into the drive socket through the bar and fit the handle as in `../tt-propeller-gearbox/m5/hand-crank`. **Motor:** fit the motor plate instead of the drive bar, lay the TT motor on it with the shaft down into the socket, and clamp it with the bridge.
+
+The manual shows both builds step by step, from `coscad plan`: [crank](https://manual.cswine.cloud/builds/belt-drive-crank/index.html) and [motor](https://manual.cswine.cloud/builds/belt-drive-motor/index.html). The TT motor, its bridge, the propeller, spacers and split collar are not in the plans.
 
 ## Checks
 

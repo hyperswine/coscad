@@ -147,7 +147,7 @@ idlerParts = Str.join "\n" (List.concat (List.map (fn pul -> (name, x, y, r, s) 
       rr = idlerR r s;
       [ name + "Idler = ((zcyl " + ps rr + " " + ps gap + " |> z " + ps (beltBot + gap / 2.0) + ") ⊕ (zcyl " + ps (rr + 2.0) + " " + ps flangeT + " |> z " + ps (stackBot + flangeT / 2.0) + ") ⊕ (zcyl " + ps (rr + 2.0) + " " + ps flangeT + " |> z " + ps (beltTop + flangeT / 2.0) + ") ⊖ zcyl " + ps idlerBore + " 40)" + at x y
       , name + "Post = ((zcyl 6 1 |> z " + ps (floorT + 0.5) + ") ⊕ (zcyl 4 " + ps (postTop - stackBot) + " |> z " + ps ((stackBot + postTop) / 2.0) + ") ⊖ zcyl 2.8 40)" + at x y
-      , name + "Cap = ((zcyl 6 2 |> z " + ps (postTop + 1.0) + ") ⊖ zcyl 2.8 40)" + at x y ]) path)).
+      , name + "Cap = (((zcyl 6 2 |> frame seat top top bak) |> z " + ps (postTop + 1.0) + ") ⊖ zcyl 2.8 40)" + at x y ]) path)).
 idlerNames = List.filter (fn n -> n != "drive" and n != "output") (List.map (fn pul -> (n, _, _, _, _) = pul; n) path).
 
 # Bars over the two driven shafts, each on two floor pillars and two M5 x 25.
@@ -156,9 +156,13 @@ dp2 = (dx - 21.2132, dy - 21.2132).
 op1 = (ox, 30.0).
 op2 = (ox, 0.0 - 30.0).
 pillars = [dp1, dp2, op1, op2].
+# Frames for `coscad plan`, on the hole cutters (40 mm long, centred on z 0):
+# `seat` is under a screw's head, `hole` where the parts meet, `nut` where the nut bears.
+seatHole : String -> F64 -> (F64, F64) -> String .
+seatHole name z p = "(zcyl 2.8 40 |> frame " + name + " top top bak 0 0 " + ps (z - 20.0) + " |> move " + pt p + " 0)".
 bars = Str.join "\n"
-  [ "driveBar = (((zcyl 6 " + ps barT + " |> move " + pt dp1 + " " + ps (barBot + barT / 2.0) + ") |> hull (zcyl 6 " + ps barT + " |> move " + pt dp2 + " " + ps (barBot + barT / 2.0) + ")) ⊕ (zcyl 7 " + ps barT + " |> move " + ps dx + " " + ps dy + " " + ps (barBot + barT / 2.0) + ")) ⊖ (zcyl " + ps bearingR + " 40" + at dx dy + ") ⊖ (zcyl 2.8 40 |> move " + pt dp1 + " 0) ⊖ (zcyl 2.8 40 |> move " + pt dp2 + " 0)"
-  , "outputBar = ((zcyl 6 " + ps barT + " |> move " + pt op1 + " " + ps (barBot + barT / 2.0) + ") |> hull (zcyl 6 " + ps barT + " |> move " + pt op2 + " " + ps (barBot + barT / 2.0) + ")) ⊖ (zcyl " + ps bearingR + " 40" + at ox 0.0 + ") ⊖ (zcyl 2.8 40 |> move " + pt op1 + " 0) ⊖ (zcyl 2.8 40 |> move " + pt op2 + " 0)" ].
+  [ "driveBar = (((zcyl 6 " + ps barT + " |> move " + pt dp1 + " " + ps (barBot + barT / 2.0) + ") |> hull (zcyl 6 " + ps barT + " |> move " + pt dp2 + " " + ps (barBot + barT / 2.0) + ")) ⊕ (zcyl 7 " + ps barT + " |> move " + ps dx + " " + ps dy + " " + ps (barBot + barT / 2.0) + ")) ⊖ (zcyl " + ps bearingR + " 40" + at dx dy + ") ⊖ " + seatHole "seatA" barTop dp1 + " ⊖ " + seatHole "seatB" barTop dp2
+  , "outputBar = ((zcyl 6 " + ps barT + " |> move " + pt op1 + " " + ps (barBot + barT / 2.0) + ") |> hull (zcyl 6 " + ps barT + " |> move " + pt op2 + " " + ps (barBot + barT / 2.0) + ")) ⊖ (zcyl " + ps bearingR + " 40" + at ox 0.0 + ") ⊖ " + seatHole "seatA" barTop op1 + " ⊖ " + seatHole "seatB" barTop op2 ].
 
 # Base: 3 mm floor with lightening windows, a pin and shoulder under each
 # pulley, idler screw holes, the tensioner slot, bar pillars and leg holes.
@@ -169,6 +173,9 @@ win : (F64, F64, F64, F64) -> String .
 win w = (x0, y0, x1, y1) = w; "(box " + ps (x1 - x0) + " " + ps (y1 - y0) + " 10 |> move " + ps ((x0 + x1) / 2.0) + " " + ps ((y0 + y1) / 2.0) + " 1.5)".
 hole : (F64, F64) -> String .
 hole p = (x, y) = p; "(zcyl 2.8 40" + at x y + ")".
+# The same hole with its frames: the meeting face at z, the nut under the floor.
+jointHole : String -> F64 -> (F64, F64) -> String .
+jointHole name z p = (x, y) = p; "(zcyl 2.8 40 |> frame hole_" + name + " top top bak 0 0 " + ps (z - 20.0) + " |> frame nut_" + name + " bot bot bak 0 0 20" + at x y + ")".
 fixedIdlers = List.filter (fn pul -> (n, _, _, _, _) = pul; not (List.has n ["drive", "output", "tensioner"])) path.
 slot : F64 -> F64 -> F64 -> String .
 slot x ya yb = "((zcyl 2.8 40 |> move " + ps x + " " + ps ya + " 0) |> hull (zcyl 2.8 40 |> move " + ps x + " " + ps yb + " 0))".
@@ -177,8 +184,10 @@ base = Str.join "\n"
   , "barPillar = zcyl 5 " + ps (barBot - floorT) + " |> z " + ps (floorT + (barBot - floorT) / 2.0)
   , "shaftSeat = (zcyl 7 1 |> z " + ps (floorT + 0.5) + ") ⊕ (zcyl 2.2 3.3 |> z " + ps (floorT + 1.65) + ")"
   , "baseSolid = floorPlate ⊖ (" + Str.join " ⊕ " (List.map win windows) + ") ⊕ " + Str.join " ⊕ " (List.map (fn p -> (x, y) = p; "(barPillar" + at x y + ")") pillars) + " ⊕ (shaftSeat" + at dx dy + ") ⊕ (shaftSeat" + at ox 0.0 + ")"
-  , "baseCuts = " + Str.join " ⊕ " (List.map hole (pillars + legs + List.map (fn pul -> (_, x, y, _, _) = pul; (x, y)) fixedIdlers))
-      + " ⊕ " + slot (0.0 - 50.0) (tensionY - 10.0) (tensionY + 10.0)
+  , "baseCuts = " + Str.join " ⊕ " (List.map hole legs
+      + List.map (fn np -> (n, p) = np; jointHole n barBot p) (List.zip ["driveA", "driveB", "outputA", "outputB"] pillars)
+      + List.map (fn pul -> (n, x, y, _, _) = pul; jointHole n floorT (x, y)) fixedIdlers)
+      + " ⊕ " + jointHole "tensioner" floorT (0.0 - 50.0, tensionY) + " ⊕ " + slot (0.0 - 50.0) (tensionY - 10.0) (tensionY + 10.0)
   , "beltBase = baseSolid ⊖ baseCuts" ].
 
 # Legs: 12 mm, enough for the nuts and screw tips under the floor; a captive
@@ -196,8 +205,8 @@ crank = Str.join "\n"
   [ "crankStub = (zcyl 2.65 " + ps (driveTopJournal + 0.2 - 8.5) + " ∩ box 3.6 7 40) |> move " + ps dx + " " + ps dy + " " + ps ((8.5 + driveTopJournal + 0.2) / 2.0)
   , "crankCollar = zcyl 6 " + ps (armBot - driveTopJournal) + " |> move " + ps dx + " " + ps dy + " " + ps ((driveTopJournal + 0.1 + armBot) / 2.0)
   , "crankArm = (zcyl 7 " + ps armT + " |> move " + ps dx + " " + ps dy + " " + ps (armBot + armT / 2.0) + ") |> hull (zcyl 7 " + ps armT + " |> move " + ps (dx + throw) + " " + ps dy + " " + ps (armBot + armT / 2.0) + ")"
-  , "crank = (crankStub ⊕ crankCollar ⊕ crankArm) ⊖ (zcyl 2.8 20 |> move " + ps (dx + throw) + " " + ps dy + " " + ps armTop + ") ⊖ (⎏ 6 4.792 4.2 |> move " + ps (dx + throw) + " " + ps dy + " " + ps (armBot - 0.01) + ")"
-  , "crankSleeve = ((zcyl 4 16.5 |> z " + ps (armTop + 8.25) + ") ⊕ (zcyl 6.5 1.5 |> z " + ps (armTop + 17.25) + ") ⊖ (zcyl 2.75 40 |> z " + ps armTop + "))" + at (dx + throw) dy
+  , "crank = (crankStub ⊕ crankCollar ⊕ crankArm) ⊖ (zcyl 2.8 20 |> move " + ps (dx + throw) + " " + ps dy + " " + ps armTop + " |> frame handleHole top top bak 0 0 -10) ⊖ (⎏ 6 4.792 4.2 |> move " + ps (dx + throw) + " " + ps dy + " " + ps (armBot - 0.01) + " |> frame handleNut top bot bak)"
+  , "crankSleeve = ((zcyl 4 16.5 |> z " + ps (armTop + 8.25) + ") ⊕ (zcyl 6.5 1.5 |> frame handleSeat top top bak |> z " + ps (armTop + 17.25) + ") ⊖ (zcyl 2.75 40 |> z " + ps armTop + "))" + at (dx + throw) dy
   , "crankKnob = ((zcyl 8 16.1) ⊖ (zcyl 4.3 18.1)) |> move " + ps (dx + throw) + " " + ps dy + " " + ps (armTop + 0.2 + 8.05) ].
 
 # Motor plate: replaces the drive bar for motor drive. The M5 gearbox tongue

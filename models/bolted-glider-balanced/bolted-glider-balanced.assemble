@@ -1,0 +1,28 @@
+// Build plan for the balanced bolted glider (coscad plan).
+//
+// The part files are not in this folder: scripts/build-manual.sol writes each one from
+// the part files here, drawn in its place (the table is in scripts/manual-parts.sol).
+// The wing nuts are pushed up into open hexagonal channels and held with a finger until the screw catches
+// (nut=loose); the tail nuts slide into the platform's slots first (nut=hex).
+// The body stands on its narrow keel, so it has to be held while one wing is on (steady=hand).
+plate 256 256 6 250
+fuselage ← fuselage.coscad ×1 ▽bot material=pla preload=hand
+wing_right ← wing_right.coscad ×1 ▽bot material=pla
+wing_left ← wing_left.coscad ×1 ▽bot material=pla
+stab ← stab.coscad ×1 ▽bot material=pla
+fin ← fin.coscad ×1 ▽bot material=pla
+
+fixed fuselage 0 0 0 0 0 0
+fixed wing_right 0 0 0 0 0 0
+fixed wing_left 0 0 0 0 0 0
+fixed stab 0 2.668168798 -17.548146233 5.5 0 0
+fixed fin 0 2.668168798 -17.548146233 5.5 0 0
+
+fastener M5x12 wing_right fuselage @hole_r1 seat=@seat_r1 nut=loose pocket=@nut_r1
+fastener M5x12 wing_right fuselage @hole_r2 seat=@seat_r2 nut=loose pocket=@nut_r2
+fastener M5x12 wing_left fuselage @hole_l1 seat=@seat_l1 nut=loose pocket=@nut_l1
+fastener M5x12 wing_left fuselage @hole_l2 seat=@seat_l2 nut=loose pocket=@nut_l2
+joint drop stab fuselage axis=top
+fastener M3x10 fin fuselage @hole_t1 seat=@seat_t1 nut=hex pocket=@nut_t1
+fastener M3x10 fin fuselage @hole_t2 seat=@seat_t2 nut=hex pocket=@nut_t2
+plan rest=bot steady=hand

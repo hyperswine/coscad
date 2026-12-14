@@ -1,10 +1,10 @@
 // Belt propeller drive, TT motor version (the motor and its clamp bridge are not modelled).
 plate 256 256 6
 base ← base.coscad ×1 ▽bot material=pla
-belt ← belt.coscad ×0 flexible=yes material=tpu mass=7
+belt ← belt.coscad ×0 flexible=yes material=tpu mass=8
 drive ← drive.coscad ×1 ▽bot material=pla
 output ← output.coscad ×1 ▽bot material=pla
-outputBar ← outputBar.coscad ×1 ▽bot material=pla
+outputBar ← outputBar.coscad ×1 ▽bot material=pla after=belt
 lowerRightPost ← lowerRightPost.coscad ×1 ▽bot material=pla
 lowerRightIdler ← lowerRightIdler.coscad ×1 ▽bot material=pla
 lowerRightCap ← lowerRightCap.coscad ×1 ▽bot material=pla
@@ -25,7 +25,7 @@ upperMidIdler ← upperMidIdler.coscad ×1 ▽bot material=pla
 upperMidCap ← upperMidCap.coscad ×1 ▽bot material=pla
 tensionerPost ← tensionerPost.coscad ×1 ▽bot material=pla
 tensionerIdler ← tensionerIdler.coscad ×1 ▽bot material=pla
-tensionerCap ← tensionerCap.coscad ×1 ▽bot material=pla
+tensionerCap ← tensionerCap.coscad ×1 ▽bot material=pla after=belt
 upperLeftPost ← upperLeftPost.coscad ×1 ▽bot material=pla
 upperLeftIdler ← upperLeftIdler.coscad ×1 ▽bot material=pla
 upperLeftCap ← upperLeftCap.coscad ×1 ▽bot material=pla
@@ -33,7 +33,7 @@ leg1 ← leg1.coscad ×1 ▽bot material=pla
 leg2 ← leg2.coscad ×1 ▽bot material=pla
 leg3 ← leg3.coscad ×1 ▽bot material=pla
 leg4 ← leg4.coscad ×1 ▽bot material=pla
-motorPlate ← motorPlate.coscad ×1 ▽bot material=pla
+motorPlate ← motorPlate.coscad ×1 ▽bot material=pla after=belt
 
 fixed base 0 0 0 0 0 0
 fixed belt 0 0 0 0 0 0
@@ -69,3 +69,45 @@ fixed leg2 0 0 0 0 0 0
 fixed leg3 0 0 0 0 0 0
 fixed leg4 0 0 0 0 0 0
 fixed motorPlate 0 0 0 0 0 0
+
+// Hardware and joints, for `coscad plan`. The screw frames are in the parts (build.sol).
+// The bars wait for the belt: each ties a pulley's shaft to pillars, and a closed loop cannot be got
+// round the shaft after that. The tensioner's cap waits for it because its screw sets the tension.
+joint drop base leg1 axis=top
+joint drop base leg2 axis=top
+joint drop base leg3 axis=top
+joint drop base leg4 axis=top
+joint drop drive base axis=top
+joint drop output base axis=top
+joint drop lowerRightPost base axis=top
+joint drop lowerRightIdler lowerRightPost axis=top
+fastener M5x20 lowerRightCap base @hole_lowerRight seat=@seat nut=loose pocket=@nut_lowerRight
+joint drop neckLowPost base axis=top
+joint drop neckLowIdler neckLowPost axis=top
+fastener M5x20 neckLowCap base @hole_neckLow seat=@seat nut=loose pocket=@nut_neckLow
+joint drop neckHighPost base axis=top
+joint drop neckHighIdler neckHighPost axis=top
+fastener M5x20 neckHighCap base @hole_neckHigh seat=@seat nut=loose pocket=@nut_neckHigh
+joint drop upperRightPost base axis=top
+joint drop upperRightIdler upperRightPost axis=top
+fastener M5x20 upperRightCap base @hole_upperRight seat=@seat nut=loose pocket=@nut_upperRight
+joint drop notchPost base axis=top
+joint drop notchIdler notchPost axis=top
+fastener M5x20 notchCap base @hole_notch seat=@seat nut=loose pocket=@nut_notch
+joint drop upperMidPost base axis=top
+joint drop upperMidIdler upperMidPost axis=top
+fastener M5x20 upperMidCap base @hole_upperMid seat=@seat nut=loose pocket=@nut_upperMid
+joint drop tensionerPost base axis=top
+joint drop tensionerIdler tensionerPost axis=top
+fastener M5x20 tensionerCap base @hole_tensioner seat=@seat nut=loose pocket=@nut_tensioner
+joint drop upperLeftPost base axis=top
+joint drop upperLeftIdler upperLeftPost axis=top
+fastener M5x20 upperLeftCap base @hole_upperLeft seat=@seat nut=loose pocket=@nut_upperLeft
+fastener M5x25 motorPlate base @hole_driveA seat=@seatA nut=loose pocket=@nut_driveA
+fastener M5x25 motorPlate base @hole_driveB seat=@seatB nut=loose pocket=@nut_driveB
+fastener M5x25 outputBar base @hole_outputA seat=@seatA nut=loose pocket=@nut_outputA
+fastener M5x25 outputBar base @hole_outputB seat=@seatB nut=loose pocket=@nut_outputB
+fastener M5x12 base leg1 top through=3 nut=hex pocket=top
+fastener M5x12 base leg2 top through=3 nut=hex pocket=top
+fastener M5x12 base leg3 top through=3 nut=hex pocket=top
+fastener M5x12 base leg4 top through=3 nut=hex pocket=top
