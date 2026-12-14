@@ -1,0 +1,29 @@
+{
+  "name": "betatron-bottom-petg",
+  "model": "../betatron.coscad",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PETG",
+      "colour": "#0ACC38",
+      "idx": "GFG00",
+      "preset": "petg",
+      "note": "green PETG on the X1C external spool"
+    }
+  ],
+  "parts": [
+    {
+      "name": "bottom",
+      "main": "plate_bottom",
+      "filament": "main"
+    }
+  ],
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "15%",
+    "sparse_infill_pattern": "gyroid",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  }
+}
