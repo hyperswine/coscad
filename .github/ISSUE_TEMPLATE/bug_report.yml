@@ -1,0 +1,64 @@
+name: Bug report
+description: coscad did something wrong, crashed, or gave a wrong answer
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. A small input that shows the problem is the most useful thing you can give.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `coscad --version`
+      placeholder: coscad 2.0.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - macOS arm64
+        - Linux x86-64
+        - Linux arm64
+        - other (say below)
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Installed from
+      options:
+        - Homebrew (hyperswine/tap)
+        - release archive
+        - built from source
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and input
+      description: The exact command line, and the smallest .coscad / .assemble (or a link) that shows it.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Output, error text and exit status (`echo $?`).
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: coscad doctor
+      description: Output of `coscad doctor`, if the problem is about geometry, images or install.
+      render: text

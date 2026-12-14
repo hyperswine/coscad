@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Reference
+    url: https://github.com/hyperswine/coscad/blob/main/docs/REFERENCE.md
+    about: Every command, both spellings of every construct, the Haskell API and external tools.
