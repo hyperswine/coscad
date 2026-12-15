@@ -1,5 +1,7 @@
 # coscad
 
+[<img src="assets/brand/coscad-toolpath-lockup.svg" width="280" alt="CoSCAD Toolpath blueprint logo">](assets/brand/README.md)
+
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
 A concise glyph/pipeline CAD language in Haskell with its own geometry: parts
