@@ -416,6 +416,13 @@ publisher remains to be implemented.
    After the release is published, update its version and the three `sha256` values
    from `SHA256SUMS`.
 
+## Showcase
+
+Models that were printed and work as intended:
+
+- [Two-cylinder engine](models/two-cylinder-engine): a hand-cranked 90 degree V-twin, all printed,
+  no supports and no tools. Two plates; it turns well on its crank (2026-12-15).
+
 ## Print photos
 
 Camera photos from print runs (`models/**/*.jpg`, `.jpeg`, `.heic`, such as

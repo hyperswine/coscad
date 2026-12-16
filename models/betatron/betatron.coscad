@@ -157,6 +157,7 @@ plate_bottom = bottom |> rotx 180
 plate_top    = top
 plate_small  = (beam |> z bar_h) |> add (pump |> move -20 0 0) |> add (detector |> move (22 - ex_x) (17.5 - det_y) (0 - table))
 plate_desk   = desk
+plate_pla    = plate_small |> add (desk |> move 70 -42 0)   // the small plate and the desk on one 256 mm bed
 plate_face   = face                                   // PETG
 
 main = whole

@@ -1,0 +1,29 @@
+{
+  "name": "betatron-face-petg",
+  "model": "../betatron.coscad",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PETG",
+      "colour": "#000000",
+      "idx": "GFG00",
+      "preset": "petg",
+      "note": "black Bambu PETG Basic in the X2D AMS slot 3"
+    }
+  ],
+  "parts": [
+    {
+      "name": "face",
+      "main": "plate_face",
+      "filament": "main"
+    }
+  ],
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "15%",
+    "sparse_infill_pattern": "gyroid",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  }
+}

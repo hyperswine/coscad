@@ -4,7 +4,10 @@ A small 90 degree V-twin, open at the front: turn the shaft and watch the crank,
 pistons. 25 mm stroke, 141 mm wide and 115 mm tall on its base. All printed, no supports, no tools.
 A smaller sibling of [the one-cylinder engine](../one-cylinder-engine), with the same threads, pins
 and shaft. On 2026-12-14 the main plate was sent to the A1 (white SUNLU PLA+) and the bolts to
-the X2D in black PETG (`bolts-petg/`), the first jobs sent with `cofab`. Not assembled yet.
+the X2D in black PETG (`bolts-petg/`), the first jobs sent with `cofab`.
+
+**Printed and assembled 2026-12-15.** Both plates printed well, and the engine turns well on its
+hand crank; the owner's verdict: better than expected, a showcase model.
 
 ![front](preview.png)
 
