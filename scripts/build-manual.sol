@@ -21,7 +21,8 @@ plans = ["plan/corner_pair","corner/corner","plan/cube","bow3/bow3","ball/ball",
   "beltdrive/belt-drive-crank","beltdrive/belt-drive-motor","engine/one-cylinder-engine","beltcrank/belt-crank-build","shortlift/screw-lift",
   "sg90lift/sg90-lift","sg90twin/sg90-lift-twin","thumbwheel/thumbwheel-carriage","dcrack/dc-motor-rack","turbine/turbine-core",
   "clamp/rail-clamp","launcher/bow-launcher","glider/bolted-glider","glider2/bolted-glider-balanced","shelf2/two-tier-shelf",
-  "spring/captive-spring","top/two-hand-top"].
+  "spring/captive-spring","top/two-hand-top",
+  "joints/joint-bayonet","joints/joint-snap-pin","joints/joint-bowtie","joints/joint-crush-rib","joints/joint-clip-hinge"].
 
 output argv = unwrap (P.output (Proc.query (P.spec argv))).
 
@@ -117,6 +118,7 @@ stage scratch sol =
   _ = copyShapes "models/belt-prop-drive" "{scratch}/beltdrive" "belt-drive-crank";
   _ = copyShapes "models/belt-prop-drive" "{scratch}/beltdrive" "belt-drive-motor";
   _ = copyBuild "models/two-tier-2020-shelf" "{scratch}/shelf2" "shelf" "two-tier-shelf";
+  _ = List.map (fn name -> copyShapes "models/joint-sampler" "{scratch}/joints" name) ["joint-bayonet","joint-snap-pin","joint-bowtie","joint-crush-rib","joint-clip-hinge"];
   # Models with no file of their own for each part.
   _ = List.map (fn build -> liftBuild scratch build) M.builds;
   # the coupon example clamps in ../general-purpose-clamp/rail-body.coscad

@@ -1,0 +1,7 @@
+// Build plan: C-clip snap hinge (joint sampler; coscad plan and the manual's builds page).
+// The clip is folded over so its mouth faces the pin; unfold it after. clip is a rigid stand-in (5.4 mouth). Print clip_hinge_clip.coscad.
+plate 256 256 20 250
+pin_leaf ← clip_hinge_pin.coscad ×1 ▽bot material=pla
+clip ← plan_clip_hinge_clip.coscad ×1 ▽bot material=pla
+asm = pin_leaf ⊕ (clip |> z -3.8 |> rotx 180 |> z 2.5)
+joint push clip pin_leaf axis=top

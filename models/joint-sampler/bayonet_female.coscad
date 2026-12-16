@@ -1,0 +1,13 @@
+// Bayonet twist-lock, female collar. Entry face is z 0 (prints on the bed).
+// Push in along the slot, twist 60 degrees, let go: a pull drops each pin 1.2 mm into a notch,
+// so it cannot turn back until pushed in again (bulb-socket style). 0.2 radial, 0.3 per pin side.
+collar = tube 15 10.2 14 |> anchor bot
+// entry slot: 4.6 wide, through the entry face up to the groove top
+slot = block 2.9 4.6 12.6 |> move 9 -2.3 0
+// groove: a sector from -12 to 72 degrees, radius 11.9, z 8..12.6
+sector = poly 0 0 19.56 -4.16 17.32 10 6.18 19.02 |> extrude 4.6 |> z 8
+groove = (pillar 11.9 30 |> z -5) |> isect sector
+// lock notch at 60 degrees, 1.2 below the groove
+notch = block 2.9 4.6 1.4 |> move 9 -2.3 6.8 |> rotz 60
+cutters = slot |> add groove |> add notch
+main = collar |> cut cutters |> cut (cutters |> rotz 180)

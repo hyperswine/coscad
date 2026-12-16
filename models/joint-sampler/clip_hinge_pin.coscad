@@ -1,0 +1,7 @@
+// C-clip snap hinge, pin leaf. The r2.5 pin runs along x between two knuckles at z 2.5,
+// its underside on the bed, so nothing bridges. The clip leaf snaps onto it from above.
+pin = xcyl 2.5 36.6 |> z 2.5
+k1 = block 6 10.5 5 |> move 12.3 -2.5 0
+k2 = block 6 10.5 5 |> move -18.3 -2.5 0
+leaf = block 36.6 30 3 |> move -18.3 6 0
+main = pin |> add k1 |> add k2 |> add leaf

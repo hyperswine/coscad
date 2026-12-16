@@ -1,0 +1,7 @@
+// Build plan: bayonet twist-lock (joint sampler; coscad plan and the manual's builds page).
+// The collar is posed at its entry angle; twist it 60 degrees after it seats.
+plate 256 256 20 250
+male ← bayonet_male.coscad ×1 ▽bot material=pla
+collar ← bayonet_female.coscad ×1 ▽bot material=pla
+asm = male ⊕ (collar |> z 3)
+joint push collar male axis=top

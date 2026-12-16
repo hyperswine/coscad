@@ -1,0 +1,9 @@
+// Build plan: bowtie key (joint sampler; coscad plan and the manual's builds page).
+// The two tiles are one file; the second is turned 180 degrees.
+plate 256 256 20 250
+tile_a ← bowtie_tile.coscad ×1 ▽bot material=pla
+tile_b ← bowtie_tile.coscad ×1 ▽bot material=pla
+key ← bowtie_key.coscad ×1 ▽bot material=pla
+asm = tile_a ⊕ (tile_b |> rotz 180) ⊕ key
+joint drop tile_b tile_a axis=top
+joint push key tile_a axis=top

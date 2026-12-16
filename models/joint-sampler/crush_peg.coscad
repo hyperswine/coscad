@@ -1,0 +1,5 @@
+// Crush-rib peg: an r4 post 9.6 tall with a 0.6 chamfer, on a 24 x 24 x 4 tab.
+base = box 24 24 4 |> anchor bot
+post = pillar 4 9 |> z 4
+tip = frustum 4 3.4 0.6 |> z 13
+main = base |> add post |> add tip

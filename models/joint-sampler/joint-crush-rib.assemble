@@ -1,0 +1,7 @@
+// Build plan: crush-rib press fit (joint sampler; coscad plan and the manual's builds page).
+// socket is a rigid stand-in (no ribs): the ribs crush as the peg goes in. Print crush_block.coscad.
+plate 256 256 20 250
+socket ← plan_crush_block.coscad ×1 ▽bot material=pla
+peg ← crush_peg.coscad ×1 ▽bot material=pla
+asm = socket ⊕ (peg |> mirror 0 0 1 |> move -10 0 16)
+joint push peg socket axis=top

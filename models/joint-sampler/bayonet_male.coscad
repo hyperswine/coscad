@@ -1,0 +1,8 @@
+// Bayonet twist-lock, male half: a 20 mm tube on a flange with two pins at 0 and 180 degrees.
+// Prints flange down; the pins overhang 1 mm flat, which prints without support.
+flange = pillar 15 3
+barrel = pillar 10 16.5
+bore = zcyl 7 60
+// pin profile in (radial, height): z 11.3..15.3, 1.6 proud, flat underside with a 0.6 chamfer at the tip
+pin = poly 9.9 11.3 10.9 11.3 11.5 11.9 11.5 15.3 9.9 15.3 |> extrude 4 |> rotx 90 |> y 2
+main = flange |> add barrel |> add pin |> add (pin |> rotz 180) |> cut bore

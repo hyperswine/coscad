@@ -1,0 +1,13 @@
+// Crush-rib socket block: two r4.25 holes, 10 deep, each with three r0.6 ribs standing
+// into the hole to r3.85 (left, 0.15 interference on an r4 peg) and r3.75 (right, 0.25).
+// The ribs crush on the first push and then grip; no glue, repeatable.
+blk = box 40 24 12 |> anchor bot
+hole = pillar 4.25 11 |> z 2
+lead = frustum 4.25 4.85 0.6 |> z 11.4
+rib15 = pillar 0.6 9 |> move 4.45 0 2
+rib25 = pillar 0.6 9 |> move 4.35 0 2
+ribs15 = rib15 |> add (rib15 |> rotz 120) |> add (rib15 |> rotz 240)
+ribs25 = rib25 |> add (rib25 |> rotz 120) |> add (rib25 |> rotz 240)
+sock15 = hole |> add lead |> cut ribs15 |> x -10
+sock25 = hole |> add lead |> cut ribs25 |> x 10
+main = blk |> cut sock15 |> cut sock25

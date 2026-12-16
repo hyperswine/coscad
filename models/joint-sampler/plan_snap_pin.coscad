@@ -1,0 +1,8 @@
+// Plan stand-in for snap_pin.coscad: the barb drawn at the shaft's radius, because the planner
+// moves parts as rigid bodies and cannot squeeze the prongs. Not for printing.
+head = xcyl 5.5 2 |> x -1
+shaft = xcyl 3 9.2 |> x 3.6
+barb = frustum 3 2.6 3.5 |> roty 90 |> x 8.2
+slot = box 11.7 2 20 |> x 6.35
+flats = box 40 20 4.8
+main = head |> add shaft |> add barb |> cut slot |> isect flats

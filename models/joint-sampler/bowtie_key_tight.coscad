@@ -1,0 +1,2 @@
+// Tight bowtie key: the outline grown 0.1, so 0.05 clearance; a press-in, tap with a mallet.
+main = Offset 0.1 (poly -12 -7 0 -4 12 -7 12 7 0 4 -12 7) |> extrude 6

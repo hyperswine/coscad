@@ -1,0 +1,18 @@
+// Joint sampler: five hardware-free PLA/PETG joints, each shown put together.
+// Every part is drawn as it prints; the snap plates and bowtie tiles are two copies of one file.
+plate 256 256 26 250
+bm ← bayonet_male.coscad ×1 ▽bot
+bf ← bayonet_female.coscad ×1 ▽bot
+sp ← snap_pin.coscad ×1 ▽bot
+spl ← snap_plate.coscad ×1 ▽bot
+spl2 ← snap_plate.coscad ×1 ▽bot
+bt ← bowtie_tile.coscad ×1 ▽bot
+bt2 ← bowtie_tile.coscad ×1 ▽bot
+bk ← bowtie_key.coscad ×1 ▽bot
+bkt ← bowtie_key_tight.coscad ×1 ▽bot
+cb ← crush_block.coscad ×1 ▽bot
+cp ← crush_peg.coscad ×1 ▽bot
+hp ← clip_hinge_pin.coscad ×1 ▽bot
+hc ← clip_hinge_clip.coscad ×1 ▽bot
+clearance 0
+asm = bm ⊕ (bf |> rotz -60 |> z 3) ⊕ (sp |> roty -90 |> x 50) ⊕ (spl |> move 50 0 2) ⊕ (spl2 |> move 50 0 6) ⊕ (bt |> y 60) ⊕ (bt2 |> rotz 180 |> y 60) ⊕ (bk |> y 60) ⊕ (bkt |> move 0 90 0) ⊕ (cb |> x 100) ⊕ (cp |> mirror 0 0 1 |> move 90 0 26) ⊕ (hp |> move 0 -70 0) ⊕ (hc |> move 0 -70 -1.3)

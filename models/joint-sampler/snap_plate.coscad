@@ -1,0 +1,4 @@
+// Plate for the split snap pin: 30 x 30 x 4, one r3.2 hole with a 0.5 lead-in on top. Print two.
+plate = box 30 30 4
+lead = frustum 3.2 3.7 0.5 |> z 1.5
+main = plate |> cut (zcyl 3.2 10) |> cut lead

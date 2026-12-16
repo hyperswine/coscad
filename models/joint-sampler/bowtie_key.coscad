@@ -1,0 +1,2 @@
+// Bowtie key: 24 long, 14 at the ends, 8 at the waist, 6 thick. 0.15 clearance in the tile pocket.
+main = poly -12 -7 0 -4 12 -7 12 7 0 4 -12 7 |> extrude 6

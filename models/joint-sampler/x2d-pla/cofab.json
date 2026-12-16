@@ -1,0 +1,27 @@
+{
+  "name": "joint-sampler-x2d-pla",
+  "assembly": "../joints.assemble",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PLA",
+      "colour": "#0ACC38",
+      "idx": "GFA00",
+      "preset": "pla-basic"
+    }
+  ],
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "20%",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "brim_ears"
+  },
+  "printers": {
+    "x2d": {
+      "bed": "textured_plate"
+    }
+  }
+}

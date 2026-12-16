@@ -1,0 +1,7 @@
+// Bowtie (butterfly) key tile: 40 x 30 x 6 with half a bowtie pocket through its joining edge.
+// Two tiles butt edge to edge; the key drops in from above and locks them in plane.
+// Pocket is the key outline grown by 0.15 (rounded corners). Print two.
+c = 0.15
+bowtie = poly -12 -7 0 -4 12 -7 12 7 0 4 -12 7
+pocket = Offset c bowtie |> extrude 10 |> z -2
+main = block 40 30 6 |> move 0 -15 0 |> cut pocket

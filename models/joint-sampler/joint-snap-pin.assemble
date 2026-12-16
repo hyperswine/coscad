@@ -1,0 +1,9 @@
+// Build plan: split snap pin (joint sampler; coscad plan and the manual's builds page).
+// pin is a rigid stand-in (no barb): the planner cannot squeeze the prongs. Print snap_pin.coscad.
+plate 256 256 20 250
+lower_plate ← snap_plate.coscad ×1 ▽bot material=pla
+upper_plate ← snap_plate.coscad ×1 ▽bot material=pla
+pin ← plan_snap_pin.coscad ×1 ▽bot material=pla
+asm = (lower_plate |> z 2) ⊕ (upper_plate |> z 6) ⊕ (pin |> roty 90 |> z 8)
+joint drop upper_plate lower_plate axis=top
+joint push pin upper_plate axis=top

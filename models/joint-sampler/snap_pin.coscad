@@ -1,0 +1,9 @@
+// Split snap pin: joins two 4 mm plates through 6.4 mm holes with no hardware.
+// Lies on its side (flats at z +-2.4) so the two prongs flex along the layers.
+// Barb r3.55 in a r3.2 hole: each prong bends 0.35 over 7.7 mm, about 1.8 % strain.
+head = xcyl 5.5 2 |> x -1
+shaft = xcyl 3 9.2 |> x 3.6
+barb = frustum 3.55 2.6 3.5 |> roty 90 |> x 8.2
+slot = box 11.7 2 20 |> x 6.35
+flats = box 40 20 4.8
+main = head |> add shaft |> add barb |> cut slot |> isect flats

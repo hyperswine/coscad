@@ -1,0 +1,8 @@
+// Plan stand-in for crush_block.coscad: the holes without their ribs (the ribs crush as the peg
+// goes in, which the rigid-body planner cannot model). Not for printing.
+blk = box 40 24 12 |> anchor bot
+hole = pillar 4.25 11 |> z 2
+lead = frustum 4.25 4.85 0.6 |> z 11.4
+sock15 = hole |> add lead |> x -10
+sock25 = hole |> add lead |> x 10
+main = blk |> cut sock15 |> cut sock25

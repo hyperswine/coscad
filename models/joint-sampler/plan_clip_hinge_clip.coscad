@@ -1,0 +1,10 @@
+// Plan stand-in for clip_hinge_clip.coscad: the mouth opened to 5.4 so the rigid-body planner
+// can pass the 5 mm pin through it (the real lips spring 0.3 each). Not for printing.
+ring = xcyl 4.2 23.4 |> z 4.2
+bore = xcyl 2.7 30 |> z 4.2
+mouth = box 30 5.4 6 |> anchor bot |> z 4.2
+leaf = block 23.4 34 3 |> move -11.7 -36 0
+// the ring's underside is cut 0.4 flat and the part lowered, and a 0.5 pad under it reaches to y 2.6,
+// so its first layer is a plain rectangle (the slicer and cofab both measure the foot from it)
+pad = block 23.4 4.6 0.9 |> move -11.7 -2 0.4
+main = ring |> add leaf |> add pad |> cut bore |> cut mouth |> cut (box 40 80 0.8) |> z -0.4
