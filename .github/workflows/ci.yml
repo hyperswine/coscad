@@ -88,3 +88,20 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm test
       - run: npm run package
+
+  # The extension's major version follows the tool's, and the public API
+  # moves in step with the version since the last release snapshot.
+  release-check:
+    name: release check
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - name: git for checkout
+        run: apt-get update && apt-get install -y git ca-certificates
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: ./.github/actions/setup-debian
+      - uses: ./.github/actions/setup-haskell
+      - uses: ./.github/actions/setup-sol
+      - run: cabal update
+      - run: cabal build -j2 lib:coscad exe:coscad
+      - run: "$SOL" scripts/release-check.sol check
