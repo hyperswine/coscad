@@ -1,0 +1,20 @@
+// Print bed 1 of 2: every part of the crane but the bolts and nuts (crane-threads.assemble).
+// These are the real parts, with their crush ribs and the clip at its true size.
+plate 256 256 8 250 layout=elegant
+base ← base.coscad ×1 ▽bot
+dock ← dock.coscad ×1 ▽bot
+key ← key.coscad ×2 ▽bot
+mast ← mast.coscad ×1 ▽bot
+drum ← drum.coscad ×1 ▽bot
+crank ← crank.coscad ×1 ▽bot
+clip ← clip.coscad ×1 ▽bot
+knob ← knob.coscad ×1 ▽bot
+pawl ← pawl.coscad ×1 ▽bot
+boom ← boom.coscad ×1 ▽bot
+pulley ← pulley.coscad ×1 ▽bot
+peg ← peg.coscad ×1 ▽bot
+tool ← tool.coscad ×1 ▽bot
+hook ← hook.coscad ×1 ▽bot
+hook_wedge ← wedge.coscad ×1 ▽bot
+holder ← holder.coscad ×1 ▽bot
+crate ← crate.coscad ×1 ▽bot

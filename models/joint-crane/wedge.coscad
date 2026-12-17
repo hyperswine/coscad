@@ -1,0 +1,2 @@
+// Wedge for the hook's shank: 5 wide, 1 in 12 taper, tight when its middle is in the slot.
+main = poly 0 0 18 0 18 5.5 0 4 |> extrude 5

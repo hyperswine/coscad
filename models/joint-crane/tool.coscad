@@ -1,0 +1,6 @@
+// Tool plug: the bayonet's two-pin half (../joint-sampler/bayonet_male.coscad) with a slot down its middle
+// for the hook's shank, 0.3 clear each side. Any tool with that shank fits.
+flange = pillar 15 3
+barrel = pillar 10 16.5
+pin = poly 9.9 11.3 10.9 11.3 11.5 11.9 11.5 15.3 9.9 15.3 |> extrude 4 |> rotx 90 |> y 2
+main = flange |> add barrel |> add pin |> add (pin |> rotz 180) |> cut (box 12.6 6.6 60)

@@ -1,0 +1,56 @@
+// Desk crane put together from eight kinds of printed joint (coscad plan and the manual's builds page).
+//
+// boom, crank and clip are rigid stand-ins (no crush ribs; an open clip mouth), because the planner
+// cannot crush or spring a part. Print boom.coscad, crank.coscad and clip.coscad: crane-print.assemble does.
+// The hook block hangs at the collar's entry angle; the collar turns 60 degrees after it seats.
+plate 256 256 20 250
+base ← base.coscad ×1 ▽bot material=pla
+dock ← dock.coscad ×1 ▽bot material=pla
+key_a ← key.coscad ×1 ▽bot material=pla
+key_b ← key.coscad ×1 ▽bot material=pla
+mast ← mast.coscad ×1 ▽bot material=pla
+drum ← drum.coscad ×1 ▽bot material=pla
+crank ← plan_crank.coscad ×1 ▽bot material=pla after=drum
+clip ← plan_clip.coscad ×1 ▽bot material=pla slide=rt:20
+knob ← knob.coscad ×1 ▽bot material=pla
+pawl ← pawl.coscad ×1 ▽bot material=pla
+bolt_pawl ← bolt.coscad ×1 ▽bot material=pla
+nut_pawl ← nut.coscad ×1 ▽bot material=pla
+boom ← plan_boom.coscad ×1 ▽bot material=pla
+bolt_pivot ← bolt.coscad ×1 ▽bot material=pla
+nut_pivot ← nut.coscad ×1 ▽bot material=pla
+bolt_lock ← bolt.coscad ×1 ▽bot material=pla
+nut_lock ← nut.coscad ×1 ▽bot material=pla
+pulley ← pulley.coscad ×1 ▽bot material=pla
+peg ← peg.coscad ×1 ▽bot material=pla
+tool ← tool.coscad ×1 ▽bot material=pla after=nut_lock,peg,crate
+hook ← hook.coscad ×1 ▽bot material=pla slide=bot:30
+hook_wedge ← wedge.coscad ×1 ▽bot material=pla
+holder ← holder.coscad ×1 ▽bot material=pla slide=top:24 after=hook_wedge
+crate ← crate.coscad ×1 ▽bot material=pla
+asm = base ⊕ dock ⊕ (key_a |> move 55 12 2) ⊕ (key_b |> move 55 -12 2) ⊕ (mast |> z 8) ⊕ (drum |> rotz 180 |> rotx 90 |> move 0 7.6 76) ⊕ (crank |> rotz 180 |> rotx -90 |> rotz 0 |> move 0 -28.4 76) ⊕ (clip |> rotz 180 |> rotx -90 |> move 0 13.4 76) ⊕ (knob |> rotx -90 |> move -30 -45.4 76) ⊕ (pawl |> rotx 90 |> move -4 7.6 103) ⊕ (bolt_pawl |> rotx -90 |> move -4 -19 103) ⊕ (nut_pawl |> rotz -60 |> rotx -90 |> move -4 13 103) ⊕ (boom |> rotz 30 |> rotx 90 |> move 0 7.6 140) ⊕ (bolt_pivot |> rotx -90 |> move 0 -19 140) ⊕ (nut_pivot |> rotz -60 |> rotx -90 |> move 0 13 140) ⊕ (bolt_lock |> rotx -90 |> move -27.713 -19 124) ⊕ (nut_lock |> rotz -60 |> rotx -90 |> move -27.713 13 124) ⊕ (pulley |> rotx 90 |> move 94.567 1.2 184.206) ⊕ (peg |> rotx -90 |> move 94.567 -6.9 184.206) ⊕ (tool |> move 101.5 -1.5 112) ⊕ (hook |> rotx 90 |> move 101.5 1.5 112) ⊕ (hook_wedge |> rotx 90 |> rotz 90 |> move 99 -10.5 128.5) ⊕ (holder |> rotz 0 |> move 101.5 -1.5 115) ⊕ (crate |> rotz 90 |> move 101 0 6)
+joint push key_a base axis=top
+joint push key_a dock axis=top
+joint push key_b base axis=top
+joint push key_b dock axis=top
+joint drop mast base axis=top
+joint push crank mast axis=fwd
+joint push crank drum axis=fwd
+joint push clip crank axis=rt
+joint push knob crank axis=fwd
+joint push bolt_pawl mast axis=fwd
+joint screw nut_pawl bolt_pawl pitch=3 axis=bak
+joint push bolt_pivot mast axis=fwd
+joint screw nut_pivot bolt_pivot pitch=3 axis=bak
+joint push bolt_lock mast axis=fwd
+joint screw nut_lock bolt_lock pitch=3 axis=bak
+joint push peg boom axis=fwd
+joint push hook tool axis=bot
+joint push hook_wedge hook axis=fwd
+joint push holder tool axis=top
+joint drop crate dock axis=top
+joint drop drum mast axis=rt
+joint drop pawl mast axis=lft
+joint drop boom mast axis=top
+joint drop pulley boom axis=fwd
+joint drop tool pulley axis=bot

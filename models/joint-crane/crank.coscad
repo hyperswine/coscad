@@ -1,0 +1,14 @@
+// Crank: arm, stand-off and D-shaped winch shaft in one, standing on the arm. The shaft's far end has a
+// groove for the snap clip. The knob presses into three crush ribs in the arm.
+arm = pillar 8 8 |> hull (pillar 7.5 8 |> x 30)
+standoff = pillar 6.5 15 |> z 0
+shaft = pillar 4 45.4
+point = frustum 4 3.4 0.6 |> z 45.4
+groove = tube 8 3 2.8 |> anchor bot |> z 41.7
+flat = box 10 20 40 |> anchor bot |> move 8 0 20.3
+bar = shaft |> add point |> cut groove |> cut flat
+body = arm |> add standoff |> add bar
+rib = pillar 0.6 7.2 |> x 4.4
+ribs = rib |> add (rib |> rotz 120) |> add (rib |> rotz 240)
+socket = pillar 4.25 12 |> z -2 |> cut ribs |> add (frustum 4.85 4.25 0.7)
+main = body |> cut (socket |> x 30)

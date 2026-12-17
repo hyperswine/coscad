@@ -1,0 +1,24 @@
+{
+  "name": "joint-crane-p1s-threads",
+  "assembly": "../crane-threads.assemble",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PLA",
+      "colour": "#000000",
+      "idx": "GFSNL04",
+      "preset": "../sunlu-pla-plus-2-p1s.json",
+      "note": "SUNLU PLA+ 2.0 Black"
+    }
+  ],
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "5",
+    "sparse_infill_density": "40%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  }
+}

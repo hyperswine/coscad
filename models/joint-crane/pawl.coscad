@@ -1,0 +1,6 @@
+// Pawl: hangs from its bolt and falls into the ratchet wheel by its own weight, so the load cannot run
+// down. The finger sticks out behind the mast: lift it to lower the hook. Drawn and printed on its side.
+hub = pillar 6 15.2
+arm = poly -8.09 -19.73 -6.99 -17.30 -0.30 -0.59 -5.46 1.48 -10.10 -10.13 -12.33 -17.28 |> extrude 4
+finger = poly -8.99 -10.04 -7.13 -5.39 -24 -10 -24 -14 |> extrude 4
+main = hub |> add arm |> add finger |> cut (pillar 4.2 40 |> z -5)

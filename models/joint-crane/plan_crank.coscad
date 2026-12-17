@@ -1,0 +1,11 @@
+// Crank: arm, stand-off and D-shaped winch shaft in one, standing on the arm. The shaft's far end has a
+// groove for the snap clip. Plan stand-in for crank.coscad: no crush ribs. Not for printing.
+arm = pillar 8 8 |> hull (pillar 7.5 8 |> x 30)
+standoff = pillar 6.5 15 |> z 0
+shaft = pillar 4 45.4
+point = frustum 4 3.4 0.6 |> z 45.4
+groove = tube 8 3 2.8 |> anchor bot |> z 41.7
+flat = box 10 20 40 |> anchor bot |> move 8 0 20.3
+bar = shaft |> add point |> cut groove |> cut flat
+body = arm |> add standoff |> add bar
+main = body |> cut (pillar 4.25 12 |> move 30 0 -2)

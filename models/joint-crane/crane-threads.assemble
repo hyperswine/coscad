@@ -1,0 +1,5 @@
+// Print bed 2 of 2: the three bolts and three nuts on their own, because one small standing
+// part that comes loose can cost a whole plate.
+plate 256 256 30 250
+bolt ← bolt_print.coscad ×3 ▽bot
+nut ← nut.coscad ×3 ▽bot

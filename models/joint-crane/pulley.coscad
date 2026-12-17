@@ -1,0 +1,2 @@
+// Pulley at the boom's tip: 0.2 clear on the r4 peg, with a V groove of 45 degree walls.
+main = pillar 9 0.6 |> add (frustum 9 6.9 2.1 |> z 0.6) |> add (frustum 6.9 9 2.1 |> z 2.7) |> add (pillar 9 0.6 |> z 4.8) |> cut (pillar 4.2 20 |> z -5)

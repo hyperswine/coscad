@@ -1,0 +1,10 @@
+// Hook: a 6 thick plate printed flat, so the load runs along its layers. The shank goes up through the tool
+// plug and a wedge through its slot holds it: a wedged tenon. (0, 0) is the plug's underside.
+shank = block 12 28 6 |> move -6 -3 0
+shoulder = block 20 4 6 |> move -10 -4 0
+throat = block 10 12 6 |> move -5 -14 0
+ring = pillar 12.5 6 |> y -23
+eye = pillar 6.5 20 |> move 0 -23 -5
+opening = block 20 9 20 |> move 3 -23 -5
+slot = block 5.4 6 20 |> move -2.7 15.5 -5
+main = shank |> add shoulder |> add throat |> add ring |> cut eye |> cut opening |> cut slot

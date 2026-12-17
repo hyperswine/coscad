@@ -1,0 +1,4 @@
+// bolt.coscad with a 0.2 thick, 22 wide disc under its head to hold it to the bed. Peel it off.
+neck = pillar 4 20 |> z 6
+cone = frustum 4 3.05 1.5 |> z 26
+main = pillar 11 0.2 |> add (prism 6 7.51 6 |> add neck |> add cone |> add (thread_male 3.05 4 3 15.5 2.2 0.2 24 |> z 41.5))

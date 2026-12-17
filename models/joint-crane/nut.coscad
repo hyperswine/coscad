@@ -1,0 +1,2 @@
+// Nut for bolt.coscad: 0.35 radial and 0.18 flank clearance, the proven fit. Print three.
+main = prism 6 7.51 8 |> cut (thread_female 3.05 4 3 10 2.2 0.2 24 0.35 0.18 |> z 9)

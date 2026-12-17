@@ -1,0 +1,8 @@
+// Winch drum with its ratchet wheel (12 teeth). Prints wheel down; the far flange leans out at 45 degrees.
+// The bore is a D, 0.15 clear of the crank's shaft. Tie the cord through the small cross hole.
+wheel = poly -13.500 -0.000 -17.000 -0.000 -11.691 -6.750 -14.722 -8.500 -6.750 -11.691 -8.500 -14.722 0.000 -13.500 0.000 -17.000 6.750 -11.691 8.500 -14.722 11.691 -6.750 14.722 -8.500 13.500 0.000 17.000 0.000 11.691 6.750 14.722 8.500 6.750 11.691 8.500 14.722 0.000 13.500 0.000 17.000 -6.750 11.691 -8.500 14.722 -11.691 6.750 -14.722 8.500 |> extrude 4.4
+core = pillar 8 15.2
+flange = frustum 8 13 5 |> z 9 |> add (pillar 13 1.2 |> z 14)
+bore = pillar 4.15 40 |> z -5 |> isect (box 20 20 60 |> x -6.85)
+tie = ycyl 1.1 40 |> move -6.1 0 6.8
+main = wheel |> add core |> add flange |> cut bore |> cut tie

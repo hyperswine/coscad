@@ -1,0 +1,15 @@
+// Boom: pivots at (0, 0); the locking bolt goes through the tail at x = -32. Drawn and printed on its side.
+// The tip steps down to a 6.2 tongue that carries the pulley beside it, in line with the winch drum.
+// Plan stand-in for boom.coscad: the peg hole without its ribs. Not for printing.
+beam = poly -32 -8 20 -8 70 -6.2 70 6.2 20 8 -32 8 |> extrude 15.2
+tail = pillar 8 15.2 |> x -32
+tongue = poly 62 -6.4 72 -6.2 96 -17 112 -13 112 -3 72 6.2 62 6.4 |> extrude 6.2
+holes = pillar 4.15 40 |> z -5 |> add (pillar 4.15 40 |> move -32 0 -5)
+// lattice: triangular windows between a top and a bottom chord
+w1 = poly 12 -4.8 30 -4.4 12 4.6 |> extrude 40 |> z -5
+w2 = poly 17 4.8 35 4.2 35 -4 |> extrude 40 |> z -5
+w3 = poly 40 -3.9 57 -3.4 40 3.6 |> extrude 40 |> z -5
+w4 = poly 45 3.7 62 3.2 62 -3 |> extrude 40 |> z -5
+w5 = poly -24 -4.8 -9 -4.8 -9 4.8 -24 4.8 |> extrude 40 |> z -5
+frame = beam |> add tail |> add tongue |> cut holes |> cut w1 |> cut w2 |> cut w3 |> cut w4 |> cut w5
+main = frame |> cut (pillar 4.25 8 |> move 104 -9 -1)

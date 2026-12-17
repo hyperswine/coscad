@@ -1,0 +1,2 @@
+// Bowtie key, the proven outline of ../joint-sampler, 6 thick. Drops in from above. Print two.
+main = poly -12 -7 0 -4 12 -7 12 7 0 4 -12 7 |> extrude 6

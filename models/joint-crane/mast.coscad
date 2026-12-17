@@ -1,0 +1,16 @@
+// Mast: a sleeve that turns on the base's post (0.2 radial, the cone inside stays 0.4 clear) and a fork
+// that holds the winch, the pawl and the boom. Prints as it stands. The fork's gap is 16, its cheeks 5.
+bore = pillar 10.2 34.4 |> add (frustum 10.2 1.2 9 |> z 34.4)
+sleeve = pillar 15 35 |> add (pillar 20 2) |> add (frustum 20 15 5 |> z 2)   // the foot is what it turns on, and what holds it to the bed
+neck = pillar 15 1 |> z 34 |> hull (box 30 26 1 |> move 0 0 47.5)
+// cheek outline in (x, height); the flare to the back is 45 degrees, so it needs no support
+cheek = poly -15 47 15 47 15 132 9 142 -8 142 -41 136 -41 116 -15 90 |> extrude 26 |> rotx 90 |> y 13
+gap = box 80 16 100 |> move 0 0 98
+winch = ycyl 4.25 40 |> z 68
+pawl = ycyl 4.3 40 |> move -4 0 95
+pivot = ycyl 4.3 40 |> z 132
+// the second bolt goes through one of these: boom at 10, 30 or 50 degrees
+a10 = ycyl 4.3 40 |> move -31.51 0 126.44
+a30 = ycyl 4.3 40 |> move -27.71 0 116
+a50 = ycyl 4.3 40 |> move -20.57 0 107.49
+main = sleeve |> add neck |> add cheek |> cut gap |> cut bore |> cut winch |> cut pawl |> cut pivot |> cut a10 |> cut a30 |> cut a50

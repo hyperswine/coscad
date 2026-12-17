@@ -1,0 +1,5 @@
+// Printed bolt, the proven size 8 thread (pitch 3, r3.05 / r4.0): 26 grip, 8 nut, 1.5 over. Print three.
+// A cone joins the neck to the thread's root: a square step there is where such bolts break (../joint-fea).
+neck = pillar 4 20 |> z 6
+cone = frustum 4 3.05 1.5 |> z 26
+main = prism 6 7.51 6 |> add neck |> add cone |> add (thread_male 3.05 4 3 15.5 2.2 0.2 24 |> z 41.5)

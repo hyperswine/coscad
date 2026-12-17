@@ -1,0 +1,2 @@
+// Crank knob: an r4 peg on a grip. Prints grip down; presses into the crank arm's crush ribs.
+main = pillar 7 1 |> hull (pillar 6 16 |> z 1) |> add (pillar 4 6.8 |> z 17) |> add (frustum 4 3.4 0.6 |> z 23.8)

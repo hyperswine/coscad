@@ -1,0 +1,11 @@
+// Hook holder: the bayonet's collar with a roof. The cord comes in at the top and is knotted inside.
+// Push a tool up into it, twist 60 degrees, let go: the load pulls each pin 1.2 down into a notch and locks it.
+// The bayonet is ../joint-sampler/bayonet_female.coscad unchanged; the roof inside leans at 45 degrees.
+outer = pillar 15 22 |> add (frustum 15 5 10 |> z 22)
+inner = pillar 10.2 22 |> z -1 |> add (frustum 10.2 1.6 8.6 |> z 21) |> add (pillar 1.6 20 |> z 20)
+slot = block 2.9 4.6 12.6 |> move 9 -2.3 0
+sector = poly 0 0 19.56 -4.16 17.32 10 6.18 19.02 |> extrude 4.6 |> z 8
+groove = (pillar 11.9 30 |> z -5) |> isect sector
+notch = block 2.9 4.6 1.4 |> move 9 -2.3 6.8 |> rotz 60
+cutters = slot |> add groove |> add notch
+main = outer |> cut inner |> cut cutters |> cut (cutters |> rotz 180)

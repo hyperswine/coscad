@@ -1,0 +1,5 @@
+// Snap C-clip for the groove in the crank's shaft. Plan stand-in with an open mouth. Not for printing. Lies flat, so its lips bend along the layers.
+ring = pillar 6.2 2.2
+bore = pillar 3.15 10 |> z -2
+mouth = block 10 6.3 10 |> move 0 -3.15 -2
+main = ring |> cut bore |> cut mouth
