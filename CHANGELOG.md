@@ -6,7 +6,40 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to the
 [Haskell Package Versioning Policy](https://pvp.haskell.org/).
 
-## 2.0.0.0 - unreleased
+## 2.0.1.0 - unreleased
+
+Additions only: nothing in the 2.0.0.0 API, command line or exit statuses
+changed (checked by `scripts/release-check.sol` against
+`release/api/v2.0.0.0.txt`).
+
+- **Step pictures show hidden work from a second side.** When the usual view
+  of a `coscad plan --png` step shows less than half of the step's new parts
+  and screw heads, the picture puts the usual view on the left and, on the
+  right, the view (of 16 tried, never from below) that shows them best. Such
+  pictures are 2406 px wide; other steps are unchanged. The light now follows
+  the camera, so a view from behind is lit as well as the usual one
+  ([#52](https://github.com/hyperswine/coscad/issues/52)).
+- **Haskell API additions.** `Coscad.Image.renderFocusedScenes` renders
+  scenes with, per object, whether the picture is about it;
+  `Coscad.Image.bestView` and `viewCandidates` choose the second view;
+  `Coscad.Plan.Render.stepSceneFocused` gives a step's scene with those flags.
+  `SceneObject`, `Scene`, `renderScenes` and `stepScene` are unchanged.
+- **Embedding example.** `examples/haskell/ExampleEmbed.hs` parses and meshes a
+  part in memory, and the `haskell-examples` suite checks its volume
+  ([#50](https://github.com/hyperswine/coscad/issues/50)).
+- **Reference corrections**, documentation only:
+  - nested glyph transforms and their order, what `words` refuses, and that
+    edge chamfers follow the bounding box
+    ([#47](https://github.com/hyperswine/coscad/issues/47));
+  - which lofts have no OpenSCAD export
+    ([#48](https://github.com/hyperswine/coscad/issues/48));
+  - what `validate`, `check` and `next --strict` guarantee; the man page said
+    `check` exits 1 on an overlap, and it exits 2
+    ([#49](https://github.com/hyperswine/coscad/issues/49));
+  - the Haskell meshing entry points and what the command functions print
+    ([#50](https://github.com/hyperswine/coscad/issues/50)).
+
+## 2.0.0.0 - 2026-12-14
 
 2.0 freezes the language, the command line and the public Haskell API (see
 [docs/2026-12-14-V2-RELEASE-CRITERIA.md](docs/2026-12-14-V2-RELEASE-CRITERIA.md));
@@ -109,12 +142,6 @@ Migrating from 1.x:
 
 ### Other changes since 1.6.0.0
 
-- **Step pictures show hidden work from a second side.** When the usual view
-  of a `coscad plan --png` step shows less than half of the step's new parts
-  and screw heads, the picture puts the usual view on the left and, on the
-  right, the view (of 16 tried, never from below) that shows them best. Such
-  pictures are 2406 px wide; other steps are unchanged. The light now follows
-  the camera, so a view from behind is lit as well as the usual one.
 - **Belts in build plans.** `flexible=yes` on a part tells `coscad plan` it
   bends (a belt, cord or cable): its own way in is not checked, the parts it
   would shut in are planned before it, and it gets a step of its own with a

@@ -3,7 +3,7 @@ cabal-version: 2.4
 -- older spec versions silently skip dotted names such as clipper.core.h.
 
 name:           coscad
-version:        2.0.0.0
+version:        2.0.1.0
 description:    Please see the README on GitHub at <https://github.com/hyperswine/coscad#readme>
 homepage:       https://github.com/hyperswine/coscad#readme
 bug-reports:    https://github.com/hyperswine/coscad/issues
