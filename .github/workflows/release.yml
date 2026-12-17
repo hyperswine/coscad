@@ -222,9 +222,40 @@ jobs:
           test -s "$RUNNER_TEMP/bracket.scad"
           test -s man/coscad.1
 
+  # Before publishing, check the tag, the extension version and the API
+  # against the last release snapshot, and that the vsix about to be
+  # attached is the extension at its own version.
+  release-check:
+    needs: vscode
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - name: git for checkout
+        run: apt-get update && apt-get install -y git ca-certificates
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: ./.github/actions/setup-debian
+      - uses: ./.github/actions/setup-haskell
+      - uses: ./.github/actions/setup-sol
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: coscad-vscode
+          path: vscode-assets
+      - run: cabal update
+      - run: cabal build -j2 lib:coscad exe:coscad
+      - name: Release check
+        shell: sh
+        run: |
+          case "${{ github.event_name }}" in
+            push) "$SOL" scripts/release-check.sol check --assets vscode-assets --tag "$TAG" ;;
+            # A candidate build may name a branch, which is not a release tag.
+            *) "$SOL" scripts/release-check.sol check --assets vscode-assets ;;
+          esac
+
   publish:
     if: github.event_name == 'push'
-    needs: [install-test, vscode]
+    needs: [install-test, vscode, release-check]
     runs-on: ubuntu-latest
     permissions:
       contents: write
