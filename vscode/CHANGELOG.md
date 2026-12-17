@@ -1,6 +1,8 @@
 # Changelog for the CoScad VS Code extension
 
-## 0.8.0 - unreleased (ships with CoScad 2.0.0.0)
+## 2.0.0 - unreleased (ships with CoScad 2.0.0.0)
+
+- Versioned 2.0.0 so the extension's major version matches CoScad 2.0; it was 0.8.0.
 
 - Follow the CoScad 2.0 command line: **Export OpenSCAD Source** runs
   `coscad export --openscad part.coscad` (it was the bare `coscad part.coscad`),
