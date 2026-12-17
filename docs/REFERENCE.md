@@ -48,19 +48,19 @@ Contents:
 
 | Command | Input | Options | Writes | Exit 2 when |
 |---|---|---|---|---|
-| `validate` | `.coscad` or `.assemble` | `--json` (schema `coscad.validate/1`), `--stdin`, `--project-stdin` | nothing | a design error |
+| `validate` | `.coscad` or `.assemble` | `--json` (schema `coscad.validate/1`), `--stdin`, `--project-stdin` | nothing. Checks source, references and mating constraints only: it does **not** mesh (a part that cuts itself away is `Valid part` here and `Error: native: empty mesh` from `stl`) and does **not** test interference. Use `stl` to test meshing and `check` for placed parts | a design error |
 | `stl` | `.coscad` | `-o FILE` | `part.stl` and its `part.scad` export; prints volume and bounds. The STL is the authoritative output; the `.scad` may be an `assert(false, …)` stub (see below) | — |
 | `export --openscad` | `.coscad` | `--openscad` (required format), `-o FILE` | `part.scad` (OpenSCAD source; OpenSCAD itself is not needed); a construct with no OpenSCAD form becomes an `assert(false, …)` line, and the command still exits 0 | — |
 | `words` | `.coscad` | `-o FILE` | the part in the word (`!simple`) spelling, to stdout | — |
 | `design` | `.assemble` | `--layout NAME` | assembled view, packed plate PNGs, `<spec>_design.json`, per-variant `.scad` | a part does not fit the plate |
-| `next` | `.assemble` | `--strict`, `--layout NAME`, `-o BASE` | `<base>_bedN.stl`, `<base>_next_*.stl`, `<base>_manifest.json` | a part does not fit; with `--strict`, any printability warning |
+| `next` | `.assemble` | `--strict`, `--layout NAME`, `-o BASE` | `<base>_bedN.stl`, `<base>_next_*.stl`, `<base>_manifest.json` | a part does not fit; with `--strict`, any printability warning. The strict gate runs **after** the files are written, so beds and a manifest on disk do not mean it passed: read the exit status |
 | `plan` | `.assemble` | `--png` | build steps, preload sheet, bill of materials, step scenes (and PNGs) | plan design errors |
 | `site` | `<dir> <spec.assemble>...` | `--index` | a static, phone-first site of build plans | — |
 | `calibrate` | `times.json` | — | fitted plan cost weights, to stdout | — |
 | `instances` | `.assemble` | `-o FILE` | resolved physical leaves and transforms as JSON | — |
 | `stress` | `.coscad` | `--full`, `--view`, `-o FILE` | JSON report; with `--view`, `REPORT.html`, `REPORT-field.json` and one PNG per load case | the requested safety factor is not met |
 | `stress` | `.assemble` | `--bonded FILE` (required), `--preview`, `-o FILE` | experimental bonded assembly FEA report | — |
-| `check` | `.assemble` | `--keep-temp` | interference and clearance verdicts, to stdout | parts overlap |
+| `check` | `.assemble` | `--keep-temp` | interference and clearance verdicts, to stdout | parts overlap. A gap below `clearance` is a `WARN` line and still exits 0 |
 | `doctor` | — | — | a report of the kernel, renderer and optional tools, plus a native round trip | never; exit 1 only if the round trip disagrees |
 | `capabilities` | — | `--json` (optional; JSON is the only format) | features and materials as JSON, schema `coscad.capabilities/1` | — |
 | `analyze <name>` | see below | `-o FILE` and the analysis's own options | a JSON report | see below |

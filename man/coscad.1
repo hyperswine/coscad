@@ -153,6 +153,16 @@ checks a .coscad or .assemble file, including recursive part sources and
 rigid mating constraints, without writing output files or rendering meshes.
 It is suitable for editor diagnostics. It does not run interference or
 instruction-access checks.
+Because it does not mesh, a part whose booleans leave nothing (such as a
+box cut by a larger box) is reported valid here and fails in
+.Cm stl
+with
+.Ql Error: native: empty mesh ;
+use
+.Cm stl
+to test meshing and
+.Cm check
+for interference between placed parts.
 With
 .Fl -json
 it prints one JSON document on standard output (schema
@@ -317,7 +327,8 @@ With
 .Fl -strict ,
 any warning makes
 .Cm next
-exit 2 after the outputs are written.
+exit 2 after the outputs are written, so beds and a manifest on disk do not
+mean the strict gate passed; a script must read the exit status.
 With
 .Fl o Ar base ,
 the outputs are
@@ -345,7 +356,7 @@ for touching faces, and
 .Ql WARN
 for gaps below the declared
 .Ql clearance .
-Exit status 1 if any overlap.
+Exit status 2 if any overlap; clearance warnings alone exit 0.
 Scratch renders go to the system temp directory and are removed unless
 .Fl -keep-temp .
 .It Nm Cm plan Ar spec.assemble Op Fl -png
@@ -830,9 +841,11 @@ and
 with design errors (colliding screws, too little thread reach, a clamp off
 its host face),
 .Cm check
-when any overlap is found, and
+when any overlap is found (a gap below
+.Ql clearance
+is only a warning and exits 0), and
 .Cm next Fl -strict
-when any part has a printability warning, and the design stage and
+when any part has a printability warning (after its outputs are written), and the design stage and
 .Cm next
 when a part does not fit the plate (its footprint either way round, or, in
 .Cm next ,

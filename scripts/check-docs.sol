@@ -49,7 +49,7 @@ statusErrors label s =
     codes + List.concat (List.map (fn pair -> (cause,words) = pair;
       whenMissing "{label}: exit 2 case missing: {cause}" (List.any (fn w -> Str.contains w flat) words)) exitCases).
 
-stalePatterns = [("[Ee]xit(s| code)? 1 (iff|if|when) any (OVERLAP|overlap)","check exits 2 on an overlap, not 1"),
+stalePatterns = [("[Ee]xit(s| code| status)? 1 (iff|if|when) any (OVERLAP|overlap)","check exits 2 on an overlap, not 1"),
     ("\\.assemble` files always resolve in legacy mode",".assemble files accept the !simple/!glyph pragma")].
 staleIn path = List.concat (List.map (fn pair -> (pattern,why) = pair;
   lines = matches (P.spec ["grep","-nEo",pattern,path]);
