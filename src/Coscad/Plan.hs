@@ -19,7 +19,7 @@ import Coscad.Plan.Search
 
 import Control.Monad (forM_, unless, when)
 import Coscad.Assemble
-import Coscad.Image (renderScenes)
+import Coscad.Image (renderFocusedScenes)
 import Coscad.Format (showD)
 import Coscad.Geometry
 import Coscad.IO (writeFileUtf8)
@@ -129,7 +129,7 @@ processPlanSummary emit png path = runCommand $ do
         let f = base ++ "_step" ++ show k ++ ".scad"
         writeFileUtf8 f (stepScad model steps k)
       when png $ do
-        rendered <- renderScenes ((base ++ "_final.png", finalScene model) : [(base ++ "_step" ++ show k ++ ".png", stepScene model steps k) | k <- [1..length steps]])
+        rendered <- renderFocusedScenes ((base ++ "_final.png", finalScene model, []) : [(base ++ "_step" ++ show k ++ ".png", scene, focus) | k <- [1..length steps], let (scene, focus) = stepSceneFocused model steps k])
         either (abort . inputFailure) return rendered
       putStrLn ("Wrote " ++ base ++ "_step1.." ++ show (length steps) ++ ".scad" ++ (if png then " and .png, " ++ base ++ "_final.png" else ""))
       unless (null errs) (abort (designFailures designLines))

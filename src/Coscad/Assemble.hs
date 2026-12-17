@@ -805,7 +805,7 @@ processAssemble emit layoutArg inputFile = runCommand $ do
           noteLegacyManifest emit base
   where
     viewImage path objects view = do
-      r <- renderScenes [(path, Scene [SceneObject name shape (matIdentity, (0, 0, 0)) colour False | (name, shape, colour) <- objects] view)]
+      r <- renderScenes [(path, Scene [SceneObject name shape (matIdentity, (0, 0, 0)) colour | (name, shape, colour) <- objects] view)]
       either (\e -> emit (Warning ("preview image not written: " ++ e))) return r
 
 

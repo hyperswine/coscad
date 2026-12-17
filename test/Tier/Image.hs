@@ -74,16 +74,16 @@ imageTier t = do
     bracket (lookupEnv "COSCAD_OPENSCAD") (maybe (unsetEnv "COSCAD_OPENSCAD") (setEnv "COSCAD_OPENSCAD")) $ \_ -> do
       setEnv "COSCAD_OPENSCAD" forbidden
       unsupported <- renderScenes [(tmp </> "unsupported.png", Scene
-        [SceneObject "unsupported torus" (Torus 1 2) (matIdentity,(0,0,0)) (255,0,0) False] defaultView)]
+        [SceneObject "unsupported torus" (Torus 1 2) (matIdentity,(0,0,0)) (255,0,0)] defaultView)]
       assertT t "native image geometry errors do not fall back to OpenSCAD"
         (either (const True) (const False) unsupported) (show unsupported)
       hidden <- renderScenes [(tmp </> "hidden.png", Scene
-        [SceneObject "hidden checker" (Hidden (Rectangle 10 10 10)) (matIdentity,(0,0,0)) (255,0,0) False,
-         SceneObject "visible box" (Rectangle 1 2 3) (matIdentity,(0,0,0)) (200,200,200) False] defaultView)]
+        [SceneObject "hidden checker" (Hidden (Rectangle 10 10 10)) (matIdentity,(0,0,0)) (255,0,0),
+         SceneObject "visible box" (Rectangle 1 2 3) (matIdentity,(0,0,0)) (200,200,200)] defaultView)]
       assertT t "native images skip hidden checker geometry"
         (either (const False) (const True) hidden) (show hidden)
       unwritable <- renderScenes [(tmp, Scene
-        [SceneObject "box" (Rectangle 1 2 3) (matIdentity,(0,0,0)) (255,0,0) False] defaultView)]
+        [SceneObject "box" (Rectangle 1 2 3) (matIdentity,(0,0,0)) (255,0,0)] defaultView)]
       assertT t "native PNG write failure is returned as an error"
         (either (const True) (const False) unwritable) (show unwritable)
       -- Rounded/hollow CSG, long rails, hardware, flips/preloads and the shelf.

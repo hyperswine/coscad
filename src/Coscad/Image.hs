@@ -4,7 +4,7 @@
 -- Orthographic framing fits every vertex, including hardware and the bench.
 module Coscad.Image
   ( RGB, Scene (..), SceneObject (..), MeshObject (..)
-  , defaultView, renderImage, renderScenes, bestView, viewCandidates
+  , defaultView, renderImage, renderScenes, renderFocusedScenes, bestView, viewCandidates
   ) where
 
 import Codec.Picture (Image, PixelRGB8 (..), generateImage, imageHeight, imageWidth, pixelAt, writePng)
@@ -30,7 +30,6 @@ data SceneObject = SceneObject
   , soShape :: Shape
   , soPose :: (M3, V3)
   , soColor :: RGB
-  , soFocus :: Bool -- what the picture is about: new parts and screws of a step
   } deriving (Show)
 
 data Scene = Scene
@@ -50,7 +49,15 @@ defaultView = (1, -1.5, 1.2)
 -- display server or browser is involved. Native errors are never hidden by a
 -- renderer fallback. The caller reports failures through its normal contract.
 renderScenes :: [(FilePath, Scene)] -> IO (Either String ())
-renderScenes scenes = do
+renderScenes scenes = renderFocusedScenes [(path, scene, []) | (path, scene) <- scenes]
+
+-- | 'renderScenes' with, for each scene, which of its objects the picture is
+-- about (a step's new parts and screws), in object order; objects past the
+-- end of the list are not. When the preferred view shows too little of them,
+-- 'bestView' picks a second direction and both views are drawn side by side.
+-- Kept apart from 'SceneObject' so that record is unchanged since 2.0.0.0.
+renderFocusedScenes :: [(FilePath, Scene, [Bool])] -> IO (Either String ())
+renderFocusedScenes scenes = do
   cache <- newIORef Map.empty
   let meshObject obj = do
         let key = show (soShape obj)
@@ -68,10 +75,9 @@ renderScenes scenes = do
           Right mesh -> let (rot, pos) = soPose obj
                          in Right (MeshObject (meshMap (vadd pos . mApply rot) mesh) (soColor obj))
       go [] = return (Right ())
-      go ((path, scene):rest) = do
+      go ((path, scene, focus):rest) = do
         objects <- sequence <$> forM (sceneObjects scene) meshObject
-        let focus = map soFocus (sceneObjects scene)
-            picture os = case bestView (sceneView scene) (zip os focus) of
+        let picture os = case bestView (sceneView scene) (zip os (focus ++ repeat False)) of
               Nothing -> renderImage 1200 900 (sceneView scene) os
               Just other -> sideBySide <$> renderImage 1200 900 (sceneView scene) os
                                        <*> renderImage 1200 900 other os
