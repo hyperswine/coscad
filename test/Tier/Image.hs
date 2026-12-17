@@ -46,9 +46,9 @@ imageTier t = do
         , [((cx-r,cy-r,cz+r),(cx+r,cy-r,cz+r),(cx+r,cy+r,cz+r)),((cx-r,cy-r,cz+r),(cx+r,cy+r,cz+r),(cx-r,cy+r,cz+r))] ]) c
       wall = cube (0,0,10) 10 (200,200,200)
       -- defaultView looks from -y, +x and above; the part sits behind the wall
-      hidden = cube (-4,16,3) 3 (255,165,0)
+      behind = cube (-4,16,3) 3 (255,165,0)
       shown = cube (4,-16,3) 3 (255,165,0)
-  case bestView defaultView [(wall,False),(hidden,True)] of
+  case bestView defaultView [(wall,False),(behind,True)] of
     Just (_,vy,_) -> assertT t "image: a hidden step part gets a view from its side" (vy > -1e-6) "chose a view from the wall's front side"
     Nothing -> failT t "image: a hidden step part gets a second view" "kept only the usual view"
   assertT t "image: a visible step part keeps the usual view alone"
