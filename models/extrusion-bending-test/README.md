@@ -2,7 +2,7 @@
 
 A printed 20 x 20 T-slot rail, one in PETG and one in PLA, held at one end with a weight at the other.
 The larger sister of [the coupon test](../coupon-bending-test/README.md): same clamp, same hanging
-weights, same way of reading it. **Drawn and sliced, not printed.**
+weights, same way of reading it. **Sent to the printers on 2026-12-17; results not in yet.**
 
 ![the rail in its holder on the clamp](assembled.png)
 
@@ -49,7 +49,7 @@ At the loading hole, bending only, holder taken as rigid. Section I = 7400 mm4, 
 | Job | Printer and filament | Slicer |
 |---|---|---|
 | `petg/` | X1C, green PETG Basic | 2.81 h, 77.9 g |
-| `pla/` | A1, white SUNLU PLA+ on its own preset | 2.83 h, 79.1 g |
+| `pla/` | A1, yellow SUNLU PLA+ (preset beside the job, from Bambu Studio's profile) | 3.17 h, 80.4 g |
 | `fixture/` | X2D, green PLA Basic | 3.59 h, 53.3 g, no supports |
 
 - The rails print lying across the bed's diagonal (299 mm on a 256 mm bed), 4 walls, 100 % infill. By
