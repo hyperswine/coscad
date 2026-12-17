@@ -402,19 +402,20 @@ publisher remains to be implemented.
 
 ## Releasing
 
-1. Bump `version` in `coscad.cabal` and the CHANGELOG, commit, tag
-   `v<version>`, push the tag: the release workflow runs every test tier
-   (native geometry included, OpenSCAD oracle off), checks the tag against
-   `coscad --version`, and attaches binaries.
-2. The release workflow packages the tested executable with `scripts/package-release.sol`
-   as `coscad-<version>-<os>-<arch>.tar.gz` for macOS arm64, Linux x86-64 and Linux arm64,
-   and publishes them with one `SHA256SUMS`. The Linux binaries are built on Debian 12, so
-   they need glibc 2.36 or newer; the workflow fails if that floor rises. Each
-   `release.json` records `minimum_glibc`.
-3. The Homebrew formula lives only in
-   [hyperswine/homebrew-tap](https://github.com/hyperswine/homebrew-tap) (`Formula/coscad.rb`).
-   After the release is published, update its version and the three `sha256` values
-   from `SHA256SUMS`.
+Read [RELEASE.md](RELEASE.md) before changing anything in the public API and before
+tagging a release. In short:
+
+- Versions follow the Haskell PVP, `A.B.C.D`. Removing, renaming or changing an export is a
+  major bump (`A.B`), even adding a field to an exported record; additions alone are a minor
+  bump (`C`); changes that leave the API alone need at most `D`. Prefer an addition beside an
+  exported type to a change of it.
+- CI runs `scripts/release-check.sol` on every push. It compares the API with the last
+  release's snapshot in `release/api/` and fails when the version in `coscad.cabal` does not
+  carry the bump the change needs, so bump it with the change.
+- Each change starts as an issue and lands as its own commit naming that issue; fixes found
+  along the way are separate commits.
+- A release commit sets the version and the CHANGELOG date and records the new API snapshot;
+  pushing the `v<version>` tag builds, tests and publishes the archives.
 
 ## Showcase
 

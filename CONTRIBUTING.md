@@ -28,6 +28,11 @@ Some changes alter what an existing file, script or program does. Examples:
 Such a change is labelled `breaking` and waits for 3.0. Both spellings, the glyphs and the
 words, are part of the language and stay equal.
 
+Whether a change is an addition or a break is decided by the API itself, not by how it
+looks: adding a field to an exported record breaks code that builds it. [RELEASE.md](RELEASE.md)
+says how to keep such a change additive, how to commit changes (one per commit, naming the
+issue) and which version bump the release check expects.
+
 ## 3. Intent pages link their issue
 
 A change to the language, the CLI or the API gets a dated page,
