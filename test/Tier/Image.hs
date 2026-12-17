@@ -37,6 +37,24 @@ imageTier t = do
          (80,60,(0,0,1),[MeshObject [((0/0,0,0),(1,0,0),(0,1,0))] (0,0,0)])] $ \(w,h,v,os) ->
     assertT t "image: invalid input refused before rasterisation"
       (case renderImage w h v os of Left _ -> True; Right _ -> False) "invalid scene accepted"
+  -- A step's new part hidden behind a wall from the usual side gets a second
+  -- view; the same part in plain sight does not.
+  let quad (x0,y0,z0) (x1,y1,z1) = [((x0,y0,z0),(x1,y0,z0),(x1,y1,z1)),((x0,y0,z0),(x1,y1,z1),(x0,y1,z1))]
+      cube (cx,cy,cz) r c = MeshObject (concat
+        [ quad (cx-r,cy-r,cz-r) (cx+r,cy-r,cz+r), quad (cx-r,cy+r,cz-r) (cx+r,cy+r,cz+r)
+        , quad (cx-r,cy-r,cz-r) (cx-r,cy+r,cz+r), quad (cx+r,cy-r,cz-r) (cx+r,cy+r,cz+r)
+        , [((cx-r,cy-r,cz+r),(cx+r,cy-r,cz+r),(cx+r,cy+r,cz+r)),((cx-r,cy-r,cz+r),(cx+r,cy+r,cz+r),(cx-r,cy+r,cz+r))] ]) c
+      wall = cube (0,0,10) 10 (200,200,200)
+      -- defaultView looks from -y, +x and above; the part sits behind the wall
+      hidden = cube (-4,16,3) 3 (255,165,0)
+      shown = cube (4,-16,3) 3 (255,165,0)
+  case bestView defaultView [(wall,False),(hidden,True)] of
+    Just (_,vy,_) -> assertT t "image: a hidden step part gets a view from its side" (vy > -1e-6) "chose a view from the wall's front side"
+    Nothing -> failT t "image: a hidden step part gets a second view" "kept only the usual view"
+  assertT t "image: a visible step part keeps the usual view alone"
+    (bestView defaultView [(wall,False),(shown,True)] == Nothing) "added a second view needlessly"
+  assertT t "image: a scene without step parts keeps the usual view"
+    (bestView defaultView [(wall,False),(shown,False)] == Nothing) "added a view with nothing to show"
   -- All views, including a pole-on view, fit extreme aspect ratios.
   forM_ [defaultView,(0,0,1),(0,0,-1)] $ \view -> do
     let tall = MeshObject [((0,0,0),(40,0,1000),(0,40,1000))] (255,165,0)
@@ -56,16 +74,16 @@ imageTier t = do
     bracket (lookupEnv "COSCAD_OPENSCAD") (maybe (unsetEnv "COSCAD_OPENSCAD") (setEnv "COSCAD_OPENSCAD")) $ \_ -> do
       setEnv "COSCAD_OPENSCAD" forbidden
       unsupported <- renderScenes [(tmp </> "unsupported.png", Scene
-        [SceneObject "unsupported torus" (Torus 1 2) (matIdentity,(0,0,0)) (255,0,0)] defaultView)]
+        [SceneObject "unsupported torus" (Torus 1 2) (matIdentity,(0,0,0)) (255,0,0) False] defaultView)]
       assertT t "native image geometry errors do not fall back to OpenSCAD"
         (either (const True) (const False) unsupported) (show unsupported)
       hidden <- renderScenes [(tmp </> "hidden.png", Scene
-        [SceneObject "hidden checker" (Hidden (Rectangle 10 10 10)) (matIdentity,(0,0,0)) (255,0,0),
-         SceneObject "visible box" (Rectangle 1 2 3) (matIdentity,(0,0,0)) (200,200,200)] defaultView)]
+        [SceneObject "hidden checker" (Hidden (Rectangle 10 10 10)) (matIdentity,(0,0,0)) (255,0,0) False,
+         SceneObject "visible box" (Rectangle 1 2 3) (matIdentity,(0,0,0)) (200,200,200) False] defaultView)]
       assertT t "native images skip hidden checker geometry"
         (either (const False) (const True) hidden) (show hidden)
       unwritable <- renderScenes [(tmp, Scene
-        [SceneObject "box" (Rectangle 1 2 3) (matIdentity,(0,0,0)) (255,0,0)] defaultView)]
+        [SceneObject "box" (Rectangle 1 2 3) (matIdentity,(0,0,0)) (255,0,0) False] defaultView)]
       assertT t "native PNG write failure is returned as an error"
         (either (const True) (const False) unwritable) (show unwritable)
       -- Rounded/hollow CSG, long rails, hardware, flips/preloads and the shelf.
@@ -89,7 +107,7 @@ imageTier t = do
                 let a = convertRGB8 dynamic
                     ink = length [() | x <- [0,20..1199], y <- [0,20..899], pixelAt a x y /= PixelRGB8 250 249 246]
                 assertT t ("PNG dimensions and content " ++ tag)
-                  (imageWidth a==1200 && imageHeight a==900 && ink>20) "invalid or blank PNG"
+                  (imageWidth a `elem` [1200, 2406] && imageHeight a==900 && ink>20) "invalid or blank PNG"
         -- Existing planner output is also consumed end to end by the site.
         when (tag=="corner") $ do
           site <- processSite silent (tmp </> "site") [dest </> name <.> "assemble"]

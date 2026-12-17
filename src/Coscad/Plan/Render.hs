@@ -214,16 +214,16 @@ stepScene :: Model -> [Step] -> Int -> Scene
 stepScene m steps k = Scene (parts ++ fasteners ++ [table]) defaultView
   where
     (rot, ((x0,y0,z0),(x1,y1,_)), prev, now, prevF, nowF) = stepContents m steps k
-    parts = [SceneObject (iName i) (iShape i) (rot `matMul` r, mApply rot p) color
-            | (i,color) <- [(i,(211,211,211)) | i <- prev] ++ [(i,(255,165,0)) | i <- now]
+    parts = [SceneObject (iName i) (iShape i) (rot `matMul` r, mApply rot p) color focus
+            | (i,color,focus) <- [(i,(211,211,211),False) | i <- prev] ++ [(i,(255,165,0),True) | i <- now]
             , let (r,p) = iAff i]
     fasteners = [SceneObject ("fastener " ++ fSpec f)
                   (Cylinder (headRadius (fHead f) (fDiam f)) (fDiam f*0.7))
-                  (rot `matMul` rodMat angle axis, mApply rot (fHeadPos f)) color
-                | (f,color) <- [(f,(139,0,0)) | f <- prevF] ++ [(f,(255,0,0)) | f <- nowF]
+                  (rot `matMul` rodMat angle axis, mApply rot (fHeadPos f)) color focus
+                | (f,color,focus) <- [(f,(139,0,0),False) | f <- prevF] ++ [(f,(255,0,0),True) | f <- nowF]
                 , not (isPegF f), let (angle,axis) = rotFromUp (fFace f)]
     table = SceneObject "bench" (Rectangle (x1-x0+40) (y1-y0+40) 2)
-              (matIdentity,(x0-20,y0-20,z0-2.5)) (220,220,220)
+              (matIdentity,(x0-20,y0-20,z0-2.5)) (220,220,220) False
 
 -- | The finished assembly as designed: every part in one colour, every screw
 -- head, standing in the assembly's own frame (not the last step's rest face).
@@ -233,13 +233,13 @@ finalScene m = Scene (parts ++ fasteners ++ [table]) defaultView
   where
     insts = mInsts m
     ((x0,y0,z0),(x1,y1,_)) = if null insts then ((0,0,0),(1,1,1)) else fromCorners (concatMap (bcorners . iBox) insts)
-    parts = [SceneObject (iName i) (iShape i) (iAff i) (166,140,104) | i <- insts]
+    parts = [SceneObject (iName i) (iShape i) (iAff i) (166,140,104) False | i <- insts]
     fasteners = [SceneObject ("fastener " ++ fSpec f)
                   (Cylinder (headRadius (fHead f) (fDiam f)) (fDiam f*0.7))
-                  (rodMat angle axis, fHeadPos f) (139,0,0)
+                  (rodMat angle axis, fHeadPos f) (139,0,0) False
                 | f <- mFasts m, not (isPegF f), let (angle,axis) = rotFromUp (fFace f)]
     table = SceneObject "bench" (Rectangle (x1-x0+40) (y1-y0+40) 2)
-              (matIdentity,(x0-20,y0-20,z0-2.5)) (220,220,220)
+              (matIdentity,(x0-20,y0-20,z0-2.5)) (220,220,220) False
 
 stepContents :: Model -> [Step] -> Int -> (M3, BBox, [Inst], [Inst], [Fast], [Fast])
 stepContents m steps k = (rot, world, prev, now, prevF, nowF)

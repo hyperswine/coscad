@@ -109,6 +109,12 @@ Migrating from 1.x:
 
 ### Other changes since 1.6.0.0
 
+- **Step pictures show hidden work from a second side.** When the usual view
+  of a `coscad plan --png` step shows less than half of the step's new parts
+  and screw heads, the picture puts the usual view on the left and, on the
+  right, the view (of 16 tried, never from below) that shows them best. Such
+  pictures are 2406 px wide; other steps are unchanged. The light now follows
+  the camera, so a view from behind is lit as well as the usual one.
 - **Belts in build plans.** `flexible=yes` on a part tells `coscad plan` it
   bends (a belt, cord or cable): its own way in is not checked, the parts it
   would shut in are planned before it, and it gets a step of its own with a
