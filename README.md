@@ -478,8 +478,9 @@ installed (found via `COSCAD_OPENSCAD`, then PATH, then the usual install
 locations, with BOSL2 via `COSCAD_BOSL2`), the suite also compares every example
 and a set of primitives, lofts and offsets against OpenSCAD's renders of the
 emitted `.scad`. Without it those checks are skipped and the skip is printed.
-A second, small suite, `haskell-examples`, only compiles
-`examples/haskell/` and renders one shape from each sample.
+A second, small suite, `haskell-examples`, compiles
+`examples/haskell/` and renders one shape from each sample; for
+`ExampleEmbed.hs` it also checks the in-memory mesh's volume.
 
 Tests generate everything they read. Build output (scenes, manifests,
 plans, step images) is gitignored; only the print records under `models/`

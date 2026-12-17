@@ -309,6 +309,7 @@ test-suite haskell-examples
   other-modules:
       ExampleBookend
       ExampleBookend2
+      ExampleEmbed
       ExampleGear
       ExampleZigZag
   hs-source-dirs:

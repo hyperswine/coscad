@@ -278,10 +278,23 @@ Main entry points:
   - `Coscad.Dsl`: the glyph operators and words as Haskell functions.
   - `Coscad.Codegen`: `renderScad` and `writeScad` for the OpenSCAD export.
   - `examples/haskell/` is compiled by the `haskell-examples` suite.
+    [`ExampleEmbed.hs`](../examples/haskell/ExampleEmbed.hs) is the starting point for
+    embedding: it parses source text with `parseProgramNamed`, meshes it with `nativeCSGMesh`
+    and reads the volume, writing and printing nothing. The suite checks its result.
 - **Parsing:** `Coscad.Parser` (`parseProgram`, `parseProgramNamed`, `parseProgramFull`).
 - **Diagnostics:** `Coscad.Diagnose` (`validateSource`, `validateProject`, the
   `coscad.validate/1` JSON).
-- **Meshing:** `Coscad.Backend` (`renderShape`, `nativeMesh`, …) over `Coscad.Manifold`.
+- **Meshing:** `Coscad.Backend`, over `Coscad.Manifold`. Pick by what you need:
+  - `nativeCSGMesh :: Shape -> IO (Either String [Tri])`: any part, booleans and attachments
+    included, through the pinned kernel, in memory. An empty result is
+    `Left "native: empty mesh"`; `nativeCSGMeshAllowEmpty` accepts it.
+  - `renderShape :: FilePath -> FilePath -> Shape -> IO (Either String [Tri])`: the same mesh,
+    and it also writes the `.scad` export and the STL to the two paths given. This is what
+    `coscad stl` uses.
+  - `nativeMesh :: Shape -> Either String [Tri]`: a pure tessellator for a small set of
+    shapes (boxes, cylinders, cones, frusta, affine transforms, lofts). It has no booleans and
+    refuses a general CSG tree; use `nativeCSGMesh` unless you need a pure function on those.
+  - `Coscad.Mesh` reads the result: `meshVolume`, `meshBounds`, `stlAscii`.
 - **Commands as functions:** each returns `IO (Either Failure ())` and takes an `Emit` for
   warnings.
   - `Coscad.Part.compilePart` / `renderPart`
@@ -289,8 +302,12 @@ Main entry points:
   - `Coscad.Next.processNext` with `NextOptions`
   - `Coscad.Check.processCheck` with `CheckOptions`
   - `Coscad.Plan`
-- **Errors:** `Coscad.Report` holds `Failure` and `Diag`. Library code never prints or
-  exits; only the executable does.
+- **Errors and output:** `Coscad.Report` holds `Failure` and `Diag`. Library code never
+  exits; only the executable does. Failures come back as `Left Failure`, and warnings go to
+  the `Emit` callback you pass. The command functions above still print their progress and
+  summaries (`Wrote part.stl: …`, `Wrote base_bed1.stl …`) to standard output, and an `Emit`
+  does not redirect those lines. To embed without stdout output, use the parser and
+  `Coscad.Backend` directly, as `ExampleEmbed.hs` does.
 
 | Module | What it is |
 |---|---|
