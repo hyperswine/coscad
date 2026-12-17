@@ -21,9 +21,14 @@ snapshotDir = "release/api".
 
 # --- processes -------------------------------------------------------------
 
-runProc argv = unwrap (Proc.runNow (ProcessSpec argv "" [] "" 0)).
-runIn dir argv = unwrap (Proc.runNow (ProcessSpec argv dir [] "" 0)).
-runInStdin dir input argv = unwrap (Proc.runNow (P.withStdin input (ProcessSpec argv dir [] "" 0))).
+runProc argv = unwrap (Proc.runNow (utf8 (ProcessSpec argv "" [] "" 0))).
+runIn dir argv = unwrap (Proc.runNow (utf8 (ProcessSpec argv dir [] "" 0))).
+# Every child runs in a UTF-8 locale. Under the C locale GHCi prints each
+# glyph operator of Coscad.Dsl as '?', so distinct exports collapse into the
+# same key and the snapshot depends on the caller's locale; CI containers
+# often have no UTF-8 locale set.
+utf8 spec = P.withEnv "LC_ALL" "C.UTF-8" spec.
+runInStdin dir input argv = unwrap (Proc.runNow (utf8 (P.withStdin input (ProcessSpec argv dir [] "" 0)))).
 ok argv = ProcessResult code out err = runProc argv; if code == 0 then out else error "{argv} exited {code}: {err}{out}".
 pathThere flag path = ProcessResult code _ _ = runProc ["test",flag,path]; code == 0.
 sorted xs = L.unique xs |> L.sortWith O.string.

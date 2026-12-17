@@ -79,7 +79,7 @@ Each line is `kind`, `key`, `value`, separated by tabs.
 Package qualifiers that GHC sometimes prints before a name
 (`JuicyPixels-3.3.9:Codec.Picture.Types.Image`) are removed before comparing,
 because whether they appear depends on which other packages are built, not on
-the API.
+the API. Every child process runs with `LC_ALL=C.UTF-8`, because under the C locale GHCi prints glyph operators as `?`.
 
 A key present only now is an addition. A key missing now, or present with a
 different value, is breaking.
