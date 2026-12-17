@@ -1,0 +1,162 @@
+// Betatron model (2026-12-14): a desk model of a small ring accelerator. A doughnut vacuum chamber
+// in two halves, wound with field coils, with four flange joints, a pump port carrying a model
+// turbomolecular pump, and an extraction pipe. Lift the top half to see the beam: a ring for the
+// orbit, a bead for the electron, and two deflector plates that steer it out through the opening
+// into the extraction pipe. Nothing here works; it only looks the part.
+//
+// x and y are the plane of the ring, z is up, the ring's centre is the origin and the split
+// between the halves is z 0. Angles are from +x, anticlockwise seen from above. The beam leaves
+// at angle 0 going +y; the pump is at 180.
+//
+// Printed without supports: each half with its split face on the bed, the beam flat, the pump
+// standing on its motor end. Eight 10 mm pieces of 1.75 mm filament pin the halves together.
+
+// --- the ring ---
+R    = 55            // orbit radius
+ro   = 11            // chamber tube, outside
+ri   = 8.5           // and inside
+table = -26          // where the feet stand
+
+// --- field coils: single turns of "wire" around the tube, in five packs ---
+wire  = 1.6
+turn  = torus (ro + wire - 0.4) wire |> rotx 90 |> x R      // one turn at angle 0, sunk 0.4 into the tube
+pack  = shape (from, turns) repeat i turns (turn |> rotz (from + i * 4))
+coils = pack 68 12 |> add (pack 128 10) |> add (pack 196 10) |> add (pack 248 12) |> add (pack 308 4) |> add (pack 344 2)
+
+// --- flange joints: two discs, a gasket line between them, eight bolts ---
+fl_r  = 16
+bolts = repeat i 8 ((ycyl 1.4 8 |> x 13.4) |> roty (22.5 + i * 45))
+joint = ycyl (fl_r - 1) 6 |> add (ycyl fl_r 2.6 |> y 1.7) |> add (ycyl fl_r 2.6 |> y -1.7) |> add bolts |> x R
+joints = joint |> rotz 60 |> add (joint |> rotz 120) |> add (joint |> rotz 240) |> add (joint |> rotz 300)
+
+// --- extraction: the kicked beam runs 3 mm outside the orbit, straight out along +y ---
+ex_x  = R + 3
+ex_r  = 6.5
+ex_ri = 4.5
+ex_l  = 78
+ex_pipe   = ycyl ex_r ex_l |> move ex_x (ex_l / 2) 0
+ex_flange = ycyl 11 3 |> move ex_x (ex_l - 1.5) 0
+ex_bore   = ycyl ex_ri (ex_l + 2) |> move ex_x (ex_l / 2 + 1) 0     // open at the far end: the opening
+
+// --- pump port, at 180 ---
+port_r  = 7.5
+port_ri = 5
+port_x  = -85                                        // the face the pump meets
+port        = xcyl port_r 30 |> x (port_x + 15)
+port_flange = xcyl 12.5 3 |> x (port_x + 1.5)
+port_bore   = xcyl port_ri 32 |> x (port_x + 15)
+
+// --- wiring header, at 332: a terminal block on the outside of the top half, over the electron gun.
+// Four holes take 1.75 mm filament "wires" from the control console.
+hd_a   = 332
+header = block 11 18 9 |> move (R + 8) -9 0 |> rotz hd_a
+header_holes = repeat k 4 (xcyl 1.0 7 |> move (R + 16) (k * 4 - 6) 4.5) |> rotz hd_a
+
+// --- the chamber, whole ---
+solid  = torus R ro |> add coils |> add joints |> add ex_pipe |> add ex_flange |> add port |> add port_flange |> add header
+vacuum = torus R ri |> add ex_bore |> add port_bore
+// Pins: 1.75 mm filament, 5 mm into each half, inside and outside every flange joint.
+pin  = zcyl 1.0 10
+pins_at = (pin |> x (R - 12.8)) |> add (pin |> x (R + 12.8))
+pins = pins_at |> rotz 60 |> add (pins_at |> rotz 120) |> add (pins_at |> rotz 240) |> add (pins_at |> rotz 300)
+chamber = solid |> cut vacuum |> cut pins |> cut header_holes
+
+// --- the halves ---
+// The bottom half carries the notches the beam's bars lie in, and four feet.
+bar_h   = 1.6
+notch   = block (2 * ro + 0.2) 3.5 (bar_h + 0.2) |> move (R - ro - 0.1) -1.75 (0 - bar_h)
+notches = notch |> rotz 90 |> add (notch |> rotz 150) |> add (notch |> rotz 210) |> add (notch |> rotz 270)
+  |> add (block (2 * ex_r + 0.2) 3.5 (bar_h + 0.2) |> move (ex_x - ex_r - 0.1) 53.25 (0 - bar_h))
+foot = (pillar 4 (0 - 8 - table - 2) |> z (table + 2)) |> add (frustum 6 4 2 |> z table) |> x R
+feet = foot |> rotz 40 |> add (foot |> rotz 140) |> add (foot |> rotz 220) |> add (foot |> rotz 320)
+top    = chamber ∩ (box 400 400 100 |> z 50)
+bottom = (chamber ∩ (box 400 400 100 |> z -50)) |> cut notches |> add (feet |> cut (torus R ri))
+
+// --- the beam: orbit, electron, deflector, extracted beam; one flat part that lies in the notches ---
+lo = 0 - bar_h                                       // its underside
+bar = block (2 * ro - 0.6) 3 (bar_h - 0.2) |> move (R - ro + 0.3) -1.5 lo
+orbit = tube (R + 1) (R - 1) 2 |> z (lo + 1)
+electron = (sphere 3 |> z 1.2) ∩ (box 10 10 10 |> z (lo + 5)) |> x R |> rotz 315
+deflector = block 7.5 20 bar_h |> move (R - 1.5) -6 lo                      // the plate both stand on
+  |> add (block 1 16 5.6 |> move (ex_x - 2.4) 0 lo)                         // inner plate
+  |> add (block 1.2 14 5.6 |> move (ex_x + 1.6) 0 lo)                       // outer plate
+extracted = block 2 72 2 |> move (ex_x - 1) -2 lo
+  |> add (block (2 * ex_r - 0.6) 3 (bar_h - 0.2) |> move (ex_x - ex_r + 0.3) 53.5 lo)
+// The electron gun, under the header: cathode block, grid and anode plates across the orbit, and a
+// lead towards the header. After it a train of three pulses on their way to the deflector.
+gun = block 6 3 4.5 |> move (R - 3) -5 lo
+  |> add (block 6 1 5 |> move (R - 3) 0 lo)
+  |> add (block 6 1 5.6 |> move (R - 3) 3.5 lo)
+  |> add (block 4.5 2 (bar_h - 0.2) |> move (R + 3) -4.5 lo)
+  |> rotz hd_a
+pulse  = (sphere 1.8 |> z 0.2) ∩ (box 6 6 6 |> z (lo + 3)) |> x R
+pulses = repeat i 3 (pulse |> rotz (340 + i * 5))
+beam = gun |> add pulses |> add orbit |> add (bar |> rotz 90) |> add (bar |> rotz 150) |> add (bar |> rotz 210) |> add (bar |> rotz 270)
+  |> add electron |> add deflector |> add extracted
+
+// --- the pump: a turbomolecular pump, drawn standing on its motor end as it prints ---
+// Fins grow at 45 degrees so they need no support. The spigot on top plugs into the port's bore
+// and holds the two halves together there.
+// An octagonal bar along x lying on a flat, so it prints on the bed without support.
+oct  = shape (r, l) (prism 8 r l |> rotz 22.5 |> roty 90 |> z (r * 0.9239))
+fin  = frustum 13 15 2 |> add (pillar 15 0.8 |> z 2)
+pump = pillar 9 6
+  |> add (frustum 9 13 4 |> z 6)
+  |> add (pillar 13 24 |> z 10)
+  |> add (repeat i 5 (fin |> z (11 + i * 4.4)))
+  |> add (pillar 12.5 3 |> z 34)                     // inlet flange
+  |> add (pillar (port_ri - 0.2) 14 |> z 37)         // spigot, 14 mm into the port
+  |> add (oct 3.5 11 |> x 8)                         // foreline stub, on the motor end
+  |> add (oct 5 1.6 |> x 18)
+pump_in = pump |> roty 90 |> x (port_x - 37)
+
+// --- detector: a "lead sheet" on a foot, standing on the table in front of the opening ---
+det_y = 88
+detector = block 40 3 44 |> move (ex_x - 20) det_y table
+  |> add (block 40 18 3 |> move (ex_x - 20) (det_y - 7.5) table)
+  |> cut (tube 7 6 1.2 |> rotx 90 |> move ex_x det_y 0)           // where the beam lands
+  |> cut (ycyl 1.5 1.2 |> move ex_x det_y 0)
+
+// --- control console: a sloped desk with twelve push buttons and four lamps ---
+// Two parts. The face is one flat PETG print: each button hangs in its hole on three spiral arms
+// 1.2 mm square, printed with the face, so it springs back by itself. The desk under it is plain:
+// a pocket under every button lets it travel 1.8 mm and then stops it, four pegs locate the face.
+// Face frame: x across, y away from the operator, z 0 the underside.
+cw = 96
+cd = 86
+slope = 13
+c_front = 10                                          // desk height at the front
+dot  = pillar 0.6 1.2
+turn_step = shape (i) (dot |> x (3.8 + i * 0.3625) |> rotz (i * 15))
+spiral = repeat i 16 (turn_step i |> hull (turn_step (i + 1)))   // r 3.8 to 9.6 over 240 degrees
+key  = pillar 4 2.2 |> add (frustum 4 6 2 |> z 2.2) |> add (pillar 6 1.8 |> z 4.2)
+  |> add spiral |> add (spiral |> rotz 120) |> add (spiral |> rotz 240)
+// Twelve of anything round under the keys: a pillar r by h starting at z0. Keys are 22 mm apart.
+wells = shape (r, h, z0) repeat i 4 (repeat j 3 (pillar r h |> move (15 + i * 22) (13 + j * 22) z0))
+keys  = repeat i 4 (repeat j 3 (key |> move (15 + i * 22) (13 + j * 22) 0))
+corners = shape (r, h, z0) (pillar r h |> move 4 4 z0) |> add (pillar r h |> move (cw - 4) 4 z0) |> add (pillar r h |> move 4 (cd - 4) z0) |> add (pillar r h |> move (cw - 4) (cd - 4) z0)
+lamps = repeat i 4 ((sphere 3 ∩ (box 8 8 8 |> z 4)) |> move (15 + i * 22) 76 2.4)
+face = block cw cd 2.4 |> cut (wells 9.4 6 -1) |> cut (corners 2.1 6 -1)
+  |> add keys |> add lamps
+// The desk, built in the face frame (its top is z 0), then tipped up by the slope and cut square.
+desk_top = block cw (cd + 40) 70 |> move 0 -20 -70
+  |> cut (wells 9.6 1.8 -1.8)
+  |> add (corners 1.9 2.2 0)
+wire_holes = repeat k 4 (ycyl 1.0 16 |> move (cw / 2 + k * 4 - 6) 84 14)
+desk = ((desk_top |> rotx slope |> z c_front) ∩ block cw 84 60) |> cut wire_holes
+// On the table: the desk's back faces the header, 36 mm away, joined by four wires.
+wires = repeat k 4 ((sphere 0.9 |> move (R + 19.9) (k * 4 - 6) 4.5) |> hull (sphere 0.9 |> move 112 (k * 4 - 6) (table + 14))) |> rotz hd_a
+console = (desk |> add (face |> rotx slope |> z c_front) |> move (0 - cw / 2) -84 table |> rotz 90 |> x 110 |> rotz hd_a) |> add wires
+
+// ---------------------------------------------------------------- views
+whole = bottom |> add top |> add beam |> add pump_in |> add detector |> add console
+open  = bottom |> add beam |> add pump_in |> add detector |> add console             // the top half lifted off
+
+// ---------------------------------------------------------------- what is printed
+plate_bottom = bottom |> rotx 180
+plate_top    = top
+plate_small  = (beam |> z bar_h) |> add (pump |> move -20 0 0) |> add (detector |> move (22 - ex_x) (17.5 - det_y) (0 - table))
+plate_desk   = desk
+plate_face   = face                                   // PETG
+
+main = plate_bottom

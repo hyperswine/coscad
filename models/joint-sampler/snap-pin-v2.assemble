@@ -1,0 +1,8 @@
+// Split snap pin revision 2 (2026-12-17): the two new pins and two pairs of plates, for the X1C.
+// Plate margin 20 keeps every part out of the X1C's cutter corner (x 0..18, y 0..28).
+plate 256 256 20 250 brim=auto
+pin_055 ← snap_pin_055.coscad ×1 ▽bot material=petg
+pin_070 ← snap_pin_070.coscad ×1 ▽bot material=petg
+plate_a ← snap_plate.coscad ×2 ▽bot material=petg
+plate_b ← snap_plate.coscad ×2 ▽bot material=petg
+asm = (plate_a |> z 2) ⊕ (plate_a |> z 6) ⊕ (pin_055 |> roty 90 |> z 8) ⊕ ((plate_b |> z 2) ⊕ (plate_b |> z 6) ⊕ (pin_070 |> roty 90 |> z 8) |> x 50)

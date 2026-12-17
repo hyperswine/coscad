@@ -1,0 +1,19 @@
+// PETG joint coupon for a screwless 1U box and shelf: the seam dovetail at three clearances,
+// one wedged through-tenon in mortises at 0.2, 0.3 and 0.4,
+// and a lid snap with tabs that bend 0.4 and (stiff lid) 0.6. Every part is drawn as it prints (bed down).
+// The picture shows each joint put together; the other variants stand beside.
+plate 256 256 6 250
+tongue ← dovetail_male.coscad ×1 ▽bot material=petg
+slot25 ← dovetail_female_025.coscad ×1 ▽bot material=petg
+slot30 ← dovetail_female_030.coscad ×1 ▽bot material=petg
+slot35 ← dovetail_female_035.coscad ×1 ▽bot material=petg
+tie ← tie_stub.coscad ×1 ▽bot material=petg
+panel ← panel_030.coscad ×1 ▽bot material=petg
+panel20 ← panel_020.coscad ×1 ▽bot material=petg
+panel40 ← panel_040.coscad ×1 ▽bot material=petg
+key ← wedge.coscad ×1 ▽bot material=petg
+sbox ← snap_box.coscad ×1 ▽bot material=petg
+slid ← snap_lid.coscad ×1 ▽bot material=petg
+slid2 ← snap_lid_stiff.coscad ×1 ▽bot material=petg
+clearance 0
+asm = tongue ⊕ (slot30 |> x 20) ⊕ (slot25 |> move 50 0 0) ⊕ (slot35 |> move 80 0 0) ⊕ (tie |> y -60) ⊕ (panel |> roty 90 |> move 0 -70 25) ⊕ (key |> rotx 90 |> move 12 -49.8 -8) ⊕ (sbox |> move 60 -70 0) ⊕ (slid |> move 160 -70 0) ⊕ (panel20 |> move -40 -110 0) ⊕ (panel40 |> move 0 -110 0) ⊕ (slid2 |> mirror 0 0 1 |> move 60 -70 17.5)

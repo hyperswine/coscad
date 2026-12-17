@@ -1,0 +1,77 @@
+// 2020 extrusion bending test: a printed T-slot rail held at one end with a weight at the other.
+// The larger sister of ../coupon-bending-test, on the same clamp and with the same hanging weights.
+//
+// Frame: X along the rail, Z up. X = 0 is the rail's square end, X = root the holder's front edge,
+// X = x_load the loading hole. The rail prints lying down, as drawn, and is tested the same way up.
+
+// --- the profile: 20 x 20, slot 6, with solid diagonal webs (as ../tslot-mini draws its rails) ---
+s      = 20
+h      = s / 2
+mouth  = 6.2
+lip    = 1.8
+land   = 1.8          // straight wall under the lip before the 45 degree diagonal starts
+pocket = 11
+slot_b = 6.2          // flat at the slot's bottom
+bore   = 2.4          // half diagonal: a diamond, so the lying print needs no support in a bore nobody can reach
+depth  = lip + land + (pocket - slot_b) / 2       // 6.0
+slot = poly (mouth / 2) (h + 1) (mouth / 2) (h - lip) (pocket / 2) (h - lip) (pocket / 2) (h - lip - land) (slot_b / 2) (h - depth) (0 - slot_b / 2) (h - depth) (0 - pocket / 2) (h - lip - land) (0 - pocket / 2) (h - lip) (0 - mouth / 2) (h - lip) (0 - mouth / 2) (h + 1)
+square  = poly (0 - h) (0 - h) h (0 - h) h h (0 - h) h
+profile = square |> cut slot |> cut (slot |> rotz 90) |> cut (slot |> rotz 180) |> cut (slot |> rotz 270) |> cut (poly bore 0 0 bore (0 - bore) 0 0 (0 - bore))
+
+// --- the rail ---
+root   = 40           // in the holder
+span   = 250          // holder's front edge to the loading hole
+x_load = root + span
+x_end  = x_load - 9   // the loading hole is clear of the rail's end by 9
+end_t  = 6            // the last 6 mm is solid, to carry the tongue
+t      = 4            // tongue: the coupon's loading tab, 18 wide, so its hanger and cord fit
+bar    = profile |> extrude x_end |> roty 90 |> z h
+solid_end = box end_t s s |> move (x_end - end_t / 2) 0 h
+tongue = (box 2 18 t |> move (x_end - 1) 0 (t / 2)) |> hull (zcyl 9 t |> move x_load 0 (t / 2))
+hole   = (zcyl 3 (t + 2) |> move x_load 0 (t / 2))
+  |> add (frustum 4.2 3.0 1.2 |> move x_load 0 -0.2)
+  |> add (frustum 3.0 4.2 1.2 |> move x_load 0 (t - 1))
+// Reading marks on both sides, every 50 mm of the span, the first at the holder's front edge.
+tick   = box 0.6 (s + 2) 4 |> move 0 0 3.5
+tick_c = box 0.6 (s - 1) 5 |> move 0 0 3.5
+ticks  = repeat k 5 ((tick |> cut tick_c) |> x (root + k * 50))
+rail   = bar |> add solid_end |> add tongue |> cut hole |> cut ticks
+
+// --- the holder: an open bed on the clamp's 2020 rail, screwed down through its floor ---
+// Z = 0 on the clamp rail's face. Two M5 x 12 into sliding T-nuts; their heads sit below the bed.
+fit    = 0.2          // per side, rail in bed
+pad    = 7            // under the screw heads, as ../coupon-bending-test/holder-base.coscad
+bed_z  = 13
+wall   = 3            // rear stop
+hw     = 25           // half width
+cheek  = bed_z + s - 0.1                         // the rail stands 0.1 proud, so the cap grips it
+hold_l = wall + root
+x_s1   = wall + 7     // T-nut screws, from the holder's back
+x_s2   = hold_l - 9
+x_c1   = wall + 9     // cap screws
+x_c2   = hold_l - 9
+y_c    = 17.6
+nut_z  = cheek - 9.4  // captive M5 nuts in slots from the side, the coupon holder's depths
+nut_h  = 4.6          // the slot's roof is an 8.4 mm bridge: 0.3 for its sag
+nut_slot = shape (a, b) box 8.4 12 nut_h |> move a (b * (y_c + 2)) (nut_z + nut_h / 2)
+cap_hole = shape (a, b) zcyl 2.75 100 |> move a (b * y_c) cheek
+rail_screw = shape (a) (zcyl 2.8 30 |> x a) |> add (pillar 5.2 20 |> move a 0 pad)
+bed    = box hold_l (2 * hw) cheek |> move (hold_l / 2) 0 (cheek / 2)
+  |> cut (box (root + 1) (s + 2 * fit) (s + 2) |> move (wall + (root + 1) / 2) 0 (bed_z + (s + 2) / 2))
+holder = bed
+  |> cut (rail_screw x_s1) |> cut (rail_screw x_s2)
+  |> cut (nut_slot x_c1 1) |> cut (nut_slot x_c1 (0 - 1)) |> cut (nut_slot x_c2 1) |> cut (nut_slot x_c2 (0 - 1))
+  |> cut (cap_hole x_c1 1) |> cut (cap_hole x_c1 (0 - 1)) |> cut (cap_hole x_c2 1) |> cut (cap_hole x_c2 (0 - 1))
+
+// --- the cap: 5 mm, four M5 x 14 ---
+cap_t  = 5
+cap = box root (2 * hw) cap_t |> move (wall + root / 2) 0 (cap_t / 2)
+  |> cut (cap_hole x_c1 1) |> cut (cap_hole x_c1 (0 - 1)) |> cut (cap_hole x_c2 1) |> cut (cap_hole x_c2 (0 - 1))
+
+// --- plates: the rail lies across the bed's diagonal, 299 mm long on a 256 mm bed ---
+rail_plate   = rail |> x (0 - (x_load + 9) / 2) |> rotz -45
+holder_plate = holder |> move (0 - hold_l / 2) 0 0 |> move 68 68 0
+cap_plate    = cap |> move (0 - wall - root / 2) 0 0 |> move -68 -68 0
+fixture_plate = rail_plate |> add holder_plate |> add cap_plate
+
+main = holder |> move -50 0 0

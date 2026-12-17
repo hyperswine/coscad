@@ -1,0 +1,91 @@
+{
+  "name": "petg-bolt-test",
+  "printer": "x2d",
+  "job": "x2d",
+  "cooldown_min": 10,
+  "package": "slice/petg-bolt-test-x2d.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PETG",
+      "colour": "#0ACC38",
+      "idx": "GFG00",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "40%",
+    "sparse_infill_pattern": "gyroid",
+    "enable_support": "0",
+    "brim_type": "brim_ears"
+  },
+  "sources": {
+    "print.json": "70d2f0cd8b66a8cc419a0c0a82ef90163fa73e29cbcac5edcfd4d959d5449819",
+    "../bolts.coscad": "2ae4b1a7c8969aacf0de2fda6022981e5e87e4483f50b8f2f746a1c7658f7790"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 215,
+      "short_layers": 0,
+      "shortest_s": 11.86,
+      "shortest_layer": 171,
+      "shortest_z_mm": 34.2,
+      "ratio": 0.99,
+      "moves_hours": 1.38
+    },
+    "geometry": [
+      {
+        "mesh": "bolts.stl",
+        "bodies": 20,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 19.65,
+          "height_mm": 22,
+          "contact_mm2": 86.5,
+          "footprint_min_width_mm": 9.99,
+          "hold_index_mm2": 19.65
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 459.2,
+        "overhang_supported_mm2": 0,
+        "flags": [
+          "body 1 at (40, 40) holds weakly: 22 mm tall on 86.5 mm2, 9.99 mm wide (tip index 19.65 mm2, watch level 40)",
+          "body 2 at (76, 40) holds weakly: 22 mm tall on 86.5 mm2, 9.99 mm wide (tip index 19.65 mm2, watch level 40)",
+          "body 3 at (40, 76) holds weakly: 28 mm tall on 146.53 mm2, 13.01 mm wide (tip index 34.04 mm2, watch level 40)",
+          "body 4 at (76, 76) holds weakly: 28 mm tall on 146.53 mm2, 13.01 mm wide (tip index 34.04 mm2, watch level 40)"
+        ],
+        "suggestions": [
+          "body 1: put a mouse ear under it (a disc 20 mm across would give about 142.8 mm2), or print it as its own job so that it cannot spoil the rest",
+          "body 2: put a mouse ear under it (a disc 20 mm across would give about 142.8 mm2), or print it as its own job so that it cannot spoil the rest",
+          "body 3: put a mouse ear under it (a disc 20 mm across would give about 112.2 mm2), or print it as its own job so that it cannot spoil the rest",
+          "body 4: put a mouse ear under it (a disc 20 mm across would give about 112.2 mm2), or print it as its own job so that it cannot spoil the rest"
+        ]
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.0.0",
+  "sliced_at": "2026-12-16T20:28:01+1100",
+  "result": {
+    "hours": 2.95,
+    "grams": [
+      57.9
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

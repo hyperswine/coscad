@@ -1,0 +1,5 @@
+// A 35 x 35 piece of the shelf's 12 mm side panel with one mortise, printed flat as the
+// panel is. The mortise is the tenon (15 tall, 12 wide; the panel stands on its edge in the
+// shelf) with 0.4 clearance all round. 3 notch(es) on the front edge: 1 = 0.2, 2 = 0.3, 3 = 0.4.
+c = 0.4
+main = block 35 35 12 |> cutat ctr (box (15 + 2 * c) (12 + 2 * c) 20) |> cut (block 1.5 3 14 |> move 4 -1 -1) |> cut (block 1.5 3 14 |> move 8 -1 -1) |> cut (block 1.5 3 14 |> move 12 -1 -1)

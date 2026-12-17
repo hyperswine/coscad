@@ -1,0 +1,45 @@
+{
+  "name": "extrusion-bend-petg",
+  "model": "../parts.coscad",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "",
+      "idx": "GFG00",
+      "preset": "petg",
+      "note": "Bambu PETG Basic; give the spool colour with --colour"
+    }
+  ],
+  "parts": [
+    {
+      "name": "rail",
+      "main": "rail_plate",
+      "filament": "petg"
+    }
+  ],
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "infill_direction": "135",
+    "solid_infill_direction": "135",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "brim_type": "no_brim",
+    "enable_support": "1",
+    "support_type": "normal(auto)",
+    "support_threshold_angle": "30",
+    "support_on_build_plate_only": "0",
+    "bridge_no_support": "1",
+    "support_top_z_distance": "0.2",
+    "support_bottom_z_distance": "0.2",
+    "support_object_xy_distance": "0.4",
+    "support_interface_top_layers": "2"
+  },
+  "position": [
+    132,
+    126
+  ]
+}

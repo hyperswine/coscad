@@ -1,0 +1,13 @@
+// Snap pin, barb r3.75, slot 2.4: pulled out. Head end held; the lower plate pushes the barb's
+// back face (x 8.2) toward the tip with 10 N. The whole back face is loaded; in the hole only the
+// part outside r3.2 bears, so the real contact stress is higher than shown at the barb.
+head = xcyl 5.5 2 |> x -1
+shaft = xcyl 3 9.2 |> x 3.6
+barb = frustum 3.75 2.6 3.5 |> roty 90 |> x 8.2
+slot = box 11.7 2.4 20 |> x 6.35
+flats = box 40 20 4.8
+main = head |> add shaft |> add barb |> cut slot |> isect flats |> datum sh lft 10.2 0 0
+
+support lft
+load @sh lft 10 0 0
+stress material=petg safety=2 cell=0.3

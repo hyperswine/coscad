@@ -1,0 +1,8 @@
+// PETG bolt size 10 (petg-bolt-test), printed head down, in tension: the part it clamps bears on
+// the head's top face (z 7, held here) and the nut pulls the thread toward the tip, 100 N on
+// the tip's end face. Along the bolt is across the layers. Read the stress away from the tip: a
+// nut spreads its pull over several turns, not the end face.
+main = prism 6 9.24 7 |> add (pillar 5 2 |> z 7) |> add (thread_male 4.05 5 3 24 2.2 0.2 24 |> z 33) |> datum hd bot 0 0 7
+support @hd top
+load top 0 0 100
+stress material=petg safety=2 cell=1.0

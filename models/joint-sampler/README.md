@@ -74,3 +74,41 @@ from this folder.
 
 Note which bowtie key and which crush-rib hole fit by hand, whether the bayonet lock holds when pulled,
 whether the snap pin went in without cracking (and which material), and how stiff the hinge snap was.
+
+Added 2026-12-16: `x2d-petg/`, the same plate for the X2D in green PETG (1.32 h, 39.7 g). Sliced again
+with x1c-petg (1.59 h, 39.6 g) and a1-pla (1.49 h, 40.1 g); all three pass the slicer checks with no
+geometry flags. X1C and A1 pass the send dry run; the X2D refuses until its AMS slot 3 is set to PETG.
+
+## Results: X1C, green PETG (owner, 2026-12-17)
+
+Printed well. Every joint went together; one did not hold.
+
+- **Bayonet:** works. The female collar had a few loose strands near the top of its opening, left by
+  the nozzle crossing walls. They had to be picked out before the male part pushed fully home and
+  twisted.
+- **Crush-rib press fit:** both holes work. The 0.25 mm ribs looked as if they would not go in, but
+  did after aligning the peg and pushing firmly. The 0.15 mm ribs went in easily.
+- **C-clip snap hinge:** worked first try; the fit looks right as drawn.
+- **Bowtie key:** works.
+- **Split snap pin: does not hold.** The pin is loose in the plates and pulls out without force. The
+  r3.2 hole is too big for the barb (r3.55) to catch in PETG. Next: tighten the hole, or make the barb
+  more proud.
+
+### Split snap pin, revision 2 (2026-12-17)
+
+The old barb was only 0.35 proud of the hole, and the pin's flats cut that catch down to a sliver
+each side. Two new pins on the same plates:
+
+| file | barb | proud of the r3.2 hole | slot | prong bend to pass |
+|---|---|---:|---:|---:|
+| `snap_pin_055.coscad` | r3.75 | 0.55 | 2.4 | about 2.5 % |
+| `snap_pin_070.coscad` | r3.9 | 0.7 | 2.4 | about 3.2 % |
+
+The wider slot (2 to 2.4) thins the prongs to about 1.8 mm so the bigger barbs bend no further than
+PETG takes. Checked: seated, each pin is clear of both plates; pulled back 0.3 mm, the barb overlaps
+the lower plate (it catches). `snap-pin-v2.assemble` puts both pins and two pairs of plates on one
+X1C plate (`x1c-petg-snap-v2/`: 0.55 h, 8.7 g), sent 2026-12-17.
+
+Record which pin holds when pulled, and whether either prong cracked going in.
+
+The X2D and A1 plates have not been printed.

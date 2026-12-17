@@ -1,0 +1,16 @@
+// Shelf tie, slot half (v2). Shoulder at x 0 against the right panel's boss (it is placed turned
+// 180 degrees), 216 of tie ending in the splice slot that takes shelf_tie_a's tongue. Lies flat to
+// print.
+w = 20
+h = 15
+// tenon: 12 wide, 15 tall, 24 long (12 through the panel and boss, 12 proud), pointing -x from the
+// shoulder at x 0; its wedge slot is the joint coupon's, mirrored: inner face 1 inside the panel,
+// outer face sloping 1 in 12
+tenon = block 24.1 12 h |> move -24 4 0
+wslot = poly -11 -1 -16.583 -1 -18.083 16 -11 16 |> extrude 6 |> rotx 90 |> y 13
+// splice: an end-to-end dovetail, 8 wide at the joint line, 14 at its end, 8 long, through the
+// full height so the halves slide together vertically; 0.25 clearance as the box seam
+sc = 0.25
+body = block 216 w h
+slot = (poly 217 6 216 6 208 3 208 17 216 14 217 14 ↯ ● sc) |> extrude (h + 2) |> z -1
+main = body |> add tenon |> cut wslot |> cut slot

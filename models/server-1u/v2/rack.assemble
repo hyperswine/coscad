@@ -1,0 +1,7 @@
+// The screwless shelf (v2) with three screwless boxes on its ledges, for the overlap check and
+// the picture.
+plate 256 256 6 250
+shelf ← shelf.assemble ×1
+unit ← box.assemble ×3
+clearance 0
+asm = shelf ⊕ (unit |> move 1 0 31) ⊕ (unit |> move 1 0 79) ⊕ (unit |> move 1 0 127)

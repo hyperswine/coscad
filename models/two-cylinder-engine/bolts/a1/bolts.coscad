@@ -1,0 +1,183 @@
+// Two-cylinder engine model (2026-12-14): a small 90 degree V-twin, open at the front, whose crank,
+// two rods and two pistons you can watch. No supports, no glue, no tools: five printed bolts and
+// one clip. A smaller sibling of ../one-cylinder-engine, with the same threads, pins and shaft.
+//
+// Drawn as the frame lies on the bed: x across, y up, z from the back of the engine (z 0) to the
+// front. The crank axis is x 0, y 0. The cylinders lean 45 degrees to each side. `main` is the
+// assembled view; `plate_main` and `plate_bolts` are what is printed.
+//
+// Both rods run on the one crank pin, one in front of the other. The left piston carries a boss
+// that lifts its rod to the front layer, so the two rods are the same part.
+//
+// The shaft leaves the back as a 13 mm hexagon with a 1/4 inch bit socket in its end, as on the
+// one-cylinder engine: its hand crank and motor sleeves fit this one too.
+
+// --- the mechanism ---
+throw  = 12.5        // crank radius; the stroke is 25
+rod_l  = 44
+disc_r = 20
+disc_t = 9.5         // also the piston's thickness: the length of thread a bolt gets
+rod_t  = 7
+lean   = 45          // each cylinder from upright
+
+// --- stations along the crank axis (z) ---
+plate_t = 5
+boss_z  = 13.5       // front of the bearing boss
+z_disc  = 13.8       // back of the disc and of the pistons: 0.3 off the boss
+z_rod   = z_disc + disc_t        // 23.3: the face the back rod lies on
+bolt_sh = rod_t + 0.4            // shoulder over one rod: 0.4 of end play
+pin_sh  = 2 * rod_t + 0.6        // the crank pin's shoulder, over both rods
+lift    = rod_t + 0.3            // the left piston's boss: its rod rides in the front layer
+
+// --- fits (one-cylinder engine, belt crank, turbine core; printed) ---
+r_pin  = 5
+r_eye  = 5.15
+r_sh   = 8
+r_brg  = 8.15
+slide  = 0.3         // piston to cylinder, sideways
+
+// --- shaft end ---
+hex_r   = 7.5        // 13 mm across flats, inside the journal's circle so it passes the bearing
+hex_l   = 15
+core_r  = 6.5        // clip groove
+clip_t  = 2.8
+jl      = z_disc + 0.1           // disc to groove, 0.1 past the back of the plate
+bit_r   = 3.84       // 6.65 across flats, for a 6.35 bit
+
+// ---------------------------------------------------------------- bolts, printed head down
+// Thread: pitch 3, root r3.05, crest r4.0; cutter +0.35 radial, +0.18 per flank.
+// Four with the short shoulder (two pistons, two feet) and one long one for the crank pin.
+head_h = 7
+bolt_of = shape (sh) prism 6 9.5 head_h
+  |> add (pillar r_pin sh |> z head_h)
+  |> add (thread_male 3.05 4 3 8.5 2.2 0.2 24 |> z (head_h + sh + 8.5))
+bolt = bolt_of bolt_sh
+pin_bolt = bolt_of pin_sh
+tap = thread_female 3.05 4 3 9.9 2.2 0.2 24 0.35 0.18      // mouth at z 0, going down
+
+// ---------------------------------------------------------------- crank, printed disc down
+// The front of the disc is on the bed, so the bolt's hole is cut with its mouth at z 0.
+hex_z = disc_t + jl + clip_t + 0.4 + 2
+crank = pillar disc_r disc_t
+  |> cut (tap |> rotx 180 |> x throw)
+  |> add (pillar r_sh jl |> z disc_t)
+  |> add (pillar core_r (clip_t + 0.4) |> z (disc_t + jl))
+  |> add (pillar r_sh 2 |> z (disc_t + jl + clip_t + 0.4))
+  |> add (prism 6 hex_r hex_l |> z hex_z)
+  |> cut (prism 6 bit_r 12 |> z (hex_z + hex_l - 11))
+
+// ---------------------------------------------------------------- clip, snaps into the groove
+clip = pillar 10.5 clip_t
+  |> add (block 8 7 clip_t |> move -4 8 0)
+  |> cut (pillar 6.65 10 |> z -1)
+  |> cut (block 12.3 20 10 |> move -6.15 -20 -1)
+
+// ---------------------------------------------------------------- rod (2 off)
+eye = pillar 9 rod_t
+rod = eye |> add (eye |> y rod_l)
+  |> add ((pillar 6.5 rod_t) |> hull (pillar 5 rod_t |> y rod_l))
+  |> cut ((pillar 2.5 3 |> move 0 14 (rod_t - 2)) |> hull (pillar 2 3 |> move 0 (rod_l - 14) (rod_t - 2)))
+  |> cut (pillar r_eye 20 |> z -1) |> cut (pillar r_eye 20 |> move 0 rod_l -1)
+
+// ---------------------------------------------------------------- pistons
+// The sides carry a 45 degree ridge that runs in a groove in each cylinder wall, so a piston
+// cannot fall out of the open front. y 0 is the rod's pin.
+ph = 12                                // half width
+ridge = 2.5
+p_lo = -7
+p_hi = 14
+p_len = p_hi - p_lo
+ridge_at = shape (half, len) (box 0.02 len (2 * ridge) |> x half) |> hull (box 0.02 len 0.02 |> x (half + ridge))
+score = block 60 1 2 |> move -30 0 (disc_t - 1)
+slug = block (2 * ph) p_len disc_t |> move (0 - ph) p_lo 0
+  |> add (ridge_at ph p_len |> move 0 (p_lo + p_len / 2) (disc_t / 2))
+  |> add (ridge_at ph p_len |> mirror 1 0 0 |> move 0 (p_lo + p_len / 2) (disc_t / 2))
+  |> cut (score |> y 12) |> cut (score |> y 9.5)
+piston = slug |> cut (tap |> z disc_t)                       // right cylinder: rod in the back layer
+piston_tall = slug |> add (pillar 8 lift |> z disc_t)        // left cylinder: rod in the front layer
+  |> cut (tap |> z (disc_t + lift))
+
+// ---------------------------------------------------------------- frame, printed on its back
+// One cylinder is drawn upright, then leaned to each side.
+wall_z = z_rod - 0.5                   // the rods pass in front of the walls
+cy_lo = 23
+cy_hi = 73                             // 2.5 mm over the piston at the top of its stroke
+cy_len = cy_hi - cy_lo
+wall_x = ph + slide
+shell_w = 18.5
+fin_w = 22
+foot_y = -27                           // top of the foot
+foot_t = 7.7                           // 0.3 over the bolts' shoulder, so their heads clamp it
+foot_x = 34                            // its two bolts
+foot_z = 25
+fin = block (2 * fin_w) 3 wall_z |> x (0 - fin_w)
+plug = block 10 5 12 |> move -5 (cy_hi + 8) 0 |> add (block 6 6 10 |> move -3 (cy_hi + 13) 0)
+barrel = block (2 * shell_w) (cy_len + 8) wall_z |> move (0 - shell_w) cy_lo 0
+  |> add (repeat i 7 (fin |> y (cy_lo + 4 + i * 6.5)))
+  |> add plug
+  |> add ((pillar 22 plate_t) |> hull (block (2 * shell_w) 4 plate_t |> move (0 - shell_w) cy_lo 0))
+groove_r = ridge_at wall_x (cy_len + 1) |> move 0 (cy_lo - 1 + (cy_len + 1) / 2) (z_disc + disc_t / 2)
+bore = block (2 * wall_x) (cy_len + 1) 40 |> move (0 - wall_x) (cy_lo - 1) plate_t
+  |> add groove_r |> add (groove_r |> mirror 1 0 0)
+foot = block 90 foot_t 42 |> move -45 (foot_y - foot_t) 0
+frame = ((pillar 22 plate_t) |> hull (block 90 4 plate_t |> move -45 (foot_y - 2) 0))
+  |> add (barrel |> rotz (0 - lean)) |> add (barrel |> rotz lean)
+  |> cut (bore |> rotz (0 - lean)) |> cut (bore |> rotz lean)
+  |> add (pillar 13 boss_z)
+  |> add foot
+  |> cut (pillar r_brg 60 |> z -1)
+  |> cut (ycyl 5.4 30 |> move foot_x foot_y foot_z) |> cut (ycyl 5.4 30 |> move (0 - foot_x) foot_y foot_z)
+
+// ---------------------------------------------------------------- base, drawn flat: y is the depth
+// y here is the frame's z. It reaches 28 mm behind the engine so that cranking does not tip it.
+base_t = 10
+base = block 90 72 base_t |> move -45 -28 0
+  |> cut (block 40 40 30 |> move -20 -12 -1)
+  |> cut (tap |> move foot_x foot_z base_t) |> cut (tap |> move (0 - foot_x) foot_z base_t)
+  |> cut (pillar 2.2 30 |> move 37 -20 -1) |> cut (pillar 2.2 30 |> move -37 -20 -1)   // M4, to fix it down
+
+// ---------------------------------------------------------------- hand crank
+// Slides over the shaft's hexagon, 0.12 off each flat. The side hole takes an M3 screw (2.5 mm
+// pilot) if it has to stay on.
+sock = prism 6 (hex_r + 0.14) 60 |> z -1
+grub = xcyl 1.25 20 |> move 10 0 7
+crank_r = 25
+handle = pillar 12 14
+  |> add (pillar 12 7 |> hull (pillar 7 7 |> x crank_r))
+  |> add (pillar 5 26 |> x crank_r)
+  |> cut sock |> cut (grub |> rotz 90 |> z 3.5)
+
+// ---------------------------------------------------------------- assembled
+// Pose: crank pin straight up. Each piston's pin is then 51.942 from the crank axis along its
+// cylinder (12.5 cos 45 + sqrt(44^2 - (12.5 sin 45)^2)), and each rod leans 56.589 degrees.
+reach = 51.942
+swing = 56.589
+bolt_in = bolt |> rotx 180 |> z (bolt_sh + head_h)             // shoulder seated on a face at z 0
+pin_in = pin_bolt |> rotx 180 |> z (pin_sh + head_h)
+base_in = base |> rotz 180 |> rotx -90 |> y (foot_y - foot_t - base_t)
+crank_up = crank |> rotz -90 |> rotx 180 |> z z_rod
+foot_bolt = bolt |> rotx 90 |> move foot_x (foot_y + head_h) foot_z
+clip_in = clip |> z (disc_t + jl + 0.2) |> rotx 180 |> z z_rod
+handle_in = handle |> z hex_z |> rotz -90 |> rotx 180 |> z z_rod
+right = piston |> add (bolt_in |> z disc_t) |> move 0 reach z_disc |> rotz (0 - lean)
+left = piston_tall |> add (bolt_in |> z (disc_t + lift)) |> move 0 reach z_disc |> rotz lean
+engine = frame |> add crank_up |> add right |> add left
+  |> add (rod |> rotz (0 - swing) |> move 0 throw (z_rod + 0.2))
+  |> add (rod |> rotz swing |> move 0 throw (z_rod + rod_t + 0.4))
+  |> add (pin_in |> move 0 throw z_rod)
+  |> add base_in |> add foot_bolt |> add (foot_bolt |> x (-2 * foot_x)) |> add clip_in |> add handle_in
+
+// ---------------------------------------------------------------- what is printed
+// The bolts are tall and thin, so they print on their own: one coming loose must not spoil the rest.
+plate_main = frame |> move 78 48 0
+  |> add (base |> move 205 36 0)
+  |> add (crank |> move 180 112 0)
+  |> add (handle |> move 216 108 0)
+  |> add (piston |> move 180 150 0)
+  |> add (piston_tall |> move 216 150 0)
+  |> add (rod |> rotz -90 |> move 20 142 0)
+  |> add (rod |> rotz -90 |> move 90 142 0)
+  |> add (clip |> move 243 140 0)
+plate_bolts = (bolt |> grid 2 2 30 30 |> move 100 110 0) |> add (pin_bolt |> move 160 125 0)
+
+main = plate_bolts

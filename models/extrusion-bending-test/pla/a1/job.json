@@ -1,0 +1,95 @@
+{
+  "name": "extrusion-bend-pla",
+  "printer": "a1",
+  "job": "a1",
+  "cooldown_min": 0,
+  "package": "slice/extrusion-bend-pla-a1.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#F4EE2A",
+      "idx": "GFSNL03",
+      "preset": "sunlu-pla-plus-a1.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "infill_direction": "135",
+    "solid_infill_direction": "135",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "brim_type": "no_brim",
+    "enable_support": "1",
+    "support_type": "normal(auto)",
+    "support_threshold_angle": "30",
+    "support_on_build_plate_only": "0",
+    "bridge_no_support": "1",
+    "support_top_z_distance": "0.2",
+    "support_bottom_z_distance": "0.2",
+    "support_object_xy_distance": "0.4",
+    "support_interface_top_layers": "2"
+  },
+  "sources": {
+    "print.json": "f6493f04b0f36bd200962ea2cc8c83a4067d76f91420c682e25f79bfef5556ed",
+    "../parts.coscad": "7905789f2c0ba6129922386c48e32891ad833760424c839d1bf5648498b5efda"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 6,
+      "counted_short_below_s": 4.8,
+      "layers": 135,
+      "short_layers": 5,
+      "shortest_s": 1.96,
+      "shortest_layer": 101,
+      "shortest_z_mm": 14.167,
+      "ratio": 0.33,
+      "moves_hours": 2.13,
+      "short_from_z_mm": 13.233,
+      "short_to_z_mm": 14.167
+    },
+    "geometry": [
+      {
+        "mesh": "rail.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 2078.05,
+          "height_mm": 20,
+          "contact_mm2": 4156.09,
+          "footprint_min_width_mm": 20,
+          "hold_index_mm2": 2078.05
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 6874.76,
+        "overhang_supported_mm2": 4531.8,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.0.0",
+  "sliced_at": "2026-12-17T17:22:05+1100",
+  "result": {
+    "hours": 3.17,
+    "grams": [
+      80.4
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 510,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

@@ -1,0 +1,11 @@
+// Shelf tie end with a wedged through-tenon, for the tusk-tenon coupon. The tie is 15 x 15
+// (the shelf's is 15 x 10); the shoulder is at x 0 and the tenon (12 wide, 15 tall) passes
+// through a 12 mm panel and stands 12 proud. A wedge dropped down the slot bears on the
+// panel's outer face (x 12) and on the slot's sloped outer face, pulling the shoulder tight.
+// The slot's inner face is at x 11, 1 mm inside the panel, so the wedge always draws.
+body = block 30 15 15 |> x -30
+tenon = block 24.1 12 15 |> move -0.1 1.5 0
+// slot outline in x-z: outer face slopes 1 in 12, as the wedge does, seated with its
+// bottom 8 below the tie
+slot = poly 11 -1 16.583 -1 18.083 16 11 16 |> extrude 6 |> rotx 90 |> y 10.5
+main = body |> add tenon |> cut slot

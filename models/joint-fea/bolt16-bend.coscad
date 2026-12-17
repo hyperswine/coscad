@@ -1,0 +1,7 @@
+// PETG bolt size 16: bent, the hand test. Head held (its underside clamped), 10 N sideways (+y)
+// on the thread tip, so the bolt is a cantilever its whole length and the bending peaks where the
+// thread meets the neck and head.
+main = prism 6 13.86 11 |> add (pillar 8 2 |> z 11) |> add (thread_male 6.75 8 4 30 2.9 0.3 48 |> z 43) |> datum hd bot 0 0 11
+support bot
+load top 0 10 0
+stress material=petg safety=2 cell=1.0

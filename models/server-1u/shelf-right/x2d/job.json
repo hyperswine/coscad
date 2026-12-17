@@ -1,0 +1,82 @@
+{
+  "name": "server-1u-shelf-right",
+  "printer": "x2d",
+  "job": "x2d",
+  "cooldown_min": 10,
+  "package": "slice/server-1u-shelf-right-x2d.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "#000000",
+      "idx": "GFG00",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "20%",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "c5f2227d6325785826d47aa78ab5aa21f89f4a4f342e7576e0828df03a7493cc",
+    "../parts/shelf_plates.coscad": "65df305726f9592a08b6228e848ac89130e2f9e67aa744fb9bfb32cd8ea32d99"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 60,
+      "short_layers": 0,
+      "shortest_s": 24.17,
+      "shortest_layer": 51,
+      "shortest_z_mm": 10.2,
+      "ratio": 2.01,
+      "moves_hours": 2.83
+    },
+    "geometry": [
+      {
+        "mesh": "shelf-right.stl",
+        "bodies": 5,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 2717.35,
+          "height_mm": 10,
+          "contact_mm2": 3623.14,
+          "footprint_min_width_mm": 15,
+          "hold_index_mm2": 2717.35
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 90.36,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-14T02:35:03+1100",
+  "result": {
+    "hours": 3.68,
+    "grams": [
+      156.4
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

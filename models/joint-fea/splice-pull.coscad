@@ -1,0 +1,8 @@
+// Shelf tie splice (1U v2): the tongue half's last 23 mm, pulled apart along the tie with 100 N
+// on the tongue's end. The slot half pulls on the tongue's flanks; this loads the 8 mm neck the same.
+body = block 15 20 15 |> x 195
+tongue = poly 209.9 6 218 3 218 17 209.9 14 |> extrude 15
+main = body |> add tongue
+support lft
+load rt 100 0 0
+stress material=petg safety=2 cell=1.15

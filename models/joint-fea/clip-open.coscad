@@ -1,0 +1,12 @@
+// C-clip snap hinge, clip leaf (joint sampler): one lip pushed open (-y) with 1 N on its inner
+// face at the mouth (y -2.2), as the pin spreads it going on. Bottom of the leaf and ring clamped.
+ring = xcyl 4.2 23.4 |> z 4.2
+bore = xcyl 2.7 30 |> z 4.2
+mouth = box 30 4.4 6 |> anchor bot |> z 4.2
+leaf = block 23.4 10 3 |> move -11.7 -12 0      // 10 of the 34 mm leaf, to fit a fine mesh
+pad = block 23.4 4.6 0.9 |> move -11.7 -2 0.4
+clip = ring |> add leaf |> add pad |> cut bore |> cut mouth |> cut (box 40 80 0.8) |> z -0.4
+main = clip |> datum lip bak 0 -6.4 0
+support bot
+load @lip bak 0 -1 0
+stress material=petg safety=2 cell=0.49

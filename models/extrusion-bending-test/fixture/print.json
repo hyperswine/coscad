@@ -1,0 +1,38 @@
+{
+  "name": "extrusion-bend-fixture",
+  "model": "../parts.coscad",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "",
+      "idx": "GFA00",
+      "preset": "pla-basic",
+      "note": "Bambu PLA Basic; give the spool colour with --colour"
+    }
+  ],
+  "parts": [
+    {
+      "name": "holder",
+      "main": "holder |> move -50 0 0",
+      "filament": "pla"
+    },
+    {
+      "name": "cap",
+      "main": "cap |> move 5 0 0",
+      "filament": "pla"
+    }
+  ],
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "5",
+    "sparse_infill_density": "40%",
+    "sparse_infill_pattern": "gyroid",
+    "infill_direction": "45",
+    "solid_infill_direction": "45",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "5",
+    "brim_type": "no_brim",
+    "enable_support": "0"
+  }
+}

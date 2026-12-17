@@ -1,0 +1,83 @@
+{
+  "name": "gt2-linear-slide-threads-petg",
+  "printer": "x2d",
+  "job": "x2d",
+  "cooldown_min": 10,
+  "package": "slice/gt2-linear-slide-threads-petg-x2d.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "#000000",
+      "idx": "GFG00",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "25%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "de478a2389ea11180066becb29b2908fcdc85ef56302b36615f940f3607eadb8",
+    "../linear-slide.coscad": "943c0d4627d7b94aa940240bd64b1e628b9ba57095decbd2fef205f763082364"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 155,
+      "short_layers": 0,
+      "shortest_s": 11.92,
+      "shortest_layer": 58,
+      "shortest_z_mm": 11.6,
+      "ratio": 0.99,
+      "moves_hours": 0.55
+    },
+    "geometry": [
+      {
+        "mesh": "slide-threads.stl",
+        "bodies": 6,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 129.73,
+          "height_mm": 8,
+          "contact_mm2": 148.26,
+          "footprint_min_width_mm": 14,
+          "hold_index_mm2": 129.73
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 44.43,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-13T01:49:53+1100",
+  "result": {
+    "hours": 0.91,
+    "grams": [
+      12.9
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

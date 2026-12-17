@@ -1,0 +1,403 @@
+{
+  "name": "server-1u-joint-coupon-pla",
+  "printer": "a1",
+  "job": "a1",
+  "cooldown_min": 0,
+  "package": "slice/server-1u-joint-coupon-pla-a1.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PLA",
+      "colour": "#FFFFFF",
+      "idx": "GFSNL04",
+      "preset": "sunlu-pla-plus"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "20%",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "brim_ears"
+  },
+  "sources": {
+    "cofab.json": "13d7738992e2eaabf99bdb0d8ce8301dadd47f0389fbb915475a98f609ca5210",
+    "../coupon.assemble": "389493974365f88d876e01af7d73721d8a8615a645d2a736e1da05c2b1100410",
+    "../snap_box.coscad": "3d4bdf74858d9794c2d3971c55cbccf7669cbe4431d6403522a0d934ce1ac7eb",
+    "../snap_lid.coscad": "ecc9b03edb864d8eda398f6523119eef91a5901c271ba17e7b2a48277879b297",
+    "../snap_lid_stiff.coscad": "67aa069d74f18b6e27bf12297aaeb706accf1d7a71145cad1fe94da01215dbcd",
+    "../panel_030.coscad": "4016287db71c4f1b478ea8417ee028ecd987fad4cf9032b40726fa5eee71c1b7",
+    "../panel_020.coscad": "ac6a33cd38347b0ad7d99495580334cbbffa795f9952c3f0a4d405be301dafb7",
+    "../panel_040.coscad": "ec2f0f8901a45f99b97e95fb79f058ce0981ab670c1ba56f213b6728d490d436",
+    "../tie_stub.coscad": "252e10d23c4d1ae5d5f1180fa141ba0e242d078a6a2aa5f9e43d67171f2f634e",
+    "../dovetail_male.coscad": "336f0e0d1bc31245c7a779c1c9c6a4599cfbf074e985df8a712af518ad2ed598",
+    "../dovetail_female_025.coscad": "b94f435da6eb519eba09b479f6bb3ceb659d6fcca321a2c97a5e09fc9809b247",
+    "../dovetail_female_030.coscad": "1981ea1423341d969b9de16e5938cb2aee0897faf5bc6b4afef9de4e893ce4cc",
+    "../dovetail_female_035.coscad": "c4be697cca8b9c9cb494407600fb5ecffbdb8a95144c6e846a60842e98e61e50",
+    "../wedge.coscad": "7d1f2e20fd358dda9f4928a6f85107f75cb6f1caa21c84728331366dfd7d5911"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "assembly": "../coupon.assemble",
+  "layout": "shelf",
+  "layout_pinned": false,
+  "bed_index": 1,
+  "beds": 1,
+  "assembly_only": [],
+  "objects": [
+    {
+      "instance": "sbox_1",
+      "variant": "sbox_bot",
+      "filament": "main",
+      "x": 6,
+      "y": 6,
+      "rot_z": 0
+    },
+    {
+      "instance": "slid_1",
+      "variant": "slid_bot",
+      "filament": "main",
+      "x": 52,
+      "y": 6,
+      "rot_z": 0
+    },
+    {
+      "instance": "slid2_1",
+      "variant": "slid2_bot",
+      "filament": "main",
+      "x": 98,
+      "y": 6,
+      "rot_z": 0
+    },
+    {
+      "instance": "panel_1",
+      "variant": "panel_bot",
+      "filament": "main",
+      "x": 144,
+      "y": 6,
+      "rot_z": 0
+    },
+    {
+      "instance": "panel20_1",
+      "variant": "panel20_bot",
+      "filament": "main",
+      "x": 185,
+      "y": 6,
+      "rot_z": 0
+    },
+    {
+      "instance": "panel40_1",
+      "variant": "panel40_bot",
+      "filament": "main",
+      "x": 6,
+      "y": 52,
+      "rot_z": 0
+    },
+    {
+      "instance": "tie_1",
+      "variant": "tie_bot",
+      "filament": "main",
+      "x": 47,
+      "y": 52,
+      "rot_z": 0
+    },
+    {
+      "instance": "tongue_1",
+      "variant": "tongue_bot",
+      "filament": "main",
+      "x": 107,
+      "y": 52,
+      "rot_z": 0
+    },
+    {
+      "instance": "slot25_1",
+      "variant": "slot25_bot",
+      "filament": "main",
+      "x": 136,
+      "y": 52,
+      "rot_z": 0
+    },
+    {
+      "instance": "slot30_1",
+      "variant": "slot30_bot",
+      "filament": "main",
+      "x": 162,
+      "y": 52,
+      "rot_z": 0
+    },
+    {
+      "instance": "slot35_1",
+      "variant": "slot35_bot",
+      "filament": "main",
+      "x": 188,
+      "y": 52,
+      "rot_z": 0
+    },
+    {
+      "instance": "key_1",
+      "variant": "key_bot",
+      "filament": "main",
+      "x": 214,
+      "y": 52,
+      "rot_z": 0
+    }
+  ],
+  "placement_check": {
+    "objects": 12,
+    "farthest_mm": 0,
+    "farthest": "panel_1",
+    "bed_type": "textured_plate",
+    "preview": "bed.png"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 6,
+      "counted_short_below_s": 4.8,
+      "layers": 125,
+      "short_layers": 0,
+      "shortest_s": 7.27,
+      "shortest_layer": 116,
+      "shortest_z_mm": 23.2,
+      "ratio": 1.21,
+      "moves_hours": 1.11
+    },
+    "geometry": [
+      {
+        "mesh": "sbox_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 2285.71,
+          "height_mm": 14,
+          "contact_mm2": 1600,
+          "footprint_min_width_mm": 40,
+          "hold_index_mm2": 2285.71
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "slid_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 2666.67,
+          "height_mm": 12,
+          "contact_mm2": 1600,
+          "footprint_min_width_mm": 40,
+          "hold_index_mm2": 2666.67
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "slid2_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 2661.67,
+          "height_mm": 12,
+          "contact_mm2": 1597,
+          "footprint_min_width_mm": 40,
+          "hold_index_mm2": 2661.67
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 24.22,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "panel_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 1491.06,
+          "height_mm": 12,
+          "contact_mm2": 1022.44,
+          "footprint_min_width_mm": 35,
+          "hold_index_mm2": 1491.06
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "panel20_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 1503.6,
+          "height_mm": 12,
+          "contact_mm2": 1031.04,
+          "footprint_min_width_mm": 35,
+          "hold_index_mm2": 1503.6
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "panel40_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 1478.4,
+          "height_mm": 12,
+          "contact_mm2": 1013.76,
+          "footprint_min_width_mm": 35,
+          "hold_index_mm2": 1478.4
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "tie_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 351.96,
+          "height_mm": 15,
+          "contact_mm2": 703.92,
+          "footprint_min_width_mm": 15,
+          "hold_index_mm2": 351.96
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "tongue_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 289.89,
+          "height_mm": 25,
+          "contact_mm2": 630.19,
+          "footprint_min_width_mm": 23,
+          "hold_index_mm2": 289.89
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "slot25_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 224.84,
+          "height_mm": 25,
+          "contact_mm2": 562.1,
+          "footprint_min_width_mm": 20,
+          "hold_index_mm2": 224.84
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 34.9,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "slot30_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 223.24,
+          "height_mm": 25,
+          "contact_mm2": 558.1,
+          "footprint_min_width_mm": 20,
+          "hold_index_mm2": 223.24
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 35.9,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "slot35_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 221.64,
+          "height_mm": 25,
+          "contact_mm2": 554.09,
+          "footprint_min_width_mm": 20,
+          "hold_index_mm2": 221.64
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 36.91,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "key_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 94.46,
+          "height_mm": 5.4,
+          "contact_mm2": 157.5,
+          "footprint_min_width_mm": 6.48,
+          "hold_index_mm2": 94.46
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.0.0",
+  "sliced_at": "2026-12-15T21:25:10+1100",
+  "result": {
+    "hours": 2.33,
+    "grams": [
+      70.4
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

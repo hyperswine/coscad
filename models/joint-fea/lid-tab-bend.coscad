@@ -1,0 +1,11 @@
+// Lid snap tab (joint coupon and 1U v2 lids): a 12 wide, 1.6 thick tab standing 10 above the lid
+// plate, with its 0.7 ridge. Plate clamped underneath; 1 N pushing the tab inward (+x) on its top
+// end face, as the wall pushes the ridge going in. The ridge apex is 8.5 up, the load 10 up, so
+// this slightly overstates the moment for a given ridge force.
+plate = block 8 14 2 |> move 0 13 0
+tab = block 1.6 12 10 |> move 3.3 14 2
+ridge = poly 3.4 9.6 2.6 10.5 3.4 11.4 |> extrude 10 |> rotx 90 |> y 25
+main = plate |> add tab |> add ridge
+support bot
+load top 1 0 0
+stress material=petg safety=2 cell=0.3
