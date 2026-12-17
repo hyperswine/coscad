@@ -1,0 +1,11 @@
+// Shelf tie end (1U v2 shelf_tie_a): the wedge driven home. It bears on the slot's outer face
+// and pulls the tie outward (-x) with 100 N while the shoulder (x 0) bears on the panel's boss.
+// The slot's 1-in-12 outer face is drawn square at its mean position (x -17.333) so it can be
+// loaded; 6.7 mm of tenon (the relish) is left beyond it.
+body = block 30 20 15      // 30 of the 210 mm tie, to fit a fine mesh
+tenon = block 24.1 12 15 |> move -24 4 0
+wslot = poly -11 -1 -17.333 -1 -17.333 16 -11 16 |> extrude 6 |> rotx 90 |> y 13
+main = body |> add tenon |> cut wslot |> datum wf lft 6.667 0 0 |> datum sh lft 24 0 0
+support @sh lft
+load @wf rt -100 0 0
+stress material=petg safety=2 cell=1.3333333

@@ -1,0 +1,83 @@
+{
+  "name": "two-cylinder-engine-bolts-petg",
+  "printer": "x2d",
+  "job": "x2d",
+  "cooldown_min": 10,
+  "package": "slice/two-cylinder-engine-bolts-petg-x2d.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PETG",
+      "colour": "#000000",
+      "idx": "GFG00",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "cofab.json": "fe3f127ae6c61fff7329ca1841d8cb21715f0e17fe9d076107148a30c659aeb2",
+    "../engine.coscad": "5870a6525d33f6f3789a2b9b66ac0c44d6699d4ce4add897fc191002ce961e91"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 151,
+      "short_layers": 36,
+      "shortest_s": 8.78,
+      "shortest_layer": 150,
+      "shortest_z_mm": 30,
+      "ratio": 0.73,
+      "moves_hours": 0.53,
+      "short_from_z_mm": 23.2,
+      "short_to_z_mm": 30.2
+    },
+    "geometry": [
+      {
+        "mesh": "bolts.stl",
+        "bodies": 5,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 64.09,
+          "height_mm": 30.1,
+          "contact_mm2": 234.48,
+          "footprint_min_width_mm": 16.45,
+          "hold_index_mm2": 64.09
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 40.6,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.0.0",
+  "sliced_at": "2026-12-14T21:02:38+1100",
+  "result": {
+    "hours": 0.81,
+    "grams": [
+      15.6
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

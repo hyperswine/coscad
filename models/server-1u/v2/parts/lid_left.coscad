@@ -1,0 +1,34 @@
+// Left lid of the screwless 1U box (v2): a plate on the wall tops with a 10 mm lip inside the
+// walls and four snap tabs that catch the left tray's grooves. Printed top face down.
+half = 220
+depth = 200
+lid_t = 2
+wall = 3
+seam_t = 6
+gap = 0.3                    // lip to wall, all round
+lip_t = 1.6
+lip_h = 10
+// Drawn first as it sits on the left tray: lip bottom at z 0, the wall tops at z lip_h, the plate
+// z lip_h .. lip_h + lid_t. Snap tabs as on the joint coupon: a 12 wide tab freed by two 1 mm slits,
+// a ridge 0.7 proud (0.4 more than the gap) 1.5 above the lip's bottom; it bends 0.4 going in.
+x0 = wall + gap
+x1 = half - seam_t - gap
+y0 = wall + gap
+y1 = depth - wall - gap
+plate = block half depth lid_t |> z lip_h
+lip = block (x1 - x0) (y1 - y0) lip_h |> move x0 y0 0
+  |> cut (block (x1 - x0 - 2 * lip_t) (y1 - y0 - 2 * lip_t) (lip_h + 2) |> move (x0 + lip_t) (y0 + lip_t) -1)
+// openings in the lip over the rear fan, the rear cable notch and the seam cable window
+openings = block 38 6 (lip_h + 1) |> move 41 (y1 - 4) -1
+  |> add (block 32 6 (lip_h + 1) |> move 149 (y1 - 4) -1)
+  |> add (block 6 42 (lip_h + 1) |> move (x1 - 4) 79 -1)
+// tabs: outer side (x0) at y 50 and 150, seam side (x1) at y 42, rear (y1) at x 110
+slits_x = shape (xc, yc) (block 4 1 10.5 |> move (xc - 2) (yc - 7) -1) |> add (block 4 1 10.5 |> move (xc - 2) (yc + 6) -1)
+slits_r = (block 1 4 10.5 |> move 103 (y1 - 2) -1) |> add (block 1 4 10.5 |> move 116 (y1 - 2) -1)
+ridge_o = shape (yc) poly (x0 + 0.1) 0.6 (x0 - 0.7) 1.5 (x0 + 0.1) 2.4 |> extrude 10 |> rotx 90 |> y (yc + 5)
+ridge_s = poly (x1 - 0.1) 0.6 (x1 + 0.7) 1.5 (x1 - 0.1) 2.4 |> extrude 10 |> rotx 90 |> y 47
+ridge_r = poly (y1 - 0.1) 0.6 (y1 + 0.7) 1.5 (y1 - 0.1) 2.4 |> extrude 10 |> rotx 90 |> rotz 90 |> x 105
+fitted = plate |> add lip |> cut openings
+  |> cut (slits_x x0 50) |> cut (slits_x x0 150) |> cut (slits_x x1 42) |> cut slits_r
+  |> add (ridge_o 50) |> add (ridge_o 150) |> add ridge_s |> add ridge_r
+main = fitted |> rotx 180 |> move 0 depth (lip_h + lid_t)

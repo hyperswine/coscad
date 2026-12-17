@@ -1,0 +1,14 @@
+// Exploded view of the screwless box and one shelf corner, for the picture only: the right tray
+// lifted off the seam tongues, the lids raised and shown tabs up, a tie pulled out of its mortise
+// with its wedge above.
+plate 256 256 6 250
+tray_l ← parts/tray_left.coscad ×1 ▽bot
+tray_r ← parts/tray_right.coscad ×1 ▽bot
+lid_l ← parts/lid_left.coscad ×1 ▽bot
+lid_r ← parts/lid_right.coscad ×1 ▽bot
+side_l ← parts/shelf_side_left.coscad ×1 ▽lft
+tie_a ← parts/shelf_tie_a.coscad ×1 ▽bot
+tie_b ← parts/shelf_tie_b.coscad ×1 ▽bot
+peg ← parts/shelf_wedge.coscad ×1 ▽bot
+clearance 0
+asm = tray_l ⊕ (tray_r |> move 260 0 70) ⊕ (lid_l |> move 0 0 150) ⊕ (lid_r |> move 260 0 190) ⊕ (side_l |> move -60 -300 0) ⊕ (tie_a |> move -8 -300 10) ⊕ (tie_b |> rotz 180 |> move 470 -280 10) ⊕ (peg |> rotx 90 |> mirror 1 0 0 |> move -64 -287.3 60)

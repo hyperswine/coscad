@@ -1,0 +1,15 @@
+// PETG joint coupon for a screwless 1U box and shelf: the seam dovetail at three clearances,
+// one wedged through-tenon, one lid snap. Every part is drawn as it prints (bed down).
+// Exploded view of coupon.assemble, for the picture only (slot pieces turned to face the camera).
+plate 256 256 6 250
+tongue ← dovetail_male.coscad ×1 ▽bot material=petg
+slot25 ← dovetail_female_025.coscad ×1 ▽bot material=petg
+slot30 ← dovetail_female_030.coscad ×1 ▽bot material=petg
+slot35 ← dovetail_female_035.coscad ×1 ▽bot material=petg
+tie ← tie_stub.coscad ×1 ▽bot material=petg
+panel ← panel_030.coscad ×1 ▽bot material=petg
+key ← wedge.coscad ×1 ▽bot material=petg
+sbox ← snap_box.coscad ×1 ▽bot material=petg
+slid ← snap_lid.coscad ×1 ▽bot material=petg
+clearance 0
+asm = tongue ⊕ (slot30 |> rotz 180 |> move 60 30 0) ⊕ (slot25 |> rotz 180 |> move 95 30 0) ⊕ (slot35 |> rotz 180 |> move 130 30 0) ⊕ (tie |> y -60) ⊕ (panel |> roty 90 |> move 40 -70 25) ⊕ (key |> rotx 90 |> move 12 -49.8 30) ⊕ (sbox |> move 80 -80 0) ⊕ (slid |> move 135 -80 0)

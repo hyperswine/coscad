@@ -1,0 +1,13 @@
+// Seam dovetail coupon, tongue side: a 30 mm piece of the left tray half's seam wall.
+// The wall is 6 thick here (the tray's is 3) so the slot side has wood left behind its slot.
+// The tongue runs vertically, so it prints with no overhang, and stops 2 below the top:
+// the slot side slides down onto it and lands on the tongue's top.
+floor_t = 2.4
+wall = 6
+len = 30
+h = 25
+floor = block 20 len floor_t
+seam = block wall len h |> x 14
+// 8 wide at the wall face, 12 at the tip, 3 deep; starts 0.1 inside the wall to fuse
+tongue = poly 19.9 11 23 9 23 21 19.9 19 |> extrude 23
+main = floor |> add seam |> add tongue

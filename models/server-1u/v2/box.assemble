@@ -1,0 +1,12 @@
+// One screwless 1U box (v2): two tray halves joined by four vertical dovetails at the seam, two
+// lid halves held by snap tabs. No hardware but the fan's four screws.
+plate 256 256 6 250
+tray_l ← parts/tray_left.coscad ×1 ▽bot material=petg
+tray_r ← parts/tray_right.coscad ×1 ▽bot material=petg
+lid_l ← parts/lid_left.coscad ×1 ▽bot material=petg
+lid_r ← parts/lid_right.coscad ×1 ▽bot material=petg
+clearance 0
+asm = tray_l ⊕ (tray_r |> x 220) ⊕ (lid_l |> rotx 180 |> move 0 200 43.6) ⊕ (lid_r |> rotx 180 |> move 220 200 43.6)
+joint drop tray_r tray_l axis=top
+joint push lid_l tray_l axis=top
+joint push lid_r tray_r axis=top

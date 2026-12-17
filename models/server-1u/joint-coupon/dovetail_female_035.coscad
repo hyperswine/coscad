@@ -1,0 +1,15 @@
+// Seam dovetail coupon, slot side, 0.35 mm clearance all round the tongue. The right tray half's
+// seam wall: its seam face is x 0 and the floor runs away from it. The slot is open at the
+// bottom and closed 2 mm from the top, so this piece slides down over the tongue from above.
+// 3 notch(es) in the far floor edge mark the clearance: 1 = 0.25, 2 = 0.3, 3 = 0.35.
+c = 0.35
+floor_t = 2.4
+wall = 6
+len = 30
+h = 25
+floor = block 20 len floor_t
+seam = block wall len h
+// the tongue's outline with a mouth carried 1 mm out of the face, grown by c
+slot2d = poly -1 11 0 11 3 9 3 21 0 19 -1 19 ↯ ● c
+slot = slot2d |> extrude (24 + c) |> z -1
+main = floor |> add seam |> cut slot |> cut (block 3 1.5 4 |> move 18 4 -1) |> cut (block 3 1.5 4 |> move 18 8 -1) |> cut (block 3 1.5 4 |> move 18 12 -1)

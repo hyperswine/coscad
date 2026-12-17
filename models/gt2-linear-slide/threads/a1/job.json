@@ -1,0 +1,83 @@
+{
+  "name": "gt2-linear-slide-threads",
+  "printer": "a1",
+  "job": "a1",
+  "cooldown_min": 0,
+  "package": "slice/gt2-linear-slide-threads-a1.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#FFFFFF",
+      "idx": "GFSNL04",
+      "preset": "sunlu-pla-plus"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "25%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "7e31a2629bad2a45bb6b06887c114bbb51121285cf43726112922953c55866e9",
+    "../linear-slide.coscad": "96602f1aed5cbcd5489f8a84d8891b8f6fcc1114cfaf8f4d7abf2f672496ae0e"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 6,
+      "counted_short_below_s": 4.8,
+      "layers": 155,
+      "short_layers": 0,
+      "shortest_s": 5.62,
+      "shortest_layer": 155,
+      "shortest_z_mm": 31,
+      "ratio": 0.94,
+      "moves_hours": 0.34
+    },
+    "geometry": [
+      {
+        "mesh": "slide-threads.stl",
+        "bodies": 5,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 129.73,
+          "height_mm": 8,
+          "contact_mm2": 148.26,
+          "footprint_min_width_mm": 14,
+          "hold_index_mm2": 129.73
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 44.43,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-13T01:31:57+1100",
+  "result": {
+    "hours": 0.74,
+    "grams": [
+      10.1
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

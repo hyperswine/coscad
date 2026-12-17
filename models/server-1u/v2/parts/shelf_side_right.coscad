@@ -1,0 +1,33 @@
+// Right side of the screwless shelf (v2): the left side mirrored. Ledges and bosses x 0..8, panel
+// x 8..12. Prints outer face (rt) down.
+depth = 200
+panel_t = 4
+ledge_w = 8
+ledge_t = 3
+tiers = 3
+pitch = 48                  // ledge 3 + box 43.6 + 1.4 clear; wider than 1U (44.45)
+base = 28                   // the bottom ties (z 10..25) and their wedges fit under the first ledge
+height = base + tiers * pitch + 18   // top ties z 172..187 clear the top box (z 170.6) by 1.4
+tie_w = 20
+tie_h = 15
+tie_lo = 10                 // bottom tie underside; its wedge stops 2 above the floor
+tie_hi = height - tie_h     // top tie underside
+// bosses on the inner face where the ties end, so the mortises go through 12 (panel 4 + boss 8),
+// as on the joint coupon; they print upward like the ledges
+boss_d = 30
+// mortise: the tenon (12 wide, 15 tall) with 0.3 all round, the clearance proven on the coupon
+mc = 0.3
+panel = block panel_t depth height
+ledges = repeat i tiers (block ledge_w depth ledge_t |> move panel_t 0 (base + i * pitch))
+bosses = (block ledge_w boss_d base |> x panel_t)
+  |> add (block ledge_w boss_d base |> move panel_t (depth - boss_d) 0)
+  |> add (block ledge_w boss_d (height - tie_hi + 3) |> move panel_t 0 (tie_hi - 3))
+  |> add (block ledge_w boss_d (height - tie_hi + 3) |> move panel_t (depth - boss_d) (tie_hi - 3))
+mortise = shape (yc, zb) block 16 (12 + 2 * mc) (tie_h + 2 * mc) |> move -2 (yc - 6 - mc) (zb - mc)
+mortises = mortise (tie_w / 2) tie_lo |> add (mortise (depth - tie_w / 2) tie_lo)
+  |> add (mortise (tie_w / 2) tie_hi) |> add (mortise (depth - tie_w / 2) tie_hi)
+// lightening windows between the ledges, which also let air and cables through the side
+window = shape (i) block (panel_t + 2) (depth - 60) (pitch - 20) |> move -1 30 (base + i * pitch + 12)
+windows = repeat i tiers (window i)
+side = panel |> add ledges |> add bosses |> cut mortises |> cut windows
+main = side |> mirror 1 0 0 |> x (panel_t + ledge_w)

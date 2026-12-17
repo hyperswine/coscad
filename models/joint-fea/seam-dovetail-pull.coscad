@@ -1,0 +1,10 @@
+// 1U seam dovetail tongue (joint coupon, as in the v2 trays): the halves pulled apart, 50 N on
+// the tongue. The slot pulls on its angled flanks; here the force is on the tongue's end face,
+// which loads the 8 mm neck the same. Floor clamped underneath.
+floor = block 20 30 2.4
+seam = block 6 30 25 |> x 14
+tongue = poly 19.9 11 23 9 23 21 19.9 19 |> extrude 23
+main = floor |> add seam |> add tongue
+support bot
+load rt 50 0 0
+stress material=petg safety=2 cell=1.15

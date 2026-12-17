@@ -1,0 +1,81 @@
+{
+  "name": "one-cylinder-engine-bolts",
+  "printer": "a1",
+  "job": "a1",
+  "cooldown_min": 0,
+  "package": "slice/one-cylinder-engine-bolts-a1.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PLA",
+      "colour": "#FFFFFF",
+      "idx": "GFSNL04",
+      "preset": "sunlu-pla-plus"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "bb014f9d425ba74a68087d4192887c933dd99568c3ce0d1b2cbb29e300efec9c",
+    "../engine.coscad": "44fcd5bbbcdeaf36bed655e99382281c3f420c81f2eb3637c32f5c0e5c445ae1"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 6,
+      "counted_short_below_s": 4.8,
+      "layers": 114,
+      "short_layers": 0,
+      "shortest_s": 5.81,
+      "shortest_layer": 114,
+      "shortest_z_mm": 22.8,
+      "ratio": 0.97,
+      "moves_hours": 0.25
+    },
+    "geometry": [
+      {
+        "mesh": "bolts.stl",
+        "bodies": 4,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 84.24,
+          "height_mm": 22.9,
+          "contact_mm2": 234.48,
+          "footprint_min_width_mm": 16.45,
+          "hold_index_mm2": 84.24
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 32.48,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 1.6.0.0",
+  "sliced_at": "2026-12-14T03:29:25+1100",
+  "result": {
+    "hours": 0.62,
+    "grams": [
+      12.2
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

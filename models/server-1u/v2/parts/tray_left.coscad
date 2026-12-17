@@ -1,0 +1,66 @@
+// Left half of the screwless 1U tray (v2). x 0 the outer left face, x 220 the seam; y 0 the front;
+// the floor on z 0. Four vertical dovetail tongues stand on the seam face; the right half's slots
+// slide down over them. Grooves inside the walls take the lid's snap tabs.
+half = 220
+depth = 200
+height = 43.6
+lid_t = 2
+wall = 3
+seam_t = 6                   // seam wall: 6 so the slot side keeps 2.75 behind its dovetail slots
+floor_t = 2.4
+hw = height - lid_t          // wall tops; the lid lies on them
+m3 = 1.7                     // M3 clearance (fan screws, board standoffs)
+
+// front air slots
+slot_w = 3
+slot_pitch = 7
+slot_n = 27
+slot_h = hw - floor_t - 10
+// rear 40 mm fan on the OUTSIDE of the rear wall (the inside is 39.2 high): 36 opening, 32 square
+fan_x = 60
+fan_z = floor_t + (hw - floor_t) / 2
+fan_r = 18
+fan_s = 16
+// rear cable notch, open at the top
+cable_x = 165
+cable_w = 30
+cable_h = 14
+// standoff holes in the floor
+grid_pitch = 20
+grid_nx = 10
+grid_ny = 9
+// cable window through the seam walls, between the middle dovetails
+win_w = 40
+win_h = hw - 12
+// seam dovetails, proven on the joint coupon (2026-12-16): 8 at the seam face, 12 at the tip,
+// 3 deep, 0.25 clearance; centres along the seam, two each side of the window
+dt_c = 0.25
+dt_top = hw - 2              // the tongue stops 2 below the wall top; the slot is closed above it
+// lid snap grooves: 0.6 deep V, 12 long, apex 10.5 below the lid's top face (as on the coupon)
+gz = height - 10.5
+
+body = block half depth floor_t
+  |> add (block wall depth hw)
+  |> add (block half wall hw)
+  |> add (block half wall hw |> y (depth - wall))
+  |> add (block seam_t depth hw |> x (half - seam_t))
+
+slots = repeat i slot_n (block slot_w (wall + 2) slot_h |> move (16 + i * slot_pitch) -1 (floor_t + 5))
+fan = (ycyl fan_r (wall + 2) |> move fan_x (depth - wall / 2) fan_z)
+  |> add (repeat i 2 (repeat j 2 (ycyl m3 (wall + 2) |> move (fan_x - fan_s + i * 2 * fan_s) (depth - wall / 2) (fan_z - fan_s + j * 2 * fan_s))))
+cable = block cable_w (wall + 2) (cable_h + 1) |> move (cable_x - cable_w / 2) (depth - wall - 1) (hw - cable_h)
+standoffs = zcyl m3 (floor_t + 2) |> grid grid_nx grid_ny grid_pitch grid_pitch |> move 20 20 (floor_t / 2)
+window = block (seam_t + 2) win_w (win_h + 1) |> move (half - seam_t - 1) (depth / 2 - win_w / 2) (hw - win_h)
+
+// grooves: outer side wall (inner face x = wall) at y 50 and 150, seam wall (inner face
+// x = half - seam_t) at y 42, rear wall (inner face y = depth - wall) at x 110
+groove_x = shape (yc) poly (wall + 0.1) (gz - 1) (wall - 0.6) gz (wall + 0.1) (gz + 1) |> extrude 12 |> rotx 90 |> y (yc + 6)
+groove_s = shape (yc) poly (half - seam_t - 0.1) (gz - 1) (half - seam_t + 0.6) gz (half - seam_t - 0.1) (gz + 1) |> extrude 12 |> rotx 90 |> y (yc + 6)
+groove_r = poly (depth - wall - 0.1) (gz - 1) (depth - wall + 0.6) gz (depth - wall - 0.1) (gz + 1) |> extrude 12 |> rotx 90 |> rotz 90 |> x 104
+grooves = groove_x 50 |> add (groove_x 150) |> add (groove_s 42) |> add groove_r
+
+tray = body |> cut slots |> cut fan |> cut cable |> cut standoffs |> cut window |> cut grooves
+
+tongue = shape (yc) poly (half - 0.1) (yc - 4) (half + 3) (yc - 6) (half + 3) (yc + 6) (half - 0.1) (yc + 4) |> extrude dt_top
+tongues = tongue 25 |> add (tongue 60) |> add (tongue 140) |> add (tongue 175)
+main = tray |> add tongues

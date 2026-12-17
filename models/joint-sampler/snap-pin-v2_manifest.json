@@ -1,0 +1,149 @@
+{
+  "schema": "coscad.next/1",
+  "geometry_backend": "native",
+  "source": "snap-pin-v2.assemble",
+  "bed": {
+    "w": 256,
+    "d": 256,
+    "margin": 20,
+    "max_z": 250,
+    "brim_mm": 5
+  },
+  "variants": [
+    {
+      "id": "pin_055_bot",
+      "part": "pin_055",
+      "source": "./snap_pin_055.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -2.1e-2,
+      "printability": {
+        "bed_contact_mm2": 36.624,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 41.477,
+        "min_width_mm": 10.978,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [13.7, 10.978, 4.8],
+      "mesh": "snap-pin-v2_next_pin_055_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "pin_070_bot",
+      "part": "pin_070",
+      "source": "./snap_pin_070.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -2.0e-2,
+      "printability": {
+        "bed_contact_mm2": 37.38,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 42.17,
+        "min_width_mm": 10.978,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [13.7, 10.978, 4.8],
+      "mesh": "snap-pin-v2_next_pin_070_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "plate_a_bot",
+      "part": "plate_a",
+      "source": "./snap_plate.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.339,
+      "printability": {
+        "bed_contact_mm2": 867.915,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 867.915,
+        "min_width_mm": 30,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [30, 30, 4],
+      "mesh": "snap-pin-v2_next_plate_a_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    }
+  ],
+  "beds": [
+    {
+      "index": 1,
+      "stl": "snap-pin-v2_bed1.stl",
+      "placements": [
+        {
+          "instance": "plate_a_1",
+          "variant": "plate_a_bot",
+          "x": 20,
+          "y": 20,
+          "w": 30,
+          "d": 30,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "plate_a_2",
+          "variant": "plate_a_bot",
+          "x": 70,
+          "y": 20,
+          "w": 30,
+          "d": 30,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "plate_b_1",
+          "variant": "plate_a_bot",
+          "x": 120,
+          "y": 20,
+          "w": 30,
+          "d": 30,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "plate_b_2",
+          "variant": "plate_a_bot",
+          "x": 170,
+          "y": 20,
+          "w": 30,
+          "d": 30,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "pin_055_1",
+          "variant": "pin_055_bot",
+          "x": 220,
+          "y": 20,
+          "w": 13.7,
+          "d": 10.978,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "pin_070_1",
+          "variant": "pin_070_bot",
+          "x": 20,
+          "y": 70,
+          "w": 13.7,
+          "d": 10.978,
+          "brim_mm": 0,
+          "rot_z": 0
+        }
+      ]
+    }
+  ],
+  "assembly_only": []
+}

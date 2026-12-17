@@ -1,0 +1,7 @@
+// Bowtie key (joint sampler) pulling two tiles apart: modelled as the key in tension end to end,
+// 100 N. In use the tiles pull on its angled flanks, so the ends' corners see less than here and
+// the waist much the same.
+main = poly -12 -7 0 -4 12 -7 12 7 0 4 -12 7 |> extrude 6
+support lft
+load rt 100 0 0
+stress material=petg safety=2 cell=0.8

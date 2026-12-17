@@ -1,0 +1,12 @@
+// Split snap pin, revision 2 (2026-12-17). The first pin (snap_pin.coscad, barb r3.55, 2 mm slot)
+// pulled straight out of its PETG plates on the X1C: 0.35 of catch, cut down by the flats to a sliver
+// each side, was not enough. This one: barb r3.9, 0.70 proud of the r3.2 hole,
+// and a 2.4 mm slot so the thinner prongs (about 1.8 across) still bend only about 3.2 % to pass it.
+// Same plates (snap_plate.coscad), same square back face on the barb.
+// Lies on its side (flats at z +-2.4) so the two prongs flex along the layers.
+head = xcyl 5.5 2 |> x -1
+shaft = xcyl 3 9.2 |> x 3.6
+barb = frustum 3.9 2.6 3.5 |> roty 90 |> x 8.2
+slot = box 11.7 2.4 20 |> x 6.35
+flats = box 40 20 4.8
+main = head |> add shaft |> add barb |> cut slot |> isect flats

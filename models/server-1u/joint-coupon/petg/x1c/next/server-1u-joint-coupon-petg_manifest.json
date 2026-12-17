@@ -1,0 +1,406 @@
+{
+  "schema": "coscad.next/1",
+  "geometry_backend": "native",
+  "source": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/../coupon.assemble",
+  "bed": {
+    "w": 256,
+    "d": 256,
+    "margin": 6,
+    "max_z": 250
+  },
+  "variants": [
+    {
+      "id": "tongue_bot",
+      "part": "tongue",
+      "source": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/../dovetail_male.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -6.4e-2,
+      "printability": {
+        "bed_contact_mm2": 630.194,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 630.194,
+        "min_width_mm": 23,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [23, 30, 25],
+      "mesh": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/x1c/next/server-1u-joint-coupon-petg_next_tongue_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "slot25_bot",
+      "part": "slot25",
+      "source": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/../dovetail_female_025.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -0.113,
+      "printability": {
+        "bed_contact_mm2": 562.104,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 562.104,
+        "min_width_mm": 20,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [20, 30, 25],
+      "mesh": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/x1c/next/server-1u-joint-coupon-petg_next_slot25_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "slot30_bot",
+      "part": "slot30",
+      "source": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/../dovetail_female_030.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -0.115,
+      "printability": {
+        "bed_contact_mm2": 558.103,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 558.103,
+        "min_width_mm": 20,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [20, 30, 25],
+      "mesh": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/x1c/next/server-1u-joint-coupon-petg_next_slot30_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "slot35_bot",
+      "part": "slot35",
+      "source": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/../dovetail_female_035.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -0.117,
+      "printability": {
+        "bed_contact_mm2": 554.094,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 554.094,
+        "min_width_mm": 20,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [20, 30, 25],
+      "mesh": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/x1c/next/server-1u-joint-coupon-petg_next_slot35_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "tie_bot",
+      "part": "tie",
+      "source": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/../tie_stub.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.1,
+      "printability": {
+        "bed_contact_mm2": 703.973,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 703.973,
+        "min_width_mm": 15,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [54, 15, 15],
+      "mesh": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/x1c/next/server-1u-joint-coupon-petg_next_tie_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "panel_bot",
+      "part": "panel",
+      "source": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/../panel_030.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.124,
+      "printability": {
+        "bed_contact_mm2": 1022.44,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 1022.44,
+        "min_width_mm": 35,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [35, 35, 12],
+      "mesh": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/x1c/next/server-1u-joint-coupon-petg_next_panel_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "panel20_bot",
+      "part": "panel20",
+      "source": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/../panel_020.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.128,
+      "printability": {
+        "bed_contact_mm2": 1031.04,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 1031.04,
+        "min_width_mm": 35,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [35, 35, 12],
+      "mesh": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/x1c/next/server-1u-joint-coupon-petg_next_panel20_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "panel40_bot",
+      "part": "panel40",
+      "source": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/../panel_040.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.121,
+      "printability": {
+        "bed_contact_mm2": 1013.76,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 1013.76,
+        "min_width_mm": 35,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [35, 35, 12],
+      "mesh": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/x1c/next/server-1u-joint-coupon-petg_next_panel40_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "key_bot",
+      "part": "key",
+      "source": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/../wedge.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.172,
+      "printability": {
+        "bed_contact_mm2": 157.5,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 157.5,
+        "min_width_mm": 6.478,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [6.5, 30, 5.4],
+      "mesh": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/x1c/next/server-1u-joint-coupon-petg_next_key_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "sbox_bot",
+      "part": "sbox",
+      "source": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/../snap_box.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.123,
+      "printability": {
+        "bed_contact_mm2": 1600,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 1600,
+        "min_width_mm": 40,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [40, 40, 14],
+      "mesh": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/x1c/next/server-1u-joint-coupon-petg_next_sbox_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "slid_bot",
+      "part": "slid",
+      "source": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/../snap_lid.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.171,
+      "printability": {
+        "bed_contact_mm2": 1600,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 1600,
+        "min_width_mm": 40,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [40, 40, 12],
+      "mesh": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/x1c/next/server-1u-joint-coupon-petg_next_slid_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "slid2_bot",
+      "part": "slid2",
+      "source": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/../snap_lid_stiff.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.171,
+      "printability": {
+        "bed_contact_mm2": 1597,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 1597,
+        "min_width_mm": 40,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [40, 40, 12],
+      "mesh": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/x1c/next/server-1u-joint-coupon-petg_next_slid2_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    }
+  ],
+  "beds": [
+    {
+      "index": 1,
+      "stl": "/Users/jasonqin/Documents/GitHub/coscad/models/server-1u/joint-coupon/petg/x1c/next/server-1u-joint-coupon-petg_bed1.stl",
+      "placements": [
+        {
+          "instance": "sbox_1",
+          "variant": "sbox_bot",
+          "x": 6,
+          "y": 6,
+          "w": 40,
+          "d": 40,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "slid_1",
+          "variant": "slid_bot",
+          "x": 52,
+          "y": 6,
+          "w": 40,
+          "d": 40,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "slid2_1",
+          "variant": "slid2_bot",
+          "x": 98,
+          "y": 6,
+          "w": 40,
+          "d": 40,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "panel_1",
+          "variant": "panel_bot",
+          "x": 144,
+          "y": 6,
+          "w": 35,
+          "d": 35,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "panel20_1",
+          "variant": "panel20_bot",
+          "x": 185,
+          "y": 6,
+          "w": 35,
+          "d": 35,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "panel40_1",
+          "variant": "panel40_bot",
+          "x": 6,
+          "y": 52,
+          "w": 35,
+          "d": 35,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "tie_1",
+          "variant": "tie_bot",
+          "x": 47,
+          "y": 52,
+          "w": 54,
+          "d": 15,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "tongue_1",
+          "variant": "tongue_bot",
+          "x": 107,
+          "y": 52,
+          "w": 23,
+          "d": 30,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "slot25_1",
+          "variant": "slot25_bot",
+          "x": 136,
+          "y": 52,
+          "w": 20,
+          "d": 30,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "slot30_1",
+          "variant": "slot30_bot",
+          "x": 162,
+          "y": 52,
+          "w": 20,
+          "d": 30,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "slot35_1",
+          "variant": "slot35_bot",
+          "x": 188,
+          "y": 52,
+          "w": 20,
+          "d": 30,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "key_1",
+          "variant": "key_bot",
+          "x": 214,
+          "y": 52,
+          "w": 6.5,
+          "d": 30,
+          "brim_mm": 0,
+          "rot_z": 0
+        }
+      ]
+    }
+  ],
+  "assembly_only": []
+}

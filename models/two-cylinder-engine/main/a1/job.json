@@ -1,0 +1,81 @@
+{
+  "name": "two-cylinder-engine",
+  "printer": "a1",
+  "job": "a1",
+  "cooldown_min": 0,
+  "package": "slice/two-cylinder-engine-a1.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PLA",
+      "colour": "#FFFFFF",
+      "idx": "GFSNL04",
+      "preset": "sunlu-pla-plus"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "20%",
+    "sparse_infill_pattern": "gyroid",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "cofab.json": "f2ca1a01536bb9e52a225002990c313b2bc7350087fe3e53bc03b3d8750c81fd",
+    "../engine.coscad": "5870a6525d33f6f3789a2b9b66ac0c44d6699d4ce4add897fc191002ce961e91"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 6,
+      "counted_short_below_s": 4.8,
+      "layers": 218,
+      "short_layers": 0,
+      "shortest_s": 5.77,
+      "shortest_layer": 218,
+      "shortest_z_mm": 43.6,
+      "ratio": 0.96,
+      "moves_hours": 2.07
+    },
+    "geometry": [
+      {
+        "mesh": "engine.stl",
+        "bodies": 9,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 292.57,
+          "height_mm": 26,
+          "contact_mm2": 635.16,
+          "footprint_min_width_mm": 23.95,
+          "hold_index_mm2": 292.57
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 1241.14,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.0.0",
+  "sliced_at": "2026-12-14T20:42:32+1100",
+  "result": {
+    "hours": 4.7,
+    "grams": [
+      134.2
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

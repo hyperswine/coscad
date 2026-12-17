@@ -1,0 +1,55 @@
+// The shelf laid out for printing, as two plates: a side panel on its outer face and four tie
+// halves on each. The geometry is that of shelf_side_left.coscad, shelf_side_right.coscad and
+// shelf_tie_half.coscad; change them together.
+//
+// Why not `coscad next` beds: next starts packing at the front left corner, which on the X1C and
+// P1S belongs to the filament cutter (x 0..18, y 0..28), and it needs three beds. Here the panel
+// lies with its 200 mm depth along x, clear of that corner, and all four ties fit behind it. The
+// ties do start left of x 18, but at y 178 and beyond; the driver tests one box round the whole
+// plate, so the jobs clear bed_exclude_area.
+//
+// Mouse ears are modelled (0.2 mm discs): the Bambu command-line slicer takes brim_ears and draws
+// none. They are cut by the bolt holes. Trim them before assembly.
+depth = 200
+panel_t = 4
+ledge_w = 8
+ledge_t = 3
+tiers = 3
+pitch = 48
+base = 10
+height = base + tiers * pitch + 10
+m3 = 1.7
+tie_y = 7.5
+tie_z = 5
+panel = block panel_t depth height
+ledges = repeat i tiers (block ledge_w depth ledge_t |> move panel_t 0 (base + i * pitch))
+hole = shape (at_y, at_z) xcyl m3 (panel_t + 2) |> move (panel_t / 2) at_y at_z
+holes = hole tie_y tie_z |> add (hole (depth - tie_y) tie_z)
+  |> add (hole tie_y (height - tie_z)) |> add (hole (depth - tie_y) (height - tie_z))
+window = shape (i) block (panel_t + 2) (depth - 60) (pitch - 20) |> move -1 30 (base + i * pitch + 12)
+windows = repeat i tiers (window i)
+left = panel |> add ledges |> cut holes |> cut windows
+right = left |> mirror 1 0 0 |> x (panel_t + ledge_w)
+
+span = 442
+lap = 20
+w = 15
+h = 10
+pilot = 1.25
+full = span / 2 - lap / 2
+bar = block full w h |> add (block lap w (h / 2) |> x full)
+end_hole = xcyl pilot 24 |> move 0 (w / 2) (h / 2)
+lap_holes = (zcyl m3 (h + 2) |> move (span / 2 - 5) (w / 2) (h / 2)) |> add (zcyl m3 (h + 2) |> move (span / 2 + 5) (w / 2) (h / 2))
+ear_t = 0.2
+tie_ear = pillar (w / 2) ear_t |> y (w / 2)
+tie = bar |> add tie_ear |> add (tie_ear |> x (full + lap)) |> cut end_hole |> cut lap_holes
+
+// outer face down, the panel's depth along x, its corner at the origin
+left_flat = left |> roty -90 |> rotz 90 |> move depth height 0
+right_flat = right |> roty 90 |> rotz 90 |> move depth 0 (panel_t + ledge_w)
+ties = repeat i 4 (tie |> move 12.5 (178 + i * 20) 0)
+corner = pillar 4.5 ear_t
+corners = corner |> add (corner |> x depth) |> add (corner |> y height) |> add (corner |> move depth height 0)
+plate_left = left_flat |> add corners |> move 28 9 0 |> add ties
+plate_right = right_flat |> add corners |> move 28 9 0 |> add ties
+main = plate_left

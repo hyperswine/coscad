@@ -1,0 +1,9 @@
+// Lid-snap coupon, box side: a 40 x 40 corner of the tray, walls 3, floor 2.4, wall tops at 14.
+// A 0.6 deep V groove on the inside of two opposite walls takes the lid's tab ridges.
+h = 14
+outer = block 40 40 h
+cavity = block 34 34 h |> move 3 3 2.4
+// groove in x-z, apex 0.6 into the wall at z 5.5, 12 long in y (y 14..26)
+groove_l = poly 3.1 4.5 2.4 5.5 3.1 6.5 |> extrude 12 |> rotx 90 |> y 26
+groove_r = poly 36.9 4.5 37.6 5.5 36.9 6.5 |> extrude 12 |> rotx 90 |> y 26
+main = outer |> cut cavity |> cut groove_l |> cut groove_r

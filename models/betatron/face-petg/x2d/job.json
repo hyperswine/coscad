@@ -1,0 +1,81 @@
+{
+  "name": "betatron-face-petg",
+  "printer": "x2d",
+  "job": "x2d",
+  "cooldown_min": 10,
+  "package": "slice/betatron-face-petg-x2d.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PETG",
+      "colour": "#000000",
+      "idx": "GFG00",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "15%",
+    "sparse_infill_pattern": "gyroid",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "cofab.json": "d01efbea83f00b98ec1a991db6da6cb83fa07ebae674daa78481d6631ca1e073",
+    "../betatron.coscad": "6b610cbdf41853e243ce7aac05fb62e004d1715c1345e61d113fc3aa5b42502e"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 30,
+      "short_layers": 0,
+      "shortest_s": 16.84,
+      "shortest_layer": 13,
+      "shortest_z_mm": 2.6,
+      "ratio": 1.4,
+      "moves_hours": 0.49
+    },
+    "geometry": [
+      {
+        "mesh": "face.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 47423.1,
+          "height_mm": 6,
+          "contact_mm2": 6617.18,
+          "footprint_min_width_mm": 86,
+          "hold_index_mm2": 47423.1
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.0.0",
+  "sliced_at": "2026-12-15T12:18:48+1100",
+  "result": {
+    "hours": 0.98,
+    "grams": [
+      18.6
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

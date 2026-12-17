@@ -1,0 +1,32 @@
+// PETG bolt and nut break test (2026-12-16): five sizes, two bolts and two nuts each, printed
+// upright (bolts head down), to find out what a printed thread takes before it strips or snaps.
+// Thread form: the proven pitch-3 coupon thread (root width 0.73 pitch, crest 0.07 pitch). Sizes 8
+// and 10 are the proven threads themselves; 6, 12 and 16 are the same form at new sizes, untested.
+// The thread runs from z -length to 0, so each is lifted onto its neck.
+
+// ---- size 6: pitch 2 (new)
+b6 = prism 6 5.77 4 |> add (pillar 3 2 |> z 4) |> add (thread_male 2.3 3 2 16 1.45 0.15 24 |> z 22)
+n6 = prism 6 5.77 6 |> cut (thread_female 2.3 3 2 8 1.45 0.15 24 0.3 0.15 |> z 7)
+// ---- size 8: pitch 3, the engine and belt-crank thread (proven)
+b8 = prism 6 7.51 6 |> add (pillar 4 2 |> z 6) |> add (thread_male 3.05 4 3 20 2.2 0.2 24 |> z 28)
+n8 = prism 6 7.51 8 |> cut (thread_female 3.05 4 3 10 2.2 0.2 24 0.35 0.18 |> z 9)
+// ---- size 10: pitch 3, the tesseract coupon thread (proven)
+b10 = prism 6 9.24 7 |> add (pillar 5 2 |> z 7) |> add (thread_male 4.05 5 3 24 2.2 0.2 24 |> z 33)
+n10 = prism 6 9.24 10 |> cut (thread_female 4.05 5 3 12 2.2 0.2 24 0.35 0.18 |> z 11)
+// ---- size 12: pitch 3 (new size, proven form and clearances)
+b12 = prism 6 10.39 8 |> add (pillar 6 2 |> z 8) |> add (thread_male 5.05 6 3 24 2.2 0.2 32 |> z 34)
+n12 = prism 6 10.39 12 |> cut (thread_female 5.05 6 3 14 2.2 0.2 32 0.35 0.18 |> z 13)
+// ---- size 16: pitch 4 (new)
+b16 = prism 6 13.86 11 |> add (pillar 8 2 |> z 11) |> add (thread_male 6.75 8 4 30 2.9 0.3 48 |> z 43)
+n16 = prism 6 13.86 16 |> cut (thread_female 6.75 8 4 18 2.9 0.3 48 0.35 0.2 |> z 17)
+
+// ---- the plate: one row per size, bolt bolt nut nut, clear of the cutter corners
+row = 36
+plate = (b6 |> move 40 40 0) |> add (b6 |> move 76 40 0) |> add (n6 |> move 112 40 0) |> add (n6 |> move 148 40 0)
+  |> add (b8 |> move 40 76 0) |> add (b8 |> move 76 76 0) |> add (n8 |> move 112 76 0) |> add (n8 |> move 148 76 0)
+  |> add (b10 |> move 40 112 0) |> add (b10 |> move 76 112 0) |> add (n10 |> move 112 112 0) |> add (n10 |> move 148 112 0)
+  |> add (b12 |> move 40 148 0) |> add (b12 |> move 76 148 0) |> add (n12 |> move 112 148 0) |> add (n12 |> move 148 148 0)
+  |> add (b16 |> move 40 190 0) |> add (b16 |> move 80 190 0) |> add (n16 |> move 122 190 0) |> add (n16 |> move 164 190 0)
+// check pieces: each bolt screwed into its nut (a nut's mouth sits on the bolt's neck)
+fit6 = b6 |> add (n6 |> z 12)
+main = plate

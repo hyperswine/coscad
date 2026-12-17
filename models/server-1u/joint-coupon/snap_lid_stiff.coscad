@@ -1,0 +1,12 @@
+// Lid-snap coupon, lid side, as printed: plate on the bed, lip up. The lip drops inside the
+// walls with 0.3 clearance and is 1.6 thick, 10 deep. On two opposite sides a 12 wide tab is
+// freed by two slits; a ridge near its end stands 0.9 proud, 0.6 more than the clearance, so
+// the tab bends 0.6 over 8 mm going in: about 2.3 % strain. The stiff variant of snap_lid; one notch in
+// the plate edge marks it.
+plate = block 40 40 2
+lip = block 33.4 33.4 10 |> move 3.3 3.3 2 |> cut (block 30.2 30.2 12 |> move 4.9 4.9 1)
+slits = (block 4 1 11 |> move 1.5 13 2.5) |> add (block 4 1 11 |> move 1.5 26 2.5) |> add (block 4 1 11 |> move 34.5 13 2.5) |> add (block 4 1 11 |> move 34.5 26 2.5)
+// ridges in x-z at lid z 10.5, 10 long (y 15..25)
+ridge_l = poly 3.4 9.6 2.4 10.5 3.4 11.4 |> extrude 10 |> rotx 90 |> y 25
+ridge_r = poly 36.6 9.6 37.6 10.5 36.6 11.4 |> extrude 10 |> rotx 90 |> y 25
+main = plate |> add lip |> cut slits |> add ridge_l |> add ridge_r |> cut (block 3 1.5 3 |> move 18 -0.5 -1)

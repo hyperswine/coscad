@@ -1,0 +1,11 @@
+// Bayonet twist-lock, male half (joint sampler): the halves pulled apart while locked. The
+// female's notch pushes both pins' flat undersides (z 11.3) toward the tip with 20 N in all,
+// 10 N a pin. Flange clamped underneath.
+flange = pillar 15 3
+barrel = pillar 10 16.5
+bore = zcyl 7 60
+pin = poly 9.9 11.3 10.9 11.3 11.5 11.9 11.5 15.3 9.9 15.3 |> extrude 4 |> rotx 90 |> y 2
+main = flange |> add barrel |> add pin |> add (pin |> rotz 180) |> cut bore |> datum pu bot 0 0 11.3
+support bot
+load @pu bot 0 0 20
+stress material=petg safety=2 cell=0.565
