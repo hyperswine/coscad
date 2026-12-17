@@ -123,7 +123,10 @@ directives are in [STRESS-COMMAND](2026-10-27-STRESS-COMMAND.md).
 - Lowercase words, pipeline stages and anchors work in every mode.
 
 **The two spellings are equal and both are kept in 2.0.** Neither one is deprecated.
-`coscad words part.coscad` prints any part in the word spelling.
+`coscad words part.coscad` prints a part in the word spelling when every construct in it has
+a word form. It refuses, naming the construct, a part that uses `▣`/`◙` with a nonzero edge,
+`⌭`/`⌽` ends, a mating frame, an arbitrary-axis rotation, or a 2D profile other than
+`Triangle`, `Pentagon` and `Circle`. Such a part stays valid in the glyph spelling.
 
 ### Numbers and functions
 
@@ -154,8 +157,8 @@ exist. A row says "same" only when the spellings build the same shape.
 | box, corner-anchored | `▬ x y z` | `block x y z` | — | same |
 | cube, centred | `▣ s s s 0` | `cube s` | `Cube s` | same; **not** the same as `■ s` |
 | box, centred | `▣ x y z 0` | `box x y z` | `Box x y z` | same; **not** the same as `▬` |
-| box with chamfered edges | `▣ x y z c` | `box x y z \|> chamfer EDGE c` (one edge) | — | the glyph chamfers every edge |
-| box with rounded edges | `◙ x y z r` | `box x y z \|> fillet EDGE r` (one edge) | — | the glyph rounds every edge |
+| box with chamfered edges | `▣ x y z c` | `box x y z \|> chamfer EDGE c` (one edge) | — | the glyph chamfers every edge; the stage cuts along an edge of the **bounding box** (see below) |
+| box with rounded edges | `◙ x y z r` | `box x y z \|> fillet EDGE r` (one edge) | — | the glyph rounds every edge; the stage cuts along an edge of the **bounding box** (see below) |
 | sphere | `● r` | `sphere r` | `Sphere r` | same |
 | cylinder, z from 0 to h | `◎ r h` | `pillar r h` | — | same |
 | cylinder, centred | `⌭ r h 0` | `cyl r h` | `Cylinder r h` | same |
@@ -177,15 +180,21 @@ exist. A row says "same" only when the spellings build the same shape.
 | Transform | Glyph | `!simple` | Pipeline stage |
 |---|---|---|---|
 | translate on one axis | `χ d`, `ψ d`, `ζ d` | `Translate.x d` (`.y`, `.z`) | `x d`, `y d`, `z d` |
-| translate on three axes | chain `χ a ψ b ζ c` | `Translate (x, y, z)` | `move dx dy dz` |
+| translate on three axes | nested `χ a (ψ b (ζ c s))` | `Translate (x, y, z)` | `move dx dy dz` |
 | rotate about one axis (degrees, about the origin) | `θ a`, `ϕ a`, `ω a` | `Rotate.x a` (`.y`, `.z`) | `rotx a`, `roty a`, `rotz a` |
-| rotate x then y then z | chain | `Rotate (x, y, z)` | chain of stages |
+| rotate x then y then z | nested, innermost first: `ω z (ϕ y (θ x s))` | `Rotate (x, y, z)` | `rotx x \|> roty y \|> rotz z` |
 | scale | `⬈ sx sy sz` | `Scale (x, y, z)`, `Scale.x n` | `scale sx sy sz` |
 | mirror | `⇋ nx ny nz` | `Mirror (x, y, z)`, `Mirror.x` | `mirror nx ny nz` |
 | extrude a 2D profile | `⮕ h` | `Extrude h` | `extrude h [rim]` |
 | revolve a 2D profile about Y | `⟲ deg [segs]` | `Revolve deg [segs]` | `revolve deg [segs]` |
 | loft 2D profiles | `⟰ z0 p0 z1 p1 …` | `Loft …` | `loft z p`; the word `loft z0 p0 …` works in every mode |
 | re-origin at an anchor | `⚓ v` | `Anchor v` | `anchor v`, `anchor @name` |
+
+A prefix transform takes exactly one primary, so several are nested, with parentheses or `$`:
+`χ 1 (ψ 2 (ζ 3 (box 1 2 3)))` or `χ 1 $ ψ 2 $ ζ 3 $ box 1 2 3`. Written side by side,
+`χ 1 ψ 2 ζ 3 (box 1 2 3)` is an error (`undefined variable 'ψ'`). The innermost transform
+applies first: `ϕ 55 (θ 35 s)` is `Rotate (35, 55, 0) s` and `s |> rotx 35 |> roty 55`, while
+`θ 35 (ϕ 55 s)` is a different part.
 
 **Combining**
 
@@ -220,7 +229,7 @@ The infix operators have one precedence level and associate to the left, so `a -
 | place by points | `child \|> place parent target own [dx dy dz]` | same |
 | grid of copies | `s \|> grid cols rows px py` | same |
 | stages in a frame's coordinates | `s \|> in @frame (stages)` | [SECTIONS-FRAMES-CHAMFERS](2026-12-10-SECTIONS-FRAMES-CHAMFERS.md) |
-| edge chamfer or fillet | `s \|> chamfer EDGE n`, `s \|> fillet EDGE n` | same |
+| edge chamfer or fillet | `s \|> chamfer EDGE n`, `s \|> fillet EDGE n` | same. EDGE is an edge of the part's **bounding box**, not a selected edge of the solid: where the part's material does not reach that box edge (a cylinder, a part turned off-axis) the cut removes little or nothing. Use `in @frame (...)` for a turned part |
 | repetition | `repeat i N shape`; in a polygon, `each i N { … }` | [FUNCTIONS-AND-REPEAT](2026-12-02-FUNCTIONS-AND-REPEAT.md) |
 | local name | `let name value rest` | same; a shape too, see [SHAPE-DEFS-AND-SWEEP](2026-12-10-SHAPE-DEFS-AND-SWEEP.md) |
 | shape definition | `rib = shape (span, h) …`, called as `rib 40 10` | [SHAPE-DEFS-AND-SWEEP](2026-12-10-SHAPE-DEFS-AND-SWEEP.md) |

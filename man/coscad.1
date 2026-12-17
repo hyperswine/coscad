@@ -598,6 +598,18 @@ A transform applies to the next primary expression; use parentheses or
 .Ql $
 .Pq Ql χ 5 $ a ⊕ b
 for a compound argument.
+Several transforms are nested, not written side by side:
+.Ql χ 1 (ψ 2 (ζ 3 (box 1 2 3)))
+or
+.Ql χ 1 $ ψ 2 $ ζ 3 $ box 1 2 3 ;
+.Ql χ 1 ψ 2 ζ 3 (box 1 2 3)
+is an error.
+The innermost applies first:
+.Ql ϕ 55 (θ 35 s)
+equals
+.Ql Rotate (35, 55, 0) s
+and
+.Ql s |> rotx 35 |> roty 55 .
 .Ss Pipelines and anchors
 .Ql a |> stage |> stage ...
 applies postfix stages:
@@ -618,6 +630,12 @@ and the relational stages
 (union; child rotated so +Z points along v, bottom mated there), and
 .Ql cutat v [dx dy dz] cutter
 (difference; the cutter is centered at the anchor).
+.Ql chamfer EDGE n
+and
+.Ql fillet EDGE n
+cut along an edge of the bounding box of the shape so far, not a selected
+edge of the solid; where the material does not reach that box edge (a
+cylinder, a part turned off-axis) they remove little or nothing.
 Anchors are bounding-box points of the shape so far:
 .Ql top bot lft rt fwd bak ctr ,
 combinable as
