@@ -104,4 +104,5 @@ jobs:
       - uses: ./.github/actions/setup-sol
       - run: cabal update
       - run: cabal build -j2 lib:coscad exe:coscad
-      - run: "$SOL" scripts/release-check.sol check
+      # The whole command is quoted: a plain scalar cannot start with a quote.
+      - run: '"$SOL" scripts/release-check.sol check'
