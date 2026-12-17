@@ -235,6 +235,12 @@ Writes
 next to the input unless
 .Fl o
 is given.
+A construct with no OpenSCAD form, today a loft whose profiles contain
+booleans or holes, is written as an
+.Ql assert(false, ...)
+line that names it; the command still exits 0, and the part's STL from
+.Cm stl
+is the output to use.
 .It Nm Cm stl Ar part.coscad Op Fl o Ar out.stl
 Mesh the part natively and write an ASCII STL, then print the triangle
 count, volume, and bounding box.
@@ -244,8 +250,14 @@ Geometry comes from
 own tessellation and the pinned Manifold kernel: boxes, polygonal cylinders,
 spheres, cones, frusta, regular prisms, tubes, wedges, prismoids, chamfered and
 rounded cuboids and cylinders, ordinary tori, transforms, booleans, hulls,
-Minkowski sums, extrusions, round 2D offsets of a single outline, and lofts
-(triangulated the way BOSL2's skin does it).
+Minkowski sums, extrusions, round 2D offsets, and lofts, including lofts
+between profiles with booleans or holes (see
+.Sx Lofts ) .
+The STL is the authoritative output: the
+.Pa .scad
+export beside it may be an
+.Ql assert(false, ...)
+stub for a part that has no OpenSCAD form.
 Unsupported operations are errors; there is no fallback.
 There is no backend option: the 1.x
 .Fl -backend
@@ -567,10 +579,30 @@ starts a loft with
 at z = 0; further
 .Ql |> loft z p
 stages append.
-Profiles must be single closed outlines: the 2D primitives, beziers, and
-their in-plane transforms
-.Pq χ ψ ω ⬈ ⇋ ;
-offsets, booleans between profiles, ζ, θ, and ϕ are rejected.
+A profile is any 2D section: the 2D primitives, beziers, their in-plane
+transforms
+.Pq χ ψ ω ⬈ ⇋ ,
+offsets, and 2D booleans, holes included.
+Moving a profile out of its plane
+.Pq ζ , θ , ϕ
+is rejected when the file is read.
+When the part is meshed (by
+.Cm stl ,
+.Cm check
+or
+.Cm next ,
+not by
+.Cm validate ) ,
+each profile must be one connected piece and every profile must have the
+same number of holes; the solid is the loft of the outer outlines less the
+loft of each hole, holes matched between heights by nearest centre.
+Native meshing and OpenSCAD export differ here: a loft between profiles with
+booleans or holes has no OpenSCAD form, so its
+.Pa .scad
+export is an
+.Ql assert(false, ...)
+line and only the STL holds the part.
+Both commands still exit 0.
 .Ss Booleans
 .Ql ⊕
 union,

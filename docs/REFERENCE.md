@@ -49,8 +49,8 @@ Contents:
 | Command | Input | Options | Writes | Exit 2 when |
 |---|---|---|---|---|
 | `validate` | `.coscad` or `.assemble` | `--json` (schema `coscad.validate/1`), `--stdin`, `--project-stdin` | nothing | a design error |
-| `stl` | `.coscad` | `-o FILE` | `part.stl` and its `part.scad` export; prints volume and bounds | — |
-| `export --openscad` | `.coscad` | `--openscad` (required format), `-o FILE` | `part.scad` (OpenSCAD source; OpenSCAD itself is not needed) | — |
+| `stl` | `.coscad` | `-o FILE` | `part.stl` and its `part.scad` export; prints volume and bounds. The STL is the authoritative output; the `.scad` may be an `assert(false, …)` stub (see below) | — |
+| `export --openscad` | `.coscad` | `--openscad` (required format), `-o FILE` | `part.scad` (OpenSCAD source; OpenSCAD itself is not needed); a construct with no OpenSCAD form becomes an `assert(false, …)` line, and the command still exits 0 | — |
 | `words` | `.coscad` | `-o FILE` | the part in the word (`!simple`) spelling, to stdout | — |
 | `design` | `.assemble` | `--layout NAME` | assembled view, packed plate PNGs, `<spec>_design.json`, per-variant `.scad` | a part does not fit the plate |
 | `next` | `.assemble` | `--strict`, `--layout NAME`, `-o BASE` | `<base>_bedN.stl`, `<base>_next_*.stl`, `<base>_manifest.json` | a part does not fit; with `--strict`, any printability warning |
@@ -67,6 +67,15 @@ Contents:
 
 `--layout` is one of `shelf`, `compact`, `removable` or `elegant`. Without it, the file's
 `plate … layout=` applies, and failing that `shelf`.
+
+**Native STL and OpenSCAD export support differ.** The native kernel meshes some parts that have
+no OpenSCAD form. Today that is a loft whose profiles contain booleans or holes: natively each
+profile must be one connected piece and every profile must have the same number of holes,
+checked when the part is meshed (`stl`, `check`, `next`), not by `validate`. The `.scad` written
+beside the STL, and by `export --openscad`, then holds
+`assert(false, "coscad: a loft between profiles with booleans or holes has no OpenSCAD export; use the STL");`.
+Both commands still exit 0 and write the same paths; use the STL. Details:
+[SECTIONS-FRAMES-CHAMFERS](2026-12-10-SECTIONS-FRAMES-CHAMFERS.md#lofts).
 
 `stress` picks its analysis from the input's extension. The options of one kind are refused
 for the other.
