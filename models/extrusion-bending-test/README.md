@@ -69,3 +69,17 @@ holder x rail and cap x rail.
 - The modulus of SUNLU PLA+; the coupon was Bambu PLA Basic. The table's PLA columns are for that.
 - How the upper lips come out, and whether any support left in the slots matters.
 - How much the holder and clamp move. Creep: read at the same time after loading each time.
+
+## 200 mm span, lying and standing (2026-12-18)
+
+`span200/parts.coscad` is the same rail with the span cut from 250 to 200 mm, so it is 249 mm long and
+can also print standing on end (the X2D prints 261 mm tall, the others 256). It goes in the same holder
+and cap.
+
+- `rail_standing` stands on its square end with the tab at the top. It needs no supports. Four 0.2 mm
+  corner pads are part of the mesh, because the Bambu CLI slices no `brim_ears`; peel them off.
+- `rail_plate` lies across the bed's diagonal, as the 250 mm rail prints.
+- `span200/pla-x2d-standing` is the standing rail in PLA on the X2D: sent 2026-12-18, result not in yet.
+- Lying, the bending stress runs along the layer lines. Standing, it pulls across them, so that rail
+  tests the bond between layers as well as stiffness. To compare a 200 mm reading with a 250 mm one,
+  deflection goes with span cubed and stress with span.

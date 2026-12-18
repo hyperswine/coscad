@@ -1,0 +1,27 @@
+{
+  "name": "extrusion-bend-200-standing-pla-x2d",
+  "model": "../parts.coscad",
+  "filaments": [
+    {"key": "pla", "material": "PLA", "colour": "#0ACC38", "idx": "GFA00", "preset": "pla-basic", "note": "green Bambu PLA Basic, X2D external spool (nozzle 2): the rail"}
+  ],
+  "parts": [
+    {"name": "rail", "main": "rail_standing", "filament": "pla"}
+  ],
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "infill_direction": "135",
+    "solid_infill_direction": "135",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "brim_type": "no_brim",
+    "enable_support": "0",
+    "enable_prime_tower": "0"
+  },
+  "position": [128, 128],
+  "printers": {
+    "x2d": {"bed": "textured_plate"}
+  }
+}

@@ -1,0 +1,54 @@
+// 2020 extrusion bending test, 200 mm span: the rail of ../parts.coscad with the span cut from 250 to 200,
+// so it can also print standing on end (249 mm tall; the X2D prints 261, the others 256).
+// The profile, root, tongue and marks are ../parts.coscad's; only `span` and the plates differ.
+// It goes in the same holder and cap (../parts.coscad `holder`, `cap`).
+//
+// Frame: X along the rail, Z up. X = 0 is the rail's square end, X = root the holder's front edge,
+// X = x_load the loading hole.
+
+// --- the profile: 20 x 20, slot 6, with solid diagonal webs (as ../tslot-mini draws its rails) ---
+s      = 20
+h      = s / 2
+mouth  = 6.2
+lip    = 1.8
+land   = 1.8          // straight wall under the lip before the 45 degree diagonal starts
+pocket = 11
+slot_b = 6.2          // flat at the slot's bottom
+bore   = 2.4          // half diagonal: a diamond, so the lying print needs no support in a bore nobody can reach
+depth  = lip + land + (pocket - slot_b) / 2       // 6.0
+slot = poly (mouth / 2) (h + 1) (mouth / 2) (h - lip) (pocket / 2) (h - lip) (pocket / 2) (h - lip - land) (slot_b / 2) (h - depth) (0 - slot_b / 2) (h - depth) (0 - pocket / 2) (h - lip - land) (0 - pocket / 2) (h - lip) (0 - mouth / 2) (h - lip) (0 - mouth / 2) (h + 1)
+square  = poly (0 - h) (0 - h) h (0 - h) h h (0 - h) h
+profile = square |> cut slot |> cut (slot |> rotz 90) |> cut (slot |> rotz 180) |> cut (slot |> rotz 270) |> cut (poly bore 0 0 bore (0 - bore) 0 0 (0 - bore))
+
+// --- the rail ---
+root   = 40           // in the holder
+span   = 200          // holder's front edge to the loading hole (250 in ../parts.coscad)
+x_load = root + span
+x_end  = x_load - 9   // the loading hole is clear of the rail's end by 9
+end_t  = 6            // the last 6 mm is solid, to carry the tongue
+t      = 4            // tongue: the coupon's loading tab, 18 wide, so its hanger and cord fit
+bar    = profile |> extrude x_end |> roty 90 |> z h
+solid_end = box end_t s s |> move (x_end - end_t / 2) 0 h
+tongue = (box 2 18 t |> move (x_end - 1) 0 (t / 2)) |> hull (zcyl 9 t |> move x_load 0 (t / 2))
+hole   = (zcyl 3 (t + 2) |> move x_load 0 (t / 2))
+  |> add (frustum 4.2 3.0 1.2 |> move x_load 0 -0.2)
+  |> add (frustum 3.0 4.2 1.2 |> move x_load 0 (t - 1))
+// Reading marks on both sides, every 50 mm of the span, the first at the holder's front edge.
+tick   = box 0.6 (s + 2) 4 |> move 0 0 3.5
+tick_c = box 0.6 (s - 1) 5 |> move 0 0 3.5
+ticks  = repeat k 5 ((tick |> cut tick_c) |> x (root + k * 50))
+rail   = bar |> add solid_end |> add tongue |> cut hole |> cut ticks
+
+// --- plates ---
+// Lying, as ../parts.coscad prints it: across the bed's diagonal, centred.
+rail_plate    = rail |> x (0 - (x_load + 9) / 2) |> rotz -45
+// Standing on its square end (X = 0 on the bed), the tongue at the top. roty -90 takes X to Z and Z to -X;
+// the rail's 20 mm section is then x -20..0, so move it 10 to centre it.
+// Mouse-ear pads: 0.2 mm discs at the four corners, kept outside the section so no film closes the slots'
+// ends. The Bambu CLI slices no `brim_ears`, so the ears are part of the mesh; peel them off after.
+ear_r  = 12
+ears   = repeat i 2 (repeat j 2 (pillar ear_r 0.2 |> move (h - 2 * h * i) (h - 2 * h * j) 0))
+  |> cut (box s s 1)
+rail_standing = rail |> roty -90 |> x 10 |> add ears
+
+main = rail_standing
