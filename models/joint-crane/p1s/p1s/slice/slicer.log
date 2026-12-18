@@ -1,0 +1,23 @@
+[2026-12-17 18:07:03.997829] [0x00000002008e5300] [trace]   Initializing StaticPrintConfigs
+[2026-12-17 18:07:04.070531] [0x00000002008e5300] [warning] cli mode, Current BambuStudio Version 02.08.02.61
+[2026-12-17 18:07:04.103598] [0x00000002008e5300] [warning] 2189: not support to slice plate 1, reset to 0
+[2026-12-17 18:07:04.106807] [0x00000002008e5300] [warning] no filament colors found in projects
+[2026-12-17 18:07:04.110931] [0x00000002008e5300] [warning] load_nozzle_infos_with_compatibility: building nozzle list from filament map and volume types
+[2026-12-17 18:07:05.215575] [0x000000016fad7000] [warning] tree support default to organic support
+[2026-12-17 18:07:05.215614] [0x0000000170b07000] [warning] tree support default to organic support
+[2026-12-17 18:07:05.215634] [0x00000002008e5300] [warning] tree support default to organic support
+[2026-12-17 18:07:05.215660] [0x0000000170f13000] [warning] tree support default to organic support
+[2026-12-17 18:07:05.215678] [0x00000001706fb000] [warning] tree support default to organic support
+[2026-12-17 18:07:05.215720] [0x000000016fee3000] [warning] tree support default to organic support
+[2026-12-17 18:07:05.215747] [0x000000017131f000] [warning] tree support default to organic support
+[2026-12-17 18:07:05.215805] [0x000000017172b000] [warning] tree support default to organic support
+[2026-12-17 18:07:05.216171] [0x000000016f6cb000] [warning] tree support default to organic support
+[2026-12-17 18:07:05.217123] [0x00000001702ef000] [warning] tree support default to organic support
+[2026-12-17 18:07:05.218926] [0x000000017131f000] [warning] tree support default to organic support
+[2026-12-17 18:07:05.225045] [0x0000000170f13000] [warning] tree support default to organic support
+[2026-12-17 18:07:05.227284] [0x0000000170f13000] [warning] tree support default to organic support
+[2026-12-17 18:07:05.228988] [0x000000017131f000] [warning] tree support default to organic support
+[2026-12-17 18:07:05.229547] [0x000000017172b000] [warning] tree support default to organic support
+[2026-12-17 18:07:05.232189] [0x00000001706fb000] [warning] tree support default to organic support
+[2026-12-17 18:07:05.232734] [0x0000000170b07000] [warning] tree support default to organic support
+[2026-12-17 18:07:05.234888] [0x0000000170b07000] [warning] tree support default to organic support

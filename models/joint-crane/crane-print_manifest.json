@@ -1,0 +1,548 @@
+{
+  "schema": "coscad.next/1",
+  "geometry_backend": "native",
+  "source": "crane-print.assemble",
+  "bed": {
+    "w": 256,
+    "d": 256,
+    "margin": 12,
+    "max_z": 250
+  },
+  "variants": [
+    {
+      "id": "base_bot",
+      "part": "base",
+      "source": "./base.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.256,
+      "printability": {
+        "bed_contact_mm2": 10023.439,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 10023.439,
+        "min_width_mm": 109.997,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [109.997, 109.997, 49.6],
+      "mesh": "crane-print_next_base_bot.stl",
+      "hints": {}
+    },
+    {
+      "id": "dock_bot",
+      "part": "dock",
+      "source": "./dock.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.351,
+      "printability": {
+        "bed_contact_mm2": 4620,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 4620,
+        "min_width_mm": 66,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [66, 70, 8],
+      "mesh": "crane-print_next_dock_bot.stl",
+      "hints": {}
+    },
+    {
+      "id": "key_bot",
+      "part": "key",
+      "source": "./key.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.191,
+      "printability": {
+        "bed_contact_mm2": 264,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 264,
+        "min_width_mm": 14,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [24, 14, 6],
+      "mesh": "crane-print_next_key_bot.stl",
+      "hints": {}
+    },
+    {
+      "id": "mast_bot",
+      "part": "mast",
+      "source": "./mast.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -0.586,
+      "printability": {
+        "bed_contact_mm2": 379.008,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 379.008,
+        "min_width_mm": 29.941,
+        "warnings": ["only 379.007698298 mm^2 of flat bed contact (379.007698298 mm^2 of first layer); check the first layer and use a brim or a broader print face", "tall, narrow print (height/width 4.742691953 over its narrowest 29.940801853 mm); use a brim and conservative acceleration"],
+        "warning_codes": ["small_contact", "tall_narrow"]
+      },
+      "footprint": [56, 29.941, 142],
+      "mesh": "crane-print_next_mast_bot.stl",
+      "hints": {}
+    },
+    {
+      "id": "drum_bot",
+      "part": "drum",
+      "source": "./drum.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 4.0e-2,
+      "printability": {
+        "bed_contact_mm2": 638.183,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 638.183,
+        "min_width_mm": 32.841,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [34, 34, 15.2],
+      "mesh": "crane-print_next_drum_bot.stl",
+      "hints": {}
+    },
+    {
+      "id": "crank_bot",
+      "part": "crank",
+      "source": "./crank.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -0.232,
+      "printability": {
+        "bed_contact_mm2": 579.256,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 579.256,
+        "min_width_mm": 15.968,
+        "warnings": ["tall, narrow print (height/width 2.880684373 over its narrowest 15.968427655 mm); use a brim and conservative acceleration"],
+        "warning_codes": ["tall_narrow"]
+      },
+      "footprint": [45.5, 15.968, 46],
+      "mesh": "crane-print_next_crank_bot.stl",
+      "hints": {}
+    },
+    {
+      "id": "clip_bot",
+      "part": "clip",
+      "source": "./clip.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.219,
+      "printability": {
+        "bed_contact_mm2": 71.583,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 71.583,
+        "min_width_mm": 11.768,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [11.768, 12.376, 2.2],
+      "mesh": "crane-print_next_clip_bot.stl",
+      "hints": {}
+    },
+    {
+      "id": "knob_bot",
+      "part": "knob",
+      "source": "./knob.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -0.165,
+      "printability": {
+        "bed_contact_mm2": 153.533,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 153.533,
+        "min_width_mm": 13.972,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [14, 13.972, 24.4],
+      "mesh": "crane-print_next_knob_bot.stl",
+      "hints": {}
+    },
+    {
+      "id": "pawl_bot",
+      "part": "pawl",
+      "source": "./pawl.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -2.6e-2,
+      "printability": {
+        "bed_contact_mm2": 204.161,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 204.161,
+        "min_width_mm": 17.215,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [30, 25.718, 15.2],
+      "mesh": "crane-print_next_pawl_bot.stl",
+      "hints": {}
+    },
+    {
+      "id": "boom_bot",
+      "part": "boom",
+      "source": "./boom.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.11,
+      "printability": {
+        "bed_contact_mm2": 1667.368,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 1667.368,
+        "min_width_mm": 21.463,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [152, 25, 15.2],
+      "mesh": "crane-print_next_boom_bot.stl",
+      "hints": {}
+    },
+    {
+      "id": "pulley_bot",
+      "part": "pulley",
+      "source": "./pulley.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.13,
+      "printability": {
+        "bed_contact_mm2": 198.528,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 198.528,
+        "min_width_mm": 17.964,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [18, 17.964, 5.4],
+      "mesh": "crane-print_next_pulley_bot.stl",
+      "hints": {}
+    },
+    {
+      "id": "peg_bot",
+      "part": "peg",
+      "source": "./peg.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -9.7e-2,
+      "printability": {
+        "bed_contact_mm2": 132.383,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 132.383,
+        "min_width_mm": 12.974,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [13, 12.974, 14.2],
+      "mesh": "crane-print_next_peg_bot.stl",
+      "hints": {}
+    },
+    {
+      "id": "tool_bot",
+      "part": "tool",
+      "source": "./tool.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 3.0e-2,
+      "printability": {
+        "bed_contact_mm2": 621.839,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 621.839,
+        "min_width_mm": 29.941,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [30, 29.941, 16.5],
+      "mesh": "crane-print_next_tool_bot.stl",
+      "hints": {}
+    },
+    {
+      "id": "hook_bot",
+      "part": "hook",
+      "source": "./hook.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.223,
+      "printability": {
+        "bed_contact_mm2": 713.061,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 713.061,
+        "min_width_mm": 24.925,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [25, 60.475, 6],
+      "mesh": "crane-print_next_hook_bot.stl",
+      "hints": {}
+    },
+    {
+      "id": "hook_wedge_bot",
+      "part": "hook_wedge",
+      "source": "./wedge.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.131,
+      "printability": {
+        "bed_contact_mm2": 85.5,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 85.5,
+        "min_width_mm": 5.481,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [18, 5.5, 5],
+      "mesh": "crane-print_next_hook_wedge_bot.stl",
+      "hints": {}
+    },
+    {
+      "id": "holder_bot",
+      "part": "holder",
+      "source": "./holder.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -0.265,
+      "printability": {
+        "bed_contact_mm2": 362.435,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 362.435,
+        "min_width_mm": 29.941,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [30, 29.941, 32],
+      "mesh": "crane-print_next_holder_bot.stl",
+      "hints": {}
+    },
+    {
+      "id": "crate_bot",
+      "part": "crate",
+      "source": "./crate.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -0.235,
+      "printability": {
+        "bed_contact_mm2": 676,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 51.709,
+        "first_layer_mm2": 676,
+        "min_width_mm": 26,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [26, 26, 38],
+      "mesh": "crane-print_next_crate_bot.stl",
+      "hints": {}
+    }
+  ],
+  "beds": [
+    {
+      "index": 1,
+      "stl": "crane-print_bed1.stl",
+      "placements": [
+        {
+          "instance": "base_1",
+          "variant": "base_bot",
+          "x": 12,
+          "y": 12,
+          "w": 109.997,
+          "d": 109.997,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "dock_1",
+          "variant": "dock_bot",
+          "x": 133.997,
+          "y": 12,
+          "w": 66,
+          "d": 70,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "boom_1",
+          "variant": "boom_bot",
+          "x": 211.997,
+          "y": 12,
+          "w": 25,
+          "d": 152,
+          "brim_mm": 0,
+          "rot_z": 90
+        },
+        {
+          "instance": "mast_1",
+          "variant": "mast_bot",
+          "x": 12,
+          "y": 176,
+          "w": 56,
+          "d": 29.941,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "hook_1",
+          "variant": "hook_bot",
+          "x": 80,
+          "y": 176,
+          "w": 25,
+          "d": 60.475,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "drum_1",
+          "variant": "drum_bot",
+          "x": 117,
+          "y": 176,
+          "w": 34,
+          "d": 34,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "tool_1",
+          "variant": "tool_bot",
+          "x": 163,
+          "y": 176,
+          "w": 30,
+          "d": 29.941,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "holder_1",
+          "variant": "holder_bot",
+          "x": 205,
+          "y": 176,
+          "w": 30,
+          "d": 29.941,
+          "brim_mm": 0,
+          "rot_z": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "stl": "crane-print_bed2.stl",
+      "placements": [
+        {
+          "instance": "pawl_1",
+          "variant": "pawl_bot",
+          "x": 12,
+          "y": 12,
+          "w": 30,
+          "d": 25.718,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "crank_1",
+          "variant": "crank_bot",
+          "x": 54,
+          "y": 12,
+          "w": 45.5,
+          "d": 15.968,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "crate_1",
+          "variant": "crate_bot",
+          "x": 111.5,
+          "y": 12,
+          "w": 26,
+          "d": 26,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "key_1",
+          "variant": "key_bot",
+          "x": 149.5,
+          "y": 12,
+          "w": 24,
+          "d": 14,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "key_2",
+          "variant": "key_bot",
+          "x": 185.5,
+          "y": 12,
+          "w": 24,
+          "d": 14,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "pulley_1",
+          "variant": "pulley_bot",
+          "x": 221.5,
+          "y": 12,
+          "w": 18,
+          "d": 17.964,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "knob_1",
+          "variant": "knob_bot",
+          "x": 12,
+          "y": 50,
+          "w": 14,
+          "d": 13.972,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "peg_1",
+          "variant": "peg_bot",
+          "x": 38,
+          "y": 50,
+          "w": 13,
+          "d": 12.974,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "clip_1",
+          "variant": "clip_bot",
+          "x": 63,
+          "y": 50,
+          "w": 11.768,
+          "d": 12.376,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "hook_wedge_1",
+          "variant": "hook_wedge_bot",
+          "x": 86.768,
+          "y": 50,
+          "w": 18,
+          "d": 5.5,
+          "brim_mm": 0,
+          "rot_z": 0
+        }
+      ]
+    }
+  ],
+  "assembly_only": []
+}

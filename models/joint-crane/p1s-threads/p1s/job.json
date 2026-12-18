@@ -1,0 +1,238 @@
+{
+  "name": "joint-crane-p1s-threads",
+  "printer": "p1s",
+  "job": "p1s",
+  "cooldown_min": 10,
+  "package": "slice/joint-crane-p1s-threads-p1s.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PLA",
+      "colour": "#000000",
+      "idx": "GFSNL04",
+      "preset": "../sunlu-pla-plus-2-p1s.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "5",
+    "sparse_infill_density": "40%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "cofab.json": "18480815b90af59b1c7d36071c3039de21b6fb3b16f971eebf9fdd1d1ba14001",
+    "../crane-threads.assemble": "9d9087d5ecfff0abeb9b663bf840c21514a15fffc12f0883ff43ff07dfcb2dc7",
+    "../bolt_print.coscad": "bade2a49ac40c6eab6e83b6a97ae1ab8da50faa1ebd0d255c8324f0eea37a6f8",
+    "../nut.coscad": "35b89013a9e6544b66ad380e1e9b7a296b61335a687ff4c703bc95073ef382ba"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "assembly": "../crane-threads.assemble",
+  "layout": "shelf",
+  "layout_pinned": false,
+  "bed_index": 1,
+  "beds": 1,
+  "assembly_only": [],
+  "objects": [
+    {
+      "instance": "bolt_1",
+      "variant": "bolt_bot",
+      "filament": "main",
+      "x": 30,
+      "y": 30,
+      "rot_z": 0
+    },
+    {
+      "instance": "bolt_2",
+      "variant": "bolt_bot",
+      "filament": "main",
+      "x": 82,
+      "y": 30,
+      "rot_z": 0
+    },
+    {
+      "instance": "bolt_3",
+      "variant": "bolt_bot",
+      "filament": "main",
+      "x": 134,
+      "y": 30,
+      "rot_z": 0
+    },
+    {
+      "instance": "nut_1",
+      "variant": "nut_bot",
+      "filament": "main",
+      "x": 186,
+      "y": 30,
+      "rot_z": 0
+    },
+    {
+      "instance": "nut_2",
+      "variant": "nut_bot",
+      "filament": "main",
+      "x": 30,
+      "y": 81.957,
+      "rot_z": 0
+    },
+    {
+      "instance": "nut_3",
+      "variant": "nut_bot",
+      "filament": "main",
+      "x": 75.02,
+      "y": 81.957,
+      "rot_z": 0
+    }
+  ],
+  "placement_check": {
+    "objects": 6,
+    "farthest_mm": 0.0004,
+    "farthest": "bolt_1",
+    "bed_type": "textured_plate",
+    "preview": "bed.png"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 4,
+      "counted_short_below_s": 3.2,
+      "layers": 207,
+      "short_layers": 0,
+      "shortest_s": 3.82,
+      "shortest_layer": 207,
+      "shortest_z_mm": 41.4,
+      "ratio": 0.96,
+      "moves_hours": 0.3
+    },
+    "geometry": [
+      {
+        "mesh": "bolt_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 100.29,
+          "height_mm": 41.5,
+          "contact_mm2": 379.13,
+          "footprint_min_width_mm": 21.96,
+          "hold_index_mm2": 100.29
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 1.91,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "bolt_2.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 100.29,
+          "height_mm": 41.5,
+          "contact_mm2": 379.13,
+          "footprint_min_width_mm": 21.96,
+          "hold_index_mm2": 100.29
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 1.91,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "bolt_3.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 100.29,
+          "height_mm": 41.5,
+          "contact_mm2": 379.13,
+          "footprint_min_width_mm": 21.96,
+          "hold_index_mm2": 100.29
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 1.91,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "nut_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 80.25,
+          "height_mm": 8,
+          "contact_mm2": 98.71,
+          "footprint_min_width_mm": 13.01,
+          "hold_index_mm2": 80.25
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "nut_2.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 80.25,
+          "height_mm": 8,
+          "contact_mm2": 98.71,
+          "footprint_min_width_mm": 13.01,
+          "hold_index_mm2": 80.25
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "nut_3.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 80.25,
+          "height_mm": 8,
+          "contact_mm2": 98.71,
+          "footprint_min_width_mm": 13.01,
+          "hold_index_mm2": 80.25
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.0.0",
+  "sliced_at": "2026-12-17T18:03:50+1100",
+  "result": {
+    "hours": 0.85,
+    "grams": [
+      11.3
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

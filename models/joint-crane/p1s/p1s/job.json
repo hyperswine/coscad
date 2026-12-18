@@ -1,0 +1,561 @@
+{
+  "name": "joint-crane-p1s",
+  "printer": "p1s",
+  "job": "p1s",
+  "cooldown_min": 10,
+  "package": "slice/joint-crane-p1s-p1s.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PLA",
+      "colour": "#000000",
+      "idx": "GFSNL04",
+      "preset": "../sunlu-pla-plus-2-p1s.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "20%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "cofab.json": "a6769ba196773682a9cd3990117f308d1623c2459b17905fccebedbdbf822434",
+    "../crane-print.assemble": "d234891a330fa07cc984e997ee500e181a17764bca445444ea6b4b920e302028",
+    "../base.coscad": "406d5192256927e94aca614409dfaafe0a7288861bdee4ec4cbf75b913b56373",
+    "../dock.coscad": "5310e82f992bbadb195e71d36a152f9bef2f6620d5ad9520993ef1564879a51b",
+    "../hook.coscad": "f9ae7e3bc78fbaf0fb61786918140cd91a3c63f5ade7bdc6bf79aa31d103a0f3",
+    "../mast.coscad": "062604a83b79861547f45b4176caa5df2bd47d7cd51802285c067de8ce2b544d",
+    "../drum.coscad": "b6924d16bd1b988803a040fc4adc65d214b08715b9ded3780c779f93ba978919",
+    "../tool.coscad": "1d45d2aab1b758187e669c96ec37cc09e51a99aeb28f549f805e03bdd06e4521",
+    "../holder.coscad": "18e76c811c4a68c3a19efe59638aa15c157208a474db36a84a7b8c296832308e",
+    "../crate.coscad": "028bfc7a5f17f0efcca4c9212124fd291f011c47d950a41d20041d913607c843",
+    "../pawl.coscad": "b0483e6a10f94e9379205c0330bc49f9b2ced9d933a2145f0b82d1f07d92161e",
+    "../boom.coscad": "902130958bcc13c4c21f27833e361b1450236a95c7d66e54f9da3a0b69c8283f",
+    "../pulley.coscad": "ee964c4cc47ebef7715dba8f0d664bb517f2498f7c1ffc355e7ad4c9bde14cea",
+    "../crank.coscad": "ff31a3fbb0af0aa59b15cb5f5a171ba620de14d3bfafbe78aea1ae7e80901b61",
+    "../key.coscad": "c50ea5c750bef67746b59a8c649d6c6be4237491b45f2eb15bf8daffb4942423",
+    "../knob.coscad": "e0358a4322423ba7bb092699bcdacaf752002f44f549e4c53f0e8d41e4254aa9",
+    "../peg.coscad": "4c78ea64c46cfb93ba4f1760712c487de7e0ae9dc8f50139dbe0aa0374488ed9",
+    "../clip.coscad": "38b25500c7d9abd230e8d0e14a5a6deab9669d880765664f7013f7189d27caed",
+    "../wedge.coscad": "b6716c232ead4f2668c9b33d2bb9e67d4ff66ad7b9ff208cc260854a769bd75a"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "assembly": "../crane-print.assemble",
+  "layout": "elegant",
+  "layout_pinned": false,
+  "bed_index": 1,
+  "beds": 1,
+  "assembly_only": [],
+  "objects": [
+    {
+      "instance": "base_1",
+      "variant": "base_bot",
+      "filament": "main",
+      "x": 19.501,
+      "y": 20.198,
+      "rot_z": 0
+    },
+    {
+      "instance": "dock_1",
+      "variant": "dock_bot",
+      "filament": "main",
+      "x": 137.499,
+      "y": 40.196,
+      "rot_z": 0
+    },
+    {
+      "instance": "hook_1",
+      "variant": "hook_bot",
+      "filament": "main",
+      "x": 211.499,
+      "y": 44.959,
+      "rot_z": 0
+    },
+    {
+      "instance": "mast_1",
+      "variant": "mast_bot",
+      "filament": "main",
+      "x": 21.5,
+      "y": 138.195,
+      "rot_z": 0
+    },
+    {
+      "instance": "drum_1",
+      "variant": "drum_bot",
+      "filament": "main",
+      "x": 90.5,
+      "y": 141.155,
+      "rot_z": 0
+    },
+    {
+      "instance": "tool_1",
+      "variant": "tool_bot",
+      "filament": "main",
+      "x": 132.5,
+      "y": 143.185,
+      "rot_z": 0
+    },
+    {
+      "instance": "holder_1",
+      "variant": "holder_bot",
+      "filament": "main",
+      "x": 170.5,
+      "y": 143.185,
+      "rot_z": 0
+    },
+    {
+      "instance": "crate_1",
+      "variant": "crate_bot",
+      "filament": "main",
+      "x": 208.5,
+      "y": 145.155,
+      "rot_z": 0
+    },
+    {
+      "instance": "pawl_1",
+      "variant": "pawl_bot",
+      "filament": "main",
+      "x": 20,
+      "y": 186.116,
+      "rot_z": 0
+    },
+    {
+      "instance": "boom_1",
+      "variant": "boom_bot",
+      "filament": "main",
+      "x": 58,
+      "y": 186.475,
+      "rot_z": 0
+    },
+    {
+      "instance": "pulley_1",
+      "variant": "pulley_bot",
+      "filament": "main",
+      "x": 218,
+      "y": 189.993,
+      "rot_z": 0
+    },
+    {
+      "instance": "crank_1",
+      "variant": "crank_bot",
+      "filament": "main",
+      "x": 28.866,
+      "y": 219.834,
+      "rot_z": 0
+    },
+    {
+      "instance": "key_1",
+      "variant": "key_bot",
+      "filament": "main",
+      "x": 82.366,
+      "y": 220.818,
+      "rot_z": 0
+    },
+    {
+      "instance": "key_2",
+      "variant": "key_bot",
+      "filament": "main",
+      "x": 114.366,
+      "y": 220.818,
+      "rot_z": 0
+    },
+    {
+      "instance": "knob_1",
+      "variant": "knob_bot",
+      "filament": "main",
+      "x": 146.366,
+      "y": 220.832,
+      "rot_z": 0
+    },
+    {
+      "instance": "peg_1",
+      "variant": "peg_bot",
+      "filament": "main",
+      "x": 168.366,
+      "y": 221.331,
+      "rot_z": 0
+    },
+    {
+      "instance": "clip_1",
+      "variant": "clip_bot",
+      "filament": "main",
+      "x": 189.366,
+      "y": 221.63,
+      "rot_z": 0
+    },
+    {
+      "instance": "hook_wedge_1",
+      "variant": "hook_wedge_bot",
+      "filament": "main",
+      "x": 209.134,
+      "y": 225.068,
+      "rot_z": 0
+    }
+  ],
+  "placement_check": {
+    "objects": 18,
+    "farthest_mm": 0.0005,
+    "farthest": "pulley_1",
+    "bed_type": "textured_plate",
+    "preview": "bed.png"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 4,
+      "counted_short_below_s": 3.2,
+      "layers": 710,
+      "short_layers": 0,
+      "shortest_s": 3.84,
+      "shortest_layer": 710,
+      "shortest_z_mm": 142,
+      "ratio": 0.96,
+      "moves_hours": 2.91
+    },
+    "geometry": [
+      {
+        "mesh": "base_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 11114.41,
+          "height_mm": 49.6,
+          "contact_mm2": 10023.44,
+          "footprint_min_width_mm": 110,
+          "hold_index_mm2": 11114.41
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "dock_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 19057.5,
+          "height_mm": 8,
+          "contact_mm2": 4620,
+          "footprint_min_width_mm": 66,
+          "hold_index_mm2": 19057.5
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "hook_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 1481.08,
+          "height_mm": 6,
+          "contact_mm2": 713.06,
+          "footprint_min_width_mm": 24.92,
+          "hold_index_mm2": 1481.08
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "mast_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 130.35,
+          "height_mm": 142,
+          "contact_mm2": 927.34,
+          "footprint_min_width_mm": 39.92,
+          "hold_index_mm2": 130.35
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 424.9,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "drum_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 689.42,
+          "height_mm": 15.2,
+          "contact_mm2": 638.18,
+          "footprint_min_width_mm": 32.84,
+          "hold_index_mm2": 689.42
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 18.32,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "tool_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 564.19,
+          "height_mm": 16.5,
+          "contact_mm2": 621.84,
+          "footprint_min_width_mm": 29.94,
+          "hold_index_mm2": 564.19
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 7.69,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "holder_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 169.56,
+          "height_mm": 32,
+          "contact_mm2": 362.44,
+          "footprint_min_width_mm": 29.94,
+          "hold_index_mm2": 169.56
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 56.92,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "crate_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 231.26,
+          "height_mm": 38,
+          "contact_mm2": 676,
+          "footprint_min_width_mm": 26,
+          "hold_index_mm2": 231.26
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 35,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "pawl_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 115.62,
+          "height_mm": 15.2,
+          "contact_mm2": 204.16,
+          "footprint_min_width_mm": 17.22,
+          "hold_index_mm2": 115.62
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": false,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "boom_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 1177.22,
+          "height_mm": 15.2,
+          "contact_mm2": 1667.37,
+          "footprint_min_width_mm": 21.46,
+          "hold_index_mm2": 1177.22
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "pulley_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 330.23,
+          "height_mm": 5.4,
+          "contact_mm2": 198.53,
+          "footprint_min_width_mm": 17.96,
+          "hold_index_mm2": 330.23
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "crank_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 100.99,
+          "height_mm": 46,
+          "contact_mm2": 581.84,
+          "footprint_min_width_mm": 15.97,
+          "hold_index_mm2": 100.99
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 19.43,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "key_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 308,
+          "height_mm": 6,
+          "contact_mm2": 264,
+          "footprint_min_width_mm": 14,
+          "hold_index_mm2": 308
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "key_2.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 308,
+          "height_mm": 6,
+          "contact_mm2": 264,
+          "footprint_min_width_mm": 14,
+          "hold_index_mm2": 308
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "knob_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 43.96,
+          "height_mm": 24.4,
+          "contact_mm2": 153.53,
+          "footprint_min_width_mm": 13.97,
+          "hold_index_mm2": 43.96
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "peg_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 60.48,
+          "height_mm": 14.2,
+          "contact_mm2": 132.38,
+          "footprint_min_width_mm": 12.97,
+          "hold_index_mm2": 60.48
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "clip_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 191.45,
+          "height_mm": 2.2,
+          "contact_mm2": 71.58,
+          "footprint_min_width_mm": 11.77,
+          "hold_index_mm2": 191.45
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": false,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "hook_wedge_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 46.86,
+          "height_mm": 5,
+          "contact_mm2": 85.5,
+          "footprint_min_width_mm": 5.48,
+          "hold_index_mm2": 46.86
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.0.0",
+  "sliced_at": "2026-12-17T18:07:16+1100",
+  "result": {
+    "hours": 5.72,
+    "grams": [
+      189.9
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

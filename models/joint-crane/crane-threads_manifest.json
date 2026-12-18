@@ -1,0 +1,122 @@
+{
+  "schema": "coscad.next/1",
+  "geometry_backend": "native",
+  "source": "crane-threads.assemble",
+  "bed": {
+    "w": 256,
+    "d": 256,
+    "margin": 30,
+    "max_z": 250
+  },
+  "variants": [
+    {
+      "id": "bolt_bot",
+      "part": "bolt",
+      "source": "./bolt.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -0.324,
+      "printability": {
+        "bed_contact_mm2": 146.532,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 146.532,
+        "min_width_mm": 13.008,
+        "warnings": ["tall, narrow print (height/width 3.190417599 over its narrowest 13.007701565 mm); use a brim and conservative acceleration"],
+        "warning_codes": ["tall_narrow"]
+      },
+      "footprint": [15.02, 13.008, 41.5],
+      "mesh": "crane-threads_next_bolt_bot.stl",
+      "hints": {}
+    },
+    {
+      "id": "nut_bot",
+      "part": "nut",
+      "source": "./nut.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -3.7e-2,
+      "printability": {
+        "bed_contact_mm2": 98.707,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 99.073,
+        "min_width_mm": 13.008,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [15.02, 13.008, 8],
+      "mesh": "crane-threads_next_nut_bot.stl",
+      "hints": {}
+    }
+  ],
+  "beds": [
+    {
+      "index": 1,
+      "stl": "crane-threads_bed1.stl",
+      "placements": [
+        {
+          "instance": "bolt_1",
+          "variant": "bolt_bot",
+          "x": 30,
+          "y": 30,
+          "w": 15.02,
+          "d": 13.008,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "bolt_2",
+          "variant": "bolt_bot",
+          "x": 75.02,
+          "y": 30,
+          "w": 15.02,
+          "d": 13.008,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "bolt_3",
+          "variant": "bolt_bot",
+          "x": 120.04,
+          "y": 30,
+          "w": 15.02,
+          "d": 13.008,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "nut_1",
+          "variant": "nut_bot",
+          "x": 165.06,
+          "y": 30,
+          "w": 15.02,
+          "d": 13.008,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "nut_2",
+          "variant": "nut_bot",
+          "x": 210.08,
+          "y": 30,
+          "w": 15.02,
+          "d": 13.008,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "nut_3",
+          "variant": "nut_bot",
+          "x": 30,
+          "y": 73.008,
+          "w": 15.02,
+          "d": 13.008,
+          "brim_mm": 0,
+          "rot_z": 0
+        }
+      ]
+    }
+  ],
+  "assembly_only": []
+}
