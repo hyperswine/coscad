@@ -1,0 +1,15 @@
+// Cowl cover, glass flap (draft 0): hangs from a panel's glass edge on two C-clips and rests on the
+// windscreen, closing the gap that leaves slide into. Folds flat under the panel.
+// Drawn as it prints, outer face on the bed. Y = 0 is the hinge line; the flap runs to -Y.
+len  = 60             // hinge line to the edge on the glass: a guess, swap for longer or shorter
+w    = 160
+t    = 2
+back = 3.3
+clip_unit = shape (u) ((xcyl 4.2 23.4 |> z 4.2)
+  |> add (block 23.4 12 3 |> move -11.7 -14 0)
+  |> add (block 23.4 4.6 0.9 |> move -11.7 -2 0.4)
+  |> cut (xcyl 2.7 30 |> z 4.2)
+  |> cut (box 30 4.4 6 |> anchor bot |> z 4.2)
+  |> cut (box 40 80 0.8) |> z -0.4) |> x u
+main = block w (len - back) t |> move (0 - w / 2) (0 - len) 0
+  |> add (clip_unit -45) |> add (clip_unit 45)

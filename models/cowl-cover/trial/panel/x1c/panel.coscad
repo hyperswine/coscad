@@ -1,0 +1,65 @@
+// Cowl cover, one panel (draft 0, 2026-12-18): a leaf guard for the tray between the windscreen and the
+// bonnet of a Yaris Cross. Panels clip side to side with the C-clip snap hinge of ../joint-sampler.
+// EVERY CAR DIMENSION HERE IS A GUESS (no measurements yet): see README.md.
+//
+// Drawn as it prints: the outer (top) face on the bed, everything else rising from it.
+// Y = 0 is the glass edge (the flap's hinge line), Y = depth the bonnet edge. X across the car.
+// The panel is a wedge, wider at the bonnet, so a row of them follows the windscreen's bow:
+// its side edges (the hinge lines) each lean `fan / 2` = 2 degrees.
+// Left edge: pins. Right edge: clips. Glass edge: pins for the flap (flap.coscad).
+
+depth  = 240
+wg     = 85           // half width at the glass edge, hinge line to hinge line
+tn     = 0.03492      // tan 2 degrees
+t      = 2            // plate
+past   = 2.2          // the pin side's plate runs this far past its hinge line
+back   = 3.3          // the clip side's plate stops this short of its hinge line (clears the knuckles in the fold)
+xm     = wg + tn * depth / 2          // hinge line at mid depth: 89.19
+xb     = wg + tn * depth              // at the bonnet edge: 93.38
+
+plate = poly (0 - wg - past + tn * past) (0 - past) (wg - back - tn * past) (0 - past) (xb - back) depth (0 - xb - past) depth
+  |> extrude t
+
+// --- hinge units, in the hinge's own frame: axis along X at Y = 0, the pin panel toward +Y ---
+// Pin unit: the sampler's r2.5 pin resting on the bed, between two knuckles. The knuckles stop at Y = 3
+// so the next panel's plate can fold right over (the sampler's ran to 8 under a narrow leaf).
+pin_unit = shape (u) ((xcyl 2.5 36.6 |> z 2.5)
+  |> add (block 6 (past + 3) 5 |> move 12.3 (0 - past) 0)
+  |> add (block 6 (past + 3) 5 |> move -18.3 (0 - past) 0)) |> x u
+// The plate is cut away under each pin, where the clip's ring goes round it.
+pin_gap  = shape (u) box 24.6 9.8 20 |> move u -0.1 0
+// Clip unit: the sampler's ring (r4.2 / r2.7, 4.4 mouth), its pad, and a short thick tab into the plate.
+clip_unit = shape (u) ((xcyl 4.2 23.4 |> z 4.2)
+  |> add (block 23.4 12 3 |> move -11.7 -14 0)
+  |> add (block 23.4 4.6 0.9 |> move -11.7 -2 0.4)
+  |> cut (xcyl 2.7 30 |> z 4.2)
+  |> cut (box 30 4.4 6 |> anchor bot |> z 4.2)
+  |> cut (box 40 80 0.8) |> z -0.4) |> x u
+
+// Three units a side, 80 apart. rotz -88 / -92 lays the hinge frame along the leaning edges
+// (X toward the glass, +Y into this panel on the pin side and out of it on the clip side).
+side_pins  = (pin_unit -80 |> add (pin_unit 0) |> add (pin_unit 80)) |> rotz -88 |> move (0 - xm) (depth / 2) 0
+side_gaps  = (pin_gap -80 |> add (pin_gap 0) |> add (pin_gap 80)) |> rotz -88 |> move (0 - xm) (depth / 2) 0
+side_clips = (clip_unit -80 |> add (clip_unit 0) |> add (clip_unit 80)) |> rotz -92 |> move xm (depth / 2) 0
+flap_pins  = pin_unit -45 |> add (pin_unit 45)
+flap_gaps  = pin_gap -45 |> add (pin_gap 45)
+
+// --- two channels for the feet (foot.coscad), running glass to bonnet so a foot can sit anywhere ---
+// Off centre (-60 and +30) so that two panels folded face to face do not meet channel on channel.
+ch_y0  = 66
+ch_l   = 140
+ch_h   = 5
+channel = shape (xc) (block 14 ch_l ch_h |> move (xc - 7) ch_y0 t)
+void    = shape (xc) (poly (0 - 6) 0 6 0 3 (ch_h + 0.1) (0 - 3) (ch_h + 0.1) |> extrude (ch_l + 2) |> rotx 90)
+  |> move xc (ch_y0 + ch_l + 1) t
+
+// --- two cross ribs, 4 tall, between the channels only: anything tall near a hinge line stops the fold early ---
+rib_g = block 90 2 4 |> move -60 70 t
+rib_b = block 90 2 4 |> move -60 (depth - 6) t
+
+main = main
+  |> cut side_gaps |> cut flap_gaps
+  |> add side_pins |> add flap_pins |> add side_clips
+  |> add rib_g |> add rib_b
+  |> add (channel -60) |> add (channel 30)
+  |> cut (void -60) |> cut (void 30)

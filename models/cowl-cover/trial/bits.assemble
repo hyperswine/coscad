@@ -1,0 +1,5 @@
+// Cowl cover trial set, the small parts: two flaps and two feet (the two panels are the `panel` job, sent twice).
+// Print list only; margin 20 keeps the X1C's front-left cutter corner clear.
+plate 256 256 20 250 layout=compact
+flap ← ../flap.coscad ×2 ▽bot material=petg
+foot ← ../foot.coscad ×2 ▽bot material=petg

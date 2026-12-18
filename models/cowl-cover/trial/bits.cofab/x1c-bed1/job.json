@@ -1,0 +1,180 @@
+{
+  "name": "bits",
+  "printer": "x1c",
+  "job": "x1c-bed1",
+  "cooldown_min": 10,
+  "package": "slice/bits-x1c-bed1.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PETG",
+      "colour": "",
+      "idx": "",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {},
+  "sources": {
+    "bits.cofab.json": "7b70a90786cb43c650a45aec90f7853489d313cebdf660136bca37450f99f04f",
+    "bits_manifest.json": "e8592ef0eb072783817b2a66df5d6e458a089844c93a3f4314e1e6f40fa07bf5",
+    "bits.assemble": "e77cb47ca478866788793bc8b5c9023e3d23588aec3805025642f86af451205d",
+    "./../flap.coscad": "525b8966b85ca6ad7a210270dfc6286c8c5fdffe776e56554b48c9972a0b1e3b",
+    "./../foot.coscad": "b76b65f40c993c189c789a9d7926e8fba5a33570767314c61de588ed2e952e0d",
+    "bits_next_flap_bot.stl": "2205727232036e3ca92cc6176cf985c670144464873e436c223d07b2a9870016",
+    "bits_next_foot_bot.stl": "d14d7235cc738ca5fd08f9756e707fc4124eef62a475990ac406eb35661d9ca7"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "manifest": "bits_manifest.json",
+  "layout": "compact",
+  "layout_pinned": false,
+  "bed_index": 1,
+  "beds": 1,
+  "assembly_only": [],
+  "objects": [
+    {
+      "instance": "flap_1",
+      "variant": "flap_bot",
+      "filament": "main",
+      "x": 20,
+      "y": 20,
+      "rot_z": 0
+    },
+    {
+      "instance": "flap_2",
+      "variant": "flap_bot",
+      "filament": "main",
+      "x": 20,
+      "y": 104.192,
+      "rot_z": 0
+    },
+    {
+      "instance": "foot_1",
+      "variant": "foot_bot",
+      "filament": "main",
+      "x": 200,
+      "y": 104.192,
+      "rot_z": 0
+    },
+    {
+      "instance": "foot_2",
+      "variant": "foot_bot",
+      "filament": "main",
+      "x": 200,
+      "y": 20,
+      "rot_z": 0
+    }
+  ],
+  "placement_check": {
+    "objects": 4,
+    "farthest_mm": 0,
+    "farthest": "foot_1",
+    "bed_type": "textured_plate",
+    "preview": "bed.png"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 150,
+      "short_layers": 0,
+      "shortest_s": 11.88,
+      "shortest_layer": 30,
+      "shortest_z_mm": 6,
+      "ratio": 0.99,
+      "moves_hours": 1.19
+    },
+    "geometry": [
+      {
+        "mesh": "flap_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 39709.63,
+          "height_mm": 7.37,
+          "contact_mm2": 9348.12,
+          "footprint_min_width_mm": 62.6,
+          "hold_index_mm2": 39709.63
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 16.71,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "flap_2.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 39709.63,
+          "height_mm": 7.37,
+          "contact_mm2": 9348.12,
+          "footprint_min_width_mm": 62.6,
+          "hold_index_mm2": 39709.63
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 16.71,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "foot_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 250.12,
+          "height_mm": 30,
+          "contact_mm2": 625.31,
+          "footprint_min_width_mm": 24,
+          "hold_index_mm2": 250.12
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "foot_2.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 250.12,
+          "height_mm": 30,
+          "contact_mm2": 625.31,
+          "footprint_min_width_mm": 24,
+          "hold_index_mm2": 250.12
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.0.0",
+  "sliced_at": "2026-12-18T13:49:49+1100",
+  "result": {
+    "hours": 1.71,
+    "grams": [
+      46.2
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

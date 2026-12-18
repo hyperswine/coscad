@@ -1,0 +1,14 @@
+{
+  "name": "bits",
+  "manifest": "bits_manifest.json",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PETG",
+      "colour": "",
+      "idx": "",
+      "preset": "petg"
+    }
+  ],
+  "process": {}
+}

@@ -1,0 +1,107 @@
+{
+  "schema": "coscad.next/1",
+  "geometry_backend": "native",
+  "source": "bits.assemble",
+  "bed": {
+    "w": 256,
+    "d": 256,
+    "margin": 20,
+    "max_z": 250,
+    "layout": "compact"
+  },
+  "variants": [
+    {
+      "id": "flap_bot",
+      "part": "flap",
+      "source": "./../flap.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.438,
+      "printability": {
+        "bed_contact_mm2": 9348.12,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 9348.12,
+        "min_width_mm": 64.192,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [160, 64.192, 7.368],
+      "mesh": "bits_next_flap_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "foot_bot",
+      "part": "foot",
+      "source": "./../foot.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -0.107,
+      "printability": {
+        "bed_contact_mm2": 625.31,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 625.31,
+        "min_width_mm": 24,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [24, 40, 30],
+      "mesh": "bits_next_foot_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    }
+  ],
+  "beds": [
+    {
+      "index": 1,
+      "stl": "bits_bed1.stl",
+      "placements": [
+        {
+          "instance": "flap_1",
+          "variant": "flap_bot",
+          "x": 20,
+          "y": 20,
+          "w": 160,
+          "d": 64.192,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "flap_2",
+          "variant": "flap_bot",
+          "x": 20,
+          "y": 104.192,
+          "w": 160,
+          "d": 64.192,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "foot_1",
+          "variant": "foot_bot",
+          "x": 200,
+          "y": 104.192,
+          "w": 24,
+          "d": 40,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "foot_2",
+          "variant": "foot_bot",
+          "x": 200,
+          "y": 20,
+          "w": 24,
+          "d": 40,
+          "brim_mm": 0,
+          "rot_z": 0
+        }
+      ]
+    }
+  ],
+  "assembly_only": []
+}
