@@ -1,6 +1,7 @@
 // Crate: 26 square and open on top, so it can carry coins or bolts, with a handle for the hook.
-// The handle rises from two opposite walls and closes at 45 degrees to a 7 bridge, so it needs no support.
+// The handle rises from two opposite walls. Its opening closes to a point at 45 degrees: the earlier 7 mm flat
+// bridge at the top spaghettied unsupported on the P1S (2026-12-18).
 shell = box 26 26 18 |> anchor bot |> cut (box 22 22 30 |> anchor bot |> z 2)
 arch = poly -13 0 13 0 13 28 5 38 -5 38 -13 28 |> extrude 5 |> rotx 90 |> y 2.5
-opening = poly -11 2 11 2 11 18 8 25 8 28.5 3.5 33 -3.5 33 -8 28.5 -8 25 -11 18 |> extrude 20 |> rotx 90 |> y 10
+opening = poly -11 2 11 2 11 18 8 25 0 33 -8 25 -11 18 |> extrude 20 |> rotx 90 |> y 10
 main = arch |> cut opening |> add shell

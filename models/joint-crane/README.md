@@ -2,7 +2,7 @@
 
 A working desk crane, about 190 mm tall with its boom at the middle angle, held together by printed joints
 only: no bought screws, no glue. Add about 1 m of thin cord. It turns on its post, the boom locks at three
-angles, and a ratchet holds the load. **First print sent 2026-12-17; nothing assembled yet.**
+angles, and a ratchet holds the load. **Printed 2026-12-17 and 18; nothing assembled yet.**
 
 ![The crane](joint-crane_final.png)
 
@@ -49,6 +49,11 @@ The plan's pictures give the order. Besides them:
 |---|---|
 | `p1s/` | 5.7 h, 190 g, no supports |
 | `p1s-threads/` | 0.85 h, 11 g, no supports |
+
+**2026-12-18.** Bed 1 printed. The crate's handle opening ended in a 7 mm flat bridge, and it spaghettied there with no
+support. `crate.coscad` now closes the opening to a point at 45 degrees, which needs no support (the slicer finds no
+overhang flatter than 45 degrees). Before that fix, the old crate was reprinted alone on the X1C in green PETG with
+tree supports from the bed only: `x1c-crate/`, 0.95 h, 7 g. The bolts and nuts (`p1s-threads/`) were sent the same day.
 
 `sunlu-pla-plus-2-p1s.json` is Bambu Studio's `SUNLU PLA+ 2.0 @BBL X1C` (it lists the P1S) laid over cofab's P1S PLA preset.
 

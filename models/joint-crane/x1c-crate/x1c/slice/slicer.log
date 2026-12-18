@@ -1,0 +1,11 @@
+[2026-12-18 16:46:29.935217] [0x00000002008e5300] [trace]   Initializing StaticPrintConfigs
+[2026-12-18 16:46:29.994720] [0x00000002008e5300] [warning] cli mode, Current BambuStudio Version 02.08.02.61
+[2026-12-18 16:46:29.996928] [0x00000002008e5300] [warning] 2189: not support to slice plate 1, reset to 0
+[2026-12-18 16:46:29.999859] [0x00000002008e5300] [warning] no filament colors found in projects
+[2026-12-18 16:46:30.002707] [0x00000002008e5300] [warning] load_nozzle_infos_with_compatibility: building nozzle list from filament map and volume types
+[2026-12-18 16:46:30.029692] [0x00000002008e5300] [warning] tree support default to organic support
+[2026-12-18 16:46:30.049513] [0x00000002008e5300] [warning] tree support default to organic support
+[2026-12-18 16:46:30.053960] [0x00000002008e5300] [warning] Influence area could not be increased! Data about the Influence area: Radius: 134994 at layer: 129 NextTarget: 129 Distance to top: 32 Elephant foot increases 0 use_min_xy_dist false to buildplate true gracious true safe true until move 0 
+ Parent 0x7c797cc000: Radius: 134994 at layer: 130 NextTarget: 130 Distance to top: 31 Elephant foot increases 0  use_min_xy_dist false to buildplate true gracious true safe true until move 0
+[2026-12-18 16:46:30.054792] [0x000000016da1b000] [warning] Influence area could not be increased! Data about the Influence area: Radius: 134994 at layer: 118 NextTarget: 118 Distance to top: 43 Elephant foot increases 0 use_min_xy_dist false to buildplate true gracious true safe true until move 0 
+ Parent 0x7c797d7098: Radius: 134994 at layer: 119 NextTarget: 119 Distance to top: 42 Elephant foot increases 0  use_min_xy_dist false to buildplate true gracious true safe true until move 0
