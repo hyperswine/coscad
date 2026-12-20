@@ -159,7 +159,7 @@ issue; nothing recurring was installed. It saw layer 1 at 17:33 Sydney with 220 
 
 ## Dashboard
 
-The X1C was added to the native printer host on the Mac mini (`/Users/jq/printer-host/
+The X1C was added to the native printer host on the Mac mini (`~/printer-host/
 data/printers.json`, id `x1c`, model `X1 Carbon`, `camera: none` because the host only
 implements the port-6000 JPEG camera, same CA file) with its access code in
 `data/printer-credentials.env`; the previous files are under `rollback/x1c-add-<stamp>/`.

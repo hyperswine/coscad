@@ -1,4 +1,5 @@
-# Check the CLI usage, manual, README, source module map and dated-docs index for drift.
+# Check the CLI usage, manual, README, source module map and dated-docs index for drift,
+# and that no tracked file names a home folder by its absolute path.
 P = use "sol/lib/proc".
 L = use "std/list".
 O = use "std/order".
@@ -54,6 +55,14 @@ stalePatterns = [("[Ee]xit(s| code| status)? 1 (iff|if|when) any (OVERLAP|overla
 staleIn path = List.concat (List.map (fn pair -> (pattern,why) = pair;
   lines = matches (P.spec ["grep","-nEo",pattern,path]);
   List.map (fn line -> number = Str.slice line 0 (Str.find 58 line); "{path}:{number}: stale text ({why})") lines) stalePatterns).
+# A tracked file must not name somebody's home folder: logs, run records and job files written with
+# absolute paths put a machine's user name in a public repository (issue 58). Write the path from the
+# repository root, or with ~. deploy/ is the serving machine's own configuration and has to name its
+# folders. The pattern is built in two pieces so this file does not match itself.
+homePattern = "/Us" + "ers/[A-Za-z0-9._-]+|/ho" + "me/[a-z][a-z0-9._-]*/".
+homePathErrors u =
+  matches (P.spec ["git","grep","-nIoE",homePattern,"--",".",":(exclude)deploy"])
+    |> List.map (fn hit -> "{hit}: an absolute home path in a tracked file; write it from the repository root or with ~").
 files argv = Str.split 0 (query argv) |> List.filter (fn name -> name != "") |> L.sortWith O.string.
 check u =
   mainHs = readPath "app/Main.hs";
@@ -82,8 +91,8 @@ check u =
   index = readPath "docs/README.md";
   dated = files ["find","docs","-maxdepth","1","-name","20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]-*.md","-print0"];
   unindexed = List.filter (fn path -> not (Str.contains "({Str.slice path 5 (Str.len path)})" index)) dated;
-  errors = usageErrors + exits + stale + List.map (fn path -> "README.md: module map does not list {path}") absent +
+  errors = usageErrors + exits + stale + homePathErrors Unit + List.map (fn path -> "README.md: module map does not list {path}") absent +
            List.map (fn path -> "docs/README.md: index does not link {path}") unindexed;
-  if errors == [] then print "docs agree: {List.len cmds} commands, exit status in 3 places, module map complete, {List.len dated} dated docs indexed"
+  if errors == [] then print "docs agree: {List.len cmds} commands, exit status in 3 places, module map complete, {List.len dated} dated docs indexed, no home paths"
   else _ = unwrap (IO.stderr (unwrap (Utf8.encode (Str.join "\n" (List.map (fn err -> "docs: {err}") errors) + "\n")))); Script.exit 1.
 > check Unit.

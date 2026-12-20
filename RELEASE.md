@@ -62,6 +62,10 @@ additive instead:
    sol scripts/release-check.sol check --coscad "$(cabal list-bin exe:coscad)"
    ```
 
+   The docs check also fails when a tracked file outside `deploy/` names a home folder by its
+   absolute path (a log or run record written on one machine). Write such paths from the
+   repository root, or with `~`.
+
 5. **Close the issue** once the commits are on `main`, with a comment naming each commit and
    what it changed.
 
