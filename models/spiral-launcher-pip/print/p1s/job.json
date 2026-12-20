@@ -1,0 +1,161 @@
+{
+  "name": "spiral-launcher-pip-p1s",
+  "printer": "p1s",
+  "job": "p1s",
+  "cooldown_min": 10,
+  "package": "slice/spiral-launcher-pip-p1s-p1s.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PLA",
+      "colour": "#000000",
+      "idx": "GFSNL04",
+      "preset": "../../joint-crane/sunlu-pla-plus-2-p1s.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "15%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "3",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "cofab.json": "87d3a50ba452f4308bf55a2fcc11c597ff2e55f6386c28ca9d0ca6ca74bd8867",
+    "launcher-print.assemble": "1d415be90129ffbe3585ffc57aeeeb44f90d499e2154aae3855d3f4d3799dede",
+    "../frame.coscad": "414d9c1d6e2e7adaa443157133f6cfa87f1d264c74451d128f9e3289ff0c2e2c",
+    "../rotor.coscad": "970e16862f6b6daba3cb7ea46312b423e862fbcc566d0d81775f82ec264da391",
+    "../carriage.coscad": "5c6b8430bedcf5626f60f2ba84b5b8ae221bb505f5559e7e075035ca15413cbf"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "assembly": "launcher-print.assemble",
+  "layout": "elegant",
+  "layout_pinned": false,
+  "bed_index": 1,
+  "beds": 1,
+  "assembly_only": [],
+  "objects": [
+    {
+      "instance": "frame_1",
+      "variant": "frame_bot",
+      "filament": "main",
+      "x": 3,
+      "y": 28.48,
+      "rot_z": 0
+    },
+    {
+      "instance": "rotor_1",
+      "variant": "rotor_bot",
+      "filament": "main",
+      "x": 87.927,
+      "y": 131.48,
+      "rot_z": 0
+    },
+    {
+      "instance": "carriage_1",
+      "variant": "carriage_bot",
+      "filament": "main",
+      "x": 20.5,
+      "y": 200.77,
+      "rot_z": 0
+    }
+  ],
+  "placement_check": {
+    "objects": 3,
+    "farthest_mm": 0.0005,
+    "farthest": "rotor_1",
+    "bed_type": "textured_plate",
+    "preview": "bed.png"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 4,
+      "counted_short_below_s": 3.2,
+      "layers": 310,
+      "short_layers": 0,
+      "shortest_s": 3.84,
+      "shortest_layer": 310,
+      "shortest_z_mm": 62,
+      "ratio": 0.96,
+      "moves_hours": 2.89
+    },
+    "geometry": [
+      {
+        "mesh": "frame_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 12438.71,
+          "height_mm": 62,
+          "contact_mm2": 15424,
+          "footprint_min_width_mm": 100,
+          "hold_index_mm2": 12438.71
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 6.88,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "rotor_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 1268.76,
+          "height_mm": 52.75,
+          "contact_mm2": 2045.78,
+          "footprint_min_width_mm": 65.43,
+          "hold_index_mm2": 1268.76
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "carriage_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 881.33,
+          "height_mm": 29.25,
+          "contact_mm2": 1944.6,
+          "footprint_min_width_mm": 26.51,
+          "hold_index_mm2": 881.33
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 1551.41,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.0.0",
+  "sliced_at": "2026-12-18T18:06:34+1100",
+  "result": {
+    "hours": 4.72,
+    "grams": [
+      185.4
+    ],
+    "warning": "It seems object assemble_3 has floating cantilever. Please re-orient the object or enable support generation.",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

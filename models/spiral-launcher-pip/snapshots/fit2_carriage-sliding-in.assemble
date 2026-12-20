@@ -1,0 +1,10 @@
+// Fitting, 2: the carriage slides in from the rear under the raised pinion; the latch finger is held out.
+plate 256 256 3
+frame ← ../frame.coscad ×1 ▽bot material=pla
+rotor ← ../rotor.coscad ×1 ▽bot material=pla
+carriage ← ../carriage.coscad ×1 ▽bot material=pla
+
+fixed frame 0 0 0 0 0 0
+fixed rotor 0 0 14 0 0 0
+fixed carriage -120 0 48.75 0 0 0
+clearance 0.15

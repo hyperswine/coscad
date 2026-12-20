@@ -1,0 +1,18 @@
+// Print-in-place spiral launcher, carriage at x = -180 (full draw -180, rest 0, stop at +8).
+plate 256 256 3
+frame ← frame.coscad ×1 ▽bot material=pla
+rotor ← rotor.coscad ×1 ▽bot material=pla
+carriage ← carriage.coscad ×1 ▽bot material=pla
+fuselage ← ../pla-bow-launcher/glider-fuselage.coscad ×1 ▽fwd material=pla
+wing ← ../pla-bow-launcher/glider-wing.coscad ×1 ▽bot material=pla
+stab ← ../pla-bow-launcher/glider-stab.coscad ×1 ▽bot material=pla
+saddle ← ../pla-bow-launcher/glider-saddle.coscad ×1 ▽bot material=pla
+
+fixed frame 0 0 0 0 0 0
+fixed rotor 0 0 4 0 0 375.0269
+fixed carriage -180 0 48.75 0 0 0
+fixed fuselage -185.70 43.35 73.75 0 0 0
+fixed saddle -185.70 43.35 73.75 0 0 0
+fixed wing -212.40 43.35 86.05 0 -2 0
+fixed stab -290.70 43.35 80.85 0 0 0
+clearance 0.15

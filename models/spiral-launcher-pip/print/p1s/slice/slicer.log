@@ -1,0 +1,10 @@
+[2026-12-18 18:06:23.634632] [0x00000002008e5300] [trace]   Initializing StaticPrintConfigs
+[2026-12-18 18:06:23.691496] [0x00000002008e5300] [warning] cli mode, Current BambuStudio Version 02.08.02.61
+[2026-12-18 18:06:23.728926] [0x00000002008e5300] [warning] 2189: not support to slice plate 1, reset to 0
+[2026-12-18 18:06:23.731561] [0x00000002008e5300] [warning] no filament colors found in projects
+[2026-12-18 18:06:23.734393] [0x00000002008e5300] [warning] load_nozzle_infos_with_compatibility: building nozzle list from filament map and volume types
+[2026-12-18 18:06:27.677987] [0x0000000170bff000] [warning] tree support default to organic support
+[2026-12-18 18:06:27.678036] [0x000000016ffdb000] [warning] tree support default to organic support
+[2026-12-18 18:06:27.678059] [0x00000002008e5300] [warning] tree support default to organic support
+[2026-12-18 18:06:28.610145] [0x00000002008e5300] [warning] plate 1: found NON_CRITICAL slicing warnings: It seems object assemble_3 has floating cantilever. Please re-orient the object or enable support generation.
+

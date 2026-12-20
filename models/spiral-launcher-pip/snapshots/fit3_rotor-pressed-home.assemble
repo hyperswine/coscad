@@ -1,0 +1,10 @@
+// Fitting, 3: carriage at the stop, where the rack is clear of the pinion; the rotor pressed home.
+plate 256 256 3
+frame ← ../frame.coscad ×1 ▽bot material=pla
+rotor ← ../rotor.coscad ×1 ▽bot material=pla
+carriage ← ../carriage.coscad ×1 ▽bot material=pla
+
+fixed frame 0 0 0 0 0 0
+fixed rotor 0 0 4 0 0 0
+fixed carriage 8 0 48.75 0 0 0
+clearance 0.15

@@ -1,0 +1,41 @@
+// The frame as the build plan sees it: the planner cannot flex a part, so the post has no snap lip and
+// the latch finger no teeth. Everything else is frame.coscad.
+
+floor_t = 3
+x0 = -150
+x1 = 100
+wall_top = 48.45
+yc = 43.35                          // the rail's centre line
+
+pad    = block 104 78 floor_t |> move -48 -40 0
+strip  = block (x1 - x0) 24 floor_t |> move x0 36 0
+foot_r = block 10 100 floor_t |> move x0 -40 0
+foot_f = block 10 100 floor_t |> move (x1 - 10) -40 0
+floor  = pad ⊕ strip ⊕ foot_r ⊕ foot_f
+
+wall = block (x1 - x0) 7 wall_top |> move x0 (yc - 3.5) 0
+// dovetail rib, drawn in (y, z) and laid along x
+rib = poly (yc - 1.7) 48.4 (yc + 1.7) 48.4 (yc + 1.7) 48.75 (yc + 2.9) 49.95 (yc - 2.9) 49.95 (yc - 1.7) 48.75
+  |> extrude (x1 - x0) |> rotx 90 |> rotz 90 |> x x0
+
+// rotor seat
+washer = pillar 10 (floor_t + 1)
+post   = pillar 6 56.9
+slit   = box 2 20 28 |> z (59.1 - 14 + 1)
+arbor  = post ⊖ slit
+// clamp pocket: three walls 8 tall and a 1 mm pad under the block
+pocket = (block 14 7.6 (floor_t + 1) |> move 33 -7 0)
+  ⊕ (block 14.5 2.8 (floor_t + 8) |> move 35.5 -10 0)
+  ⊕ (block 14 3 (floor_t + 8) |> move 36 0.8 0)
+  ⊕ (block 2.8 13.8 (floor_t + 8) |> move 47.2 -10 0)
+
+// stop block B, out of the front lug's lane (y <= 50.5); the rear lug meets its back face with the
+// carriage 8 mm past rest, about 4.6 mm after the rack lets go
+stop_b = block 10 5.2 56.75 |> move -12 50.8 0
+
+// latch finger L: x -1..13.5, 3 thick, standing from the floor
+finger = block 14.5 3 58 |> move -1 51 0
+tab    = poly 53.5 54.5 53.5 62 57 62 57 58 |> extrude 14.5 |> rotx 90 |> rotz 90 |> x -1
+latch  = finger ⊕ tab
+
+main = floor ⊕ wall ⊕ rib ⊕ washer ⊕ arbor ⊕ pocket ⊕ stop_b ⊕ latch

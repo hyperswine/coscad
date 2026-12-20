@@ -1,0 +1,24 @@
+{
+  "name": "spiral-launcher-pip-p1s",
+  "assembly": "launcher-print.assemble",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PLA",
+      "colour": "#000000",
+      "idx": "GFSNL04",
+      "preset": "../../joint-crane/sunlu-pla-plus-2-p1s.json",
+      "note": "SUNLU PLA+ 2.0 Black, P1S external spool"
+    }
+  ],
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "15%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "3",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  }
+}

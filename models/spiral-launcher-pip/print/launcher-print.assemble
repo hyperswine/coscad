@@ -1,0 +1,5 @@
+// The three printed parts of the print-in-place spiral launcher, as printed.
+plate 256 256 3 256 layout=elegant
+frame ← ../frame.coscad ×1 ▽bot material=pla
+rotor ← ../rotor.coscad ×1 ▽bot material=pla
+carriage ← ../carriage.coscad ×1 ▽bot material=pla

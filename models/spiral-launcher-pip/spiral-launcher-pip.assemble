@@ -1,0 +1,14 @@
+// Build plan for the print-in-place spiral launcher: the rotor over the post, then the carriage onto the
+// rib from the rear. Drawn at the stop (carriage 8 mm past rest), where the rack is clear of the pinion.
+// plan-frame and plan-rotor are rigid stand-ins (no snap lip, no latch teeth, no pinion teeth): see README.
+plate 256 256 3
+frame ← plan-frame.coscad ×1 ▽bot material=pla
+rotor ← plan-rotor.coscad ×1 ▽bot material=pla
+carriage ← carriage.coscad ×1 ▽bot material=pla
+
+fixed frame 0 0 0 0 0 0
+fixed rotor 0 0 4 0 0 0
+fixed carriage 8 0 48.75 0 0 0
+joint drop rotor frame axis=top
+joint push carriage frame axis=lft
+clearance 0.15

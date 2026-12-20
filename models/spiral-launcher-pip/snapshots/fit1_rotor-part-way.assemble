@@ -1,0 +1,8 @@
+// Fitting, 1: the rotor over the post, pressed down until it is 10 mm short of home (7 to 16 mm works).
+plate 256 256 3
+frame ← ../frame.coscad ×1 ▽bot material=pla
+rotor ← ../rotor.coscad ×1 ▽bot material=pla
+
+fixed frame 0 0 0 0 0 0
+fixed rotor 0 0 14 0 0 0
+clearance 0.15

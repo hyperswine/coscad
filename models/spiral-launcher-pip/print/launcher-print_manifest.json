@@ -1,0 +1,119 @@
+{
+  "schema": "coscad.next/1",
+  "geometry_backend": "native",
+  "source": "launcher-print.assemble",
+  "bed": {
+    "w": 256,
+    "d": 256,
+    "margin": 3,
+    "max_z": 256,
+    "layout": "elegant"
+  },
+  "variants": [
+    {
+      "id": "frame_bot",
+      "part": "frame",
+      "source": "./../frame.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.159,
+      "printability": {
+        "bed_contact_mm2": 15424,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 15424,
+        "min_width_mm": 100,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [250, 100, 62],
+      "mesh": "launcher-print_next_frame_bot.stl",
+      "hints": {
+        "material": "pla"
+      }
+    },
+    {
+      "id": "rotor_bot",
+      "part": "rotor",
+      "source": "./../rotor.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -0.168,
+      "printability": {
+        "bed_contact_mm2": 2045.777,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 2045.777,
+        "min_width_mm": 65.43,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [80.145, 66.291, 52.75],
+      "mesh": "launcher-print_next_rotor_bot.stl",
+      "hints": {
+        "material": "pla"
+      }
+    },
+    {
+      "id": "carriage_bot",
+      "part": "carriage",
+      "source": "./../carriage.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -0.196,
+      "printability": {
+        "bed_contact_mm2": 1987.598,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 26.2,
+        "first_layer_mm2": 1987.598,
+        "min_width_mm": 26.513,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [215, 26.75, 29.25],
+      "mesh": "launcher-print_next_carriage_bot.stl",
+      "hints": {
+        "material": "pla"
+      }
+    }
+  ],
+  "beds": [
+    {
+      "index": 1,
+      "stl": "launcher-print_bed1.stl",
+      "placements": [
+        {
+          "instance": "frame_1",
+          "variant": "frame_bot",
+          "x": 3,
+          "y": 28.48,
+          "w": 250,
+          "d": 100,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "rotor_1",
+          "variant": "rotor_bot",
+          "x": 87.927,
+          "y": 131.48,
+          "w": 80.145,
+          "d": 66.291,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "carriage_1",
+          "variant": "carriage_bot",
+          "x": 20.5,
+          "y": 200.77,
+          "w": 215,
+          "d": 26.75,
+          "brim_mm": 0,
+          "rot_z": 0
+        }
+      ]
+    }
+  ],
+  "assembly_only": []
+}

@@ -1,0 +1,321 @@
+{
+  "type": "machine",
+  "name": "Bambu Lab P1S 0.4 nozzle",
+  "from": "system",
+  "instantiation": "true",
+  "nozzle_diameter": [
+    "0.4"
+  ],
+  "printer_variant": "0.4",
+  "auxiliary_fan": "1",
+  "best_object_pos": "0.5x0.5",
+  "default_filament_profile": [
+    "Bambu PLA Basic @BBL P1S 0.4 nozzle"
+  ],
+  "default_print_profile": "0.20mm Standard @BBL X1C",
+  "deretraction_speed": [
+    "30",
+    "30"
+  ],
+  "extruder_clearance_height_to_lid": "90",
+  "extruder_clearance_height_to_rod": "34",
+  "extruder_clearance_max_radius": "68",
+  "extruder_clearance_dist_to_rod": "33",
+  "extruder_colour": [
+    "#018001"
+  ],
+  "enable_long_retraction_when_cut": "2",
+  "enable_pre_heating": "0",
+  "extruder_height_gap": "0",
+  "extruder_offset": [
+    "0x2"
+  ],
+  "fan_direction": "left",
+  "gcode_flavor": "marlin",
+  "grab_length": [
+    "0"
+  ],
+  "group_algo_with_time": "0",
+  "extruder_max_nozzle_count": [
+    "1"
+  ],
+  "hotend_cooling_rate": [
+    "2",
+    "2"
+  ],
+  "hotend_heating_rate": [
+    "2",
+    "2"
+  ],
+  "long_retractions_when_cut": [
+    "0",
+    "0"
+  ],
+  "machine_load_filament_time": "29",
+  "machine_max_acceleration_e": [
+    "5000",
+    "5000",
+    "5000",
+    "5000"
+  ],
+  "machine_max_acceleration_extruding": [
+    "20000",
+    "20000",
+    "20000",
+    "20000"
+  ],
+  "machine_max_acceleration_retracting": [
+    "5000",
+    "5000",
+    "5000",
+    "5000"
+  ],
+  "machine_max_acceleration_x": [
+    "20000",
+    "20000",
+    "20000",
+    "20000"
+  ],
+  "machine_max_acceleration_y": [
+    "20000",
+    "20000",
+    "20000",
+    "20000"
+  ],
+  "machine_max_acceleration_z": [
+    "500",
+    "500",
+    "500",
+    "500"
+  ],
+  "machine_max_force_Y": "0",
+  "machine_bed_mass_Y": "0",
+  "machine_max_printed_mass": "0",
+  "machine_max_jerk_e": [
+    "2.5",
+    "2.5",
+    "2.5",
+    "2.5"
+  ],
+  "machine_max_jerk_x": [
+    "9",
+    "9",
+    "9",
+    "9"
+  ],
+  "machine_max_jerk_y": [
+    "9",
+    "9",
+    "9",
+    "9"
+  ],
+  "machine_max_jerk_z": [
+    "3",
+    "3",
+    "3",
+    "3"
+  ],
+  "machine_max_speed_e": [
+    "30",
+    "30",
+    "30",
+    "30"
+  ],
+  "machine_max_speed_x": [
+    "500",
+    "500",
+    "500",
+    "500"
+  ],
+  "machine_max_speed_y": [
+    "500",
+    "500",
+    "500",
+    "500"
+  ],
+  "machine_max_speed_z": [
+    "20",
+    "20",
+    "20",
+    "20"
+  ],
+  "machine_min_extruding_rate": [
+    "0"
+  ],
+  "machine_min_travel_rate": [
+    "0"
+  ],
+  "machine_prepare_compensation_time": "260",
+  "machine_switch_extruder_time": "0",
+  "machine_unload_filament_time": "28",
+  "machine_hotend_change_time": "0",
+  "master_extruder_id": "1",
+  "max_layer_height": [
+    "0.28"
+  ],
+  "min_layer_height": [
+    "0.08"
+  ],
+  "nozzle_height": "4.2",
+  "nozzle_flush_dataset": [
+    "0",
+    "0"
+  ],
+  "print_in_clockwise": "0",
+  "printable_height": "250",
+  "printer_settings_id": "",
+  "printer_structure": "corexy",
+  "printer_technology": "FFF",
+  "retract_before_wipe": [
+    "0%",
+    "0%"
+  ],
+  "retract_length_toolchange": [
+    "2",
+    "2"
+  ],
+  "retract_restart_extra": [
+    "0",
+    "0"
+  ],
+  "retract_restart_extra_toolchange": [
+    "0",
+    "0"
+  ],
+  "retract_when_changing_layer": [
+    "1",
+    "1"
+  ],
+  "retraction_distances_when_cut": [
+    "18",
+    "18"
+  ],
+  "retraction_length": [
+    "0.8",
+    "0.8"
+  ],
+  "retraction_minimum_travel": [
+    "1",
+    "1"
+  ],
+  "retraction_speed": [
+    "30",
+    "30"
+  ],
+  "scan_first_layer": "0",
+  "silent_mode": "0",
+  "single_extruder_multi_material": "1",
+  "support_air_filtration": "0",
+  "support_cooling_filter": "0",
+  "support_fast_purge_mode": "0",
+  "cooling_filter_enabled": "0",
+  "support_chamber_temp_control": "0",
+  "support_object_skip_flush": "0",
+  "wipe": [
+    "1",
+    "1"
+  ],
+  "wrapping_exclude_area": [],
+  "z_hop": [
+    "0.4",
+    "0.4"
+  ],
+  "upward_compatible_machine": [
+    "Bambu Lab P1P 0.4 nozzle",
+    "Bambu Lab X1 0.4 nozzle",
+    "Bambu Lab X1 Carbon 0.4 nozzle",
+    "Bambu Lab X1E 0.4 nozzle",
+    "Bambu Lab A1 0.4 nozzle",
+    "Bambu Lab H2D 0.4 nozzle",
+    "Bambu Lab H2D Pro 0.4 nozzle",
+    "Bambu Lab H2S 0.4 nozzle",
+    "Bambu Lab P2S 0.4 nozzle",
+    "Bambu Lab H2C 0.4 nozzle",
+    "Bambu Lab X2D 0.4 nozzle",
+    "Bambu Lab A2L 0.4 nozzle"
+  ],
+  "machine_start_gcode": ";===== machine: P1S-0.4 ========================\u000a;===== date: 20251031 =====================\u000a;===== turn on the HB fan & MC board fan =================\u000aM104 S75 ;set extruder temp to turn on the HB fan and prevent filament oozing from nozzle\u000aM710 A1 S255 ;turn on MC fan by default(P1S)\u000a;===== reset machine status =================\u000aM290 X40 Y40 Z2.6666666\u000aG91\u000aM17 Z0.4 ; lower the z-motor current\u000aG380 S2 Z30 F300 ; G380 is same as G38; lower the hotbed , to prevent the nozzle is below the hotbed\u000aG380 S2 Z-25 F300 ;\u000aG1 Z5 F300;\u000aG90\u000aM17 X1.2 Y1.2 Z0.75 ; reset motor current to default\u000aM960 S5 P1 ; turn on logo lamp\u000aG90\u000aM220 S100 ;Reset Feedrate\u000aM221 S100 ;Reset Flowrate\u000aM73.2   R1.0 ;Reset left time magnitude\u000aM1002 set_gcode_claim_speed_level : 5\u000aM221 X0 Y0 Z0 ; turn off soft endstop to prevent protential logic problem\u000aG29.1 Z{+0.0} ; clear z-trim value first\u000aM204 S10000 ; init ACC set to 10m/s^2\u000a\u000a;===== heatbed preheat ====================\u000aM1002 gcode_claim_action:54\u000aM140 S[bed_temperature_initial_layer_single] ;set bed temp\u000aM190 S[bed_temperature_initial_layer_single] ;wait for bed temp\u000a\u000a\u000a\u000a;=============turn on fans to prevent PLA jamming=================\u000a{if filament_type[initial_extruder]==\"PLA\"}\u000a    {if (bed_temperature[initial_extruder] >45)||(bed_temperature_initial_layer[initial_extruder] >45)}\u000a    M106 P3 S180\u000a    {endif};Prevent PLA from jamming\u000a{endif}\u000aM106 P2 S100 ; turn on big fan ,to cool down toolhead\u000a\u000a;===== prepare print temperature and material ==========\u000aM104 S[nozzle_temperature_initial_layer] ;set extruder temp\u000aG91\u000aG0 Z10 F1200\u000aG90\u000aG28 X\u000aM975 S1 ; turn on\u000aG1 X60 F12000\u000aG1 Y245\u000aG1 Y265 F3000\u000aM620 M\u000aM620 S[initial_extruder]A   ; switch material if AMS exist\u000a    M109 S[nozzle_temperature_initial_layer]\u000a    G1 X120 F12000\u000a\u000a    G1 X20 Y50 F12000\u000a    G1 Y-3\u000a    T[initial_extruder]\u000a    G1 X54 F12000\u000a    G1 Y265\u000a    M400\u000aM621 S[initial_extruder]A\u000aM620.1 E F{flush_volumetric_speeds[initial_no_support_extruder]/2.4053*60} T{flush_temperatures[initial_no_support_extruder]}\u000a\u000a\u000aM412 S1 ; ===turn on filament runout detection===\u000a\u000aM109 S250 ;set nozzle to common flush temp\u000aM106 P1 S0\u000aG92 E0\u000aG1 E50 F200\u000aM400\u000aM104 S[nozzle_temperature_initial_layer]\u000aG92 E0\u000aG1 E50 F200\u000aM400\u000aM106 P1 S255\u000aG92 E0\u000aG1 E5 F300\u000aM109 S{nozzle_temperature_initial_layer[initial_extruder]-20} ; drop nozzle temp, make filament shink a bit\u000aG92 E0\u000aG1 E-0.5 F300\u000a\u000aG1 X70 F9000\u000aG1 X76 F15000\u000aG1 X65 F15000\u000aG1 X76 F15000\u000aG1 X65 F15000; shake to put down garbage\u000aG1 X80 F6000\u000aG1 X95 F15000\u000aG1 X80 F15000\u000aG1 X165 F15000; wipe and shake\u000aM400\u000aM106 P1 S0\u000a;===== prepare print temperature and material end =====\u000a\u000a\u000a;===== wipe nozzle ===============================\u000aM1002 gcode_claim_action : 14\u000aM975 S1\u000aM106 S255\u000aG1 X65 Y230 F18000\u000aG1 Y264 F6000\u000aM109 S{nozzle_temperature_initial_layer[initial_extruder]-20}\u000aG1 X100 F18000 ; first wipe mouth\u000a\u000aG0 X135 Y253 F20000  ; move to exposed steel surface edge\u000aG28 Z P0 T300; home z with low precision,permit 300deg temperature\u000aG29.2 S0 ; turn off ABL\u000aG0 Z5 F20000\u000a\u000aG1 X60 Y265\u000aG92 E0\u000aG1 E-0.5 F300 ; retrack more\u000aG1 X100 F5000; second wipe mouth\u000aG1 X70 F15000\u000aG1 X100 F5000\u000aG1 X70 F15000\u000aG1 X100 F5000\u000aG1 X70 F15000\u000aG1 X100 F5000\u000aG1 X70 F15000\u000aG1 X90 F5000\u000aG0 X128 Y261 Z-1.5 F20000  ; move to exposed steel surface and stop the nozzle\u000aM104 S140 ; set temp down to heatbed acceptable\u000aM106 S255 ; turn on fan (G28 has turn off fan)\u000a\u000aM221 S; push soft endstop status\u000aM221 Z0 ;turn off Z axis endstop\u000aG0 Z0.5 F20000\u000aG0 X125 Y259.5 Z-1.01\u000aG0 X131 F211\u000aG0 X124\u000aG0 Z0.5 F20000\u000aG0 X125 Y262.5\u000aG0 Z-1.01\u000aG0 X131 F211\u000aG0 X124\u000aG0 Z0.5 F20000\u000aG0 X125 Y260.0\u000aG0 Z-1.01\u000aG0 X131 F211\u000aG0 X124\u000aG0 Z0.5 F20000\u000aG0 X125 Y262.0\u000aG0 Z-1.01\u000aG0 X131 F211\u000aG0 X124\u000aG0 Z0.5 F20000\u000aG0 X125 Y260.5\u000aG0 Z-1.01\u000aG0 X131 F211\u000aG0 X124\u000aG0 Z0.5 F20000\u000aG0 X125 Y261.5\u000aG0 Z-1.01\u000aG0 X131 F211\u000aG0 X124\u000aG0 Z0.5 F20000\u000aG0 X125 Y261.0\u000aG0 Z-1.01\u000aG0 X131 F211\u000aG0 X124\u000aG0 X128\u000aG2 I0.5 J0 F300\u000aG2 I0.5 J0 F300\u000aG2 I0.5 J0 F300\u000aG2 I0.5 J0 F300\u000a\u000aM109 S140 ; wait nozzle temp down to heatbed acceptable\u000aG2 I0.5 J0 F3000\u000aG2 I0.5 J0 F3000\u000aG2 I0.5 J0 F3000\u000aG2 I0.5 J0 F3000\u000a\u000aM221 R; pop softend status\u000aG1 Z10 F1200\u000aM400\u000aG1 Z10\u000aG1 F30000\u000aG1 X230 Y15\u000aG29.2 S1 ; turn on ABL\u000a;G28 ; home again after hard wipe mouth\u000aM106 S0 ; turn off fan , too noisy\u000a;===== wipe nozzle end ================================\u000a\u000a\u000a;===== bed leveling ==================================\u000aM1002 judge_flag g29_before_print_flag\u000aM622 J1\u000a\u000a    M1002 gcode_claim_action : 1\u000a    G29 A X{first_layer_print_min[0]} Y{first_layer_print_min[1]} I{first_layer_print_size[0]} J{first_layer_print_size[1]}\u000a    M400\u000a    M500 ; save cali data\u000a\u000aM623\u000a;===== bed leveling end ================================\u000a\u000a;===== home after wipe mouth============================\u000aM1002 judge_flag g29_before_print_flag\u000aM622 J0\u000a\u000a    M1002 gcode_claim_action : 13\u000a    G28\u000a\u000aM623\u000a;===== home after wipe mouth end =======================\u000a\u000aM975 S1 ; turn on vibration supression\u000a\u000a\u000a;=============turn on fans to prevent PLA jamming=================\u000a{if filament_type[initial_extruder]==\"PLA\"}\u000a    {if (bed_temperature[initial_extruder] >45)||(bed_temperature_initial_layer[initial_extruder] >45)}\u000a    M106 P3 S180\u000a    {endif};Prevent PLA from jamming\u000a{endif}\u000aM106 P2 S100 ; turn on big fan ,to cool down toolhead\u000a\u000a\u000aM104 S{nozzle_temperature_initial_layer[initial_extruder]} ; set extrude temp earlier, to reduce wait time\u000a\u000a;===== mech mode fast check============================\u000aG1 X128 Y128 Z10 F20000\u000aM400 P200\u000aM970.3 Q1 A7 B30 C80  H15 K0\u000aM974 Q1 S2 P0\u000a\u000aG1 X128 Y128 Z10 F20000\u000aM400 P200\u000aM970.3 Q0 A7 B30 C90 Q0 H15 K0\u000aM974 Q0 S2 P0\u000a\u000aM975 S1\u000aG1 F30000\u000aG1 X230 Y15\u000aG28 X ; re-home XY\u000a;===== fmech mode fast check============================\u000a\u000a\u000a;===== nozzle load line ===============================\u000aM975 S1\u000aG90\u000aM83\u000aT1000\u000aG1 X18.0 Y1.0 Z0.8 F18000;Move to start position\u000aM109 S{nozzle_temperature_initial_layer[initial_extruder]}\u000aG1 Z0.2\u000aG0 E2 F300\u000aG0 X240 E15 F{outer_wall_volumetric_speed/(0.3*0.5)     * 60}\u000aG0 Y11 E0.700 F{outer_wall_volumetric_speed/(0.3*0.5)/ 4 * 60}\u000aG0 X239.5\u000aG0 E0.2\u000aG0 Y1.5 E0.700\u000aG0 X18 E15 F{outer_wall_volumetric_speed/(0.3*0.5)     * 60}\u000aM400\u000a\u000a;===== for Textured PEI Plate , lower the nozzle as the nozzle was touching topmost of the texture when homing ==\u000a;curr_bed_type={curr_bed_type}\u000a{if curr_bed_type==\"Textured PEI Plate\"}\u000aG29.1 Z{-0.04} ; for Textured PEI Plate\u000a{endif}\u000a;========turn off light and wait extrude temperature =============\u000aM1002 gcode_claim_action : 0\u000aM106 S0 ; turn off fan\u000aM106 P2 S0 ; turn off big fan\u000aM106 P3 S0 ; turn off chamber fan\u000a\u000aM975 S1 ; turn on mech mode supression\u000a",
+  "machine_end_gcode": ";===== date: 20230428 =====================\u000aM400 ; wait for buffer to clear\u000aG92 E0 ; zero the extruder\u000aG1 E-0.8 F1800 ; retract\u000aG1 Z{max_layer_z + 0.5} F900 ; lower z a little\u000aG1 X65 Y245 F12000 ; move to safe pos \u000aG1 Y265 F3000\u000a\u000aG1 X65 Y245 F12000\u000aG1 Y265 F3000\u000aM140 S0 ; turn off bed\u000aM106 S0 ; turn off fan\u000aM106 P2 S0 ; turn off remote part cooling fan\u000aM106 P3 S0 ; turn off chamber cooling fan\u000a\u000aG1 X100 F12000 ; wipe\u000a; pull back filament to AMS\u000aM620 S255\u000aG1 X20 Y50 F12000\u000aG1 Y-3\u000aT255\u000aG1 X65 F12000\u000aG1 Y265\u000aG1 X100 F12000 ; wipe\u000aM621 S255\u000aM104 S0 ; turn off hotend\u000a\u000aM622.1 S1 ; for prev firware, default turned on\u000aM1002 judge_flag timelapse_record_flag\u000aM622 J1\u000a    M400 ; wait all motion done\u000a    M991 S0 P-1 ;end smooth timelapse at safe pos\u000a    M400 S3 ;wait for last picture to be taken\u000aM623; end of \"timelapse_record_flag\"\u000a\u000a;===== coscad rapid cool-down: P2 P3 at full speed for 10 min =====\u000aM106 P2 S255\u000aM106 P3 S255\u000aM400 S600\u000aM106 P2 S0\u000aM106 P3 S0\u000a;===== coscad rapid cool-down end =====\u000a\u000aM400 ; wait all motion done\u000aM17 S\u000aM17 Z0.4 ; lower z motor current to reduce impact if there is something in the bottom\u000a{if (max_layer_z + 100.0) < 250}\u000a    G1 Z{max_layer_z + 100.0} F600\u000a    G1 Z{max_layer_z +98.0}\u000a{else}\u000a    G1 Z250 F600\u000a    G1 Z248\u000a{endif}\u000aM400 P100\u000aM17 R ; restore z current\u000a\u000aM220 S100  ; Reset feedrate magnitude\u000aM201.2 K1.0 ; Reset acc magnitude\u000aM73.2   R1.0 ;Reset left time magnitude\u000aM1002 set_gcode_claim_speed_level : 0\u000a\u000aM17 X0.8 Y0.8 Z0.5 ; lower motor current to 45% power\u000a",
+  "time_lapse_gcode": ";========Date 20250206========\u000a; SKIPPABLE_START\u000a; SKIPTYPE: timelapse\u000aM622.1 S1 ; for prev firmware, default turned on\u000aM1002 judge_flag timelapse_record_flag\u000aM622 J1\u000a{if timelapse_type == 0} ; timelapse without wipe tower\u000aM971 S11 C10 O0\u000aM1004 S5 P1  ; external shutter\u000a{elsif timelapse_type == 1} ; timelapse with wipe tower\u000aG92 E0\u000aG1 X65 Y245 F20000 ; move to safe pos\u000aG17\u000aG2 Z{layer_z} I0.86 J0.86 P1 F20000\u000aG1 Y265 F3000\u000aM400\u000aM1004 S5 P1  ; external shutter\u000aM400 P300\u000aM971 S11 C11 O0\u000aG92 E0\u000aG1 X100 F5000\u000aG1 Y255 F20000\u000a{endif}\u000aM623\u000a; SKIPPABLE_END",
+  "wrapping_detection_gcode": "",
+  "change_filament_gcode": ";=P1S 20251031=\u000aM620 S[next_extruder]A\u000aM204 S9000\u000aG1 Z{max_layer_z + 3.0} F1200\u000a\u000aG1 X70 F21000\u000aG1 Y245\u000aG1 Y265 F3000\u000aM400\u000aM106 P1 S0\u000aM106 P2 S0\u000a{if old_filament_temp > 142 && next_extruder < 255}\u000aM104 S[old_filament_temp]\u000a{endif}\u000a{if long_retractions_when_cut[previous_extruder]}\u000aM620.11 S1 I[previous_extruder] E-{retraction_distances_when_cut[previous_extruder]} F{flush_volumetric_speeds[previous_extruder]/2.4053*60}\u000a{else}\u000aM620.11 S0\u000a{endif}\u000aM400\u000aG1 X90 F3000\u000aG1 Y255 F4000\u000aG1 X100 F5000\u000aG1 X120 F15000\u000aG1 X20 Y50 F21000\u000aG1 Y-3\u000a{if toolchange_count == 2}\u000a; get travel path for change filament\u000aM620.1 X[travel_point_1_x] Y[travel_point_1_y] F21000 P0\u000aM620.1 X[travel_point_2_x] Y[travel_point_2_y] F21000 P1\u000aM620.1 X[travel_point_3_x] Y[travel_point_3_y] F21000 P2\u000a{endif}\u000aM620.1 E F{flush_volumetric_speeds[previous_extruder]/2.4053*60} T{flush_temperatures[previous_extruder]}\u000aT[next_extruder]\u000aM620.1 E F{flush_volumetric_speeds[next_extruder]/2.4053*60} T{flush_temperatures[next_extruder]}\u000a\u000a{if next_extruder < 255}\u000a{if long_retractions_when_cut[previous_extruder]}\u000aM620.11 S1 I[previous_extruder] E{retraction_distances_when_cut[previous_extruder]} F{flush_volumetric_speeds[previous_extruder]/2.4053*60}\u000aM628 S1\u000aG92 E0\u000aG1 E{retraction_distances_when_cut[previous_extruder]} F{flush_volumetric_speeds[previous_extruder]/2.4053*60}\u000aM400\u000aM629 S1\u000a{else}\u000aM620.11 S0\u000a{endif}\u000aG92 E0\u000a{if flush_length_1 > 1}\u000aM83\u000a; FLUSH_START\u000a; always use highest temperature to flush\u000aM400\u000a{if filament_type[next_extruder] == \"PETG\"}\u000aM109 S260\u000a{elsif filament_type[next_extruder] == \"PVA\"}\u000aM109 S210\u000a{else}\u000aM109 S{flush_temperatures[next_extruder]}\u000a{endif}\u000a{if flush_length_1 > 23.7}\u000aG1 E23.7 F{flush_volumetric_speeds[previous_extruder]/2.4053*60} ; do not need pulsatile flushing for start part\u000aG1 E{(flush_length_1 - 23.7) * 0.02} F50\u000aG1 E{(flush_length_1 - 23.7) * 0.23} F{flush_volumetric_speeds[previous_extruder]/2.4053*60}\u000aG1 E{(flush_length_1 - 23.7) * 0.02} F50\u000aG1 E{(flush_length_1 - 23.7) * 0.23} F{flush_volumetric_speeds[next_extruder]/2.4053*60}\u000aG1 E{(flush_length_1 - 23.7) * 0.02} F50\u000aG1 E{(flush_length_1 - 23.7) * 0.23} F{flush_volumetric_speeds[next_extruder]/2.4053*60}\u000aG1 E{(flush_length_1 - 23.7) * 0.02} F50\u000aG1 E{(flush_length_1 - 23.7) * 0.23} F{flush_volumetric_speeds[next_extruder]/2.4053*60}\u000a{else}\u000aG1 E{flush_length_1} F{flush_volumetric_speeds[previous_extruder]/2.4053*60}\u000a{endif}\u000a; FLUSH_END\u000aG1 E-[old_retract_length_toolchange] F1800\u000aG1 E[old_retract_length_toolchange] F300\u000a{endif}\u000a\u000a{if flush_length_2 > 1}\u000a\u000aG91\u000aG1 X3 F12000; move aside to extrude\u000aG90\u000aM83\u000a\u000a; FLUSH_START\u000aG1 E{flush_length_2 * 0.18} F{flush_volumetric_speeds[next_extruder]/2.4053*60}\u000aG1 E{flush_length_2 * 0.02} F50\u000aG1 E{flush_length_2 * 0.18} F{flush_volumetric_speeds[next_extruder]/2.4053*60}\u000aG1 E{flush_length_2 * 0.02} F50\u000aG1 E{flush_length_2 * 0.18} F{flush_volumetric_speeds[next_extruder]/2.4053*60}\u000aG1 E{flush_length_2 * 0.02} F50\u000aG1 E{flush_length_2 * 0.18} F{flush_volumetric_speeds[next_extruder]/2.4053*60}\u000aG1 E{flush_length_2 * 0.02} F50\u000aG1 E{flush_length_2 * 0.18} F{flush_volumetric_speeds[next_extruder]/2.4053*60}\u000aG1 E{flush_length_2 * 0.02} F50\u000a; FLUSH_END\u000aG1 E-[new_retract_length_toolchange] F1800\u000aG1 E[new_retract_length_toolchange] F300\u000a{endif}\u000a\u000a{if flush_length_3 > 1}\u000a\u000aG91\u000aG1 X3 F12000; move aside to extrude\u000aG90\u000aM83\u000a\u000a; FLUSH_START\u000aG1 E{flush_length_3 * 0.18} F{flush_volumetric_speeds[next_extruder]/2.4053*60}\u000aG1 E{flush_length_3 * 0.02} F50\u000aG1 E{flush_length_3 * 0.18} F{flush_volumetric_speeds[next_extruder]/2.4053*60}\u000aG1 E{flush_length_3 * 0.02} F50\u000aG1 E{flush_length_3 * 0.18} F{flush_volumetric_speeds[next_extruder]/2.4053*60}\u000aG1 E{flush_length_3 * 0.02} F50\u000aG1 E{flush_length_3 * 0.18} F{flush_volumetric_speeds[next_extruder]/2.4053*60}\u000aG1 E{flush_length_3 * 0.02} F50\u000aG1 E{flush_length_3 * 0.18} F{flush_volumetric_speeds[next_extruder]/2.4053*60}\u000aG1 E{flush_length_3 * 0.02} F50\u000a; FLUSH_END\u000aG1 E-[new_retract_length_toolchange] F1800\u000aG1 E[new_retract_length_toolchange] F300\u000a{endif}\u000a\u000a{if flush_length_4 > 1}\u000a\u000aG91\u000aG1 X3 F12000; move aside to extrude\u000aG90\u000aM83\u000a\u000a; FLUSH_START\u000aG1 E{flush_length_4 * 0.18} F{flush_volumetric_speeds[next_extruder]/2.4053*60}\u000aG1 E{flush_length_4 * 0.02} F50\u000aG1 E{flush_length_4 * 0.18} F{flush_volumetric_speeds[next_extruder]/2.4053*60}\u000aG1 E{flush_length_4 * 0.02} F50\u000aG1 E{flush_length_4 * 0.18} F{flush_volumetric_speeds[next_extruder]/2.4053*60}\u000aG1 E{flush_length_4 * 0.02} F50\u000aG1 E{flush_length_4 * 0.18} F{flush_volumetric_speeds[next_extruder]/2.4053*60}\u000aG1 E{flush_length_4 * 0.02} F50\u000aG1 E{flush_length_4 * 0.18} F{flush_volumetric_speeds[next_extruder]/2.4053*60}\u000aG1 E{flush_length_4 * 0.02} F50\u000a; FLUSH_END\u000a{endif}\u000a; FLUSH_START\u000aM400\u000aM109 S[new_filament_temp]\u000aG1 E2 F{flush_volumetric_speeds[next_extruder]/2.4053*60} ;Compensate for filament spillage during waiting temperature\u000a; FLUSH_END\u000aM400\u000aG92 E0\u000aG1 E-[new_retract_length_toolchange] F1800\u000aM106 P1 S255\u000aM400 S3\u000a\u000aG1 X70 F5000\u000aG1 X90 F3000\u000aG1 Y255 F4000\u000aG1 X105 F5000\u000aG1 Y265 F5000\u000aG1 X70 F10000\u000aG1 X100 F5000\u000aG1 X70 F10000\u000aG1 X100 F5000\u000a\u000aG1 X70 F10000\u000aG1 X80 F15000\u000aG1 X60\u000aG1 X80\u000aG1 X60\u000aG1 X80 ; shake to put down garbage\u000aG1 X100 F5000\u000aG1 X165 F15000; wipe and shake\u000aG1 Y256 ; move Y to aside, prevent collision\u000aM400\u000aG1 Z{max_layer_z + 3.0} F3000\u000a{if layer_z <= (initial_layer_print_height + 0.001)}\u000aM204 S[initial_layer_acceleration]\u000a{else}\u000aM204 S[default_acceleration]\u000a{endif}\u000a{else}\u000aG1 X[x_after_toolchange] Y[y_after_toolchange] Z[z_after_toolchange] F12000\u000a{endif}\u000aM621 S[next_extruder]A\u000a",
+  "inherits": "",
+  "bed_exclude_area": [
+    "0x0",
+    "18x0",
+    "18x28",
+    "0x28"
+  ],
+  "default_nozzle_volume_type": [
+    "Standard"
+  ],
+  "extruder_clearance_radius": "57",
+  "extruder_printable_area": [],
+  "extruder_printable_height": [],
+  "extruder_type": [
+    "Direct Drive"
+  ],
+  "extruder_variant_list": [
+    "Direct Drive Standard,Direct Drive High Flow"
+  ],
+  "head_wrap_detect_zone": [],
+  "machine_max_acceleration_travel": [
+    "9000",
+    "9000",
+    "9000",
+    "9000"
+  ],
+  "nozzle_type": [
+    "stainless_steel",
+    "stainless_steel"
+  ],
+  "nozzle_volume": [
+    "107",
+    "107"
+  ],
+  "physical_extruder_map": [
+    "0"
+  ],
+  "printable_area": [
+    "0x0",
+    "256x0",
+    "256x256",
+    "0x256"
+  ],
+  "printer_extruder_id": [
+    "1",
+    "1"
+  ],
+  "printer_extruder_variant": [
+    "Direct Drive Standard",
+    "Direct Drive High Flow"
+  ],
+  "retract_lift_above": [
+    "0",
+    "0"
+  ],
+  "retract_lift_below": [
+    "249",
+    "249"
+  ],
+  "wipe_distance": [
+    "2",
+    "2"
+  ],
+  "z_hop_types": [
+    "Auto Lift",
+    "Auto Lift"
+  ],
+  "layer_change_gcode": "; layer num/total_layer_count: {layer_num+1}/[total_layer_count]\u000a; update layer progress\u000aM73 L{layer_num+1}\u000aM991 S0 P{layer_num} ;notify layer change",
+  "machine_pause_gcode": "M400 U1",
+  "setting_id": "GM014",
+  "printer_model": "Bambu Lab P1S",
+  "farthest_point_timelapse": "1",
+  "include": [
+    "Bambu Lab P1S 0.4 nozzle template machine_start_gcode",
+    "Bambu Lab P1S 0.4 nozzle template machine_end_gcode",
+    "Bambu Lab P1S 0.4 nozzle template time_lapse_gcode",
+    "Bambu Lab P1S 0.4 nozzle template change_filament_gcode",
+    "Bambu Lab P1S 0.4 nozzle template layer_change_gcode"
+  ]
+}

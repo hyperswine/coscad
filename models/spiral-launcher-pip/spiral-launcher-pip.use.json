@@ -1,0 +1,91 @@
+{
+ "schema": "coscad.site-use/1",
+ "title": "Fitting the rotor, and a launch",
+ "snapshots": [
+  {
+   "assembly": "snapshots/fit1_rotor-part-way.assemble",
+   "title": "Fitting 1: rotor on, not yet home",
+   "text": "Drop the rotor over the post with its clamp block above the pocket, and press it down until it is about 10 mm short of home (anywhere from 7 to 16 mm). The split post grips it there.",
+   "highlight": [
+    "rotor"
+   ]
+  },
+  {
+   "assembly": "snapshots/fit2_carriage-sliding-in.assemble",
+   "title": "Fitting 2: carriage in from the rear",
+   "text": "Slide the carriage onto the rib from the rear end, mast at the back. Its rack passes under the raised pinion without turning it. Hold the latch finger out while the front lug passes, and push on until the rear lug meets the stop block.",
+   "highlight": [
+    "carriage"
+   ]
+  },
+  {
+   "assembly": "snapshots/fit3_rotor-pressed-home.assemble",
+   "title": "Fitting 3: press the rotor home",
+   "text": "At the stop the rack is clear of the pinion. Press the rotor down until the post snaps over the hub and the clamp block is in its pocket.",
+   "highlight": [
+    "rotor"
+   ]
+  },
+  {
+   "assembly": "snapshots/t00_00ms.assemble",
+   "title": "Launch: drawn and latched, glider on the pin",
+   "text": "Pull the carriage back 180 mm by its mast until the latch clicks; the spring winds a little over one turn. Hook the glider on the pin, nose forward, its boom lying in the slot on top of the mast. Push the latch tab outward to fire. (The spring is drawn turned, not wound.)",
+   "highlight": [
+    "fuselage",
+    "wing",
+    "stab",
+    "saddle"
+   ]
+  },
+  {
+   "assembly": "snapshots/t20_00ms.assemble",
+   "title": "About 20 ms: the spring drives the rack",
+   "text": "The rotor unwinds and its pinion pushes the rack, carriage and glider forward together.",
+   "highlight": [
+    "rotor",
+    "carriage"
+   ]
+  },
+  {
+   "assembly": "snapshots/t36_25ms.assemble",
+   "title": "About 36 ms: rest position, full speed",
+   "text": "The spring is relaxed and the carriage is at its fastest, an estimated 7.8 m/s. The rack lets go of the pinion 3.4 mm further on.",
+   "highlight": [
+    "carriage"
+   ]
+  },
+  {
+   "assembly": "snapshots/t40_00ms.assemble",
+   "title": "About 40 ms: carriage stopped, glider flying off the pin",
+   "text": "The rear lug has met the stop block 8 mm past rest. The glider slides forward off the pin, its boom still running through the mast's slot.",
+   "highlight": [
+    "fuselage",
+    "wing",
+    "stab",
+    "saddle"
+   ]
+  },
+  {
+   "assembly": "snapshots/t51_40ms.assemble",
+   "title": "About 51 ms: the tail leaves the mast",
+   "text": "The stabiliser clears the mast and the glider is free.",
+   "highlight": [
+    "fuselage",
+    "wing",
+    "stab",
+    "saddle"
+   ]
+  },
+  {
+   "assembly": "snapshots/t60_00ms.assemble",
+   "title": "About 60 ms: away",
+   "text": "Times are estimates from a linear spring model; nothing here has been measured.",
+   "highlight": [
+    "fuselage",
+    "wing",
+    "stab",
+    "saddle"
+   ]
+  }
+ ]
+}

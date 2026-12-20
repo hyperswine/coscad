@@ -1,0 +1,49 @@
+// Carriage of the print-in-place spiral launcher: rack, rail groove, two stop lugs, mast and glider
+// pin in one piece. Local frame: x = 0 is the pinion contact at rest; y as in the launcher; z = 0 is
+// the bottom, which sits at z 48.75 in the launcher. Prints flat on that bottom; the rail groove's
+// ceiling is a 7 mm bridge.
+// Snap the thin fin from under the glider pin after printing.
+
+z_lo = 0
+z_hi = 8
+tall = z_hi - z_lo
+p    = 1.25 * pi                     // rack pitch, module 1.25
+yc   = 43.35
+
+// toothed strip: 48 teeth, tips at y 26.25 (toward the pinion), roots at 29.0625. The last tooth is
+// the one at x = 0, so the rack lets go about 3.4 mm after rest. (../spiral-launcher's rack has one more
+// tooth at x = -3.9, which keeps it in mesh to about x = 7, past its 5 mm stop.)
+rack = poly -26 31 -26 29.0625
+  each k 48 {
+    let c (k * p)
+    (c - 1.4005) 29.0625
+    (c - 0.3768) 26.25
+    (c + 0.3768) 26.25
+    (c + 1.4005) 29.0625
+  }
+  each k 1 { 189 29.0625 189 31 }
+  |> extrude tall |> z z_lo
+
+// keel over the rail (4 tall), with the dovetail groove underneath, and rungs between keel and rack
+keel_h = 4
+keel   = block 215 8.7 keel_h |> move -26 39 z_lo
+groove = poly (yc - 2) -0.15 (yc + 2) -0.15 (yc + 2) 0 (yc + 3.5) 1.5 (yc - 3.5) 1.5 (yc - 2) 0
+  |> extrude 220 |> rotx 90 |> rotz 90 |> x -30
+rung   = block 2 8.5 tall |> move -26 30.75 z_lo
+rungs  = repeat k 17 (rung |> x (k * 213 / 16))
+
+// lugs: rear one in the wide lane (to y 53, hits stop B), front one in the narrow lane (to y 50.5)
+lug_r = block 6 5.3 keel_h |> move -26 47.7 z_lo
+lug_f = block 6 2.8 keel_h |> move 183 47.7 z_lo
+
+// mast and pin, as ../spiral-launcher/mast.coscad lifted onto the bar; the pin points forward (+x)
+mast_lo = z_lo + keel_h
+mast_hi = 29.25
+mast = (box 8 6 (mast_hi - mast_lo) |> move -18 yc ((mast_hi + mast_lo) / 2))
+  ⊖ (box 10 1.5 2.2 |> move -18 yc (mast_hi - 0.15))
+pin_z = 25                           // 73.75 in the launcher
+pin  = (box 6.6 6 2.9 |> move -10.75 yc pin_z) ⊕ (ycyl 1.45 6 |> move -7.45 yc pin_z)
+// breakaway fin under the pin: one 0.2 mm layer of air under the pin
+fin  = block 5.6 0.8 (pin_z - 1.45 - 0.2 - mast_lo) |> move -13.8 (yc - 0.4) mast_lo
+
+main = (rack ⊕ keel ⊕ rungs ⊕ lug_r ⊕ lug_f ⊕ mast ⊕ pin) ⊖ groove ⊕ fin

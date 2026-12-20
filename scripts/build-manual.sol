@@ -23,7 +23,7 @@ plans = ["plan/corner_pair","corner/corner","plan/cube","bow3/bow3","ball/ball",
   "clamp/rail-clamp","launcher/bow-launcher","glider/bolted-glider","glider2/bolted-glider-balanced","shelf2/two-tier-shelf",
   "spring/captive-spring","top/two-hand-top",
   "joints/joint-bayonet","joints/joint-snap-pin","joints/joint-bowtie","joints/joint-crush-rib","joints/joint-clip-hinge","crane/joint-crane",
-  "clutch/clutch-gearbox"].
+  "clutch/clutch-gearbox","pip/spiral-launcher-pip"].
 
 output argv = unwrap (P.output (Proc.query (P.spec argv))).
 
@@ -133,6 +133,12 @@ stage scratch sol =
   _ = copyShapes "models/clutch-gearbox" "{scratch}/clutch" "clutch-gearbox";
   _ = command ["cp","models/clutch-gearbox/shifter.assemble","{scratch}/clutch/"];
   _ = copyUse "models/clutch-gearbox" "{scratch}/clutch" "clutch-gearbox";
+  # the print-in-place launcher: its snapshots show the glider, whose parts are another model's, so
+  # they are staged beside it (glider/) and the snapshots' paths to them rewritten
+  pip = "{scratch}/pip";
+  _ = copyShapes "models/spiral-launcher-pip" pip "spiral-launcher-pip";
+  _ = command ["mkdir","-p","{pip}/snapshots","{pip}/glider"];
+  _ = command ["sh","-c","cp models/spiral-launcher-pip/spiral-launcher-pip.use.json \"$1\" && cp models/pla-bow-launcher/glider-*.coscad \"$1/glider\" && for f in models/spiral-launcher-pip/snapshots/*.assemble; do sed 's|\\.\\./\\.\\./pla-bow-launcher/|../glider/|' \"$f\" > \"$1/snapshots/$(basename \"$f\")\"; done","stage",pip];
   # Models with no file of their own for each part.
   _ = List.map (fn build -> liftBuild scratch build) M.builds;
   # the coupon example clamps in ../general-purpose-clamp/rail-body.coscad

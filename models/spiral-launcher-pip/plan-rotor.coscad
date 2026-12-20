@@ -1,0 +1,94 @@
+// The rotor as the build plan sees it: no pinion teeth (the rim is cut back to the root circle).
+// On the bench the rotor is left about 10 mm up while the carriage slides in, so its teeth pass over
+// the rack; the planner cannot hold a part part-way, so the teeth are left off instead.
+// Rotor of the print-in-place spiral launcher: the spiral spring, its hub and the pinion in one piece.
+// Drawn as printed: the spring stands on the bed (z 0..28), the pinion is a 45 degree funnel above it
+// whose rim carries the teeth (z 48.75..52.75), so nothing needs support. In use it sits 4 mm up, on
+// the frame's washer, and snaps over the frame's post.
+//
+// Spring as ../spiral-launcher/in-language/spring.coscad: 2.0 x 28 strip, 7 coils, r 8..34.
+// Pinion as ../spiral-launcher/in-language/pinion.coscad: module 1.25, 44 teeth, R 27.5; a tooth space
+// sits at 90 degrees, so at rest the rack's last tooth meshes.
+
+thick = 2
+width = 28
+r_in  = 8
+r_out = 34
+coils = 7
+steps = 1400
+
+rise = (r_out - r_in) / steps
+turn = 360 * coils / steps
+dr   = (r_out - r_in) / coils / (2 * pi)
+h    = thick / 2
+
+outline = poly
+  each k (steps + 1) {
+    let r (r_in + rise * k)
+    let a (turn * k)
+    let n (hypot dr r)
+    (r * cos a + h * (dr * sin a + r * cos a) / n)
+    (r * sin a + h * (r * sin a - dr * cos a) / n)
+  }
+  each k (steps + 1) {
+    let r (r_in + rise * (steps - k))
+    let a (turn * (steps - k))
+    let n (hypot dr r)
+    (r * cos a - h * (dr * sin a + r * cos a) / n)
+    (r * sin a - h * (r * sin a - dr * cos a) / n)
+  }
+strip = outline |> extrude width
+
+// teeth
+module  = 1.25
+teeth   = 44
+pitch_r = module * teeth / 2
+base_r  = pitch_r * cos 20
+root_r  = pitch_r - 1.25 * module
+tip_r   = pitch_r + module
+span    = (tip_r - base_r) / 6
+pitch   = 360 / teeth
+inv20   = (tan 20 - 20 * pi / 180) * 180 / pi
+half    = pitch / 4 + inv20
+todeg   = 180 / pi
+
+gear_outline = poly each i teeth {
+    let mid ((i + 0.5) * pitch)
+    (root_r * cos (mid - half)) (root_r * sin (mid - half))
+    each j 7 {
+      let r (base_r + span * j)
+      let a (acos (min 1 (base_r / r)))
+      let inv (tan a * todeg - a)
+      (r * cos (mid - half + inv)) (r * sin (mid - half + inv))
+    }
+    each j 7 {
+      let r (tip_r - span * j)
+      let a (acos (min 1 (base_r / r)))
+      let inv (tan a * todeg - a)
+      (r * cos (mid + half - inv)) (r * sin (mid + half - inv))
+    }
+    (root_r * cos (mid + half)) (root_r * sin (mid + half))
+  }
+
+// funnel: hub radius 9 at z 29 (1 mm over the strip), out at 45 degrees; 1.6 mm shell, open on top
+hub_r  = 9
+z_fun  = 29
+shell  = 1.6 * sqrt 2               // the shell's thickness measured upright
+gear_lo = 48.75                      // the teeth band, 4 mm
+gear_hi = 52.75
+ring_in = 23.5
+outer_c = frustum hub_r (hub_r + 30) 30 |> z z_fun
+inner_c = frustum hub_r (hub_r + 30) 30 |> z (z_fun + shell)
+funnel  = outer_c ⊖ inner_c
+ring    = tube tip_r ring_in (gear_hi - gear_lo) |> z ((gear_lo + gear_hi) / 2)
+// under the ring's inner edge, a 45 degree fillet down to the funnel, so the ring has no flat overhang
+fillet  = (pillar tip_r gear_lo ⊖ frustum (ring_in + gear_lo) ring_in gear_lo) ∩ outer_c
+wheel   = (funnel ⊕ ring ⊕ fillet) ∩ pillar tip_r gear_hi
+teeth_cut = (gear_outline |> extrude 60) ⊕ pillar root_r 60
+pinion  = wheel ∩ pillar root_r 60
+
+hub    = pillar hub_r gear_hi
+clamp  = box 14 7.6 width |> move (r_out + 6) -3.2 (width / 2)
+bore   = zcyl 6.25 (gear_hi * 3)
+
+main = (strip ⊕ hub ⊕ clamp ⊕ pinion) ⊖ bore
