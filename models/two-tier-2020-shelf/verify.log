@@ -1,4 +1,4 @@
-/Users/jasonqin/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/trimesh/triangles.py:302: RuntimeWarning: invalid value encountered in divide
+~/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/trimesh/triangles.py:302: RuntimeWarning: invalid value encountered in divide
   center_mass = integrated[1:4] / volume
 {
   "hardware_paths": 120,

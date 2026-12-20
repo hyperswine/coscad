@@ -22,7 +22,7 @@
   },
   "logs_sha256": {
     "publication-full-regression.log": "de11c5f5157132563e0410398542977699b026ef79d69c8aaca27af1848bde3a",
-    "publication-default-focused.log": "8b4e5f0cddc2358566658fb77b1c76393f187586c052cbeda32281609ed4379f"
+    "publication-default-focused.log": "ef26aec22b04e421ff25d9bb43159cd8fbe349f3f35626f0700360b7f41b38e7"
   },
   "scope": "Local macOS validation. Original FEA/corpus receipts retain their historical source hashes. Raw evidence whitespace preserved. No printer action or deployment."
 }

@@ -27,7 +27,7 @@ ExampleZigZag.spring: 1370 chars of OpenSCAD
 haskell examples: all compile and render
 Test suite haskell-examples: PASS
 Test suite logged to:
-/Users/jasonqin/Documents/GitHub/coscad/./dist-newstyle/build/aarch64-osx/ghc-9.8.2/coscad-1.3.0.0/t/haskell-examples/test/coscad-1.3.0.0-haskell-examples.log
+./dist-newstyle/build/aarch64-osx/ghc-9.8.2/coscad-1.3.0.0/t/haskell-examples/test/coscad-1.3.0.0-haskell-examples.log
 1 of 1 test suites (1 of 1 test cases) passed.
 [17 of 17] Linking dist-newstyle/build/aarch64-osx/ghc-9.8.2/coscad-1.3.0.0/t/coscad-test/build/coscad-test/coscad-test [Objects changed]
 ld: warning: -U option is redundant when using -undefined dynamic_lookup
@@ -41,5 +41,5 @@ Test suite coscad-test: RUNNING...
 182 passed, 0 failed
 Test suite coscad-test: PASS
 Test suite logged to:
-/Users/jasonqin/Documents/GitHub/coscad/./dist-newstyle/build/aarch64-osx/ghc-9.8.2/coscad-1.3.0.0/t/coscad-test/test/coscad-1.3.0.0-coscad-test.log
+./dist-newstyle/build/aarch64-osx/ghc-9.8.2/coscad-1.3.0.0/t/coscad-test/test/coscad-1.3.0.0-coscad-test.log
 1 of 1 test suites (1 of 1 test cases) passed.

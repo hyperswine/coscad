@@ -550,7 +550,7 @@
         "reaction_absolute_n": 4.4002039178454635e-10,
         "moment_absolute_n_mm": 7.05333180710848e-09
       },
-      "sha256": "ad999e05a6e37961856c5ab066e852c085ca0b403de879c8ce7bf82ca3bdfadb"
+      "sha256": "9cc4c446b71e5ac7e0633e1ff78b0c04eaa94e15097391af10cacbc6beec8978"
     },
     "strut": {
       "receipt": "indexed-tetra2-strut-3.json",
@@ -562,7 +562,7 @@
         "reaction_absolute_n": 1.0155728823316449e-10,
         "moment_absolute_n_mm": 7.357801792676474e-10
       },
-      "sha256": "e46ff8c8bbf756651abc9724efbdb4d3fec08be8e6c958d23d0fd5988dcbdead"
+      "sha256": "e51b786c6753df5f6097571027c07cab547b51c45c14fa4318667eafc31cae0b"
     }
   },
   "executable_sha256": {
@@ -572,8 +572,8 @@
   },
   "logs_sha256": {
     "indexed-full-regression.log": "6f02cb67af10f44f7d4578fdc00770bb86eee4440fddeac434004943b399fd78",
-    "indexed-default-focused.log": "f2c31c4e9714b625b20165229cc761da61fa9393cff87aa8cef5e9ae4d5f421c",
-    "indexed-oracles.log": "46dc52097ba5b7bd33940f6ae41ef988e20340645ca68c35146d40b4fe9cf9ed",
+    "indexed-default-focused.log": "aa4b8305b2ea44d0654e83485b1be472f575399a4d28a2e13c3e10fcb7bd1e77",
+    "indexed-oracles.log": "0f14cd92527936d584ab5feb5a5ca07cd2dda2ce4ee7bd404a00c9a4215ce47c",
     "indexed-bridge-sanitizers.log": "545123acc3a0dc093ae3ff1374773a5c6027d53cfde488d6a357cd129d4a0702"
   },
   "sanitizer_scope": "ASan/UBSan on owned shim and test; prebuilt Manifold archive not instrumented. 500 indexed + 500 soup operations, 100 extrusions, malformed/null/oversized/empty inputs, near-coincident volume guard, deadline and recovery.",

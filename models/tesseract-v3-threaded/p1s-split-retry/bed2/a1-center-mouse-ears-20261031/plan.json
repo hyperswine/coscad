@@ -3,7 +3,7 @@
   "parts": [
     "inner"
   ],
-  "source_mesh": "/Users/jasonqin/Documents/GitHub/coscad/models/tesseract-v3-threaded/p1s-split-retry/bed2/1-inner.stl",
+  "source_mesh": "models/tesseract-v3-threaded/p1s-split-retry/bed2/1-inner.stl",
   "source_sha256": "a2a53de6d622e7dd476e9cf7416c10bb36f54f3d4146abb4cda6f1ba4e10035d",
   "geometry_changed": false,
   "source_orientation_retained": true,

@@ -109,7 +109,7 @@
       {
         "step": "render",
         "command": [
-          "/Users/jasonqin/Documents/GitHub/coscad/dist-native/build/aarch64-osx/ghc-9.8.2/coscad-1.3.0.0/x/coscad/build/coscad/coscad",
+          "dist-native/build/aarch64-osx/ghc-9.8.2/coscad-1.3.0.0/x/coscad/build/coscad/coscad",
           "stl",
           "examples/assemble/tesseract/bolted/strut.coscad",
           "--backend=native-experimental",
@@ -137,7 +137,7 @@
           "/private/tmp/coscad-fea-reference/bin/python",
           "scripts/compare-tetra-fea-reference.py",
           "--exe",
-          "/Users/jasonqin/Documents/GitHub/coscad/dist-native/build/aarch64-osx/ghc-9.8.2/coscad-1.3.0.0/x/coscad-experiments/build/coscad-experiments/coscad-experiments",
+          "dist-native/build/aarch64-osx/ghc-9.8.2/coscad-1.3.0.0/x/coscad-experiments/build/coscad-experiments/coscad-experiments",
           "--order",
           "2",
           "--mesh",
@@ -155,8 +155,8 @@
       "scripts/compare-tetra-fea-reference.py": "626b9d2c67446fe193643ff5fa2e502891b72ef14e20a80b07abe152fd33b59d"
     },
     "executables_sha256": {
-      "/Users/jasonqin/Documents/GitHub/coscad/dist-native/build/aarch64-osx/ghc-9.8.2/coscad-1.3.0.0/x/coscad/build/coscad/coscad": "91939279124770109827e03319ae9b568731eb21840adb58c4e827eafca3aac9",
-      "/Users/jasonqin/Documents/GitHub/coscad/dist-native/build/aarch64-osx/ghc-9.8.2/coscad-1.3.0.0/x/coscad-experiments/build/coscad-experiments/coscad-experiments": "cb9b64c432f2c30bf71d558c0a2a67d1834324edfbfc915daae738a0fa44289b"
+      "dist-native/build/aarch64-osx/ghc-9.8.2/coscad-1.3.0.0/x/coscad/build/coscad/coscad": "91939279124770109827e03319ae9b568731eb21840adb58c4e827eafca3aac9",
+      "dist-native/build/aarch64-osx/ghc-9.8.2/coscad-1.3.0.0/x/coscad-experiments/build/coscad-experiments/coscad-experiments": "cb9b64c432f2c30bf71d558c0a2a67d1834324edfbfc915daae738a0fa44289b"
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "command": [
-    "/Users/jasonqin/Documents/GitHub/coscad/dist-newstyle/build/aarch64-osx/ghc-9.8.2/coscad-1.6.0.0/x/coscad/build/coscad/coscad",
+    "dist-newstyle/build/aarch64-osx/ghc-9.8.2/coscad-1.6.0.0/x/coscad/build/coscad/coscad",
     "stress",
     "/private/tmp/coscad-glider-fea-20261111/wing-right-cell4.coscad",
     "-o",
