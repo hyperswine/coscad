@@ -1,0 +1,21 @@
+// The cradle on the rail clamp's top track, with the module and a stand-in desk leg.
+// The clamp's own thumbscrew is not drawn.
+plate 256 256 6 250
+clamp ← ../general-purpose-clamp/rail-body.coscad ×0
+leg ← leg.coscad ×0
+blink ← module.coscad ×0
+frame ← frame.coscad ×1 material=pla
+bar ← bar.coscad ×1 material=pla
+screw_l ← depth-screw.coscad ×1 material=pla
+screw_r ← depth-screw.coscad ×1 material=pla
+lock ← lock-screw.coscad ×1 material=pla
+
+fixed clamp 0 0 0 0 0 0
+fixed leg 6 28.5 10 0 0 0
+fixed frame 0 70.1 24.85 0 0 0
+fixed blink 0 88.875 70.35 0 0 0
+fixed bar 0 102.65 44.85 0 0 0
+fixed screw_l -30 111.65 44.85 90 0 0
+fixed screw_r 30 111.65 44.85 90 0 0
+fixed lock 20 84.9 16.85 90 0 0
+clearance 0.1

@@ -1,0 +1,3 @@
+{"name": "blink-holder-frame-bar", "model": "../plate.coscad", "filaments": [{"key": "petg", "material": "PETG", "colour": "#0ACC38", "idx": "GFG00", "preset": "petg", "note": "green Bambu PETG Basic, X1C external spool"}],
+ "parts": [{"name": "frame", "main": "framePrint", "filament": "petg"}, {"name": "bar", "main": "barPrint", "filament": "petg"}],
+ "process": {"layer_height": "0.2", "wall_loops": "4", "sparse_infill_density": "20%", "sparse_infill_pattern": "gyroid", "top_shell_layers": "5", "bottom_shell_layers": "4", "brim_type": "no_brim", "enable_support": "0"}, "position": [128, 128]}

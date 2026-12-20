@@ -1,0 +1,4 @@
+// Front bar: the two depth screws pull it onto the module. Print flat.
+blank = box 76 6 14
+hole = ycyl 4.6 10
+main = blank ⊖ (hole |> x -30) ⊖ (hole |> x 30)

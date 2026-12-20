@@ -1,0 +1,2 @@
+// Stand-in for the desk leg. Its real size is not measured: the clamp opens 43 mm.
+main = box 40 40 160
