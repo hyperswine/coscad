@@ -1,0 +1,14 @@
+// Shift fork, drawn as printed and as used at the engaged height less 19.15. A half ring (r 13.9..19,
+// 3.4 thick) sits in the collar's groove; an arm joins it to a hub that slides on the base's 8 mm
+// square guide post (8.4 square bore, 0.2 a side). A finger cut into the hub's back wall (1.6 thick,
+// 10 long, free at the bottom) carries a 0.6 bump that clicks into the post's two notches, 3 mm apart:
+// fork down is engaged, fork up is free. Push the tab up or down to shift.
+ring = tube 19 13.9 3.4 |> z 1.7 |> isect (block 40 20 3.4 |> move -20 -20 0)
+arm = block 10 9.5 3.4 |> move -5 -24 0
+hub = block 16 16 12 |> move -8 -38 0
+tab = block 18 8 3.4 |> move -26 -34 0
+bore = block 8.4 8.4 30 |> move -4.2 -34.2 -5
+slots = (block 1 4 10 |> move -4 -38.5 -1) ⊕ (block 1 4 10 |> move 3 -38.5 -1)
+thin = block 6 2.5 10 |> move -3 -38.3 -1
+bump = box 6 0.85 0.85 |> rotx 45 |> move 0 -34.2 1.5
+main = (ring ⊕ arm ⊕ hub ⊕ tab) ⊖ bore ⊖ slots ⊖ thin ⊕ bump

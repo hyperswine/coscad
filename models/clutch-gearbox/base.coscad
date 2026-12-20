@@ -1,0 +1,20 @@
+// Base: plate, three snap posts for the gears and the fork's square guide post, all one print.
+// Posts are r 5 tubes (r 3 inside) split by a 1.6 slit, with a lip 0.6 proud of the gears' r 5.15
+// bores: the halves close 0.6 each to let a gear past, then the lip sits in the gear's counterbore.
+// Gear centres are the pitch distances plus 0.4 for backlash: A at 0, B at 34.15, C at 83.3.
+xa = 0
+xb = 34.15
+xc = 83.3
+plate = block 146 78 3 |> move -28 -42 0
+washers = (pillar 7 1 |> move xa 0 3) ⊕ (pillar 7 1 |> move xb 0 3) ⊕ (pillar 7 1 |> move xc 0 3)
+
+// snap post with its lip base at z L
+post = shape (L) (pillar 5 L ⊕ (frustum 5 5.75 0.75 |> z L) ⊕ (frustum 5.75 4.6 1.6 |> z (L + 0.7)))
+  ⊖ (pillar 3 (L + 5) |> z 1)
+  ⊖ (block 1.6 12 (L + 5) |> move -0.8 -6 1)
+posts = (post 33.8 |> x xa) ⊕ (post 9.6 |> x xb) ⊕ (post 9.6 |> x xc)
+
+// guide post with two 0.9 deep notches on its back face, engaged at z 20.65, free at 23.65
+notch = shape (h) box 10 1.27 1.27 |> rotx 45 |> move 0 -34 h
+guide = block 8 8 35 |> move -4 -34 0
+main = plate ⊕ washers ⊕ posts ⊕ (guide ⊖ notch 20.65 ⊖ notch 23.65)

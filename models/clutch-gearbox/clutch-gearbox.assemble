@@ -1,0 +1,23 @@
+// Clutch gearbox build plan: the parts as used, clutch in, and how each one goes on.
+// base and the shifter's fork are rigid stand-ins (no snap lips, no detent bump): the planner cannot flex them.
+plate 256 256 3
+base ← plan-base.coscad ×1 material=pla
+gear_a ← gear-a.coscad ×1 material=pla
+gear_b ← gear-b.coscad ×1 material=pla
+gear_c ← gear-c.coscad ×1 material=pla
+shifter ← shifter.assemble ×1
+knob ← knob.coscad ×1 material=pla
+fixed base 0 0 0 0 0 0
+fixed gear_a 0 0 4 0 0 0
+fixed gear_b 34.15 0 4 0 0 0
+fixed gear_c 83.3 0 4 0 0 4.5
+fixed shifter 0 0 0 0 0 0
+fixed knob 0 0 36.2 180 0 0
+// Gears snap over their posts from above. Gear A passes post A's lip too, then turns loose below it.
+joint push gear_b base axis=top
+joint push gear_c base axis=top
+joint push gear_a base axis=top
+// shifter.assemble: the fork goes into the collar's groove first and the two are lowered together.
+joint drop shifter gear_a axis=top
+joint push knob base axis=top
+clearance 0.15

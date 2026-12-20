@@ -1,0 +1,10 @@
+// Rigid stand-in for the build plan only: fork.coscad without the detent bump, which the planner
+// cannot flex past the guide post. Print fork.coscad.
+ring = tube 19 13.9 3.4 |> z 1.7 |> isect (block 40 20 3.4 |> move -20 -20 0)
+arm = block 10 9.5 3.4 |> move -5 -24 0
+hub = block 16 16 12 |> move -8 -38 0
+tab = block 18 8 3.4 |> move -26 -34 0
+bore = block 8.4 8.4 30 |> move -4.2 -34.2 -5
+slots = (block 1 4 10 |> move -4 -38.5 -1) ⊕ (block 1 4 10 |> move 3 -38.5 -1)
+thin = block 6 2.5 10 |> move -3 -38.3 -1
+main = (ring ⊕ arm ⊕ hub ⊕ tab) ⊖ bore ⊖ slots ⊖ thin

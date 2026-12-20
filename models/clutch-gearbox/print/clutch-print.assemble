@@ -1,0 +1,9 @@
+// Every part of the clutch gearbox on one bed, each as drawn (as printed).
+plate 256 256 3 256 layout=elegant
+base ← ../base.coscad ×1 ▽bot material=pla
+gear_a ← ../gear-a.coscad ×1 ▽bot material=pla
+gear_b ← ../gear-b.coscad ×1 ▽bot material=pla
+gear_c ← ../gear-c.coscad ×1 ▽bot material=pla
+collar ← ../collar.coscad ×1 ▽bot material=pla
+knob ← ../knob.coscad ×1 ▽bot material=pla
+fork ← ../fork.coscad ×1 ▽bot material=pla

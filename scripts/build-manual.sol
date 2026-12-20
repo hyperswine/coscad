@@ -22,7 +22,8 @@ plans = ["plan/corner_pair","corner/corner","plan/cube","bow3/bow3","ball/ball",
   "sg90lift/sg90-lift","sg90twin/sg90-lift-twin","thumbwheel/thumbwheel-carriage","dcrack/dc-motor-rack","turbine/turbine-core",
   "clamp/rail-clamp","launcher/bow-launcher","glider/bolted-glider","glider2/bolted-glider-balanced","shelf2/two-tier-shelf",
   "spring/captive-spring","top/two-hand-top",
-  "joints/joint-bayonet","joints/joint-snap-pin","joints/joint-bowtie","joints/joint-crush-rib","joints/joint-clip-hinge","crane/joint-crane"].
+  "joints/joint-bayonet","joints/joint-snap-pin","joints/joint-bowtie","joints/joint-crush-rib","joints/joint-clip-hinge","crane/joint-crane",
+  "clutch/clutch-gearbox"].
 
 output argv = unwrap (P.output (Proc.query (P.spec argv))).
 
@@ -52,6 +53,12 @@ copyBuild source dest assembly name =
   _ = command ["mkdir","-p",dest];
   _ = command ["rsync","-a","--prune-empty-dirs","--include=*/","--include=*.coscad","--exclude=*","{source}/","{dest}/"];
   command ["cp","{source}/{assembly}.assemble","{dest}/{name}.assemble"].
+
+# A build shown in use: its NAME.use.json and the snapshot assemblies it names, kept in the
+# model's use/ folder (docs/REFERENCE.md, "Use snapshots"). `coscad site` renders them under the steps.
+copyUse source dest name =
+  _ = command ["cp","{source}/{name}.use.json",dest];
+  command ["cp","-R","{source}/use",dest].
 
 copyShapes source dest assembly =
   _ = command ["mkdir","-p",dest];
@@ -120,6 +127,10 @@ stage scratch sol =
   _ = copyBuild "models/two-tier-2020-shelf" "{scratch}/shelf2" "shelf" "two-tier-shelf";
   _ = List.map (fn name -> copyShapes "models/joint-sampler" "{scratch}/joints" name) ["joint-bayonet","joint-snap-pin","joint-bowtie","joint-crush-rib","joint-clip-hinge"];
   _ = copyShapes "models/joint-crane" "{scratch}/crane" "joint-crane";
+  # the clutch's collar and fork go on as one unit (shifter.assemble); the page ends with it in use
+  _ = copyShapes "models/clutch-gearbox" "{scratch}/clutch" "clutch-gearbox";
+  _ = command ["cp","models/clutch-gearbox/shifter.assemble","{scratch}/clutch/"];
+  _ = copyUse "models/clutch-gearbox" "{scratch}/clutch" "clutch-gearbox";
   # Models with no file of their own for each part.
   _ = List.map (fn build -> liftBuild scratch build) M.builds;
   # the coupon example clamps in ../general-purpose-clamp/rail-body.coscad

@@ -1,0 +1,22 @@
+{"schema": "coscad.site-use/1",
+ "title": "In use",
+ "snapshots": [
+  {"assembly": "use/1-clutch-in.assemble", "title": "Clutch in",
+   "text": "The fork is down, so the collar's teeth sit between the teeth on top of the input gear. The knob, collar and input gear now turn as one.",
+   "highlight": ["collar", "fork"]},
+  {"assembly": "use/2-driving.assemble", "title": "Turn the knob",
+   "text": "A quarter turn of the knob turns the input gear a quarter turn, the idler a fifth of a turn the other way, and the output gear an eighth of a turn. Watch the peg on the output gear.",
+   "highlight": ["knob", "gear_c"]},
+  {"assembly": "use/3-fork-up.assemble", "title": "Lift the fork",
+   "text": "Push the fork's tab up until it clicks, 3 mm. The collar rises with it and its teeth clear the input gear's by 0.7 mm.",
+   "highlight": ["fork", "collar"]},
+  {"assembly": "use/4-knob-free.assemble", "title": "The knob turns alone",
+   "text": "Another quarter turn of the knob: the collar turns with it, but no gear has moved. Here the collar's teeth are stopped right over the input gear's, so the fork would not go down.",
+   "highlight": ["knob", "collar"]},
+  {"assembly": "use/5-clutch-in-again.assemble", "title": "Clutch in again",
+   "text": "Turn the knob a little, here 30 degrees, until the teeth line up with the gaps, and push the tab down until it clicks. Do this with the knob still or turning slowly.",
+   "highlight": ["fork", "collar"]},
+  {"assembly": "use/6-driving-again.assemble", "title": "Drive on",
+   "text": "A quarter turn more with the clutch in, and the output gear has turned another eighth.",
+   "highlight": ["knob", "gear_c"]}
+ ]}

@@ -1,0 +1,9 @@
+// Input knob, drawn as printed: its top face on the bed. In use it is turned over onto base post A:
+// the r 20 knurled disc on top, the hex boss (13.6 across flats, 15.9 long) down through the collar,
+// stopping 0.3 above gear A. Post A's snap lip sits in the 2.5 deep r 6.5 recess in the knob's top.
+disc = pillar 20 8
+knurl = repeat k 24 (pillar 1.6 8 |> move (20 * cos (k * 15)) (20 * sin (k * 15)) 0)
+boss = prism 6 7.852 15.9 |> z 8
+main = (disc ⊖ knurl) ⊕ boss
+  |> cut (zcyl 5.15 60)
+  |> cut (pillar 6.5 2.5)

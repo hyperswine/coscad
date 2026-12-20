@@ -1,0 +1,305 @@
+{
+  "schema": "coscad.gear-mesh-report/1",
+  "source": "mesh-bc.json",
+  "verdict": "ok",
+  "notices": ["no max_backlash_deg given: backlash up to 0.95 driver deg (0.31 mm at the pitch line) was not judged against a limit"],
+  "contact_checked": true,
+  "overlap_threshold_mm3": 1.0e-4,
+  "driver": {
+    "part": "../gear-b.coscad",
+    "motion": "deg"
+  },
+  "driven": {
+    "part": "c-at-bc.coscad",
+    "motion": "deg"
+  },
+  "ratio": {
+    "value": -0.625,
+    "unit": "deg per driver deg"
+  },
+  "sweep_deg": {
+    "start": 0,
+    "span": 14.4,
+    "steps": 24
+  },
+  "interference_at_deg": [],
+  "max_overlap_mm3": 0,
+  "gap_mm": {
+    "min": 0.1426204753285163,
+    "max": 0.14592629252283923
+  },
+  "backlash": {
+    "driver_deg": {
+      "min": 0.9268070697784424,
+      "max": 0.9510967254638671
+    },
+    "driver_pitch_mm": {
+      "min": 0.30329690434489975,
+      "max": 0.31124567558027016
+    },
+    "driven": {
+      "min": 0.5792544186115265,
+      "max": 0.594435453414917
+    },
+    "driven_unit": "deg",
+    "no_contact_within_one_tooth_at_deg": []
+  },
+  "contact_pairs": {
+    "push": {
+      "driven": 9.000000000000001e-3,
+      "unit": "deg"
+    },
+    "forward": {
+      "min": 1,
+      "mean": 1.5416666666666667
+    },
+    "backward": {
+      "min": 1,
+      "mean": 1.5416666666666667
+    }
+  },
+  "lewis": {
+    "torque_n_mm": 375,
+    "tangential_force_n": 20,
+    "face_mm": 8,
+    "pressure_deg": 20,
+    "material": "pla",
+    "strength_mpa": 50,
+    "teeth": [
+      {
+        "part": "driver",
+        "teeth": 25,
+        "lewis_y": 0.3415,
+        "root_stress_mpa": 4.880429477794045,
+        "safety_factor": 10.245000000000003
+      },
+      {
+        "part": "driven",
+        "teeth": 40,
+        "lewis_y": 0.3892,
+        "root_stress_mpa": 4.282288454950326,
+        "safety_factor": 11.675999999999998
+      }
+    ]
+  },
+  "steps": [
+    {
+      "driver_deg": 0,
+      "overlap_mm3": 0,
+      "gap_mm": 0.1429075321637501,
+      "free_play_forward": 0.290744885802269,
+      "free_play_backward": 0.290744885802269,
+      "pairs_forward": 2,
+      "pairs_backward": 2
+    },
+    {
+      "driver_deg": 0.6,
+      "overlap_mm3": 0,
+      "gap_mm": 0.14327408897898639,
+      "free_play_forward": 0.2968748062849045,
+      "free_play_backward": 0.29004402458667755,
+      "pairs_forward": 2,
+      "pairs_backward": 2
+    },
+    {
+      "driver_deg": 1.2,
+      "overlap_mm3": 0,
+      "gap_mm": 0.14358076338277043,
+      "free_play_forward": 0.299720898270607,
+      "free_play_backward": 0.2922471910715103,
+      "pairs_forward": 1,
+      "pairs_backward": 2
+    },
+    {
+      "driver_deg": 1.8,
+      "overlap_mm3": 0,
+      "gap_mm": 0.14418872853413567,
+      "free_play_forward": 0.2973393648862839,
+      "free_play_backward": 0.2948339134454727,
+      "pairs_forward": 1,
+      "pairs_backward": 2
+    },
+    {
+      "driver_deg": 2.4,
+      "overlap_mm3": 0,
+      "gap_mm": 0.14518435537245541,
+      "free_play_forward": 0.29590170085430145,
+      "free_play_backward": 0.2975955158472061,
+      "pairs_forward": 1,
+      "pairs_backward": 2
+    },
+    {
+      "driver_deg": 3,
+      "overlap_mm3": 0,
+      "gap_mm": 0.14592629252282185,
+      "free_play_forward": 0.2965229004621506,
+      "free_play_backward": 0.2979125529527664,
+      "pairs_forward": 1,
+      "pairs_backward": 2
+    },
+    {
+      "driver_deg": 3.6,
+      "overlap_mm3": 0,
+      "gap_mm": 0.14507397653807808,
+      "free_play_forward": 0.29545967280864716,
+      "free_play_backward": 0.2969043105840683,
+      "pairs_forward": 1,
+      "pairs_backward": 2
+    },
+    {
+      "driver_deg": 4.2,
+      "overlap_mm3": 0,
+      "gap_mm": 0.14494474531328927,
+      "free_play_forward": 0.29509328305721283,
+      "free_play_backward": 0.2975863963365555,
+      "pairs_forward": 1,
+      "pairs_backward": 2
+    },
+    {
+      "driver_deg": 4.8,
+      "overlap_mm3": 0,
+      "gap_mm": 0.1447555561924431,
+      "free_play_forward": 0.2968616634607315,
+      "free_play_backward": 0.2947496920824051,
+      "pairs_forward": 1,
+      "pairs_backward": 2
+    },
+    {
+      "driver_deg": 5.3999999999999995,
+      "overlap_mm3": 0,
+      "gap_mm": 0.14390266426191203,
+      "free_play_forward": 0.30077768862247467,
+      "free_play_backward": 0.292642280459404,
+      "pairs_forward": 1,
+      "pairs_backward": 2
+    },
+    {
+      "driver_deg": 6,
+      "overlap_mm3": 0,
+      "gap_mm": 0.14313744485778232,
+      "free_play_forward": 0.2975834459066391,
+      "free_play_backward": 0.2900955229997635,
+      "pairs_forward": 1,
+      "pairs_backward": 2
+    },
+    {
+      "driver_deg": 6.6000000000000005,
+      "overlap_mm3": 0,
+      "gap_mm": 0.1426204753285163,
+      "free_play_forward": 0.29284800589084625,
+      "free_play_backward": 0.28843872249126434,
+      "pairs_forward": 1,
+      "pairs_backward": 2
+    },
+    {
+      "driver_deg": 7.2,
+      "overlap_mm3": 0,
+      "gap_mm": 0.14300152445504016,
+      "free_play_forward": 0.28962720930576324,
+      "free_play_backward": 0.28962720930576324,
+      "pairs_forward": 1,
+      "pairs_backward": 1
+    },
+    {
+      "driver_deg": 7.800000000000001,
+      "overlap_mm3": 0,
+      "gap_mm": 0.14262047532852962,
+      "free_play_forward": 0.28843872249126434,
+      "free_play_backward": 0.29284800589084625,
+      "pairs_forward": 2,
+      "pairs_backward": 1
+    },
+    {
+      "driver_deg": 8.4,
+      "overlap_mm3": 0,
+      "gap_mm": 0.14313744485779295,
+      "free_play_forward": 0.2900955229997635,
+      "free_play_backward": 0.2975834459066391,
+      "pairs_forward": 2,
+      "pairs_backward": 1
+    },
+    {
+      "driver_deg": 9,
+      "overlap_mm3": 0,
+      "gap_mm": 0.14390266426191411,
+      "free_play_forward": 0.292642280459404,
+      "free_play_backward": 0.30077768862247467,
+      "pairs_forward": 2,
+      "pairs_backward": 1
+    },
+    {
+      "driver_deg": 9.6,
+      "overlap_mm3": 0,
+      "gap_mm": 0.14475555619244607,
+      "free_play_forward": 0.2947496920824051,
+      "free_play_backward": 0.2968616634607315,
+      "pairs_forward": 2,
+      "pairs_backward": 1
+    },
+    {
+      "driver_deg": 10.200000000000001,
+      "overlap_mm3": 0,
+      "gap_mm": 0.14494474531329632,
+      "free_play_forward": 0.2975863963365555,
+      "free_play_backward": 0.29509328305721283,
+      "pairs_forward": 2,
+      "pairs_backward": 1
+    },
+    {
+      "driver_deg": 10.799999999999999,
+      "overlap_mm3": 0,
+      "gap_mm": 0.14507397653809714,
+      "free_play_forward": 0.2969043105840683,
+      "free_play_backward": 0.29545967280864716,
+      "pairs_forward": 2,
+      "pairs_backward": 1
+    },
+    {
+      "driver_deg": 11.4,
+      "overlap_mm3": 0,
+      "gap_mm": 0.14592629252283923,
+      "free_play_forward": 0.2979125529527664,
+      "free_play_backward": 0.2965229004621506,
+      "pairs_forward": 2,
+      "pairs_backward": 1
+    },
+    {
+      "driver_deg": 12,
+      "overlap_mm3": 0,
+      "gap_mm": 0.14518435537247157,
+      "free_play_forward": 0.2975955158472061,
+      "free_play_backward": 0.29590170085430145,
+      "pairs_forward": 2,
+      "pairs_backward": 1
+    },
+    {
+      "driver_deg": 12.600000000000001,
+      "overlap_mm3": 0,
+      "gap_mm": 0.1441887285341489,
+      "free_play_forward": 0.2948339134454727,
+      "free_play_backward": 0.2973393648862839,
+      "pairs_forward": 2,
+      "pairs_backward": 1
+    },
+    {
+      "driver_deg": 13.200000000000001,
+      "overlap_mm3": 0,
+      "gap_mm": 0.1435807633827833,
+      "free_play_forward": 0.2922471910715103,
+      "free_play_backward": 0.299720898270607,
+      "pairs_forward": 2,
+      "pairs_backward": 1
+    },
+    {
+      "driver_deg": 13.799999999999999,
+      "overlap_mm3": 0,
+      "gap_mm": 0.14327408897899682,
+      "free_play_forward": 0.29004402458667755,
+      "free_play_backward": 0.2968748062849045,
+      "pairs_forward": 2,
+      "pairs_backward": 2
+    }
+  ],
+  "assumptions": ["Rigid parts exactly as modelled: printed size error, tooth deflection and shaft play are not included.", "Backlash is the free play of the driven part each way before the meshes intersect, with the driver held.", "Free play is searched from 1/256 of one tooth's driven motion, doubling but never stepping more than 1/16 of it, so a loose mesh is not stepped over a tooth; no contact within one tooth each way is lost contact.", "Contact pairs count separate intersections after pushing past first contact (contact_push, default 0.1% of one tooth's driven motion). Wherever contact is found that is at least 1 by construction, and a step with no contact counts 0, so min below 1 means contact is lost; the mean approximates the contact ratio but depends on the push and on how finely the tooth flanks are tessellated.", "Overlap under overlap_threshold_mm3 (overlap_eps_mm3, default 1e-4 mm^3) is taken as tessellation noise, not contact; the threshold is absolute, not scaled to the parts.", "Lewis stress is the classic root bending estimate for full-depth teeth at pressure_deg (20: Shigley table 14-2; 14.5: the classic Lewis table) with the whole load on one tooth tip; no dynamic or stress-concentration factors."]
+}
+

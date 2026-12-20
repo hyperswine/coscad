@@ -1,0 +1,269 @@
+{
+  "name": "clutch-gearbox-p1s",
+  "printer": "p1s",
+  "job": "p1s",
+  "cooldown_min": 10,
+  "package": "slice/clutch-gearbox-p1s-p1s.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PLA",
+      "colour": "#000000",
+      "idx": "GFSNL04",
+      "preset": "../../joint-crane/sunlu-pla-plus-2-p1s.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "25%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "3",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "cofab.json": "398c26867634bd409bfb8416867646b31404779b14ba12cdd2613c78673cecdf",
+    "clutch-print.assemble": "de63167bdedfe01af4c1325a8d379206ae77225029e568201df48d837970265b",
+    "../base.coscad": "87cf11aff3d173b2900facc38dba79f3c46509482e3828821075870893fba3aa",
+    "../gear-c.coscad": "d8060ffd809731f55c80c44b8d7f69bfd79d428383902680515a2489f4d39e5a",
+    "../gear-b.coscad": "29f5c40f385709e42ae222ac2190a5bfb935e8c0c6f90d1f161a5bd82aa268e9",
+    "../knob.coscad": "05c9898d00b278b592cb15a259e931b17d8b26210798cfb0ebeb258adcf7a73e",
+    "../fork.coscad": "ff0118d5c9aa83508908863f6e2c30f5f0127ad672198a8e5a46d36b6b526f63",
+    "../gear-a.coscad": "b7a428db8927c6cad3cd1d8aaeb14808b39d159bd4127645ba117bb61dabc239",
+    "../collar.coscad": "fa76b608e3f5bf46ac1c4e9d42fc6ef8ab72a5e7ef1b5958bc243f6a7a5e1fb1"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "assembly": "clutch-print.assemble",
+  "layout": "elegant",
+  "layout_pinned": false,
+  "bed_index": 1,
+  "beds": 1,
+  "assembly_only": [],
+  "objects": [
+    {
+      "instance": "base_1",
+      "variant": "base_bot",
+      "filament": "main",
+      "x": 22.057,
+      "y": 67.263,
+      "rot_z": 0
+    },
+    {
+      "instance": "gear_c_1",
+      "variant": "gear_c_bot",
+      "filament": "main",
+      "x": 171.057,
+      "y": 74.821,
+      "rot_z": 0
+    },
+    {
+      "instance": "gear_b_1",
+      "variant": "gear_b_bot",
+      "filament": "main",
+      "x": 27.033,
+      "y": 148.263,
+      "rot_z": 0
+    },
+    {
+      "instance": "knob_1",
+      "variant": "knob_bot",
+      "filament": "main",
+      "x": 70.427,
+      "y": 148.582,
+      "rot_z": 0
+    },
+    {
+      "instance": "fork_1",
+      "variant": "fork_bot",
+      "filament": "main",
+      "x": 113.226,
+      "y": 149.5,
+      "rot_z": 0
+    },
+    {
+      "instance": "gear_a_1",
+      "variant": "gear_a_bot",
+      "filament": "main",
+      "x": 161.226,
+      "y": 152.13,
+      "rot_z": 0
+    },
+    {
+      "instance": "collar_1",
+      "variant": "collar_bot",
+      "filament": "main",
+      "x": 196.967,
+      "y": 152.532,
+      "rot_z": 0
+    }
+  ],
+  "placement_check": {
+    "objects": 7,
+    "farthest_mm": 0.0005,
+    "farthest": "gear_a_1",
+    "bed_type": "textured_plate",
+    "preview": "bed.png"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 4,
+      "counted_short_below_s": 3.2,
+      "layers": 180,
+      "short_layers": 0,
+      "shortest_s": 3.66,
+      "shortest_layer": 180,
+      "shortest_z_mm": 36,
+      "ratio": 0.92,
+      "moves_hours": 1.27
+    },
+    "geometry": [
+      {
+        "mesh": "base_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 12302.83,
+          "height_mm": 36.1,
+          "contact_mm2": 11388,
+          "footprint_min_width_mm": 78,
+          "hold_index_mm2": 12302.83
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 4.9,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "gear_c_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 5697.88,
+          "height_mm": 15,
+          "contact_mm2": 2718.24,
+          "footprint_min_width_mm": 62.89,
+          "hold_index_mm2": 5697.88
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "gear_b_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 2526.11,
+          "height_mm": 8,
+          "contact_mm2": 1000.6,
+          "footprint_min_width_mm": 40.39,
+          "hold_index_mm2": 2526.11
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "knob_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 856.22,
+          "height_mm": 23.9,
+          "contact_mm2": 1028.34,
+          "footprint_min_width_mm": 39.8,
+          "hold_index_mm2": 856.22
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 49.28,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "fork_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 934.82,
+          "height_mm": 12,
+          "contact_mm2": 604.59,
+          "footprint_min_width_mm": 37.11,
+          "hold_index_mm2": 934.82
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 25.3,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "gear_a_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 944.07,
+          "height_mm": 10.5,
+          "contact_mm2": 605.53,
+          "footprint_min_width_mm": 32.74,
+          "hold_index_mm2": 944.07
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "collar_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 807.86,
+          "height_mm": 12.5,
+          "contact_mm2": 632.39,
+          "footprint_min_width_mm": 31.94,
+          "hold_index_mm2": 807.86
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.0.0",
+  "sliced_at": "2026-12-20T15:07:58+1100",
+  "result": {
+    "hours": 2.81,
+    "grams": [
+      73.1
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

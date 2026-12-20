@@ -1,0 +1,18 @@
+// Clutch gearbox in use: another quarter turn with the clutch in.
+// Knob and collar at 300 degrees, gear A at 180, fork down.
+plate 256 256 3
+base ← ../base.coscad ×1 material=pla
+gear_a ← ../gear-a.coscad ×1 material=pla
+gear_b ← ../gear-b.coscad ×1 material=pla
+gear_c ← ../gear-c.coscad ×1 material=pla
+collar ← ../collar.coscad ×1 material=pla
+knob ← ../knob.coscad ×1 material=pla
+fork ← ../fork.coscad ×1 material=pla
+fixed base 0 0 0 0 0 0
+fixed gear_a 0 0 4 0 0 180
+fixed gear_b 34.15 0 4 0 0 -144.0000
+fixed gear_c 83.3 0 4 0 0 94.5000
+fixed collar 0 0 24.7 180 0 300
+fixed knob 0 0 36.2 180 0 300
+fixed fork 0 0 19.15 0 0 0
+clearance 0.15

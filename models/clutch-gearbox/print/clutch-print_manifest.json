@@ -1,0 +1,247 @@
+{
+  "schema": "coscad.next/1",
+  "geometry_backend": "native",
+  "source": "clutch-print.assemble",
+  "bed": {
+    "w": 256,
+    "d": 256,
+    "margin": 3,
+    "max_z": 256,
+    "layout": "elegant"
+  },
+  "variants": [
+    {
+      "id": "base_bot",
+      "part": "base",
+      "source": "./../base.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.335,
+      "printability": {
+        "bed_contact_mm2": 11388,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 11388,
+        "min_width_mm": 78,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [146, 78, 36.1],
+      "mesh": "clutch-print_next_base_bot.stl",
+      "hints": {
+        "material": "pla"
+      }
+    },
+    {
+      "id": "gear_a_bot",
+      "part": "gear_a",
+      "source": "./../gear-a.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 8.8e-2,
+      "printability": {
+        "bed_contact_mm2": 605.535,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 605.535,
+        "min_width_mm": 32.74,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [32.74, 32.74, 10.5],
+      "mesh": "clutch-print_next_gear_a_bot.stl",
+      "hints": {
+        "material": "pla"
+      }
+    },
+    {
+      "id": "gear_b_bot",
+      "part": "gear_b",
+      "source": "./../gear-b.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.176,
+      "printability": {
+        "bed_contact_mm2": 1000.597,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 1000.597,
+        "min_width_mm": 40.394,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [40.394, 40.474, 8],
+      "mesh": "clutch-print_next_gear_b_bot.stl",
+      "hints": {
+        "material": "pla"
+      }
+    },
+    {
+      "id": "gear_c_bot",
+      "part": "gear_c",
+      "source": "./../gear-c.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.233,
+      "printability": {
+        "bed_contact_mm2": 2718.239,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 2718.239,
+        "min_width_mm": 62.885,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [62.885, 62.885, 15],
+      "mesh": "clutch-print_next_gear_c_bot.stl",
+      "hints": {
+        "material": "pla"
+      }
+    },
+    {
+      "id": "collar_bot",
+      "part": "collar",
+      "source": "./../collar.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 7.8e-2,
+      "printability": {
+        "bed_contact_mm2": 632.388,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 632.388,
+        "min_width_mm": 31.937,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [32, 31.937, 12.5],
+      "mesh": "clutch-print_next_collar_bot.stl",
+      "hints": {
+        "material": "pla"
+      }
+    },
+    {
+      "id": "knob_bot",
+      "part": "knob",
+      "source": "./../knob.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -5.0e-3,
+      "printability": {
+        "bed_contact_mm2": 1028.344,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 1028.344,
+        "min_width_mm": 39.799,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [39.799, 39.835, 23.9],
+      "mesh": "clutch-print_next_knob_bot.stl",
+      "hints": {
+        "material": "pla"
+      }
+    },
+    {
+      "id": "fork_bot",
+      "part": "fork",
+      "source": "./../fork.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.103,
+      "printability": {
+        "bed_contact_mm2": 604.587,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 604.587,
+        "min_width_mm": 37.109,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [45, 38, 12],
+      "mesh": "clutch-print_next_fork_bot.stl",
+      "hints": {
+        "material": "pla"
+      }
+    }
+  ],
+  "beds": [
+    {
+      "index": 1,
+      "stl": "clutch-print_bed1.stl",
+      "placements": [
+        {
+          "instance": "base_1",
+          "variant": "base_bot",
+          "x": 22.057,
+          "y": 67.263,
+          "w": 146,
+          "d": 78,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "gear_c_1",
+          "variant": "gear_c_bot",
+          "x": 171.057,
+          "y": 74.821,
+          "w": 62.885,
+          "d": 62.885,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "gear_b_1",
+          "variant": "gear_b_bot",
+          "x": 27.033,
+          "y": 148.263,
+          "w": 40.394,
+          "d": 40.474,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "knob_1",
+          "variant": "knob_bot",
+          "x": 70.427,
+          "y": 148.582,
+          "w": 39.799,
+          "d": 39.835,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "fork_1",
+          "variant": "fork_bot",
+          "x": 113.226,
+          "y": 149.5,
+          "w": 45,
+          "d": 38,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "gear_a_1",
+          "variant": "gear_a_bot",
+          "x": 161.226,
+          "y": 152.13,
+          "w": 32.74,
+          "d": 32.74,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "collar_1",
+          "variant": "collar_bot",
+          "x": 196.967,
+          "y": 152.532,
+          "w": 32,
+          "d": 31.937,
+          "brim_mm": 0,
+          "rot_z": 0
+        }
+      ]
+    }
+  ],
+  "assembly_only": []
+}

@@ -1,0 +1,37 @@
+// Idler gear B: 25 teeth, module 1.5, 8 thick. Turns on base post B (r5) in a r5.15 bore and snaps
+// under the post's lip, which sits in a 2.5 deep counterbore on top. Drawn as printed and as used.
+m = 1.5
+inv20 = (tan 20 - 20 * pi / 180) * 180 / pi
+todeg = 180 / pi
+
+// gear n h: n teeth, h tall, z 0..h; a tooth space at 0 degrees.
+gear = shape (n) poly each i n {
+    let pr (m * n / 2)
+    let br (pr * cos 20)
+    let rr (pr - 1.25 * m)
+    let tr (pr + m)
+    let sp ((tr - br) / 6)
+    let pt (360 / n)
+    let hf (pt / 4 + inv20)
+    let mid ((i + 0.5) * pt)
+    (rr * cos (mid - hf)) (rr * sin (mid - hf))
+    each j 7 {
+      let r (br + sp * j)
+      let a (acos (min 1 (br / r)))
+      let iv (tan a * todeg - a)
+      (r * cos (mid - hf + iv)) (r * sin (mid - hf + iv))
+    }
+    each j 7 {
+      let r (tr - sp * j)
+      let a (acos (min 1 (br / r)))
+      let iv (tan a * todeg - a)
+      (r * cos (mid + hf - iv)) (r * sin (mid + hf - iv))
+    }
+    (rr * cos (mid + hf)) (rr * sin (mid + hf))
+  }
+
+teeth = 25
+body = gear teeth |> extrude 8
+main = body
+  |> cut (zcyl 5.15 30)
+  |> cut (pillar 6.5 3 |> z 5.5)

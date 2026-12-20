@@ -1,0 +1,5 @@
+{"schema": "coscad.gear-mesh/1",
+ "driver": {"part": "../gear-b.coscad", "rotate": {"axis": [0, 0, 1], "origin": [0, 0, 0]}},
+ "driven": {"part": "c-at-bc.coscad", "rotate": {"axis": [0, 0, 1], "origin": [49.15, 0, 0]}},
+ "teeth": 25, "driven_teeth": 40, "module_mm": 1.5, "face_mm": 8,
+ "torque_n_mm": 375, "material": "pla", "steps": 24}

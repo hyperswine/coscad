@@ -1,0 +1,20 @@
+// Clutch collar, drawn as printed: its top (in use) on the bed, dogs up. In use it is turned over and
+// slides on the knob's hex boss (14.0 across flats, 0.2 per flat over the boss's 13.6); its six dogs
+// (centred on 30, 90, ... degrees in use) drop between gear A's dogs. Engaged it sits 0.2 clear of
+// gear A's dogs; lifted 3 mm by the fork its dogs clear them by 0.7.
+//
+// The fork rides in a groove 6.25 tall at r 16. The groove's in-use lower wall slopes at 45 degrees
+// (from r 16 to the r 13.5 root), so as printed its ceiling needs no support.
+body = pillar 16 10
+dog = shape (c) poly each j 7 {
+    let a (c - 12 + 4 * j)
+    (12 * cos a) (12 * sin a)
+  } each j 7 {
+    let a (c + 12 - 4 * j)
+    (8.5 * cos a) (8.5 * sin a)
+  }
+dogs = repeat k 6 (dog (30 + k * 60) |> extrude 2.5 |> z 10)
+groove = poly 13.5 1.75 17 1.75 17 8 16 8 13.5 5.5 |> revolve 360 100
+main = (body ⊕ dogs)
+  |> cut groove
+  |> cut (prism 6 8.083 40 |> z -5)

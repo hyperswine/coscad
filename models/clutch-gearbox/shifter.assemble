@@ -1,0 +1,8 @@
+// The clutch's shifter as one unit for the build plan: the fork's half ring slid sideways into the
+// collar's groove (fork a rigid stand-in). Placed as in the gearbox with the clutch in.
+plate 256 256 3
+collar ← collar.coscad ×1 material=pla
+fork ← plan-fork.coscad ×1 material=pla
+fixed collar 0 0 24.7 180 0 0
+fixed fork 0 0 19.15 0 0 0
+joint drop fork collar axis=fwd

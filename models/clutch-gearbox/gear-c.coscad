@@ -1,0 +1,38 @@
+// Output gear C: 40 teeth, module 1.5, 8 thick, with a peg on top so its turning is easy to see and
+// to drive by hand. Same bore, counterbore and snap as gear B.
+m = 1.5
+inv20 = (tan 20 - 20 * pi / 180) * 180 / pi
+todeg = 180 / pi
+
+// gear n h: n teeth, h tall, z 0..h; a tooth space at 0 degrees.
+gear = shape (n) poly each i n {
+    let pr (m * n / 2)
+    let br (pr * cos 20)
+    let rr (pr - 1.25 * m)
+    let tr (pr + m)
+    let sp ((tr - br) / 6)
+    let pt (360 / n)
+    let hf (pt / 4 + inv20)
+    let mid ((i + 0.5) * pt)
+    (rr * cos (mid - hf)) (rr * sin (mid - hf))
+    each j 7 {
+      let r (br + sp * j)
+      let a (acos (min 1 (br / r)))
+      let iv (tan a * todeg - a)
+      (r * cos (mid - hf + iv)) (r * sin (mid - hf + iv))
+    }
+    each j 7 {
+      let r (tr - sp * j)
+      let a (acos (min 1 (br / r)))
+      let iv (tan a * todeg - a)
+      (r * cos (mid + hf - iv)) (r * sin (mid + hf - iv))
+    }
+    (rr * cos (mid + hf)) (rr * sin (mid + hf))
+  }
+
+teeth = 40
+body = gear teeth |> extrude 8
+peg = pillar 3 7 |> move 20 0 8
+main = (body ⊕ peg)
+  |> cut (zcyl 5.15 40)
+  |> cut (pillar 6.5 3 |> z 5.5)
