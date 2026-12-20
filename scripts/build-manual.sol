@@ -74,7 +74,9 @@ documents site scratch revision stamp =
   foot = "<footer>coscad {revision} · built {stamp} · <a href=\"https://github.com/hyperswine/coscad\">source</a></footer>\n";
   _ = put "{scratch}/nav.html" nav;
   _ = put "{scratch}/foot.html" foot;
-  _ = command ["mkdir","-p","{site}/assets/orbit-tower"];
+  _ = command ["mkdir","-p","{site}/assets/orbit-tower","{site}/assets/brand"];
+  # The overview page is README.md, which shows the logo and links its notes by these paths.
+  _ = command ["cp","assets/brand/coscad-toolpath-lockup.svg","assets/brand/coscad-toolpath.svg","assets/brand/README.md","{site}/assets/brand"];
   _ = command ["cp","deploy/manual.css","{site}/manual.css"];
   _ = command ["cp","models/orbit-tower/assembled.png","models/orbit-tower/bed.png","{site}/assets/orbit-tower"];
   _ = List.map (fn page -> (key,title) = page;
