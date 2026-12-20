@@ -103,6 +103,8 @@ models/printer-filament-log.jsonl
 # Slicer inputs written with absolute paths on this machine; `cofab slice` writes them again.
 models/**/assemble-list.json
 models/**/slice-command.json
+# The same for the working copy of a job's bed: its manifest names local folders.
+models/**/next/*_manifest.json
 # Printer settings and secrets in any folder.
 .env.*
 *.env
