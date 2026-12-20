@@ -2,13 +2,23 @@
 -- site. One page per build (steps with images, preload sheet, BOM,
 -- step-through navigation, in-build search) and an index with search
 -- across builds. Plain HTML/CSS/JS, no server, host anywhere.
-module Coscad.Site (processSite, processSiteIndex, buildPageHtml, indexHtml) where
+--
+-- A build may also show itself in use: beside @NAME.assemble@, an optional
+-- @NAME.use.json@ lists snapshot assemblies (the same parts posed at moments
+-- of use), each with a title and text. They are rendered and shown in order
+-- under the build's steps. See 'readUse' for the file.
+module Coscad.Site (processSite, processSiteIndex, buildPageHtml, buildPageHtmlUse, indexHtml, UseShot (..), readUse) where
 
-import Control.Monad (forM, forM_, when)
+import Control.Monad (forM, forM_, unless, when)
+import Coscad.Assemble (asmFailure, loadAssembly)
+import Coscad.Image (Scene (..), SceneObject (..), renderScenes)
 import Coscad.IO (readFileUtf8, writeFileUtf8)
+import Coscad.Linalg (V3)
 import Coscad.Plan (PlanSummary (..), StepSummary (..), processPlanSummary)
+import Coscad.Plan.Model (buildModel)
+import Coscad.Plan.Render (finalScene)
 import Data.Char (isSpace)
-import Data.List (isPrefixOf, sort)
+import Data.List (isPrefixOf, sort, (\\))
 import System.Directory (copyFile, createDirectoryIfMissing, doesFileExist)
 import Coscad.Json
 import System.FilePath (dropExtension, takeDirectory, takeFileName, (</>))
@@ -28,7 +38,13 @@ scriptSafe (c : r) = c : scriptSafe r
 -- | The build page: everything is rendered client-side from the embedded
 -- plan JSON, so the same page works from a file:// URL or a web host.
 buildPageHtml :: String -> String -> String -> Int -> String
-buildPageHtml name planJson imagePrefix nSteps = unlines
+buildPageHtml name planJson imagePrefix nSteps = buildPageHtmlUse name planJson imagePrefix nSteps "null"
+
+-- | 'buildPageHtml' with the build's use snapshots as JSON (@null@ for none):
+-- @{"title": ..., "snapshots": [{"image", "title", "text"}]}@, shown as a
+-- section under the steps. The step navigation does not count them.
+buildPageHtmlUse :: String -> String -> String -> Int -> String -> String
+buildPageHtmlUse name planJson imagePrefix nSteps useJson = unlines
   [ "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
   , "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
   , "<title>" ++ name ++ " build</title>"
@@ -38,9 +54,9 @@ buildPageHtml name planJson imagePrefix nSteps = unlines
   , "<input id=\"q\" type=\"search\" placeholder=\"filter steps: part, rail, joint&hellip;\" autocomplete=\"off\">"
   , "<div class=\"muted\">Generated instructions · <a href=\"" ++ name ++ "_plan.md\">Markdown</a> · <a href=\"" ++ name ++ "_plan.json\">JSON</a></div></header>"
   , "<main><details id=\"before\"><summary>Before you start</summary><div id=\"bom\"></div><div id=\"preload\"></div></details>"
-  , "<div id=\"errors\"></div><ol id=\"steps\"></ol></main>"
+  , "<div id=\"errors\"></div><ol id=\"steps\"></ol><section id=\"use\"></section></main>"
   , "<nav id=\"bar\"><button id=\"prev\">&#9664; Prev</button><span id=\"pos\">&nbsp;</span><button id=\"next\">Next &#9654;</button></nav>"
-  , "<script>const PLAN = " ++ scriptSafe planJson ++ ";\nconst IMG = " ++ jstr imagePrefix ++ ";\nconst NSTEPS = " ++ show nSteps ++ ";"
+  , "<script>const PLAN = " ++ scriptSafe planJson ++ ";\nconst IMG = " ++ jstr imagePrefix ++ ";\nconst NSTEPS = " ++ show nSteps ++ ";\nconst USE = " ++ scriptSafe useJson ++ ";"
   , js ++ "</script></body></html>"
   ]
 
@@ -69,6 +85,7 @@ css = unwords
   , "nav#bar button{min-width:0;flex:1;padding:12px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}nav#bar span{white-space:nowrap;color:var(--muted)}"
   , ".err{background:var(--card);border:1px solid var(--accent);color:var(--accent);border-radius:10px;padding:10px 14px;margin-bottom:12px}"
   , ".hidden{display:none}"
+  , "#use h2{font-size:20px;margin:22px 0 10px}figure.use{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 14px;overflow:hidden}figure.use img{display:block;width:100%;height:auto;background:#fafafa}figure.use p{margin:0}"
   , "body{overflow-wrap:anywhere}main>*,.body,.title,.card{min-width:0;max-width:100%}input{min-width:0}img{max-width:100%;height:auto}pre{max-width:100%;overflow:auto}"
   , "nav.top{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;background:var(--card);border-bottom:1px solid var(--line)}nav.top a{text-decoration:none}nav.top .brand{font-weight:700}"
   ]
@@ -111,6 +128,7 @@ js = unlines
   , "if ('IntersectionObserver' in window) { const observer = new IntersectionObserver(es => { for (const en of es) if (en.isIntersecting) show(parseInt(en.target.id.replace('step-', '')), false); }, { rootMargin: '-45% 0px -45% 0px' }); document.querySelectorAll('li.step').forEach(li => observer.observe(li)); }"
   , "if ('ResizeObserver' in window) new ResizeObserver(es => document.documentElement.style.setProperty('--nav-height', es[0].target.offsetHeight + 'px')).observe(document.querySelector('nav.top'));"
   , "show(cur, false);"
+  , "if (USE && USE.snapshots.length) $('#use').innerHTML = `<h2>${esc(USE.title)}</h2>` + USE.snapshots.map((u, i) => `<figure class=use><img loading=lazy width=1200 height=900 src=\"${esc(u.image)}\" alt=\"${esc(u.title)}\"><figcaption class=body><div class=title><b>${i + 1}. ${esc(u.title)}</b></div>${u.text ? `<p>${esc(u.text)}</p>` : ''}</figcaption></figure>`).join('');"
   ]
 
 -- | The index: search across builds by name, part, material, fastener spec.
@@ -148,7 +166,8 @@ processSite emit outDir specs = runCommand $ do
       ok <- doesFileExist (srcDir </> f)
       if ok then copyFile (srcDir </> f) (dest </> f) else return ()
     planJson <- readFileUtf8 (base ++ "_plan.json")
-    let page = buildPageHtml name (trim planJson) (name ++ "_step") nSteps
+    useJson <- renderUse emit (base ++ ".use.json") dest name
+    let page = buildPageHtmlUse name (trim planJson) (name ++ "_step") nSteps useJson
     writeFileUtf8 (dest </> "index.html") page
     spec' <- readFileUtf8 spec
     let tags = sort (uniq [w | l <- lines spec', let ws = words l, take 1 ws /= ["//"], w <- ws, any (`isPrefixOf` w) ["material=", "profile=", "M"], length w > 1])
@@ -161,6 +180,94 @@ processSite emit outDir specs = runCommand $ do
   where
     trim = reverse . dropWhile isSpace . reverse . dropWhile isSpace
     uniq = foldr (\x acc -> if x `elem` acc then acc else x : acc) []
+
+-- | One snapshot of a build in use: its assembly (beside the use file), the
+-- words shown with it, the parts to pick out in colour, and the view.
+data UseShot = UseShot
+  { usAssembly :: FilePath
+  , usTitle :: String
+  , usText :: String
+  , usHighlight :: [String]
+  , usView :: Maybe V3
+  }
+
+-- | Read @NAME.use.json@:
+--
+-- > {"schema": "coscad.site-use/1", "title": "In use",
+-- >  "snapshots": [{"assembly": "use/1-in.assemble", "title": "Clutch in",
+-- >                 "text": "...", "highlight": ["fork"], "view": [1, -1.5, 1.2]}]}
+--
+-- @title@ (default "In use"), @text@, @highlight@ (part names as the
+-- snapshot's assembly gives them) and @view@ (direction from the model to
+-- the eye, +Z up) are optional. Unknown keys are refused.
+readUse :: FilePath -> String -> Either String (String, [UseShot])
+readUse path text = do
+  v <- either (Left . ((path ++ ": ") ++)) Right (decode text)
+  let bad why = Left (path ++ ": " ++ why)
+      keys what allowed o = case o of
+        JObject kvs -> case map fst kvs \\ allowed of
+          [] -> Right ()
+          extra -> bad (what ++ ": unknown key " ++ unwords extra)
+        _ -> bad (what ++ " must be an object")
+      str what k o = case lookupKey k o of
+        Just (JString x) -> Right x
+        _ -> bad (what ++ ": \"" ++ k ++ "\" must be a string")
+      optStr what k dflt o = maybe (Right dflt) (const (str what k o)) (lookupKey k o)
+  keys "the file" ["schema", "title", "snapshots"] v
+  schema <- str "the file" "schema" v
+  unless (schema == "coscad.site-use/1") (bad ("schema is " ++ show schema ++ ", expected \"coscad.site-use/1\""))
+  title <- optStr "the file" "title" "In use" v
+  shots <- case lookupKey "snapshots" v of
+    Just (JArray xs) | not (null xs) -> Right xs
+    _ -> bad "\"snapshots\" must be a list with at least one entry"
+  parsed <- forM (zip [1 :: Int ..] shots) $ \(k, o) -> do
+    let what = "snapshot " ++ show k
+    keys what ["assembly", "title", "text", "highlight", "view"] o
+    asm <- str what "assembly" o
+    t <- str what "title" o
+    body <- optStr what "text" "" o
+    hl <- case lookupKey "highlight" o of
+      Nothing -> Right []
+      Just (JArray hs) | all isStr hs -> Right [h | JString h <- hs]
+      _ -> bad (what ++ ": \"highlight\" must be a list of part names")
+    view <- case lookupKey "view" o of
+      Nothing -> Right Nothing
+      Just (JArray [JNumber x, JNumber y, JNumber z]) | (x, y, z) /= (0, 0, 0) -> Right (Just (x, y, z))
+      _ -> bad (what ++ ": \"view\" must be three numbers, not all zero")
+    Right (UseShot asm t body hl view)
+  Right (title, parsed)
+  where
+    isStr (JString _) = True
+    isStr _ = False
+
+-- | Render a build's use snapshots into its site folder as
+-- @NAME_use1.png@ ... and return the JSON the page embeds (@null@ when the
+-- build has no use file). Each snapshot is drawn like the build's finished
+-- picture, with its highlighted parts in the step pictures' orange.
+renderUse :: Emit -> FilePath -> FilePath -> String -> IO String
+renderUse emit useFile dest name = do
+  present <- doesFileExist useFile
+  if not present then return "null" else do
+    text <- readFileUtf8 useFile
+    (title, shots) <- either (abort . inputFailure) return (readUse useFile text)
+    scenes <- forM (zip [1 :: Int ..] shots) $ \(k, shot) -> do
+      let file = takeDirectory useFile </> usAssembly shot
+      ar <- loadAssembly emit [] file >>= either (abort . asmFailure) return
+      (model, _) <- either (abort . inputFailure . ((file ++ ": ") ++)) return (buildModel ar)
+      let scene = finalScene model
+          partName = takeWhile (/= '#') . soName
+          known = map partName (sceneObjects scene) ++ map soName (sceneObjects scene)
+          paint o | soName o `elem` usHighlight shot || partName o `elem` usHighlight shot = o {soColor = (255, 165, 0)}
+                  | otherwise = o
+      case usHighlight shot \\ known of
+        [] -> return ()
+        missing -> abort (inputFailure (useFile ++ ": snapshot " ++ show k ++ ": no part named " ++ unwords missing ++ " in " ++ file))
+      return (dest </> name ++ "_use" ++ show k ++ ".png", scene {sceneObjects = map paint (sceneObjects scene), sceneView = maybe (sceneView scene) id (usView shot)})
+    renderScenes scenes >>= either (abort . inputFailure) return
+    putStrLn ("Wrote " ++ dest </> name ++ "_use1.." ++ show (length shots) ++ ".png")
+    return (encode (jobj
+      [ ("title", JString title)
+      , ("snapshots", jlist [jobj [("image", JString (name ++ "_use" ++ show k ++ ".png")), ("title", JString (usTitle s)), ("text", JString (usText s))] | (k, s) <- zip [1 :: Int ..] shots]) ]))
 
 writeIndex :: FilePath -> [(String, String, [String], Int, Int, Int)] -> IO ()
 writeIndex outDir builds = do

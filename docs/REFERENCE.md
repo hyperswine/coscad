@@ -80,6 +80,36 @@ Both commands still exit 0 and write the same paths; use the STL. Details:
 `stress` picks its analysis from the input's extension. The options of one kind are refused
 for the other.
 
+### Use snapshots on a build page
+
+`coscad site` shows a build in use when a file `NAME.use.json` sits beside `NAME.assemble`.
+It lists snapshots: assemblies of the same parts posed at moments of use, each with words.
+
+```json
+{"schema": "coscad.site-use/1", "title": "In use",
+ "snapshots": [
+  {"assembly": "use/1-clutch-in.assemble", "title": "Clutch in",
+   "text": "The fork is down, so the collar drives the input gear.",
+   "highlight": ["collar", "fork"], "view": [1, -1.5, 1.2]}]}
+```
+
+| Key | Meaning |
+|---|---|
+| `schema` | `coscad.site-use/1` |
+| `title` | the section's heading; `In use` when left out |
+| `snapshots` | one or more, shown in order under the build's steps |
+| `assembly` | a `.assemble` file, its path taken from the use file's folder |
+| `title`, `text` | the snapshot's heading and, optionally, a paragraph (plain text) |
+| `highlight` | optional part names, as that assembly gives them, drawn in orange |
+| `view` | optional direction from the model to the eye, +Z up; the build picture's view when left out |
+
+Each snapshot is drawn like the build's finished picture and written to the build's folder as
+`NAME_use1.png`, `NAME_use2.png`, and so on. A snapshot assembly only has to load (parts and
+`fixed` or `mate` placements); it is not planned, and `coscad check` is the way to test its
+pose. An unknown key, a missing assembly or a highlighted name that is not a part fails the
+build (exit 1). The step navigation does not count snapshots. Example:
+`models/clutch-gearbox/clutch-gearbox.use.json`.
+
 ### `coscad analyze`
 
 Read-only domain analyses. Each one prints a JSON report, or writes it with `-o`.

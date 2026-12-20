@@ -19,6 +19,12 @@ changed (checked by `scripts/release-check.sol` against
   pictures are 2406 px wide; other steps are unchanged. The light now follows
   the camera, so a view from behind is lit as well as the usual one
   ([#52](https://github.com/hyperswine/coscad/issues/52)).
+- **Build pages can show the build in use.** `coscad site` reads an optional
+  `NAME.use.json` beside `NAME.assemble` (schema `coscad.site-use/1`): a list of
+  snapshot assemblies, each with a title, text, parts to highlight and a view.
+  They are rendered as `NAME_useN.png` and shown under the steps. A build
+  without the file is unchanged. See REFERENCE, "Use snapshots on a build page"
+  ([#57](https://github.com/hyperswine/coscad/issues/57)).
 - **Haskell API additions.** `Coscad.Image.renderFocusedScenes` renders
   scenes with, per object, whether the picture is about it;
   `Coscad.Image.bestView` and `viewCandidates` choose the second view;

@@ -425,6 +425,16 @@ from a file or host the folder anywhere.
 Each build folder also gets
 .Pa build.json ,
 its index entry.
+When
+.Pa name.use.json
+sits beside
+.Pa name.assemble ,
+the page also shows the build in use: the file
+.Pq schema Ql coscad.site-use/1
+lists snapshot assemblies, each with a title, optional text, optional
+part names to highlight and an optional view, and each is rendered as
+.Pa name_useN.png
+and shown under the steps.
 .It Nm Cm site Fl -index Ar dir Ar name ...
 Rewrites
 .Pa dir/index.html

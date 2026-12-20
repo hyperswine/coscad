@@ -10,7 +10,7 @@ where
 import Control.Monad (forM_, unless)
 import Coscad.Geometry (mApply, vlen, vsub, vadd, rodMat)
 import Coscad.Plan (PlanSummary (..), StepSummary (..), FastenerSummary (..), planSummary, processPlanSummary)
-import Coscad.Site (buildPageHtml, indexHtml)
+import Coscad.Site (buildPageHtml, buildPageHtmlUse, indexHtml, UseShot (..), readUse)
 import Coscad.Report (silent)
 import Coscad.Plan.Calibrate (fitWeights, nnls)
 import qualified Data.Map as Map
@@ -71,6 +71,20 @@ planTier t = do
       idx = indexHtml [("cube", "cube", ["M5x10", "material=printed"], 29, 38, 29)]
   assertT t "site: build page embeds plan JSON, images, safe-area header, both themes"
     (all (`isInfixOf` page) ["const PLAN = {\"steps\": []}", "cube_step", "NSTEPS = 3", "env(safe-area-inset-top", "data-theme=dark", "prefers-color-scheme:dark"]) (take 400 page)
+  -- a build in use: the page embeds the snapshots; a page without them says null
+  let usePage = buildPageHtmlUse "cube" "{\"steps\": []}" "cube_step" 3 "{\"title\": \"In use\", \"snapshots\": []}"
+  assertT t "site: build page embeds use snapshots, or null without them"
+    ("const USE = {\"title\": \"In use\"" `isInfixOf` usePage && "const USE = null;" `isInfixOf` page) (take 400 usePage)
+  let useFile body = readUse "x.use.json" ("{\"schema\": \"coscad.site-use/1\", " ++ body ++ "}")
+  assertT t "site: a use file gives its title, snapshots, highlights and view"
+    (case useFile "\"snapshots\": [{\"assembly\": \"use/a.assemble\", \"title\": \"In\", \"highlight\": [\"fork\"], \"view\": [1, 0, 1]}]" of
+       Right ("In use", [s]) -> usAssembly s == "use/a.assemble" && usTitle s == "In" && usText s == "" && usHighlight s == ["fork"] && usView s == Just (1, 0, 1)
+       _ -> False) "wrong parse"
+  assertT t "site: a use file refuses unknown keys, no snapshots and another schema"
+    (all (either (const True) (const False))
+      [ useFile "\"snapshots\": [{\"assembly\": \"a.assemble\", \"title\": \"In\", \"colour\": \"red\"}]"
+      , useFile "\"snapshots\": []"
+      , readUse "x.use.json" "{\"schema\": \"coscad.site-use/2\", \"snapshots\": [{\"assembly\": \"a.assemble\", \"title\": \"In\"}]}" ]) "accepted a bad use file"
   assertT t "site: index lists builds with searchable tags" (all (`isInfixOf` idx) ["\"cube\"", "M5x10 material=printed", "\"steps\": 29"]) (take 400 idx)
   -- The bow now describes all four real bolts and captive nuts.
   rw <- planSummary "examples/assemble/bow3/bow3.assemble"
