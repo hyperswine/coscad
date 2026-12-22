@@ -108,3 +108,4 @@ at the first three.
 | 2026-12-14 | [PRINT-TOOL-SPLIT](2026-12-14-PRINT-TOOL-SPLIT.md) | `models/print.sol`, its libraries and the slicer presets left this repository for a separate tool, `cofab`; what was removed, what stays, and how old pages read now |
 | 2026-12-17 | [RELEASE-CHECK](2026-12-17-RELEASE-CHECK.md) | the release check: extension major version, the vsix on a release, and the API compared with the last release snapshot under the PVP |
 | 2026-12-22 | [SUPPORT-REMOVAL-INTENT](2026-12-22-SUPPORT-REMOVAL-INTENT.md) | Pocket geometry and straight exit probes for trapped supports |
+| 2026-12-22 | [GENERATED-GEOMETRY](2026-12-22-GENERATED-GEOMETRY.md) | Seeded geometry checks, reduction and revision comparisons |

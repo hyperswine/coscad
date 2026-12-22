@@ -75,7 +75,7 @@ jobs:
           COSCAD_OPENSCAD: none
       - name: Test the Haskell examples
         if: runner.os == 'Linux'
-        run: cabal test haskell-examples --test-show-details=direct
+        run: cabal test haskell-examples generated-geometry --test-show-details=direct
       - name: Tag matches package version
         shell: sh
         run: |

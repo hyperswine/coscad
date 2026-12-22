@@ -321,3 +321,11 @@ test-suite haskell-examples
       base >=4.7 && <5
     , coscad
   default-language: Haskell2010
+
+test-suite generated-geometry
+  type: exitcode-stdio-1.0
+  main-is: GeneratedGeometry.hs
+  hs-source-dirs: test
+  ghc-options: -Wall -Wcompat
+  build-depends: base >=4.7 && <5, containers, coscad, directory, process
+  default-language: Haskell2010
