@@ -5,7 +5,9 @@ import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import Coscad.Json (JValue (..), encode, decode)
 import Coscad.Linalg (V3, vadd, vsub, vlen, cross)
-import Coscad.Stress.Assembly (calibrate)
+import Coscad.Assembly.Instances (loadInstances)
+import Coscad.Report (silent, failLines)
+import Coscad.Stress.Assembly (calibrate, assemblyProblem)
 import Coscad.Stress.Bonded
 import Coscad.Stress.Hex20
 import Coscad.Stress.Voxel
@@ -118,6 +120,7 @@ bondedTier t = do
   mixedTier t
   printedTier t
   calibrationTier t
+  couponTier t
   shelfTier t
 
 failureCases :: T -> BondedProblem -> IO ()
@@ -392,3 +395,31 @@ calibrationTier t = do
           expectErr t "a measurement stiffer than a rigid joint is refused" (calibrate StandardBudget (problem 300) (request (stiffest*0.9))) ["stiffer than a rigid joint"] []
   expectErr t "calibrating a joint that is not a spring is refused" (calibrate StandardBudget (problem 300) {bpBonds=[Bond "joint" (endOf root 1) (endOf tip (-1))]} (request (-0.1))) ["no spring joint"] []
   expectErr t "calibrating against an unknown probe is refused" (calibrate StandardBudget (problem 300) (JObject [("bond",JString "joint"),("probe",JString "nowhere"),("axis",JString "z"),("target_mm",JNumber (-0.1))])) ["no probe"] []
+
+-- The two photos are of a single setup. This is a fit and a numerical
+-- regression, not independent physical validation.
+couponTier :: T -> IO ()
+couponTier t = do
+  section "PLA coupon: bending only, assumed 301 g"
+  snap <- loadInstances silent "models/coupon-bending-test/coupon-fea.assemble"
+  config <- decode <$> readFile "experiments/bonded/coupon-pla-fit.json"
+  case (snap,config) of
+    (Left e,_) -> failT t "load coupon" (unlines (failLines e))
+    (Right snapshot,Right cfg@(JObject fields)) | Just req <- lookup "calibrate" fields -> do
+      prepared <- assemblyProblem snapshot cfg
+      case prepared of
+        Left e -> failT t "prepare coupon" e
+        Right problem -> do
+          let fit = calibrate StandardBudget problem
+          case fit req of
+            Right (q,_,report) -> do
+              let e = bodyYoung (the "coupon" (bpBodies q))
+              putStrLn (encode report)
+              assertT t "coupon falls in the photographed range" (e > 3100 && e < 3350) (show e)
+            Left e -> failT t "fit coupon" e
+          let edit key v = case req of
+                JObject xs -> JObject ((key,v):filter ((/=key).fst) xs)
+                _ -> req
+          expectErr t "no unbounded modulus" (fit (edit "uncertainty_mm" (JNumber 2))) ["uncertainty"] []
+          expectErr t "no missing probe" (fit (edit "probes" (JArray [JString "missing"]))) ["probe"] []
+    _ -> failT t "read coupon fit request" "invalid fixture"

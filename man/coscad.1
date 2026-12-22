@@ -141,6 +141,16 @@ exports qualified physical leaves, composed transforms and dependency hashes.
 with
 .Fl -bonded
 analyzes explicit assembly regions with the experimental bonded Hex20 solver.
+For one homogeneous solid without joints, a sampled analysis can include a
+.Ql calibrate
+object with
+.Ql fit
+set to
+.Ql young_mpa ,
+a list of probe names in
+.Ql probes ,
+an axis (x, y or z), signed target_mm and uncertainty_mm.
+The fitted modulus and its measurement bounds describe this setup only.
 Rigid placements support exact orthogonal geometry (1000 cells) or sampled
 geometry (8000 cells, 160000 reduced degrees of freedom). Both accept up to
 32 bodies. The sampled schema supports pressure and compliant planar joints.

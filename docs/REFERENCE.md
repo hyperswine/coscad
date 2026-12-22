@@ -59,7 +59,7 @@ Contents:
 | `calibrate` | `times.json` | — | fitted plan cost weights, to stdout | — |
 | `instances` | `.assemble` | `-o FILE` | resolved physical leaves and transforms as JSON | — |
 | `stress` | `.coscad` | `--full`, `--view`, `-o FILE` | JSON report; with `--view`, `REPORT.html`, `REPORT-field.json` and one PNG per load case | the requested safety factor is not met |
-| `stress` | `.assemble` | `--bonded FILE` (required), `--preview`, `-o FILE` | experimental bonded assembly FEA report | — |
+| `stress` | `.assemble` | `--bonded FILE` (required), `--preview`, `-o FILE` | experimental bonded assembly FEA report, optional [single-body modulus fit](2026-12-22-COUPON-CALIBRATION-INTENT.md) | — |
 | `check` | `.assemble` | `--keep-temp` | interference and clearance verdicts, to stdout | parts overlap. A gap below `clearance` is a `WARN` line and still exits 0 |
 | `doctor` | — | — | a report of the kernel, renderer and optional tools, plus a native round trip | never; exit 1 only if the round trip disagrees |
 | `capabilities` | — | `--json` (optional; JSON is the only format) | features and materials as JSON, schema `coscad.capabilities/1` | — |

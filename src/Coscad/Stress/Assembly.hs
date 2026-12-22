@@ -291,11 +291,52 @@ prepareAssembly budget snap config = case setup of
            ,Map.fromList [(name,own) | (name,(_,(own,_)))<-rows]
            ,[(name,pr) | (name,(_,(_,Just pr)))<-rows])
 
+-- The stiffness matrix of one homogeneous linear body scales with E.
+-- Keep Poisson ratio, geometry, support conditions and loads fixed. A
+-- compliant joint or a second material would invalidate the inverse.
+fitModulus :: AssemblyBudget -> BondedProblem -> JValue -> Either String (BondedProblem,BondedResult,JValue)
+fitModulus budget problem request = do
+  object ["fit","probes","axis","target_mm","uncertainty_mm"] request
+  body <- case bpBodies problem of
+    [b] | null (bpBonds problem) && null (bpPrinted problem) -> Right b
+    _ -> Left "assembly FEA: fitting young_mpa needs one homogeneous solid body without joints"
+  names <- field "probes" request >>= array >>= mapM string
+  check (not (null names) && length names == Set.size (Set.fromList names)
+         && all (`elem` map fst (bpProbes problem)) names) "give distinct, existing probe names"
+  axisName <- field "axis" request >>= string
+  component <- maybe (Left "assembly FEA: calibrate axis must be x, y or z") Right
+    (lookup axisName [("x",\(x,_,_) -> x),("y",\(_,y,_) -> y),("z",\(_,_,z) -> z)])
+  target <- field "target_mm" request >>= number
+  delta <- field "uncertainty_mm" request >>= number
+  check (delta >= 0 && delta < abs target) "uncertainty_mm must be nonnegative and smaller than the target magnitude"
+  let run q = do
+        result <- solveBondedWithBudget budget q
+        ds <- mapM (\name -> maybe (Left "missing probe result") (Right . component) (lookup name (baProbes result))) names
+        pure (sum ds / fromIntegral (length ds),result)
+  (before,_) <- run problem
+  let e0 = bodyYoung body
+      estimate magnitude = e0 * abs before / magnitude
+      fitted = estimate (abs target)
+      lo = estimate (abs target + delta)
+      hi = estimate (abs target - delta)
+      updated = problem {bpBodies=[body {bodyYoung=fitted}]}
+  check (before * target > 0) "target and predicted motion must have the same nonzero direction"
+  check (all (\e -> finite e && e > 0) [lo,fitted,hi]) "modulus estimate is out of range"
+  (after,result) <- run updated
+  check (abs (after - target) <= 1e-5 * abs target) "fitted modulus did not reproduce the target"
+  pure (updated,result,JObject
+    [("request",request),("original_young_mpa",JNumber e0),("young_mpa",JNumber fitted),
+     ("measurement_bounds_mpa",JArray [JNumber lo,JNumber hi]),("predicted_mm",JNumber before),
+     ("refitted_mm",JNumber after),("solves",JNumber 2)])
+
 -- | Fit one spring joint to a measurement: scale the named joint's stiffness
 -- (all three axes together) until the named probe's mean displacement along
 -- one axis equals the measured value. The displacement is close to linear in
 -- the joint's compliance, so the search is a secant iteration on 1/scale.
 calibrate :: AssemblyBudget -> BondedProblem -> JValue -> Either String (BondedProblem,BondedResult,JValue)
+calibrate budget problem request
+  | Just (JString "young_mpa") <- lookupKey "fit" request =
+      fitModulus budget problem request
 calibrate budget problem request = do
   object ["bond","probe","axis","target_mm"] request
   bondName'<-field "bond" request >>= string
