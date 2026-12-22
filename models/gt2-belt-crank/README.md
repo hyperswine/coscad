@@ -137,3 +137,38 @@ cofab send  gt2-belt-crank --printer x1c --dry-run
 - The mouse ears were not looked at in the sliced first layer.
 - Only the X1C slice was made. `send --dry-run` was not run, because it talks to the printer.
 - The belt in the picture is a plain band standing in for the real one.
+
+## Spring tensioner (2026-12-22, drawn, not printed)
+
+A printed belt with no cords goes slack under a fixed tensioner (the TPU belt did; see
+[gt2-belt-tpu](../gt2-belt-tpu/README.md)). [`spring-tensioner/spring.coscad`](spring-tensioner/spring.coscad)
+adds a spring so the force stays roughly constant while the belt lengthens. Two new parts, and
+nothing else of the crank changes:
+
+- **Spring:** stands on the table outside the end wall, between the wall and the knob. Two zigzags
+  of four leaves (1.2 mm thick, 26 mm tall, bending over 24 mm), one each side of the screw, between
+  a wall plate and a knob plate with an open slot for the screw. 24.8 mm long when free.
+- **Longer screw:** the same screw with a 47 mm shank instead of 29.
+
+Fit it by lifting the old screw out, laying the spring against the wall, and threading the long
+screw through both slots into the nut. Tighten until the spring is about 3 mm shorter than free
+(about 21.8 mm over the plates).
+
+From `coscad stress` on a 2.4 mm slice (`spring-tensioner/spring-fea.coscad`), scaled to 26 mm:
+
+| | PLA (3500 MPa) | PETG (2100 MPa) |
+|---|---|---|
+| rate | 4.7 N/mm | 2.8 N/mm |
+| squeezed 3 mm | 14 N on the screw, 7 N in each belt span | 8.5 N, 4.2 N a span |
+| stress at that | 23 MPa peak at a leaf's inner corner, 10 MPa at cell centres | 14 and 6 MPa |
+
+With the PLA spring, 1 mm of belt lengthening moves the idler 0.5 mm and costs 2.4 N of the 14 N.
+With the fixed screw the same 1 mm takes all the tension off the TPU belt.
+
+Not yet known: how much the spring itself relaxes. It is plastic under a steady load, the same
+weakness as the belt, at a lower stress. The leaf corners are sharp in the drawing.
+
+**Spring + screw on one P1S plate failed (2026-12-22, black SUNLU PLA+).** It printed cleanly up
+to the height where the screw's thread begins (the top of the 8 mm knob), then turned to spaghetti
+everywhere, so the spring is unfinished too. Cause unknown. The screw now has its own job
+(`spring-tensioner/print-screw`, 5 mm brim) and the spring is to be printed by itself.

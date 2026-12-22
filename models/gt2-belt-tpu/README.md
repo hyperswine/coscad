@@ -86,3 +86,24 @@ width.
 
 Whether the teeth seat in the printed pulleys, and how far it stretches
 under the tensioner.
+
+## In use: the tension relaxes (owner, reported 2026-12-22)
+
+Tensioned on its pulleys, the TPU belt slowly went loose over time. No number was taken for how
+much or how fast. That is stress relaxation: the loop has no cords, so the plastic alone holds the
+tension and gives way under a constant stretch. A PETG copy was sent to the X1C the same day
+(`petg-x1c/`, `fea/tension-petg.coscad`) to compare.
+
+**PETG belt, printed 2026-12-22 on the X1C (green PETG, 0.89 h, 4.3 g): works.** It printed fairly
+well, with the fine detail of the teeth poor in some areas. Fitted to the
+[gt2-linear-slide](../gt2-linear-slide/), it tensioned and drove the carriage from the hand wheel.
+Owner's photos: most of the loop has clean teeth. One stretch a few centimetres long is poor on
+the toothed side: thin lines with gaps and holes between them, as if under-extruded, with a few
+strings. That is a stretch, not a point, so the aligned seam alone does not explain it; which side
+of the bed it faced was not noted. A reprint with a scarf seam and a 40 mm/s outer wall
+(`petg-x1c/x1c-scarf`) was sent the same day.
+Not yet known: whether it holds its tension over days, and how it lasts in bending.
+
+Scarf-seam reprint, seen while printing (owner, 2026-12-22): the poor stretch shows again, in the
+back-left quadrant of the X1C bed, and a string runs from the middle of the bed to the ring there.
+So it is tied to a place on the bed, and to where the nozzle arrives after a travel.

@@ -1,0 +1,31 @@
+// spring.coscad: a printed spring for the belt crank's tensioner, and the longer screw it needs.
+// The spring sits outside the end wall, between the wall and the screw's knob. The belt pulls the
+// screw inwards and squeezes the spring; as the belt lengthens the spring pushes the knob back out
+// and takes up the slack. Nothing else of the crank changes.
+//
+// Frame of `spring`: x from the wall face (0) towards the knob, y across, z up from the table,
+// the screw axis at y = 0, z = 13 (`ax` of ../belt-crank.coscad). It prints as drawn.
+// Two zigzags of four leaves, one each side of the screw. A leaf is 1.2 thick and bends over 24 mm.
+h    = 26       // height: the spring stands on the table so it cannot turn with the knob
+ax   = 13
+leaf = 1.2
+gap  = 2.8      // between leaves: more than twice what one leaf moves at full load
+wallPlate = block 2.4 72 h |> move 0 -36 0
+knobPlate = block 3.2 72 h |> move 21.2 -36 0
+pad  = block 0.6 20 h |> move 24.2 -10 0                 // where the knob bears
+leaves = repeat i 4 (block leaf 30 h |> move (5.2 + 4 * i) 6 0)
+outer  = repeat i 3 (block (gap + 0.4) 3 h |> move (2.2 + 8 * i) 33 0)    // joins at the outer ends
+inner  = repeat i 2 (block (gap + 0.4) 3 h |> move (6.2 + 8 * i) 6 0)     // joins at the inner ends
+side   = leaves |> add outer |> add inner
+slot   = (xcyl 4.7 40 |> move 12 0 ax) |> hull (xcyl 4.7 40 |> move 12 0 60)
+spring = wallPlate |> add knobPlate |> add pad |> add side |> add (side |> mirror 0 1 0) |> cut slot
+
+// The screw of ../belt-crank.coscad with its shank 18 mm longer (29 -> 47): the knob now stands
+// about 19 mm off the wall when the spring is at its working length.
+shank = 47
+screw = prism 6 11.5 8
+  |> add (pillar 4.2 0.6 |> z 8)
+  |> add (thread_male 3.05 4 3 shank 2.2 0.2 24 |> z (8 + shank))
+
+plate = spring |> add (screw |> move 12 -60 0)
+main = plate

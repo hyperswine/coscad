@@ -1,0 +1,17 @@
+// spring-fea.coscad: a 2.4 mm slice of the spring of spring.coscad (the real one is 26 mm tall, so
+// forces scale by 26 / 2.4 = 10.83), without the screw slot. Wall plate clamped, 1 N on the knob pad.
+h    = 2.4
+leaf = 1.2
+gap  = 2.8
+wallPlate = block 2.4 72 h |> move 0 -36 0
+knobPlate = block 3.2 72 h |> move 21.2 -36 0
+pad  = block 0.6 20 h |> move 24.2 -10 0
+leaves = repeat i 4 (block leaf 30 h |> move (5.2 + 4 * i) 6 0)
+outer  = repeat i 3 (block (gap + 0.4) 3 h |> move (2.2 + 8 * i) 33 0)
+inner  = repeat i 2 (block (gap + 0.4) 3 h |> move (6.2 + 8 * i) 6 0)
+side   = leaves |> add outer |> add inner
+main = wallPlate |> add knobPlate |> add pad |> add side |> add (side |> mirror 0 1 0)
+
+support lft
+load rt -1 0 0
+stress material=pla safety=1 cell=0.4
