@@ -1,0 +1,20 @@
+// L-section shelf tie, slot half, for the bottom ties (flange underneath, z 2..29 in the shelf) (v3). As the tongue half
+// but 216 long and drawn with its leg at y 16..20: it is placed turned 180 degrees about z, which
+// brings the leg to the same outer face as its partner's. The slot takes the tongue with 0.25 all round.
+w = 20
+t = 4
+lo = -8
+hi = 19
+h = hi - lo
+len = 216
+end = 20
+sp = 30
+sc = 0.25
+zm = lo + h / 2
+leg = block len t h |> move 0 (w - t) lo
+flange = block len w t |> z lo
+blocks = (block end w h |> z lo) |> add (block sp w h |> move (len - sp) 0 lo)
+slot = (poly (len + 1) (zm - 5) len (zm - 5) (len - 10) (zm - 8) (len - 10) (zm + 8) len (zm + 5) (len + 1) (zm + 5) ↯ ● sc) |> extrude (w + 2) |> rotx 90 |> y (w + 1)
+tenon = block 24.1 12 15 |> move -24 4 0
+wslot = poly -11 -1 -16.583 -1 -18.083 16 -11 16 |> extrude 6 |> rotx 90 |> y 13
+main = leg |> add flange |> add blocks |> add tenon |> cut wslot |> cut slot

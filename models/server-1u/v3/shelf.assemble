@@ -1,0 +1,24 @@
+// Screwless three-tier shelf (v3): v2 with L-section ties and a splice that slides in from the side.
+// Each tie is two halves joined by an elevation dovetail (slid together front to back); each tie end is
+// v2's tenon through a panel, locked by a wedge. The L's upright leg is on the shelf's outer faces and
+// its flange is on top of the top ties and under the bottom ones.
+// Build: splice the four ties; push one panel onto the four tenon ends, then the other; tap the eight
+// wedges down.
+plate 256 256 6 250
+side_l ← parts/shelf_side_left.coscad ×1 ▽lft material=petg
+side_r ← parts/shelf_side_right.coscad ×1 ▽rt material=petg
+top_a ← parts/tie_top_a.coscad ×2 ▽fwd material=petg
+top_b ← parts/tie_top_b.coscad ×2 ▽bak material=petg
+bot_a ← parts/tie_bot_a.coscad ×2 ▽fwd material=petg
+bot_b ← parts/tie_bot_b.coscad ×2 ▽bak material=petg
+peg ← ../v2/parts/shelf_wedge.coscad ×8 ▽bot material=petg
+clearance 0
+asm = (side_l |> x -4) ⊕ (side_r |> x 434)
+  ⊕ (top_a |> move 8 0 175) ⊕ (top_b |> rotz 180 |> move 434 20 175)
+  ⊕ (top_a |> rotz 180 |> move 434 200 175) ⊕ (top_b |> move 8 180 175)
+  ⊕ (bot_a |> move 8 0 10) ⊕ (bot_b |> rotz 180 |> move 434 20 10)
+  ⊕ (bot_a |> rotz 180 |> move 434 200 10) ⊕ (bot_b |> move 8 180 10)
+  ⊕ (peg |> rotx 90 |> mirror 1 0 0 |> move -4 12.7 2) ⊕ (peg |> rotx 90 |> move 446 12.7 2)
+  ⊕ (peg |> rotx 90 |> mirror 1 0 0 |> move -4 192.7 2) ⊕ (peg |> rotx 90 |> move 446 192.7 2)
+  ⊕ (peg |> rotx 90 |> mirror 1 0 0 |> move -4 12.7 167) ⊕ (peg |> rotx 90 |> move 446 12.7 167)
+  ⊕ (peg |> rotx 90 |> mirror 1 0 0 |> move -4 192.7 167) ⊕ (peg |> rotx 90 |> move 446 192.7 167)

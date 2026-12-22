@@ -2,7 +2,8 @@
 
 Drawn 2026-12-11. Bed 1 of the box (the left tray half) was sent to the X2D the same day and
 bed 2 (the right tray half) on 2026-12-13; both came out well and are bolted together with four
-upper M3 screws for now. The shelf's first plate went to the X1C on 2026-12-14; see Print.
+upper M3 screws for now. The shelf's plates printed on the X1C and X2D on 2026-12-14, and the shelf was assembled with the
+box on it on 2026-12-17; see Print.
 
 ![Shelf with three boxes](rack_asm.png)
 
@@ -79,6 +80,8 @@ cofab slice models/server-1u/shelf-right --printer x2d
 - **`shelf-left`, X1C, 2026-12-14:** green PETG Basic. Printed well (owner, 2026-12-14).
 - **`shelf-right`, X2D, 2026-12-14:** black PETG Basic, AMS slot 3, 3.7 h, 156 g. Printed
   well (owner, 2026-12-14).
+- **Assembled, 2026-12-17:** the shelf printed and went together well (owner). Both side
+  panels and all four lapped ties are on, with the bolted box sitting on the top ledges.
 
 ## Checked
 

@@ -1,0 +1,368 @@
+{
+  "schema": "coscad.next/1",
+  "geometry_backend": "native",
+  "source": "shelf.assemble",
+  "bed": {
+    "w": 256,
+    "d": 256,
+    "margin": 6,
+    "max_z": 250
+  },
+  "variants": [
+    {
+      "id": "side_l_lft",
+      "part": "side_l",
+      "source": "./parts/shelf_side_left.coscad",
+      "down": "lft",
+      "orientation_mode": "declared",
+      "fff_score": 0.337,
+      "printability": {
+        "bed_contact_mm2": 27453.76,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 27453.76,
+        "min_width_mm": 200,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [200, 200, 12],
+      "mesh": "shelf_next_side_l_lft.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "side_r_rt",
+      "part": "side_r",
+      "source": "./parts/shelf_side_right.coscad",
+      "down": "rt",
+      "orientation_mode": "declared",
+      "fff_score": 0.337,
+      "printability": {
+        "bed_contact_mm2": 27453.76,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 27453.76,
+        "min_width_mm": 200,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [200, 200, 12],
+      "mesh": "shelf_next_side_r_rt.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "top_a_fwd",
+      "part": "top_a",
+      "source": "./parts/tie_top_a.coscad",
+      "down": "fwd",
+      "orientation_mode": "declared",
+      "fff_score": 0.161,
+      "printability": {
+        "bed_contact_mm2": 5800.297,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 330,
+        "first_layer_mm2": 5800.297,
+        "min_width_mm": 27,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [244, 27, 20],
+      "mesh": "shelf_next_top_a_fwd.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "top_b_bak",
+      "part": "top_b",
+      "source": "./parts/tie_top_b.coscad",
+      "down": "bak",
+      "orientation_mode": "declared",
+      "fff_score": 0.156,
+      "printability": {
+        "bed_contact_mm2": 5692.683,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 330,
+        "first_layer_mm2": 5692.683,
+        "min_width_mm": 27,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [240, 27, 20],
+      "mesh": "shelf_next_top_b_bak.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "bot_a_fwd",
+      "part": "bot_a",
+      "source": "./parts/tie_bot_a.coscad",
+      "down": "fwd",
+      "orientation_mode": "declared",
+      "fff_score": 0.161,
+      "printability": {
+        "bed_contact_mm2": 5800.297,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 330,
+        "first_layer_mm2": 5800.297,
+        "min_width_mm": 27,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [244, 27, 20],
+      "mesh": "shelf_next_bot_a_fwd.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "bot_b_bak",
+      "part": "bot_b",
+      "source": "./parts/tie_bot_b.coscad",
+      "down": "bak",
+      "orientation_mode": "declared",
+      "fff_score": 0.156,
+      "printability": {
+        "bed_contact_mm2": 5692.683,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 330,
+        "first_layer_mm2": 5692.683,
+        "min_width_mm": 27,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [240, 27, 20],
+      "mesh": "shelf_next_bot_b_bak.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "peg_bot",
+      "part": "peg",
+      "source": "./../v2/parts/shelf_wedge.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.172,
+      "printability": {
+        "bed_contact_mm2": 157.5,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 157.5,
+        "min_width_mm": 6.478,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [6.5, 30, 5.4],
+      "mesh": "shelf_next_peg_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    }
+  ],
+  "beds": [
+    {
+      "index": 1,
+      "stl": "shelf_bed1.stl",
+      "placements": [
+        {
+          "instance": "side_l_1",
+          "variant": "side_l_lft",
+          "x": 6,
+          "y": 6,
+          "w": 200,
+          "d": 200,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "top_a_1",
+          "variant": "top_a_fwd",
+          "x": 212,
+          "y": 6,
+          "w": 27,
+          "d": 244,
+          "brim_mm": 0,
+          "rot_z": 90
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "stl": "shelf_bed2.stl",
+      "placements": [
+        {
+          "instance": "side_r_1",
+          "variant": "side_r_rt",
+          "x": 6,
+          "y": 6,
+          "w": 200,
+          "d": 200,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "top_a_2",
+          "variant": "top_a_fwd",
+          "x": 212,
+          "y": 6,
+          "w": 27,
+          "d": 244,
+          "brim_mm": 0,
+          "rot_z": 90
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "stl": "shelf_bed3.stl",
+      "placements": [
+        {
+          "instance": "bot_a_1",
+          "variant": "bot_a_fwd",
+          "x": 6,
+          "y": 6,
+          "w": 244,
+          "d": 27,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "bot_a_2",
+          "variant": "bot_a_fwd",
+          "x": 6,
+          "y": 39,
+          "w": 244,
+          "d": 27,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "top_b_1",
+          "variant": "top_b_bak",
+          "x": 6,
+          "y": 72,
+          "w": 240,
+          "d": 27,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "top_b_2",
+          "variant": "top_b_bak",
+          "x": 6,
+          "y": 105,
+          "w": 240,
+          "d": 27,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "bot_b_1",
+          "variant": "bot_b_bak",
+          "x": 6,
+          "y": 138,
+          "w": 240,
+          "d": 27,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "bot_b_2",
+          "variant": "bot_b_bak",
+          "x": 6,
+          "y": 171,
+          "w": 240,
+          "d": 27,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "peg_1",
+          "variant": "peg_bot",
+          "x": 6,
+          "y": 204,
+          "w": 6.5,
+          "d": 30,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "peg_2",
+          "variant": "peg_bot",
+          "x": 18.5,
+          "y": 204,
+          "w": 6.5,
+          "d": 30,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "peg_3",
+          "variant": "peg_bot",
+          "x": 31,
+          "y": 204,
+          "w": 6.5,
+          "d": 30,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "peg_4",
+          "variant": "peg_bot",
+          "x": 43.5,
+          "y": 204,
+          "w": 6.5,
+          "d": 30,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "peg_5",
+          "variant": "peg_bot",
+          "x": 56,
+          "y": 204,
+          "w": 6.5,
+          "d": 30,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "peg_6",
+          "variant": "peg_bot",
+          "x": 68.5,
+          "y": 204,
+          "w": 6.5,
+          "d": 30,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "peg_7",
+          "variant": "peg_bot",
+          "x": 81,
+          "y": 204,
+          "w": 6.5,
+          "d": 30,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "peg_8",
+          "variant": "peg_bot",
+          "x": 93.5,
+          "y": 204,
+          "w": 6.5,
+          "d": 30,
+          "brim_mm": 0,
+          "rot_z": 0
+        }
+      ]
+    }
+  ],
+  "assembly_only": []
+}

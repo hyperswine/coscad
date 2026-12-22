@@ -1,0 +1,23 @@
+// L-section shelf tie, tongue half, for the top ties (flange on top, z 173..200 in the shelf) (v3). The tenon end is
+// v2's: shoulder at x 0 against the panel's boss, a 12 x 15 tenon pointing -x with the wedge slot. The
+// span is an L: a 4 mm upright leg on the shelf's outer face (y 0..4 here) and a 4 mm flange 20 wide.
+// Solid blocks at the shoulder and at the splice carry the tenon and the dovetail into the L.
+// Splice: an end-to-end dovetail in elevation (10 tall at the joint line, 16 at its end, 10 long),
+// through the full 20 width, so the halves slide together from the front or back. It takes the tie's
+// shear and bending; once both tenons are in their panels nothing can slide it apart.
+w = 20
+t = 4
+lo = -2
+hi = 25
+h = hi - lo
+len = 210
+end = 20
+sp = 30
+zm = lo + h / 2
+leg = block len t h |> z lo
+flange = block len w t |> z (hi - t)
+blocks = (block end w h |> z lo) |> add (block sp w h |> move (len - sp) 0 lo)
+tongue = poly (len - 0.1) (zm - 5) (len + 10) (zm - 8) (len + 10) (zm + 8) (len - 0.1) (zm + 5) |> extrude w |> rotx 90 |> y w
+tenon = block 24.1 12 15 |> move -24 4 0
+wslot = poly -11 -1 -16.583 -1 -18.083 16 -11 16 |> extrude 6 |> rotx 90 |> y 13
+main = leg |> add flange |> add blocks |> add tongue |> add tenon |> cut wslot
