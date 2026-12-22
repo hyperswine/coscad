@@ -322,6 +322,7 @@ src/Coscad/Variants.hs  print variants: names, instance ids, orientation, plate 
 src/Coscad/Next.hs      manufacturing stage (orientation, beds, manifest)
 src/Coscad/Printability.hs  bed contact, overhang, slenderness, warnings
 src/Coscad/PrintCheck.hs    printcheck: per-body bed contact, feet, tip index, shallow starts, flags
+src/Coscad/PrintCheck/Removal.hs  narrow support pockets and possible straight exits
 src/Coscad/PrintCheck/Gcode.hs  the sliced plate's brim, supports and first layer, for printcheck --gcode
 src/Coscad/Check.hs     assembly interference / clearance checker
 src/Coscad/Plan.hs      `coscad plan` CLI and summaries, over:

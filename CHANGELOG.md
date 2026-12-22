@@ -12,6 +12,9 @@ Additions only: nothing in the 2.0.0.0 API, command line or exit statuses
 changed (checked by `scripts/release-check.sol` against
 `release/api/v2.0.0.0.txt`).
 
+- **Support removal.** `coscad analyze printcheck` locates narrow pockets
+  under flat overhangs and suggests possible escape directions. The warning
+  is advisory ([#53](https://github.com/hyperswine/coscad/issues/53)).
 - **Editor support for current syntax.** VS Code recognises parametric shapes,
   shape-valued local bindings, sweeps, connected loft sections, frame-local
   stages and edge treatments. The editor resolves local names within their

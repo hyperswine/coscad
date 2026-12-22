@@ -115,6 +115,7 @@ library
       Coscad.Validate
       Coscad.Variants
       Coscad.Words
+  other-modules: Coscad.PrintCheck.Removal
   hs-source-dirs:
       src
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints

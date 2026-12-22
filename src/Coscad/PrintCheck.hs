@@ -41,6 +41,7 @@ import Coscad.Json
 import Coscad.Mesh (Tri, meshBounds, parseStlAscii, triArea, triNormal)
 import Coscad.Mesh.Indexed (indexedComponents, indexedTriangles, weldTriangles)
 import Coscad.Parser (parseProgramFull)
+import qualified Coscad.PrintCheck.Removal as R
 import Coscad.PrintCheck.Gcode
 import Coscad.Printability (firstLayerBand)
 import Coscad.Report
@@ -204,7 +205,12 @@ checkBodies = checkBodiesWith Nothing
 -- split by whether support was printed under them.
 checkBodiesWith :: Maybe (Sliced, P2) -> [Tri] -> Either String [Body]
 checkBodiesWith _ [] = Right []
-checkBodiesWith sliced tris = do
+checkBodiesWith sliced tris = map fst <$> bodiesAndMeshes sliced tris
+
+-- Keep the corresponding mesh beside each ranked body for spatial checks,
+-- without adding fields to the public Body constructor.
+bodiesAndMeshes :: Maybe (Sliced, P2) -> [Tri] -> Either String [(Body,[Tri])]
+bodiesAndMeshes sliced tris = do
   welded <- weldTriangles tris
   let ((_, _, bed), _) = meshBounds tris
       parts = map indexedTriangles (indexedComponents welded)
@@ -260,7 +266,7 @@ checkBodiesWith sliced tris = do
                                 (sum [a * supportedShare t | (a, t) <- shallows]))
          in Body bounds (z1 - bed) (max 0 (z0 - bed)) (sortOn footContact feet) (sum (map footContact feet))
               (if touches then hullWidth first else 0) (map (sum . map triArea) bands) shallow shallowAt extra
-  Right (sortOn rank (map one (zip [0 :: Int ..] parts)))
+  Right (sortOn (rank . fst) (zip (map one (zip [0 :: Int ..] parts)) parts))
   where
     rank b = (null (bodyFeet b), maybe (1 / 0) id (holdIndex b))
 
@@ -332,14 +338,36 @@ bodyFlags bodies = concat (zipWith flagsOf [1 :: Int ..] bodies)
     -- the tip index with a 20 mm disc under the body
     eared b = max (bodyContact b) (pi * 100) * max (bodyWidth b) 20 / 2 / bodyHeight b
 
-flags :: [Body] -> [String]
-flags = map flagText . bodyFlags
+type Located = (Int, R.Pocket)
+
+removalFlag :: Located -> Flag
+removalFlag (i,p) = Flag i "trapped-support"
+  ("body " ++ show i ++ " near " ++ vector (R.centre p) ++ ": possible trapped support in a pocket, width "
+   ++ mm (R.width p) ++ " mm, downward opening " ++ mm (R.throat p) ++ " mm; "
+   ++ if null (R.exits p) then "no sampled straight exit" else "check end access along " ++ unwords (map vector (R.exits p)))
+  "turn the opening upwards, split the part or use a breakaway or soluble interface"
+  where
+    mm = showD . round2
+    vector (x,y,z) = "(" ++ mm x ++ ", " ++ mm y ++ ", " ++ mm z ++ ")"
+
+pocketJSON :: Located -> JValue
+pocketJSON (i,p) = JObject
+  [ ("body", JNumber (fromIntegral i)), ("centre_mm", vec (R.centre p))
+  , ("opening_mm", num (R.throat p)), ("width_mm", num (R.width p))
+  , ("depth_mm", num (R.depth p)), ("roof_mm2", num (R.roofArea p))
+  , ("possible_exit_directions", JArray (map vec (R.exits p))) ]
+  where
+    num = JNumber . round2
+    vec (x,y,z) = JArray (map num [x,y,z])
 
 round2 :: Double -> Double
 round2 x = fromIntegral (round (x * 100) :: Integer) / 100
 
 printCheckReport :: [Body] -> JValue
-printCheckReport bodies = JObject
+printCheckReport = reportWith []
+
+reportWith :: [Located] -> [Body] -> JValue
+reportWith risks bodies = JObject
   [ ("schema", JString "coscad.printcheck/1")
   , ("first_section_mm", JNumber firstLayerZ)
   , ("start_height_mm", JNumber startHeight)
@@ -348,15 +376,18 @@ printCheckReport bodies = JObject
   , ("shallow_limit", JNumber shallowLimit)
   , ("tip_watch_mm2", JNumber tipWatch)
   , ("bodies", JArray (zipWith body [1 :: Int ..] bodies))
-  , ("flags", JArray (map JString (flags bodies)))
+  , ("support_pockets", JArray (map pocketJSON risks))
+  , ("flags", JArray (map (JString . flagText) warnings))
   , ("suggestions", JArray [ JObject [("body", JNumber (fromIntegral (flagBody f))), ("kind", JString (flagKind f)), ("do", JString (flagSuggest f))]
-                           | f <- bodyFlags bodies ])
+                           | f <- warnings ])
   , ("limitations", JArray (map JString
-      [ "No verdict: tip_index_mm2 ranks bodies and jobs against each other; bed adhesion and nozzle force are not known."
+      [ "Support pockets sample the largest 64 flat roofs per body. Escape rays cannot prove removal of actual sliced supports, and a pocket need not contain support."
+      , "No verdict: tip_index_mm2 ranks bodies and jobs against each other; bed adhesion and nozzle force are not known."
       , "The mesh is taken as placed: its lowest point is the bed. A brim and supports are counted only when the sliced G-code is given (--gcode)."
       , "start_ratio_limit, shallow_limit and tip_watch_mm2 are guesses. A brim is counted as if it held like the part's own first layer." ]))
   ]
   where
+    warnings = bodyFlags bodies ++ map removalFlag risks
     num = JNumber . round2
     body i b = JObject
       [ ("body", JNumber (fromIntegral i))
@@ -454,8 +485,11 @@ processPrintCheckWith gcode input = runCommand $ do
       usable = case sliced of
         Just (_, sl, at) | lined >= linedUpShare -> Just (sl, at)
         _ -> Nothing
-  bodies <- get (checkBodiesWith usable tris)
-  let slicedField = case sliced of
+  ranked <- get (bodiesAndMeshes usable tris)
+  let bodies = map fst ranked
+      risks = [(i,p) | (i,(_,ts)) <- zip [1..] ranked, p <- R.pockets bed tris ts]
+      extra = concat [["flag: " ++ flagText f, "  could: " ++ flagSuggest f] | f <- map removalFlag risks]
+      slicedField = case sliced of
         Nothing -> []
         Just (file, sl, (ox, oy)) ->
           [ ("gcode", JObject
@@ -466,6 +500,6 @@ processPrintCheckWith gcode input = runCommand $ do
       slSupportCells = take 1 . Map.toList . slSupport
       warning = [ "the G-code was not used: only " ++ showD (round2 (lined * 100)) ++ " % of the mesh's first section lies on the model's first layer in it at this position"
                 | Just _ <- [sliced], lined < linedUpShare ]
-  pure (case printCheckReport bodies of
-    JObject fields -> JObject (fields ++ slicedField ++ [("summary", JArray (map JString (printCheckLines bodies ++ warning))), ("source", JString input)])
+  pure (case reportWith risks bodies of
+    JObject fields -> JObject (fields ++ slicedField ++ [("summary", JArray (map JString (printCheckLines bodies ++ extra ++ warning))), ("source", JString input)])
     other -> other)

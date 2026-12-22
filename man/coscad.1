@@ -1039,7 +1039,7 @@ assembly-frame centre coordinates, including explicit hardware. Reports use
 coscad.mass-report/1 and record the input SHA-256.
 See docs/2026-11-10-MASS-ANALYSIS.md for sliced-print estimates and schemas.
 .Sh PRINT GEOMETRY CHECK
-.Nm coscad printcheck
+.Nm coscad analyze printcheck
 reads a part or an STL mesh (ASCII or binary) in print position, with its
 lowest point on the bed, and reports for each separate body: the area it
 touches the bed with, each foot's area against its section one millimetre
@@ -1048,7 +1048,14 @@ times half the width, over the height), the area of shallow undersides that
 rise from the bed, and down-facing area by angle. It flags a tip index under
 40 square millimetres, a foot that starts on under a third of what it
 becomes, a shallow start over half the contact, and a body that does not
-stand on the bed, each with what could be done about it. With
+stand on the bed, each with what could be done about it.
+.Pp
+.Cm support_pockets
+lists possible trapped supports under flat roofs, with a location,
+the sampled pocket and opening widths, depth, roof area and possible
+straight exit directions. A warning is independent of the slicer.
+The samples cannot prove a support can be removed.
+With
 .Fl -gcode
 it also reads the sliced plate (Bambu Studio or Orca G-code), with the mesh
 origin at

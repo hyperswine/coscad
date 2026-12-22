@@ -1,0 +1,102 @@
+-- | Geometry-only warning for a pocket behind a narrow throat. Probe a
+-- transverse section of a roof, then test exits along its longest edge.
+-- The part can lie diagonally on the bed, so the axes come from the mesh.
+module Coscad.PrintCheck.Removal (Pocket (..), pockets) where
+
+import Coscad.Linalg (V3, dot3, scale3, vadd, vlen, vnormed, vsub)
+import Coscad.Mesh (Tri, triArea, triNormal)
+import Coscad.Mesh.Indexed (indexedComponents, indexedTriangles, weldTriangles)
+import Data.List (maximumBy, sortOn)
+import qualified Data.Map.Strict as M
+import Data.Maybe (mapMaybe)
+import Data.Ord (comparing, Down (..))
+
+data Pocket = Pocket
+  { centre :: V3
+  , throat :: Double
+  , width :: Double
+  , depth :: Double
+  , roofArea :: Double
+  , exits :: [V3]
+  } deriving (Show)
+
+edges :: Tri -> [(V3, V3)]
+edges (a,b,c) = [(a,b),(b,c),(c,a)]
+
+-- Intersect a vertical plane through origin with the triangles. The
+-- resulting segments are in (distance across the slot, height) coordinates.
+type Point = (Double, Double)
+type Segment = (Point, Point)
+
+section :: V3 -> V3 -> V3 -> [Tri] -> [Segment]
+section origin normal across = mapMaybe segment
+  where
+    project p@(_,_,z) = (dot3 across (vsub p origin), z)
+    segment t = case
+      [ project (vadd a (scale3 (u / (u-v)) (vsub b a)))
+      | (a,b) <- edges t, let u = dot3 normal (vsub a origin)
+      , let v = dot3 normal (vsub b origin), (u > 0) /= (v > 0) ] of
+        [a,b] -> Just (a,b)
+        _ -> Nothing
+
+hits :: Double -> [Segment] -> [Double]
+hits h lines2 = [x + (h-y) * (x'-x) / (y'-y)
+  | ((x,y),(x',y')) <- lines2, (y > h) /= (y' > h)]
+
+-- Only sample an interior point of a triangle. The centre of a concave
+-- region or a ring need not be under that roof at all.
+probe :: Double -> [Tri] -> [Tri] -> Maybe Pocket
+probe bed mesh roof
+  | null boundary || area < 4 || gap < 0.8 = Nothing
+  | otherwise = case spans of
+      [] -> Nothing
+      _ | spanWidth < 2 -> Nothing
+        -- A side window or upward-facing slot has other ways out.
+        -- Require an enclosed cross section. Above a part floor we
+        -- report only if all sampled horizontal exits are blocked.
+        | length spans /= length levels -> Nothing
+        | (onBed && narrow) || (not onBed && null waysOut && covered) ->
+            Just (Pocket location (if onBed then mouth else 0) spanWidth gap area waysOut)
+        | otherwise -> Nothing
+  where
+    area = sum (map triArea roof)
+    occurrences = M.fromListWith (+)
+      [ ((min a b, max a b),1::Int) | t <- roof, (a,b) <- edges t ]
+    boundary = [ (x,y,0) | ((a,b),1) <- M.toList occurrences, let (x,y,_) = vsub b a ]
+    along@(dx,dy,_) = vnormed (maximumBy (comparing vlen) boundary)
+    across = (-dy,dx,0)
+    (pa,pb,pc) = maximumBy (comparing triArea) roof
+    origin@(_,_,top) = scale3 (1/3) (vadd pa (vadd pb pc))
+    cut = section origin along across mesh
+    floors = hits 0 [ ((y,x),(v,u)) | ((x,y),(u,v)) <- cut ]
+    floorZ = maximum (bed : [ h | h <- floors, h < top - 1e-5 ])
+    gap = top - floorZ
+    onBed = floorZ <= bed + 0.1
+    covered = any (> floorZ+height) (hits ((lo+hi)/2) [ ((y,x),(v,u)) | ((x,y),(u,v)) <- cut ])
+    -- Probe near the base and at regular intervals under the roof.
+    levels = 0.1 : [gap * (fromIntegral i + 0.5) / 16 | i <- [0..15::Int]]
+    spans = [ (h,left,right) | h <- levels, let xs = hits (floorZ+h) cut
+            , let ls = filter (<0) xs, let rs = filter (>0) xs
+            , not (null ls || null rs), let left = maximum ls, let right = minimum rs ]
+    size (_,l,r) = r-l
+    (height,lo,hi) = maximumBy (comparing size) spans
+    spanWidth = hi-lo
+    mouth = minimum (spanWidth : [size s | s@(h,_,_) <- spans, h < height])
+    narrow = spanWidth - mouth >= max 0.6 (spanWidth * 0.1)
+    point x = vadd origin (scale3 x across)
+    location = vadd (point ((lo+hi)/2)) (0,0,floorZ+height-top)
+    -- A centre ray alone can miss the lips of an end wall. Test the
+    -- centre and both shoulders of a putative plug at its widest level.
+    blocks = concat [hits (floorZ+height) (section (point (lo+f*spanWidth)) across along mesh)
+                    | f <- [0.05,0.5,0.95]]
+    waysOut = [scale3 sign along | sign <- [-1,1], not (any (\x -> sign*x > 1e-6) blocks)]
+
+-- Bound the cost on decorative meshes. Existing bed-contact and support
+-- coverage measurements still use every triangle.
+pockets :: Double -> [Tri] -> [Tri] -> [Pocket]
+pockets bed mesh body = case weldTriangles roofs of
+  Left _ -> []
+  Right w -> mapMaybe (probe bed mesh) (take 64 (sortOn (Down . sum . map triArea) patches))
+    where patches = map indexedTriangles (indexedComponents w)
+  where
+    roofs = [ t | t@((_,_,z),_,_) <- body, z > bed + 0.8, let (_,_,nz) = triNormal t, nz < -0.99999 ]

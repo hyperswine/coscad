@@ -123,6 +123,13 @@ Read-only domain analyses. Each one prints a JSON report, or writes it with `-o`
 | `mass` | `.coscad` or `components.json` | `--density G_PER_CM3` (without it `mass_g` is null) | — |
 | `printcheck` | `.coscad` or `.stl` | `--gcode FILE`, `--at X Y` (needs `--gcode`) | never; it reports flags, not a verdict |
 
+`printcheck` also reports `support_pockets`. Each entry gives the body number,
+a point inside the pocket (`centre_mm`), `width_mm`, `opening_mm`,
+`depth_mm`, `roof_mm2` and `possible_exit_directions` in mesh axes.
+A `trapped-support` suggestion means a plug could catch in the slot.
+These are sampled geometric risks, independent of G-code support coverage.
+See [support removal](2026-12-22-SUPPORT-REMOVAL-INTENT.md) for limits.
+
 The man page sections GEAR MESH REPORTS through PRINT GEOMETRY CHECK describe each report's
 fields.
 

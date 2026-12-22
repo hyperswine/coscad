@@ -85,6 +85,30 @@ printCheckTier t = do
   case r of
     Right report -> assertT t "command: schema and summary" (lookupKey "schema" report == Just (JString "coscad.printcheck/1") && (case lookupKey "summary" report of Just (JArray (JString l : _)) -> "tip index 25 mm2" `isIn` l; _ -> False)) (show (lookupKey "summary" report))
     Left (Failure code ls) -> failT t "command on a part" (show code ++ unlines ls)
+  -- The slot can be open lengthwise and still catch an intact plug
+  -- behind both lips. A straight-sided bridge is a negative control.
+  let slot = "box 20 40 10 |> z 5 |> cut (box 6 42 4 |> z 1) |> cut (box 11 42 4 |> z 4)"
+      checkSlot label source check = do
+        let path = dir </> "slot.coscad"
+        writeFile path ("main = " ++ source ++ "\n")
+        result <- processPrintCheck path
+        case result of
+          Right report -> case lookupKey "support_pockets" report of
+            Just (JArray ps) -> assertT t label (check ps) (show ps)
+            other -> failT t label (show other)
+          Left (Failure _ ls) -> failT t label (unlines ls)
+      trapped n [p] = lookupKey "width_mm" p == Just (JNumber 11)
+        && lookupKey "opening_mm" p == Just (JNumber 6)
+        && case lookupKey "possible_exit_directions" p of
+             Just (JArray dirs) -> length dirs == n
+             _ -> False
+      trapped _ _ = False
+  checkSlot "T slot open at both ends" slot (trapped 2)
+  checkSlot "diagonal T slot" (slot ++ " |> rotz 37 |> z 3") (trapped 2)
+  checkSlot "T slot capped at both ends" "box 20 40 10 |> z 5 |> cut (box 6 36 4 |> z 1) |> cut (box 11 36 4 |> z 4)" (trapped 0)
+  checkSlot "straight clearance" "box 20 40 10 |> z 5 |> cut (box 11 42 7 |> z 2.5)" null
+  checkSlot "slot opens up" (slot ++ " |> rotx 180") null
+  checkSlot "unobstructed eave" "block 10 10 10 |> add (block 20 20 2 |> z 9)" null
   -- a binary STL: one tetrahedron, corners (0,0,0) (4,0,0) (0,4,0) (0,0,4), normals left zero
   let f32 x = case (x :: Int) of
         0 -> [0, 0, 0, 0]
