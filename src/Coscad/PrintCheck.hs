@@ -381,7 +381,7 @@ reportWith risks bodies = JObject
   , ("suggestions", JArray [ JObject [("body", JNumber (fromIntegral (flagBody f))), ("kind", JString (flagKind f)), ("do", JString (flagSuggest f))]
                            | f <- warnings ])
   , ("limitations", JArray (map JString
-      [ "Support pockets sample the largest 64 flat roofs per body. Escape rays cannot prove removal of actual sliced supports, and a pocket need not contain support."
+      [ "Support pockets sample the largest 64 overhang roofs (within 45 deg of horizontal) per body. Escape rays cannot prove removal of actual sliced supports, and a pocket need not contain support."
       , "No verdict: tip_index_mm2 ranks bodies and jobs against each other; bed adhesion and nozzle force are not known."
       , "The mesh is taken as placed: its lowest point is the bed. A brim and supports are counted only when the sliced G-code is given (--gcode)."
       , "start_ratio_limit, shallow_limit and tip_watch_mm2 are guesses. A brim is counted as if it held like the part's own first layer." ]))

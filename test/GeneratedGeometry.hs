@@ -17,7 +17,9 @@ import System.Process (readProcessWithExitCode)
 import System.Timeout (timeout)
 import Text.Read (readMaybe)
 
-data Solid = Plain | Join | Common | Minus | Bore | Prism | Array | Loft
+data Solid
+  = Plain | Join | Common | Minus | Bore | Prism | Array | Loft
+  | SweepTaper | SweepHollow | SweepClosed | SweepTwist | ChamferBox
   deriving (Eq, Show, Enum, Bounded)
 data Op = Move Int Int Int | Turn Int | Scale Int | Undo Int deriving Show
 data Trial = Trial Solid Int Int Int [Op] deriving Show
@@ -45,14 +47,18 @@ stage (Turn a) = " |> rotz " ++ show a
 stage (Scale k) = " |> scale " ++ unwords (replicate 3 (show k))
 stage (Undo a) = stage (Turn a) ++ stage (Turn (-a))
 
-source :: Bool -> Trial -> String
-source glyph (Trial kind a b c ops) =
+sourceWith :: Bool -> Int -> Trial -> String
+sourceWith glyph twistDir (Trial kind a b c ops) =
   let dims = unwords (map show [a,b,c])
       cube = if glyph then "▣ " ++ dims ++ " 0" else "box " ++ dims
       shifted = "(base |> x " ++ show (fromIntegral a / 2 :: Double) ++ ")"
       binary word sign = "base " ++ (if glyph then sign else "|> " ++ word) ++ " " ++ shifted
       rect k = let x = k * fromIntegral a; y = k * fromIntegral b
                 in "(poly " ++ unwords (map show ([-x,-y,x,-y,x,y,-x,y] :: [Double])) ++ ")"
+      ring = if glyph then "(" ++ rect 0.5 ++ " ⊖ " ++ rect 0.25 ++ ")"
+                      else "(" ++ rect 0.5 ++ " |> cut " ++ rect 0.25 ++ ")"
+      loopL = show (a + 4)
+      loopW = show (b + 4)
       body = case kind of
         Plain -> "base"
         Join -> binary "add" "⊕"
@@ -62,7 +68,16 @@ source glyph (Trial kind a b c ops) =
         Prism -> rect 0.5 ++ " |> extrude " ++ show c
         Array -> "repeat i 3 (base |> x (i * " ++ show (2*a) ++ "))"
         Loft -> "loft 0 " ++ rect 0.5 ++ " " ++ show c ++ " " ++ rect 0.25
+        SweepTaper -> rect 0.5 ++ " |> sweep { taper 0.5 } 0 0 0 0 0 " ++ show c
+        SweepHollow -> ring ++ " |> sweep 0 0 0 0 0 " ++ show c
+        SweepClosed -> "(poly -1 -1 1 -1 1 1 -1 1) |> sweep { closed } 0 0 0 "
+          ++ loopL ++ " 0 0 " ++ loopL ++ " " ++ loopW ++ " 0 0 " ++ loopW ++ " 0"
+        SweepTwist -> rect 0.5 ++ " |> sweep { twist " ++ show (twistDir * 180) ++ " } 0 0 0 0 0 " ++ show c
+        ChamferBox -> "base |> chamfer top+rt 0.5"
    in "base = " ++ cube ++ "\nmain = (" ++ body ++ ")" ++ concatMap stage ops ++ "\n"
+
+source :: Bool -> Trial -> String
+source glyph = sourceWith glyph 1
 
 transform :: Op -> Point -> Point
 transform (Move a b c) (x,y,z) = (x+fromIntegral a,y+fromIntegral b,z+fromIntegral c)
@@ -75,17 +90,23 @@ transform (Undo _) p = p
 oracle :: Trial -> [Double]
 oracle (Trial kind a b c ops) =
   let w = fromIntegral a; d = fromIntegral b; h = fromIntegral c
-      (factor,xs) = case kind of
-        Join -> (1.5,[-w/2,w])
-        Common -> (0.5,[0,w/2])
-        Minus -> (0.5,[-w/2,0])
-        Array -> (3,[-w/2,4.5*w])
-        Bore -> (0.75,[-w/2,w/2])
-        Loft -> (7/12,[-w/2,w/2])
-        _ -> (1,[-w/2,w/2])
-      zs = if kind `elem` [Prism,Loft] then [0,h] else [-h/2,h/2]
-      corners = [foldl (flip transform) (x,y,z) ops | x <- xs, y <- [-d/2,d/2], z <- zs]
-   in w*d*h*factor*product [fromIntegral k ** 3 | Scale k <- ops] : bounds corners
+      s3 = product [fromIntegral k ** 3 | Scale k <- ops]
+      (vol0,xs,ys,zs) = case kind of
+        Join -> (w*d*h*1.5,[-w/2,w],[-d/2,d/2],[-h/2,h/2])
+        Common -> (w*d*h*0.5,[0,w/2],[-d/2,d/2],[-h/2,h/2])
+        Minus -> (w*d*h*0.5,[-w/2,0],[-d/2,d/2],[-h/2,h/2])
+        Array -> (w*d*h*3,[-w/2,4.5*w],[-d/2,d/2],[-h/2,h/2])
+        Bore -> (w*d*h*0.75,[-w/2,w/2],[-d/2,d/2],[-h/2,h/2])
+        Loft -> (w*d*h*(7/12),[-w/2,w/2],[-d/2,d/2],[0,h])
+        SweepTaper -> (w*d*h*(7/12),[-w/2,w/2],[-d/2,d/2],[0,h])
+        SweepHollow -> (w*d*h*0.75,[-w/2,w/2],[-d/2,d/2],[0,h])
+        SweepClosed -> (8*(w+4+d+4),[-1,w+5],[-1,d+5],[-1,1])
+        SweepTwist -> (w*d*h,[-w/2,w/2],[-d/2,d/2],[0,h])
+        ChamferBox -> (w*d*h - 0.125*d,[-w/2,w/2],[-d/2,d/2],[-h/2,h/2])
+        Prism -> (w*d*h,[-w/2,w/2],[-d/2,d/2],[0,h])
+        Plain -> (w*d*h,[-w/2,w/2],[-d/2,d/2],[-h/2,h/2])
+      corners = [foldl (flip transform) (x,y,z) ops | x <- xs, y <- ys, z <- zs]
+   in vol0*s3 : bounds corners
 
 bounds :: [Point] -> [Double]
 bounds points = let (xs,ys,zs) = unzip3 points in [f vs | f <- [minimum,maximum], vs <- [xs,ys,zs]]
@@ -150,37 +171,58 @@ baseline bin program = do
 type Failure = (String,String)
 
 check :: Maybe FilePath -> Trial -> IO (Maybe Failure)
-check against t = do
+check against t@(Trial kind _ _ _ _) = do
   let build code = case parseProgram code of
         Left why -> pure (Left why)
         Right (_,shape) -> (>>= measure) <$> nativeCSGMesh shape
       input = source False t
       expected = oracle t
       mismatch prop xs ys = Just (prop,show xs ++ " vs " ++ show ys)
+      analyticOk act = case (kind, expected, act) of
+        -- Tessellated half-turn twist approximates the prism volume to ~0.5%
+        -- and rotates intermediate stations past the end rectangle's XY box;
+        -- check volume within 2% and exact Z extrema, plus handedness below.
+        (SweepTwist, v0:_:_:z0:_:_:z1:[], v:_:_:az0:_:_:az1:[]) ->
+          abs (v - v0) <= 0.02 * v0 && close [z0, z1] [az0, az1]
+        _ -> close expected act
   wordsOut <- build input
   glyphOut <- build (source True t)
   case (wordsOut,glyphOut) of
     (Left e,_) -> pure (Just ("word mesh",e))
     (_,Left e) -> pure (Just ("glyph mesh",e))
     (Right actual,Right other)
-      | not (close expected actual) -> pure (mismatch "analytic" expected actual)
+      | not (analyticOk actual) -> pure (mismatch "analytic" expected actual)
       | not (close actual other) -> pure (mismatch "spelling" actual other)
-      | otherwise -> case against of
-          Nothing -> pure Nothing
-          Just bin -> do
-            old <- baseline bin input
-            pure $ case old of
-              Left e -> Just ("baseline",e)
-              Right v | not (close v actual) -> mismatch "revision" v actual
-              _ -> Nothing
+      | otherwise -> do
+          handed <- if kind == SweepTwist
+            then do
+              rev <- build (sourceWith False (-1) t)
+              pure $ case rev of
+                Left e -> Just ("twist handedness mesh", e)
+                Right r -> case (actual, r) of
+                  (v1:_, v2:_) | not (close [v1] [v2]) -> mismatch "twist handedness" [v1] [v2]
+                  _ -> Nothing
+            else pure Nothing
+          case (handed, against) of
+            (Just f, _) -> pure (Just f)
+            (Nothing, Nothing) -> pure Nothing
+            (Nothing, Just bin) -> do
+              old <- baseline bin input
+              pure $ case old of
+                Left e -> Just ("baseline",e)
+                Right v | not (close v actual) -> mismatch "revision" v actual
+                _ -> Nothing
 
 invalid :: Trial -> Word64 -> String
-invalid t i = source False t ++ case i `mod` 5 of
+invalid t i = source False t ++ case i `mod` 8 of
   0 -> "  |> move 1 2\n"
   1 -> "  |> add (⭘ 2)\n"
   2 -> "  |> cut missing\n"
   3 -> "  |> extrude 2\n"
-  _ -> "  |> add (box 1 2)\n"
+  4 -> "  |> add (box 1 2)\n"
+  5 -> "  |> add (⭘ 1 |> sweep { closed } 0 0 0 0 0 10)\n"
+  6 -> "  |> add (⭘ 1 |> sweep { taper 0 } 0 0 0 0 0 10)\n"
+  _ -> "  |> chamfer top 1\n"
 
 run :: Int -> Word64 -> Maybe FilePath -> IO ()
 run count seed against = do

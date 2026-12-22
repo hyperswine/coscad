@@ -3,15 +3,16 @@ module Tier.Bonded (bondedTier) where
 import Control.Monad (forM_)
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
-import Coscad.Json (JValue (..), encode, decode)
+import Coscad.Json (JValue (..), encode, decode, lookupKey)
 import Coscad.Linalg (V3, vadd, vsub, vlen, cross)
 import Coscad.Assembly.Instances (loadInstances)
 import Coscad.Report (silent, failLines)
-import Coscad.Stress.Assembly (calibrate, assemblyProblem)
+import Coscad.Stress.Assembly (calibrate, assemblyProblem, processAssemblyStress)
 import Coscad.Stress.Bonded
 import Coscad.Stress.Hex20
 import Coscad.Stress.Voxel
 import Harness
+import System.FilePath ((</>))
 
 -- Fixtures in this file are non-empty; pattern-match instead of Prelude.head
 -- so -Wx-partial does not fail the CI -Werror build.
@@ -121,6 +122,7 @@ bondedTier t = do
   printedTier t
   calibrationTier t
   couponTier t
+  assemblyJsonTier t
   shelfTier t
 
 failureCases :: T -> BondedProblem -> IO ()
@@ -423,3 +425,117 @@ couponTier t = do
           expectErr t "no unbounded modulus" (fit (edit "uncertainty_mm" (JNumber 2))) ["uncertainty"] []
           expectErr t "no missing probe" (fit (edit "probes" (JArray [JString "missing"]))) ["probe"] []
     _ -> failT t "read coupon fit request" "invalid fixture"
+
+-- End-to-end tests through coscad.assembly-sampled/1 JSON files and processAssemblyStress:
+-- multi-size bonded meshes, printed shell/infill, gravity_g, per-area stiffness_n_mm3,
+-- spring calibration, and schema/input refusals.
+assemblyJsonTier :: T -> IO ()
+assemblyJsonTier t = do
+  section "bonded assembly: end-to-end sampled JSON, printed shell, per-area springs and calibration"
+  dir <- tempDir "bonded-json"
+  let rootF = dir </> "root.coscad"
+      tipF = dir </> "tip.coscad"
+      asmF = dir </> "bars.assemble"
+  writeFile rootF "main = box 8 4 4 |> move 4 2 2\n"
+  writeFile tipF "main = box 8 4 4 |> move 12 2 2\n"
+  writeFile asmF "root \8592 root.coscad \215\49\ntip \8592 tip.coscad \215\49\nfixed root 0 0 0 0 0 0\nfixed tip 0 0 0 0 0 0\n"
+  let reg inst ax side plane (x0,y0,z0) (x1,y1,z1) = JObject
+        [ ("instance", JString inst), ("axis", JString ax), ("side", JNumber side)
+        , ("plane_mm", JNumber plane)
+        , ("bounds_mm", JArray [JArray (map JNumber [x0,y0,z0]), JArray (map JNumber [x1,y1,z1])]) ]
+      sup = reg "root" "x" (-1) 0 (0,0,0) (0,4,4)
+      tieA = reg "root" "x" 1 8 (8,0,0) (8,4,4)
+      tieB = reg "tip" "x" (-1) 8 (8,0,0) (8,4,4)
+      endTip = reg "tip" "x" 1 16 (16,0,0) (16,4,4)
+      probe = JObject [("name", JString "end"), ("region", endTip)]
+      bodyObj inst h extra = JObject ([("instance", JString inst), ("young_mpa", JNumber 2000), ("poisson", JNumber 0.3), ("cell_mm", JNumber h)] ++ extra)
+      baseCfg bodies bonds loads extra = JObject
+        ([ ("schema", JString "coscad.assembly-sampled/1")
+         , ("cell_mm", JNumber 2)
+         , ("bodies", JArray bodies)
+         , ("supports", JArray [sup])
+         , ("loads", JArray loads)
+         , ("bonds", JArray bonds)
+         , ("probes", JArray [probe])
+         ] ++ extra)
+      printedSpec = JObject
+        [ ("shell_mm", JNumber 1), ("infill_density", JNumber 0.2)
+        , ("infill_stiffness_fraction", JNumber 0.04), ("source", JString "unit test") ]
+      runReport label cfg = do
+        let specF = dir </> (label ++ ".json")
+            outF = dir </> (label ++ "_out.json")
+        writeFile specF (encode cfg)
+        res <- processAssemblyStress silent asmF specF (Just outF)
+        case res of
+          Left e -> pure (Left (unlines (failLines e)))
+          Right () -> decode <$> readFile outF
+      probeZ report = case lookupKey "result" report >>= lookupKey "probes" of
+        Just (JArray ps) -> case [p | p <- ps, lookupKey "name" p == Just (JString "end")] of
+          p : _ -> case lookupKey "mean_displacement_mm" p of
+            Just (JArray [_, _, JNumber z]) -> Just z
+            _ -> Nothing
+          [] -> Nothing
+        _ -> Nothing
+  -- 1. Multi-size (2 mm root + 1 mm tip) + printed shell/infill + gravity_g + probes.
+  let printedCfg = baseCfg
+        [ bodyObj "root" 2 [("density_g_cm3", JNumber 1.2), ("printed", printedSpec)]
+        , bodyObj "tip" 1 [("density_g_cm3", JNumber 1.2)] ]
+        [ JObject [("name", JString "joint"), ("a", tieA), ("b", tieB)] ]
+        [ JObject [("region", endTip), ("force_n", JArray [JNumber 0, JNumber 0, JNumber (-1)])] ]
+        [ ("gravity_g", JArray [JNumber 0, JNumber 0, JNumber (-1)]) ]
+  r1 <- runReport "mixed_printed" printedCfg
+  case r1 of
+    Left err -> failT t "assembly JSON: mixed-size printed + gravity solves" err
+    Right rep -> do
+      assertT t "assembly JSON: output schema is assembly-stress/1" (lookupKey "schema" rep == Just (JString "coscad.assembly-stress/1")) (show (lookupKey "schema" rep))
+      assertT t "assembly JSON: end probe deflects downward" (maybe False (< (-1e-4)) (probeZ rep)) (show (probeZ rep))
+      assertT t "assembly JSON: stiffness_fraction recorded for printed body" ("\"stiffness_fraction\"" `isIn` encode rep) ""
+  -- 2. Per-area stiffness_n_mm3 reference solve -> spring calibration recovers 3x scale.
+  let springBond n s = JObject
+        [ ("name", JString "joint"), ("a", tieA), ("b", tieB)
+        , ("stiffness_n_mm3", JObject [("normal", JNumber n), ("shear", JNumber s)])
+        , ("stiffness_source", JString "unit test") ]
+      twoBars = [bodyObj "root" 2 [], bodyObj "tip" 1 []]
+      tipLoad = [JObject [("region", endTip), ("force_n", JArray [JNumber 0, JNumber 0, JNumber (-1)])]]
+  rTruth <- runReport "spring_truth" (baseCfg twoBars [springBond 60 30] tipLoad [])
+  case rTruth >>= maybe (Left "missing probe z") Right . probeZ of
+    Left err -> failT t "assembly JSON: per-area spring truth solves" err
+    Right targetZ -> do
+      let calReq = JObject [("bond", JString "joint"), ("probe", JString "end"), ("axis", JString "z"), ("target_mm", JNumber targetZ)]
+      rCal <- runReport "spring_cal" (baseCfg twoBars [springBond 20 10] tipLoad [("calibrate", calReq)])
+      case rCal of
+        Left err -> failT t "assembly JSON: end-to-end spring calibration solves" err
+        Right rep -> case lookupKey "calibration" rep of
+          Just cal -> do
+            let sc = case lookupKey "scale_from_start" cal of Just (JNumber x) -> x; _ -> 0
+                reached = case lookupKey "reached_mm" cal of Just (JNumber x) -> x; _ -> 0
+                ks = case lookupKey "stiffness_n_mm3" cal of Just (JArray [JNumber a, JNumber b, JNumber c]) -> [a,b,c]; _ -> []
+            assertT t "assembly JSON: spring calibration recovers 3x scale" (abs (sc / 3 - 1) < 1e-4) (show sc)
+            assertT t "assembly JSON: spring calibration recovers per-area [60,30,30]" (length ks == 3 && all (< 1e-3) (zipWith (\a b -> abs (a/b - 1)) ks [60,30,30])) (show ks)
+            assertT t "assembly JSON: spring calibration matches target_mm" (abs (reached / targetZ - 1) < 1e-5) (show (reached, targetZ))
+          Nothing -> failT t "assembly JSON: calibration section present" "missing calibration"
+  -- 3. Schema and physics refusals through assemblyProblem / processAssemblyStress.
+  snapE <- loadInstances silent asmF
+  case snapE of
+    Left e -> failT t "assembly JSON: load snapshot for refusals" (unlines (failLines e))
+    Right snap -> do
+      let refuse label cfg needles = do
+            res <- assemblyProblem snap cfg
+            expectErr t ("assembly JSON: " ++ label) res needles []
+      refuse "rejects both stiffness_n_mm and stiffness_n_mm3"
+        (baseCfg twoBars [JObject [("name", JString "joint"), ("a", tieA), ("b", tieB), ("stiffness_n_mm", JArray [JNumber 10, JNumber 10, JNumber 10]), ("stiffness_n_mm3", JObject [("normal", JNumber 10), ("shear", JNumber 10)])]] tipLoad [])
+        ["not both"]
+      refuse "rejects non-multiple per-body cell_mm"
+        (baseCfg [bodyObj "root" 2 [], bodyObj "tip" 1.5 []] [] tipLoad [])
+        ["whole multiple"]
+      refuse "rejects gravity_g without density_g_cm3"
+        (baseCfg twoBars [] tipLoad [("gravity_g", JArray [JNumber 0, JNumber 0, JNumber (-1)])])
+        ["density_g_cm3"]
+      refuse "rejects printed with zero shell_mm"
+        (baseCfg [bodyObj "root" 2 [("printed", JObject [("shell_mm", JNumber 0), ("infill_density", JNumber 0.2)])], bodyObj "tip" 1 []] [] tipLoad [])
+        ["shell_mm"]
+      let badYoung = JObject [("fit", JString "young_mpa"), ("probes", JArray [JString "end"]), ("axis", JString "z"), ("target_mm", JNumber (-0.01)), ("uncertainty_mm", JNumber 0.001)]
+      rBad <- runReport "bad_young" (baseCfg twoBars [JObject [("name", JString "joint"), ("a", tieA), ("b", tieB)]] tipLoad [("calibrate", badYoung)])
+      expectErr t "assembly JSON: rejects young_mpa fit on multi-body assembly" rBad ["homogeneous solid body"] []
+  where
+    isIn needle hay = any (\k -> take (length needle) (drop k hay) == needle) [0 .. length hay - length needle]

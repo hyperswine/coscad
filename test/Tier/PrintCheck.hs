@@ -3,11 +3,12 @@
 module Tier.PrintCheck (printCheckTier) where
 
 import Coscad.Backend (nativeCSGMesh)
-import Coscad.Json (JValue (..), lookupKey)
+import Coscad.Json (JValue (..), decode, lookupKey)
 import Coscad.Mesh (Tri, meshMap)
+import Coscad.Next (defaultNextOptions, processNext)
 import Coscad.Parser (parseProgram)
 import Coscad.PrintCheck
-import Coscad.Report (Failure (..))
+import Coscad.Report (Failure (..), silent)
 import Data.Char (chr)
 import System.IO (IOMode (..), hPutStr, withBinaryFile)
 import Harness
@@ -109,6 +110,26 @@ printCheckTier t = do
   checkSlot "straight clearance" "box 20 40 10 |> z 5 |> cut (box 11 42 7 |> z 2.5)" null
   checkSlot "slot opens up" (slot ++ " |> rotx 180") null
   checkSlot "unobstructed eave" "block 10 10 10 |> add (block 20 20 2 |> z 9)" null
+  -- Sloped overhang roofs (within 45 deg of horizontal) inside a narrow-mouth pocket.
+  let slopedSlot = "box 20 40 12 |> z 6 |> cut (poly -3 0 3 0 3 2 5.5 2 5.5 5 0 7.75 -5.5 5 -5.5 2 -3 2 |> extrude 42 |> rotx 90 |> move 0 21 -0.1)"
+      slopedStraight = "box 20 40 12 |> z 6 |> cut (poly -5.5 0 5.5 0 5.5 5 0 7.75 -5.5 5 |> extrude 42 |> rotx 90 |> move 0 21 -0.1)"
+  checkSlot "sloped-roof T slot open at both ends" slopedSlot (trapped 2)
+  checkSlot "sloped-roof straight clearance" slopedStraight null
+  -- coscad next penalizes trapped-support pockets when ranking orientations.
+  let railPart = dir </> "rail_orient.coscad"
+      railAsm = dir </> "rail_orient.assemble"
+  writeFile railPart ("main = " ++ slot ++ "\n")
+  writeFile railAsm "rail \8592 rail_orient.coscad \215\49\nfixed rail 0 0 0 0 0 0\n"
+  rn <- processNext silent defaultNextOptions railAsm
+  case rn of
+    Left (Failure _ ls) -> failT t "next orients T-slot away from bed" (unlines ls)
+    Right () -> do
+      mText <- readFile (dir </> "rail_orient_manifest.json")
+      case decode mText of
+        Right rep -> case lookupKey "variants" rep of
+          Just (JArray [v]) -> assertT t "next flips T-slot off bed (not bot)" (lookupKey "down" v /= Just (JString "bot")) (show (lookupKey "down" v))
+          other -> failT t "next manifest variant" (show other)
+        Left e -> failT t "next manifest parses" e
   -- a binary STL: one tetrahedron, corners (0,0,0) (4,0,0) (0,4,0) (0,0,4), normals left zero
   let f32 x = case (x :: Int) of
         0 -> [0, 0, 0, 0]

@@ -19,6 +19,7 @@ import Coscad.IO (writeFileUtf8)
 import Coscad.Json
 import Coscad.Mesh
 import Coscad.Printability
+import qualified Coscad.PrintCheck.Removal as R
 import Coscad.Report
 import Coscad.Variants
 import Control.Monad (when)
@@ -87,13 +88,16 @@ fffTerms tris =
 fffScore :: Double -> [Tri] -> Maybe Double
 fffScore maxZ tris =
   let t = fffTerms tris
+      ((_, _, z0), _) = meshBounds tris
       (contact, overhang, total) = (fffContact t, fffOverhang t, fffTotal t)
       (h, maxdim, slender) = (fffHeight t, fffMaxDim t, fffSlender t)
       -- stability: punish tall skinny prints (wobble, layer-shear)
       wobble = 0.1 * max 0 (slender - 2)
+      -- trapped support: punish bed-facing narrow pockets and enclosed cavities
+      trapped = sum (map R.roofArea (R.pockets z0 tris tris))
    in if h > maxZ
         then Nothing
-        else Just (contact / total - 3 * overhang / total - 0.3 * h / maxdim - wobble)
+        else Just (contact / total - 3 * overhang / total - 2 * trapped / total - 0.3 * h / maxdim - wobble)
 
 -- | One print variant after orientation: its mesh at the origin, chosen
 -- face and score, and its printability analysed once.
