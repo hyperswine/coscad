@@ -1,0 +1,87 @@
+{
+  "schema": "coscad.next/1",
+  "geometry_backend": "native",
+  "source": "coil.assemble",
+  "bed": {
+    "w": 256,
+    "d": 256,
+    "margin": 6,
+    "max_z": 250,
+    "layout": "elegant"
+  },
+  "variants": [
+    {
+      "id": "bobbin_bot",
+      "part": "bobbin",
+      "source": "./bobbin.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -0.172,
+      "printability": {
+        "bed_contact_mm2": 436.94,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 436.94,
+        "min_width_mm": 25.949,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [25.956, 25.949, 34],
+      "mesh": "coil_next_bobbin_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "cap_bot",
+      "part": "cap",
+      "source": "./cap.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.266,
+      "printability": {
+        "bed_contact_mm2": 437.08,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 437.08,
+        "min_width_mm": 25.949,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [25.956, 25.949, 4],
+      "mesh": "coil_next_cap_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    }
+  ],
+  "beds": [
+    {
+      "index": 1,
+      "stl": "coil_bed1.stl",
+      "placements": [
+        {
+          "instance": "bobbin_1",
+          "variant": "bobbin_bot",
+          "x": 99.044,
+          "y": 115.026,
+          "w": 25.956,
+          "d": 25.949,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "cap_1",
+          "variant": "cap_bot",
+          "x": 131,
+          "y": 115.026,
+          "w": 25.956,
+          "d": 25.949,
+          "brim_mm": 0,
+          "rot_z": 0
+        }
+      ]
+    }
+  ],
+  "assembly_only": []
+}

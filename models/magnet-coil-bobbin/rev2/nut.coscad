@@ -1,0 +1,9 @@
+// nut.coscad (revision 2): the screw-on flange for bobbin.coscad.
+// Screws down until the tube's end meets the 2 mm roof, which sets the
+// winding length at 30 mm. Prints roof down, thread mouth up.
+tl = 8            // thread depth
+roof = 2
+main = prism 6 15 (roof + tl)                      // hex, 26 mm across the flats, to grip
+  |> cut (thread_female 5.05 6 3 tl 2.2 0.2 32 0.35 0.18 |> z (roof + tl))
+  |> cut (pillar 4.3 (roof + 2) |> z -1)           // the core passes through the roof
+  |> cut (box 9 1.4 (roof + tl + 2) |> move 12 0 ((roof + tl) / 2))   // slot for the finish lead, clear of the thread

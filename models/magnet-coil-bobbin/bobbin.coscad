@@ -1,0 +1,12 @@
+// bobbin.coscad: winding former for the pulse magnet board's coil
+// (pcb-planner designs/magnet.fpr: 200 turns of 0.5 mm wire, 30 mm long).
+// Prints flange down. The tube's last 2 mm go into cap.coscad, which
+// bottoms on the tube end and so fixes the winding length at L.
+L = 30            // winding length between the flanges
+fl = 2            // flange thickness
+lip = 2           // tube length inside the cap's cup
+h = fl + L + lip
+main = pillar 13 fl
+  |> add (pillar 6.2 h)                          // 12.4 mm winding diameter, 1 mm wall
+  |> cut (pillar 5.15 (h + 2) |> z -1)           // bore takes a 10 mm rod or bolt as a core
+  |> cut (box 8 1.4 (fl + 2) |> move 10.2 0 1)   // slot for the start lead

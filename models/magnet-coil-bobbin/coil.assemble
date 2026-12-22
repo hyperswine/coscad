@@ -1,0 +1,4 @@
+plate 256 256 6 250 layout=elegant
+bobbin ← bobbin.coscad ×1 ▽bot material=petg
+cap ← cap.coscad ×1 ▽bot material=petg
+asm = bobbin ⊕ (cap |> rotx 180 |> z 36)

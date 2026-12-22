@@ -1,0 +1,15 @@
+// bobbin.coscad (revision 2): winding former for the pulse magnet board's
+// coil (pcb-planner designs/magnet.fpr), 30 mm between the flanges.
+// The loose flange is nut.coscad, which screws onto the tube's end and
+// stops on it, so it stays put while winding. Prints flange down.
+// Thread: the size 12 one proven in PETG (models/petg-bolt-test).
+L = 30            // winding length between the flanges
+fl = 2            // flange thickness
+tl = 8            // threaded length, inside the nut
+plain = fl + L + 0.3          // 0.3: the nut's thread cutter runs that far past its stop
+h = plain + tl
+main = prism 6 15 fl                               // hex flange, 26 mm across the flats
+  |> add (pillar 6 plain)                          // 12 mm winding tube
+  |> add (thread_male 5.05 6 3 tl 2.2 0.2 32 |> z h)
+  |> cut (pillar 4.2 (h + 2) |> z -1)              // bore: an M8 bolt, 8 mm rod or a nail as the core
+  |> cut (box 10 1.4 (fl + 2) |> move 11 0 1)      // slot for the start lead, from the tube outward

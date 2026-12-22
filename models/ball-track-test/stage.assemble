@@ -1,0 +1,4 @@
+plate 256 256 6 250 layout=elegant
+stage ← stage.coscad ×1 ▽bot material=petg
+ball ← ball.coscad ×0
+asm = stage ⊕ (ball |> move 30 0 10)

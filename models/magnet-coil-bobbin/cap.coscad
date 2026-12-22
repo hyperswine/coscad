@@ -1,0 +1,8 @@
+// cap.coscad: removable top flange for bobbin.coscad. Prints cup up.
+// The cup slides over the tube end (0.1 mm radial clearance) and bottoms
+// on it, so the coil is exactly 30 mm long. Hold it with tape or a drop
+// of glue while winding; pull it off to slide the finished coil out.
+main = pillar 13 4
+  |> cut (pillar 6.3 3 |> z 2)                   // cup, 2 mm deep, over the tube end
+  |> cut (pillar 5.15 6 |> z -1)                 // bore, same as the bobbin
+  |> cut (box 8 1.4 6 |> move 10.3 0 2)          // slot for the finish lead

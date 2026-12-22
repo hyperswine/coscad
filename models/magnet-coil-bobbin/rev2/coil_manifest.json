@@ -1,0 +1,87 @@
+{
+  "schema": "coscad.next/1",
+  "geometry_backend": "native",
+  "source": "coil.assemble",
+  "bed": {
+    "w": 256,
+    "d": 256,
+    "margin": 6,
+    "max_z": 250,
+    "layout": "elegant"
+  },
+  "variants": [
+    {
+      "id": "bobbin_bot",
+      "part": "bobbin",
+      "source": "./bobbin.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -0.176,
+      "printability": {
+        "bed_contact_mm2": 516.978,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 6.8e-2,
+        "first_layer_mm2": 516.978,
+        "min_width_mm": 25.981,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [29.596, 25.981, 40.3],
+      "mesh": "coil_next_bobbin_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "nut_bot",
+      "part": "nut",
+      "source": "./nut.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.105,
+      "printability": {
+        "bed_contact_mm2": 516.415,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 516.415,
+        "min_width_mm": 25.981,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [29.596, 25.981, 10],
+      "mesh": "coil_next_nut_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    }
+  ],
+  "beds": [
+    {
+      "index": 1,
+      "stl": "coil_bed1.stl",
+      "placements": [
+        {
+          "instance": "bobbin_1",
+          "variant": "bobbin_bot",
+          "x": 95.404,
+          "y": 115.01,
+          "w": 29.596,
+          "d": 25.981,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "nut_1",
+          "variant": "nut_bot",
+          "x": 131,
+          "y": 115.01,
+          "w": 29.596,
+          "d": 25.981,
+          "brim_mm": 0,
+          "rot_z": 0
+        }
+      ]
+    }
+  ],
+  "assembly_only": []
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "coscad.next/1",
+  "geometry_backend": "native",
+  "source": "stage.assemble",
+  "bed": {
+    "w": 256,
+    "d": 256,
+    "margin": 6,
+    "max_z": 250,
+    "layout": "elegant"
+  },
+  "variants": [
+    {
+      "id": "stage_bot",
+      "part": "stage",
+      "source": "./stage.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": -3.4e-2,
+      "printability": {
+        "bed_contact_mm2": 1824,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 1824,
+        "min_width_mm": 28,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [131, 28, 25],
+      "mesh": "stage_next_stage_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    }
+  ],
+  "beds": [
+    {
+      "index": 1,
+      "stl": "stage_bed1.stl",
+      "placements": [
+        {
+          "instance": "stage_1",
+          "variant": "stage_bot",
+          "x": 62.5,
+          "y": 114,
+          "w": 131,
+          "d": 28,
+          "brim_mm": 0,
+          "rot_z": 0
+        }
+      ]
+    }
+  ],
+  "assembly_only": [
+    {
+      "part": "ball",
+      "source": "./ball.coscad"
+    }
+  ]
+}

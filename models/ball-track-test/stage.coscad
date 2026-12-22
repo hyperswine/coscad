@@ -1,0 +1,29 @@
+// stage.coscad: one-stage test piece for the ball track. A straight
+// square beam with a 12 mm bore for a 10 mm steel ball, open along the
+// top except where the coil is wound. Prints as drawn, flat on the bed,
+// no supports. The ball goes in at x = 0 and is stopped by the end wall.
+w = 16            // beam width; 2 mm of wall beside the bore
+zc = 11           // bore centre height
+h = 19            // beam height (zc + w / 2)
+lin = 45          // run-in
+lc = 20           // winding length between the flanges
+lout = 60         // run-out
+fl = 2            // flange and end wall thickness
+xa = lin                      // flange A
+xc = lin + fl                 // winding starts
+xb = xc + lc                  // flange B
+xo = xb + fl                  // run-out starts
+xe = xo + lout                // end wall
+beam = block (xe + fl) w h |> y (-w / 2)
+flanges = (block fl 28 25 |> move xa -14 0) |> add (block fl 28 25 |> move xb -14 0)
+main = beam |> add flanges
+  |> cut (block lc (w + 2) 3 |> move xc (-w / 2 - 1) 0)       // room for the winding under the former
+  |> cut (xcyl 6 (xe + 1) |> move ((xe - 1) / 2) 0 zc)        // bore, open at x = 0, closed by the end wall
+  |> cut (block (lin + 1) 8.5 10 |> move -1 -4.25 zc)         // viewing slot, run-in: narrower than the ball
+  |> cut (block lout 8.5 10 |> move xo -4.25 zc)              // viewing slot, run-out
+  |> cut (ycyl 1.6 (w + 2) |> move (xa - 6) 0 zc)             // IR pair, 6 mm before the coil (3 mm parts)
+  |> cut (ycyl 1.6 (w + 2) |> move (xa - 16) 0 zc)            // IR pair, 16 mm before the coil
+  |> cut (ycyl 1.6 (w + 2) |> move (xo + 6) 0 zc)             // IR pair after the coil, for exit speed
+  |> cut (block (fl + 2) 1.4 8 |> move (xa - 1) -0.7 h)       // lead notch, flange A
+  |> cut (block (fl + 2) 1.4 8 |> move (xb - 1) -0.7 h)       // lead notch, flange B
+  |> cut (xcyl 2 (fl + 2) |> move (xe + fl / 2) 0 zc)         // poke hole in the end wall
