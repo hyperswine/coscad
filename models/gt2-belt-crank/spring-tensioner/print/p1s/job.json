@@ -1,0 +1,81 @@
+{
+  "name": "belt-crank-spring",
+  "printer": "p1s",
+  "job": "p1s",
+  "cooldown_min": 10,
+  "package": "slice/belt-crank-spring-p1s.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PLA",
+      "colour": "#000000",
+      "idx": "GFSNL04",
+      "preset": "../../../joint-crane/sunlu-pla-plus-2-p1s.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "brim_type": "no_brim",
+    "enable_support": "0"
+  },
+  "sources": {
+    "print.json": "610022a1f82bb6dcb99129c88938edca6dc3f370c74c127e7c111c504fdfa8b4",
+    "../spring.coscad": "5df8377d6994bd61aec347f9c86b562780eecf1b4b87321b55d6d101c6470224"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 4,
+      "counted_short_below_s": 3.2,
+      "layers": 275,
+      "short_layers": 0,
+      "shortest_s": 3.71,
+      "shortest_layer": 275,
+      "shortest_z_mm": 55,
+      "ratio": 0.93,
+      "moves_hours": 0.58
+    },
+    "geometry": [
+      {
+        "mesh": "spring-and-screw.stl",
+        "bodies": 2,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 62.22,
+          "height_mm": 55,
+          "contact_mm2": 343.6,
+          "footprint_min_width_mm": 19.92,
+          "hold_index_mm2": 62.22
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 8.12,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.0.0",
+  "sliced_at": "2026-12-22T20:54:04+1100",
+  "result": {
+    "hours": 1.22,
+    "grams": [
+      28.5
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

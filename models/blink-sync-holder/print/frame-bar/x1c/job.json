@@ -1,0 +1,101 @@
+{
+  "name": "blink-holder-frame-bar",
+  "printer": "x1c",
+  "job": "x1c",
+  "cooldown_min": 10,
+  "package": "slice/blink-holder-frame-bar-x1c.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "#0ACC38",
+      "idx": "GFG00",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "20%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "brim_type": "no_brim",
+    "enable_support": "0"
+  },
+  "sources": {
+    "print.json": "cf2a5a7929e7dc141d98504dcd8827705ed59e919f53eb1c24ccb2b6210a8cec",
+    "../plate.coscad": "9a32e5710770774f44a043100b422e23666a11799eab30f0af3a650e69996fd8"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 380,
+      "short_layers": 0,
+      "shortest_s": 11.46,
+      "shortest_layer": 380,
+      "shortest_z_mm": 76,
+      "ratio": 0.96,
+      "moves_hours": 1.31
+    },
+    "geometry": [
+      {
+        "mesh": "frame.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 263.64,
+          "height_mm": 76,
+          "contact_mm2": 851.2,
+          "footprint_min_width_mm": 47.08,
+          "hold_index_mm2": 263.64
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 158.96,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "bar.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 1086.63,
+          "height_mm": 6,
+          "contact_mm2": 931.4,
+          "footprint_min_width_mm": 14,
+          "hold_index_mm2": 1086.63
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.0.0",
+  "sliced_at": "2026-12-20T21:16:35+1100",
+  "result": {
+    "hours": 1.96,
+    "grams": [
+      39.8
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

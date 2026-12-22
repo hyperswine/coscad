@@ -1,0 +1,95 @@
+{
+  "name": "fin-darts-more-pla",
+  "printer": "p1s",
+  "job": "p1s",
+  "cooldown_min": 10,
+  "package": "slice/fin-darts-more-pla-p1s.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PLA",
+      "colour": "#000000",
+      "idx": "GFSNL04",
+      "preset": "../../../joint-crane/sunlu-pla-plus-2-p1s.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "5",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "5",
+    "brim_type": "no_brim",
+    "enable_support": "0"
+  },
+  "sources": {
+    "print.json": "18f98b9f4512b4a892a2eac8fba8737e48e6f203241134201e667d4d14b59b2f",
+    "../more.coscad": "ef90169a3b46a701df3ec9ec133e2584307fc6f80c355fb7608c4c0bcb19b564"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 4,
+      "counted_short_below_s": 3.2,
+      "layers": 800,
+      "short_layers": 0,
+      "shortest_s": 8.46,
+      "shortest_layer": 247,
+      "shortest_z_mm": 49.4,
+      "ratio": 2.12,
+      "moves_hours": 2.88
+    },
+    "geometry": [
+      {
+        "mesh": "darts.stl",
+        "bodies": 10,
+        "off_bed": 5,
+        "weakest": {
+          "tip_index_mm2": 80.05,
+          "height_mm": 160,
+          "contact_mm2": 802.13,
+          "footprint_min_width_mm": 31.94,
+          "hold_index_mm2": 80.05
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [
+          "body 6 does not stand on the bed: it starts 2 mm up",
+          "body 7 does not stand on the bed: it starts 2 mm up",
+          "body 8 does not stand on the bed: it starts 2 mm up",
+          "body 9 does not stand on the bed: it starts 2 mm up",
+          "body 10 does not stand on the bed: it starts 2 mm up"
+        ],
+        "suggestions": [
+          "body 6: print it on supports from the bed, or turn the part so that it rests on the bed",
+          "body 7: print it on supports from the bed, or turn the part so that it rests on the bed",
+          "body 8: print it on supports from the bed, or turn the part so that it rests on the bed",
+          "body 9: print it on supports from the bed, or turn the part so that it rests on the bed",
+          "body 10: print it on supports from the bed, or turn the part so that it rests on the bed"
+        ]
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.0.0",
+  "sliced_at": "2026-12-22T13:59:31+1100",
+  "result": {
+    "hours": 6.69,
+    "grams": [
+      204.6
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

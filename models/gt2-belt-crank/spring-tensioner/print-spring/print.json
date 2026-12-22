@@ -1,0 +1,33 @@
+{
+ "name": "belt-crank-spring-only",
+ "model": "../spring.coscad",
+ "filaments": [
+  {
+   "key": "main",
+   "material": "PLA",
+   "colour": "#000000",
+   "idx": "GFSNL04",
+   "preset": "../../../joint-crane/sunlu-pla-plus-2-p1s.json",
+   "note": "SUNLU PLA+ 2.0 Black, P1S external spool"
+  }
+ ],
+ "parts": [
+  {
+   "name": "spring",
+   "main": "springOnly",
+   "filament": "main"
+  }
+ ],
+ "process": {
+  "layer_height": "0.2",
+  "wall_loops": "4",
+  "sparse_infill_density": "100%",
+  "sparse_infill_pattern": "zig-zag",
+  "brim_type": "no_brim",
+  "enable_support": "0"
+ },
+ "position": [
+  128,
+  128
+ ]
+}

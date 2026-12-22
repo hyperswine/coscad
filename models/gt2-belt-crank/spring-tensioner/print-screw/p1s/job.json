@@ -1,0 +1,83 @@
+{
+  "name": "belt-crank-spring-screw",
+  "printer": "p1s",
+  "job": "p1s",
+  "cooldown_min": 10,
+  "package": "slice/belt-crank-spring-screw-p1s.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PLA",
+      "colour": "#000000",
+      "idx": "GFSNL04",
+      "preset": "../../../joint-crane/sunlu-pla-plus-2-p1s.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "brim_type": "outer_only",
+    "enable_support": "0",
+    "brim_width": "5"
+  },
+  "sources": {
+    "print.json": "f2126dd13ce5ff3621b4aa6ab498848e9a80b55b2b8e920ea98627871624de8d",
+    "../spring.coscad": "ff866b6d2f7132158edea4d73595496a3c5345dcc720319ba03cb0bde27362b8"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 4,
+      "counted_short_below_s": 3.2,
+      "layers": 275,
+      "short_layers": 0,
+      "shortest_s": 3.73,
+      "shortest_layer": 275,
+      "shortest_z_mm": 55,
+      "ratio": 0.93,
+      "moves_hours": 0.31
+    },
+    "geometry": [
+      {
+        "mesh": "screw.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 62.22,
+          "height_mm": 55,
+          "contact_mm2": 343.6,
+          "footprint_min_width_mm": 19.92,
+          "hold_index_mm2": 199.73,
+          "brim_mm2": 419.23
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 8.12,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.0.0",
+  "sliced_at": "2026-12-22T21:53:02+1100",
+  "result": {
+    "hours": 0.64,
+    "grams": [
+      5.6
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

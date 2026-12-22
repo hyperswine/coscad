@@ -1,0 +1,41 @@
+{
+  "name": "extrusion-bend-pla-x2d",
+  "model": "../parts.coscad",
+  "filaments": [
+    {"key": "pla", "material": "PLA", "colour": "#0ACC38", "idx": "GFA00", "preset": "pla-basic", "note": "green Bambu PLA Basic, X2D external spool (nozzle 2): the rail"},
+    {"key": "petg", "material": "PETG", "colour": "#0ACC38", "idx": "GFG00", "preset": "petg", "note": "green Bambu PETG Basic, X2D AMS slot 3 (nozzle 1): tree supports and their contact layers"}
+  ],
+  "parts": [
+    {"name": "rail", "main": "rail_plate", "filament": "pla"}
+  ],
+  "supports": "petg",
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "infill_direction": "135",
+    "solid_infill_direction": "135",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "brim_type": "no_brim",
+    "enable_support": "1",
+    "support_type": "tree(auto)",
+    "support_on_build_plate_only": "1",
+    "support_threshold_angle": "30",
+    "bridge_no_support": "1",
+    "support_top_z_distance": "0",
+    "support_bottom_z_distance": "0",
+    "support_interface_top_layers": "3",
+    "support_interface_bottom_layers": "2",
+    "support_interface_spacing": "0",
+    "support_object_xy_distance": "0.35",
+    "enable_prime_tower": "1",
+    "wipe_tower_x": "200",
+    "wipe_tower_y": "200"
+  },
+  "position": [135, 126],
+  "printers": {
+    "x2d": {"bed": "textured_plate", "machine": {"bed_temperature_formula": "by_first_filament"}}
+  }
+}

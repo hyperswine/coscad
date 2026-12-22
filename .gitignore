@@ -105,6 +105,15 @@ models/**/assemble-list.json
 models/**/slice-command.json
 # The same for the working copy of a job's bed: its manifest names local folders.
 models/**/next/*_manifest.json
+# These three local build commands pin a compiler in the owner's checkout.
+# Editing the commands also invalidates the existing slice input hashes.
+/models/ball-track-test/stage.cofab.json
+/models/magnet-coil-bobbin/coil.cofab.json
+/models/magnet-coil-bobbin/rev2/coil.cofab.json
+# These slice reports record an absolute home path for the assembly-only iron.
+/models/pinecil-holder/p1s-petg/p1s/job.json
+/models/pinecil-holder/x1c-petg/x1c/job.json
+/models/pinecil-holder/x2d-petg/x2d/job.json
 # Printer settings and secrets in any folder.
 .env.*
 *.env

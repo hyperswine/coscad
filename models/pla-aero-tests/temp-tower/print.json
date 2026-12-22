@@ -1,0 +1,42 @@
+{
+ "name": "aero-temp-tower",
+ "model": "tower.coscad",
+ "filaments": [
+  {
+   "key": "main",
+   "material": "PLA-AERO",
+   "colour": "",
+   "idx": "GFA11",
+   "preset": "3dmeta-lw-pla-tower-a1.json",
+   "note": "3D META Light Weight PLA, A1 AMS slot 2; flow 1.0 on purpose, so the wall width shows the foaming"
+  }
+ ],
+ "parts": [
+  {
+   "name": "tower",
+   "main": "tower",
+   "filament": "main"
+  }
+ ],
+ "process": {
+  "layer_height": "0.2",
+  "spiral_mode": "1",
+  "wall_loops": "1",
+  "bottom_shell_layers": "3",
+  "top_shell_layers": "0",
+  "sparse_infill_density": "0%",
+  "brim_type": "outer_only",
+  "brim_width": "5",
+  "enable_support": "0",
+  "outer_wall_speed": "40",
+  "line_width": "0.42",
+  "outer_wall_line_width": "0.42"
+ },
+ "machine": {
+  "layer_change_gcode": "M104 S{if layer_z < 10}200{elsif layer_z < 20}210{elsif layer_z < 30}220{elsif layer_z < 40}230{elsif layer_z < 50}240{elsif layer_z < 60}250{else}260{endif} ; aero temperature tower\n; layer num/total_layer_count: {layer_num+1}/[total_layer_count]\n; update layer progress\nM73 L{layer_num+1}\nM991 S0 P{layer_num} ;notify layer change"
+ },
+ "position": [
+  128,
+  128
+ ]
+}

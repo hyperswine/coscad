@@ -1,0 +1,90 @@
+{
+  "name": "gt2-belt-petg",
+  "printer": "x1c",
+  "job": "x1c-scarf",
+  "cooldown_min": 10,
+  "package": "slice/gt2-belt-petg-x1c-scarf.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "tpu",
+      "material": "PETG",
+      "colour": "#0ACC38",
+      "idx": "GFG00",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "wall_generator": "arachne",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "seam_position": "aligned",
+    "seam_slope_type": "all",
+    "seam_slope_conditional": "0",
+    "seam_slope_inner_walls": "1",
+    "seam_slope_min_length": "10",
+    "seam_slope_steps": "10",
+    "outer_wall_speed": "40",
+    "inner_wall_speed": "80"
+  },
+  "sources": {
+    "print.json": "7482a8997abe36b263a6092ba277fb8f7f3a42c66acf154b010adefe41ab8e0c",
+    "../belt.coscad": "8777a8d44906249e3acf5d1113302b7922dd92f1bcad10dcd99dae74b1888da4"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 30,
+      "short_layers": 0,
+      "shortest_s": 36.85,
+      "shortest_layer": 1,
+      "shortest_z_mm": 0.2,
+      "ratio": 3.07,
+      "moves_hours": 0.36
+    },
+    "geometry": [
+      {
+        "mesh": "belt.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 9552.19,
+          "height_mm": 6,
+          "contact_mm2": 662.29,
+          "footprint_min_width_mm": 173.08,
+          "hold_index_mm2": 9552.19
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.0.0",
+  "sliced_at": "2026-12-22T20:43:56+1100",
+  "result": {
+    "hours": 1.02,
+    "grams": [
+      4.3
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

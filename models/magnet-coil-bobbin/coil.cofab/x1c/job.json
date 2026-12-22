@@ -1,0 +1,129 @@
+{
+  "name": "coil",
+  "printer": "x1c",
+  "job": "x1c",
+  "cooldown_min": 10,
+  "package": "slice/coil-x1c.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PETG",
+      "colour": "",
+      "idx": "",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {},
+  "sources": {
+    "coil.cofab.json": "b5082e0aced74f4b18c23215d957799f5d41a6dddcd3767ac68b1d19aef600da",
+    "coil_manifest.json": "46749a36fbea1629bcb85978f7773158c2e559e74ae0be6f7ae4bc4437092bfd",
+    "coil.assemble": "47ee6d8ffcd0d43b8e06b506a5486d4b0aa3070e132ba897c8e4b82da4cea6c4",
+    "./bobbin.coscad": "6220825806b8a787aab2d7ddbbc7e1f3aa57bab09880b54908963fa6ed8570f9",
+    "./cap.coscad": "52147de0fdb8197beebcbc5c9f14fc2d2690072fef2d37ff532697337cceeea2",
+    "coil_next_bobbin_bot.stl": "0db1906e540d5d5e559c82622afc7573b79266ce385529877ce147d35b839eec",
+    "coil_next_cap_bot.stl": "a7e58997cf76ba554276dc8a06bc176647b31df265c9d8ca2d18a5c4f0ddcea5",
+    "coil.assemble": "47ee6d8ffcd0d43b8e06b506a5486d4b0aa3070e132ba897c8e4b82da4cea6c4"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "manifest": "coil_manifest.json",
+  "layout": "elegant",
+  "layout_pinned": false,
+  "bed_index": 1,
+  "beds": 1,
+  "assembly_only": [],
+  "objects": [
+    {
+      "instance": "bobbin_1",
+      "variant": "bobbin_bot",
+      "filament": "main",
+      "x": 99.044,
+      "y": 115.026,
+      "rot_z": 0
+    },
+    {
+      "instance": "cap_1",
+      "variant": "cap_bot",
+      "filament": "main",
+      "x": 131,
+      "y": 115.026,
+      "rot_z": 0
+    }
+  ],
+  "placement_check": {
+    "objects": 2,
+    "farthest_mm": 0.0003,
+    "farthest": "bobbin_1",
+    "bed_type": "textured_plate",
+    "preview": "bed.png"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 170,
+      "short_layers": 0,
+      "shortest_s": 10.76,
+      "shortest_layer": 47,
+      "shortest_z_mm": 9.4,
+      "ratio": 0.9,
+      "moves_hours": 0.52
+    },
+    "geometry": [
+      {
+        "mesh": "bobbin_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 166.74,
+          "height_mm": 34,
+          "contact_mm2": 436.94,
+          "footprint_min_width_mm": 25.95,
+          "hold_index_mm2": 166.74
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      },
+      {
+        "mesh": "cap_1.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 1417.71,
+          "height_mm": 4,
+          "contact_mm2": 437.08,
+          "footprint_min_width_mm": 25.95,
+          "hold_index_mm2": 1417.71
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.1.0",
+  "sliced_at": "2026-12-18T11:24:48+1100",
+  "result": {
+    "hours": 0.86,
+    "grams": [
+      3.7
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

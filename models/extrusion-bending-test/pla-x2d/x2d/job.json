@@ -1,0 +1,106 @@
+{
+  "name": "extrusion-bend-pla-x2d",
+  "printer": "x2d",
+  "job": "x2d",
+  "cooldown_min": 10,
+  "package": "slice/extrusion-bend-pla-x2d-x2d.gcode.3mf",
+  "bed": "textured_plate",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#0ACC38",
+      "idx": "GFA00",
+      "preset": "pla-basic"
+    },
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "#0ACC38",
+      "idx": "GFG00",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "infill_direction": "135",
+    "solid_infill_direction": "135",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "brim_type": "no_brim",
+    "enable_support": "1",
+    "support_type": "tree(auto)",
+    "support_on_build_plate_only": "1",
+    "support_threshold_angle": "30",
+    "bridge_no_support": "1",
+    "support_top_z_distance": "0",
+    "support_bottom_z_distance": "0",
+    "support_interface_top_layers": "3",
+    "support_interface_bottom_layers": "2",
+    "support_interface_spacing": "0",
+    "support_object_xy_distance": "0.35",
+    "enable_prime_tower": "1",
+    "wipe_tower_x": "200",
+    "wipe_tower_y": "200"
+  },
+  "sources": {
+    "print.json": "d903df0f0d4cd8a51bd0537db349e03ebdb931332894bc9d5527def711013cc6",
+    "../parts.coscad": "7905789f2c0ba6129922386c48e32891ad833760424c839d1bf5648498b5efda"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 100,
+      "short_layers": 0,
+      "shortest_s": 50,
+      "shortest_layer": 82,
+      "shortest_z_mm": 16.4,
+      "ratio": 4.17,
+      "moves_hours": 2.57
+    },
+    "geometry": [
+      {
+        "mesh": "rail.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 2078.05,
+          "height_mm": 20,
+          "contact_mm2": 4156.09,
+          "footprint_min_width_mm": 20,
+          "hold_index_mm2": 2078.05
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 6874.76,
+        "overhang_supported_mm2": 2930.98,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.0.0",
+  "sliced_at": "2026-12-17T23:41:52+1100",
+  "result": {
+    "hours": 4.14,
+    "grams": [
+      68.8,
+      17.9
+    ],
+    "warning": "",
+    "filament_map": "2,1",
+    "tool_changes": 66,
+    "support_paths": 75,
+    "prime_tower_paths": 263,
+    "cooldown": true
+  }
+}

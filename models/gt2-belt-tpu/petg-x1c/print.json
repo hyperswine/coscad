@@ -1,0 +1,38 @@
+{
+ "name": "gt2-belt-petg",
+ "model": "../belt.coscad",
+ "filaments": [
+  {
+   "key": "tpu",
+   "material": "PETG",
+   "colour": "#0ACC38",
+   "idx": "GFG00",
+   "preset": "petg",
+   "note": "green Bambu PETG Basic, X1C external spool"
+  }
+ ],
+ "parts": [
+  {
+   "name": "belt",
+   "main": "belt",
+   "filament": "tpu"
+  }
+ ],
+ "process": {
+  "layer_height": "0.2",
+  "wall_loops": "3",
+  "wall_generator": "arachne",
+  "sparse_infill_density": "100%",
+  "sparse_infill_pattern": "zig-zag",
+  "enable_support": "0",
+  "brim_type": "no_brim",
+  "seam_position": "aligned",
+  "seam_slope_type": "all",
+  "seam_slope_conditional": "0",
+  "seam_slope_inner_walls": "1",
+  "seam_slope_min_length": "10",
+  "seam_slope_steps": "10",
+  "outer_wall_speed": "40",
+  "inner_wall_speed": "80"
+ }
+}

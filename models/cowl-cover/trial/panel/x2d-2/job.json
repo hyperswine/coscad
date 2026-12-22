@@ -1,0 +1,83 @@
+{
+  "name": "cowl-cover-panel",
+  "printer": "x2d",
+  "job": "x2d-2",
+  "cooldown_min": 10,
+  "package": "slice/cowl-cover-panel-x2d-2.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "#0ACC38",
+      "idx": "GFG00",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "brim_type": "no_brim",
+    "enable_support": "0"
+  },
+  "sources": {
+    "print.json": "8bacca78d7d2eb424c6f381513296447089ab623330566bca6f895af855ecf07",
+    "../../panel.coscad": "16810b13fc3d324cc1bc76e41bd611bb8f4587c7a1b132b278236548d267fad8"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 35,
+      "short_layers": 0,
+      "shortest_s": 31.85,
+      "shortest_layer": 31,
+      "shortest_z_mm": 6.2,
+      "ratio": 2.65,
+      "moves_hours": 1.97
+    },
+    "geometry": [
+      {
+        "mesh": "panel.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 548213.42,
+          "height_mm": 7.37,
+          "contact_mm2": 42641.18,
+          "footprint_min_width_mm": 189.46,
+          "hold_index_mm2": 548213.42
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 179.53,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.0.0",
+  "sliced_at": "2026-12-20T18:24:20+1100",
+  "result": {
+    "hours": 2.36,
+    "grams": [
+      116.1
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}
