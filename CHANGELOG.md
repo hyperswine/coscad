@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to the
 [Haskell Package Versioning Policy](https://pvp.haskell.org/).
 
-## 2.0.1.0 - unreleased
+## 2.0.1.0 - 2026-12-22
 
 Additions only: nothing in the 2.0.0.0 API, command line or exit statuses
 changed (checked by `scripts/release-check.sol` against

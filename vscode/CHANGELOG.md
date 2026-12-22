@@ -1,6 +1,6 @@
 # Changelog for the CoScad VS Code extension
 
-## 2.0.1 - unreleased
+## 2.0.1 - 2026-12-22
 
 - Support closed, hollow, tapered and twisted sweeps ([#64](https://github.com/hyperswine/coscad/issues/64)).
 
