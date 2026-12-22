@@ -29,6 +29,7 @@ class ExpressionParser {
     this.tokens = tokens
     this.mode = mode
     this.numericNames = numericNames
+    this.shapeLocals = new Set()
     this.indexNames = new Set() // indices of the enclosing repeat / each
     this.index = 0
   }
@@ -44,7 +45,7 @@ class ExpressionParser {
   localName(form, what) {
     const name = this.current()
     if (!name || !['identifier', 'anchor', 'pipeline_stage'].includes(name.type)) throw new ParseError(`Expected a name after ${form}`, name || this.last())
-    if (this.owner.ownNames?.has(name.value) || this.numericNames.has(name.value) || this.indexNames.has(name.value)) {
+    if (this.owner.ownNames?.has(name.value) || this.numericNames.has(name.value) || this.indexNames.has(name.value) || this.shapeLocals.has(name.value)) {
       throw new ParseError(`${form} ${what} '${name.value}' is already a name in this file or in an enclosing repeat, each or let; pick another name`, name)
     }
     this.index++
@@ -65,7 +66,17 @@ class ExpressionParser {
     if (count.type === 'number_literal' && (count.value < 1 || !Number.isInteger(count.value))) {
       throw new ParseError(`${form} count must be a whole number, 1 or more (got ${count.value})`, countToken)
     }
-    return { name: name.value, count }
+    return { name: name.value, count, binding: name }
+  }
+
+  // Scope ranges live on this parse's AST so edits cannot retain old names.
+  bind(token, kind, body) {
+    const start = this.current()?.position
+    const result = body()
+    const end = this.tokens[this.index - 1]
+    this.owner.bindings.push({ name: token.value, kind, position: token.position, start,
+      end: end.position + String(end.raw ?? end.value).length })
+    return result
   }
 
   withIndex(name, body) {
@@ -269,6 +280,31 @@ class ExpressionParser {
     const node = this.node('pipeline_operation', stage, { name: stage.value, input, params: [] })
     if (['x', 'y', 'z', 'rotx', 'roty', 'rotz', 'extrude'].includes(stage.value)) {
       node.params.push(this.numArg())
+      if (stage.value === 'extrude') {
+        const rim = this.tryNumArg()
+        if (rim) {
+          if (rim.type === 'number_literal' && (rim.value <= 0 || node.params[0].value <= 2 * rim.value)) {
+            throw new ParseError('Rim chamfer must be positive and less than half the extrusion height', rim)
+          }
+          node.params.push(rim)
+        }
+      }
+    } else if (stage.value === 'sweep') {
+      return this.sweep(node)
+    } else if (stage.value === 'in') {
+      if (this.current()?.value !== '@') throw new ParseError('Expected @frame after in', this.current() || stage)
+      node.anchor = this.anchor()
+      this.expect('(')
+      node.target = this.pipeStage(this.node('frame_input', stage, {}))
+      while (this.match('|>')) node.target = this.pipeStage(node.target)
+      this.expect(')')
+    } else if (['chamfer', 'fillet'].includes(stage.value)) {
+      node.anchor = this.anchor()
+      const axes = node.anchor.split('+').map(face => [['rt','right','lft','left'], ['fwd','front','bak','back'], ['top','up','bot','dn','down']].findIndex(axis => axis.includes(face)))
+      if (axes.includes(-1) || axes.length !== 2 || axes[0] === axes[1]) throw new ParseError('Name the edge with two adjacent faces, e.g. top+rt', stage)
+      const size = this.numArg()
+      if (size.value <= 0) throw new ParseError('Edge size must be positive', size)
+      node.params.push(size)
     } else if (stage.value === 'revolve') {
       node.params.push(this.numArg())
       const segs = this.tryNumArg()
@@ -359,6 +395,9 @@ class ExpressionParser {
 
   transform() {
     const token = this.current()
+    if (this.match('sweep')) {
+      return this.sweep(this.node('pipeline_operation', token, { name: 'sweep', input: this.primary(), params: [] }))
+    }
     if (token?.type !== 'transformation') return this.primary()
     this.owner.assertMode(token, this.mode)
     this.index++
@@ -405,6 +444,14 @@ class ExpressionParser {
     }
     for (let count = 0; count < info.arity; count++) node.params.push(this.numArg())
     node.target = this.shapeArg()
+    return node
+  }
+
+  sweep(node) {
+    const repeated = this.polyItems(node, true)
+    if (!repeated && (node.params.length < 6 || node.params.length % 3)) {
+      throw new ParseError('sweep needs at least two x y z triples', node)
+    }
     return node
   }
 
@@ -461,19 +508,35 @@ class ExpressionParser {
     if (token.type === 'identifier' && token.value === 'repeat') {
       // repeat i n SHAPE: the union of SHAPE for i = 0 .. n-1
       this.index++
-      const { name, count } = this.indexHeader('repeat')
-      const target = this.withIndex(name, () => this.shapeArg())
+      const { name, count, binding } = this.indexHeader('repeat')
+      const target = this.bind(binding, 'Repeat index', () => this.withIndex(name, () => this.shapeArg()))
       return this.node('repeat', token, { name: 'repeat', index: name, params: [count], target })
     }
     if (token.type === 'identifier' && token.value === 'let') {
-      // let NAME VALUE SHAPE: NAME is that number inside SHAPE
       this.index++
-      const { name, value } = this.letHeader()
-      const target = this.withIndex(name, () => this.shapeArg())
-      return this.node('let', token, { name: 'let', local: name, params: [value], target })
+      const local = this.localName('let', 'name')
+      const value = this.tryNumArg()
+      if (value) {
+        const target = this.bind(local, 'Local number', () => this.withIndex(local.value, () => this.shapeArg()))
+        return this.node('let', token, { name: 'let', local: local.value, binding: local, params: [value], target })
+      }
+      const input = this.primary()
+      this.shapeLocals.add(local.value)
+      try {
+        const target = this.bind(local, 'Local shape', () => this.shapeArg())
+        return this.node('let', token, { name: 'let', local: local.value, binding: local, input, target })
+      } finally { this.shapeLocals.delete(local.value) }
     }
     if (['identifier', 'anchor', 'pipeline_stage'].includes(token.type)) {
       this.index++
+      if (this.indexNames.has(token.value)) throw new ParseError(`'${token.value}' is a number, not a shape`, token)
+      if (this.shapeLocals.has(token.value)) return this.node('local_shape', token, { name: token.value })
+      const formals = this.owner.signatures.get(token.value)
+      if (formals) {
+        const params = formals.map(p => this.numArg(`Shape '${token.value}' needs argument '${p.value}'`))
+        if (this.tryNumArg()) throw new ParseError(`Shape '${token.value}' takes ${params.length} arguments`, token)
+        return this.node('variable_reference', token, { name: token.value, params })
+      }
       return this.node('variable_reference', token, { name: token.value })
     }
     throw new ParseError(`Expected a shape expression, found '${token.value}'`, token)
@@ -506,10 +569,10 @@ class ExpressionParser {
       }
       if (allowEach && token?.type === 'identifier' && token.value === 'each') {
         this.index++
-        const { name, count } = this.indexHeader('each')
+        const { name, count, binding } = this.indexHeader('each')
         this.expect('{', "Expected '{' to open the points of each")
         const group = this.node('number_each', token, { name: 'each', index: name, params: [count] })
-        this.withIndex(name, () => this.polyItems(group, true))
+        this.bind(binding, 'Point index', () => this.withIndex(name, () => this.polyItems(group, true)))
         if (group.params.length < 2) throw new ParseError('each needs at least one number between its braces', token)
         this.expect('}', "Expected '}' to close the points of each")
         node.params.push(group)
@@ -641,7 +704,7 @@ class COSCADParser {
     this.attachmentOps = { '⌖': { name: 'Position', modes: glyph }, '⋈': { name: 'AttachTo', modes: glyph } }
     this.composition = { '|>': { name: 'pipe' } }
     this.pipelineStages = Object.fromEntries(
-      ['x', 'y', 'z', 'rotx', 'roty', 'rotz', 'move', 'scale', 'mirror', 'extrude', 'revolve', 'loft', 'anchor', 'at', 'on', 'cutat', 'add', 'cut', 'isect', 'hull', 'mink', 'datum', 'frame', 'place', 'mate', 'grid']
+      ['x', 'y', 'z', 'rotx', 'roty', 'rotz', 'move', 'scale', 'mirror', 'extrude', 'revolve', 'loft', 'anchor', 'at', 'on', 'cutat', 'add', 'cut', 'isect', 'hull', 'mink', 'datum', 'frame', 'place', 'mate', 'grid', 'sweep', 'in', 'chamfer', 'fillet']
         .map(name => [name, { name }])
     )
     this.anchors = new Set(['top', 'up', 'bot', 'dn', 'down', 'rt', 'right', 'lft', 'left', 'fwd', 'front', 'bak', 'back', 'ctr', 'center'])
@@ -724,11 +787,19 @@ class COSCADParser {
 
   parse(text, options = {}) {
     const ast = { type: 'program', mode: 'legacy', fileType: options.fileType || 'coscad', body: [], errors: [], numericNames: new Set(), failedNames: new Set() }
+    this.bindings = ast.bindings = []
     const statements = this.logicalStatements(this.tokenize(text), ast)
     // every name the file defines: such a name is never a built-in function
     this.ownNames = new Set(statements
       .filter(tokens => ['identifier', 'anchor', 'pipeline_stage'].includes(tokens[0]?.type) && ['assignment', 'part_arrow'].includes(tokens[1]?.type))
       .map(tokens => tokens[0].value))
+    // Collect signatures before parsing calls, including forward references.
+    this.signatures = new Map()
+    for (const tokens of statements) {
+      if (tokens[1]?.type !== 'assignment' || tokens[2]?.value !== 'shape' || tokens[3]?.value !== '(') continue
+      const end = tokens.findIndex(t => t.value === ')')
+      if (end >= 4) this.signatures.set(tokens[0].value, tokens.slice(4, end).filter(t => t.value !== ','))
+    }
     const pragma = statements.find(statement => statement[0]?.type === 'pragma')
     if (pragma) ast.mode = pragma[0].value.slice(1)
 
@@ -886,9 +957,28 @@ class COSCADParser {
     if (identifierLike && ['fixed', 'mate'].includes(first.value) && tokens[1]?.type !== 'assignment') return this.parseConstraint(tokens, numericNames)
     if (identifierLike && tokens[1]?.type === 'part_arrow') return this.parsePart(tokens)
     if (identifierLike && tokens[1]?.type === 'assignment') {
+      const expr = new ExpressionParser(this, tokens.slice(2), mode, numericNames)
+      const parameters = []
+      if (expr.current()?.value === 'shape' && expr.peek()?.value === '(') {
+        expr.index += 2
+        if (!expr.match(')')) {
+          do {
+            const param = expr.localName('shape', 'parameter')
+            if (Object.hasOwn(NUMERIC_FUNCTIONS, param.value)) throw new ParseError('Reserved numeric function name', param)
+            parameters.push(param)
+            expr.indexNames.add(param.value)
+          } while (expr.match(','))
+          expr.expect(')')
+        }
+      }
+      const end = tokens.at(-1)
+      for (const param of parameters) this.bindings.push({ name: param.value, kind: 'Shape parameter',
+        position: param.position, start: expr.current()?.position ?? end.position,
+        end: end.position + String(end.raw ?? end.value).length })
+      const value = expr.parse()
       return {
         type: 'variable_declaration', kind: 'shape', name: first.value,
-        value: new ExpressionParser(this, tokens.slice(2), mode, numericNames).parse(),
+        value, parameters, isFunction: this.signatures.has(first.value),
         position: first.position, line: first.line, column: first.column
       }
     }
@@ -1167,6 +1257,11 @@ class COSCADParser {
     return node
   }
 
+  bindingsAt(ast, offset) {
+    return ast.bindings.filter(b => (b.start <= offset && offset <= b.end) ||
+      (b.position <= offset && offset < b.position + b.name.length))
+  }
+
   getSymbolAtPosition(text, position) {
     const token = this.tokenize(text).find(candidate => candidate.position <= position && position < candidate.position + String(candidate.raw ?? candidate.value).length)
     return token ? { token, info: this.allSymbols[token.value] } : null
@@ -1260,12 +1355,23 @@ class COSCADParser {
     }
 
     // 2D / 3D dimensionality and loft profile rules
-    const dims = new Map()
+    const dims = new Map(), localDims = new Map()
     const dimOf = (node, stack = new Set()) => {
       if (!node) return 'any'
       switch (node.type) {
         case 'shape': return node.dim
-        case 'repeat': case 'let': return dimOf(node.target, stack)
+        case 'repeat': return dimOf(node.target, stack)
+        case 'frame_input': return 3
+        case 'local_shape': return localDims.get(node.name) || 'any'
+        case 'let': {
+          if (!node.input) return dimOf(node.target, stack)
+          const previous = localDims.get(node.local)
+          localDims.set(node.local, dimOf(node.input, stack))
+          const dim = dimOf(node.target, stack)
+          if (previous) localDims.set(node.local, previous)
+          else localDims.delete(node.local)
+          return dim
+        }
         case 'variable_reference': {
           const declaration = byName.get(node.name)
           if (!declaration || declaration.type !== 'variable_declaration' || declaration.kind !== 'shape') return 'any'
@@ -1304,6 +1410,11 @@ class COSCADParser {
           return this.sameDim(node.operator === 'Position' ? 'position (⌖ / at)' : 'attach (⋈ / on)', [dimOf(node.left, stack), dimOf(node.right, stack)], node, diagnostics)
         case 'pipeline_operation': {
           const input = dimOf(node.input, stack)
+          if (node.name === 'sweep') {
+            if (input === 3) diagnostics.push(this.diagnostic('sweep needs a 2D profile', node))
+            return 3
+          }
+          if (node.name === 'in') dimOf(node.target, stack)
           if (node.name === 'extrude') return this.extrudeDim(input, node, diagnostics)
           if (node.name === 'revolve') return this.revolveDim(input, node, diagnostics)
           if (node.name === 'loft') {
@@ -1322,7 +1433,7 @@ class COSCADParser {
             return 3
           }
           if (node.name === 'hull' && !node.target) return input
-          if (['datum','frame','place','mate'].includes(node.name) && input === 2) diagnostics.push(this.diagnostic(`${node.name} needs a 3D solid`, node))
+          if (['datum','frame','place','mate','in','chamfer','fillet'].includes(node.name) && input === 2) diagnostics.push(this.diagnostic(`${node.name} needs a 3D solid`, node))
           if (['place','mate'].includes(node.name)) dimOf(node.target, stack)
           if (['add', 'cut', 'isect', 'hull', 'mink', 'at', 'on', 'cutat'].includes(node.name)) {
             const names = { add: 'union', cut: 'difference', isect: 'intersection', hull: 'hull', mink: 'minkowski', at: 'position (⌖ / at)', on: 'attach (⋈ / on)', cutat: 'cutat' }
@@ -1407,13 +1518,10 @@ class COSCADParser {
       case 'transformation': {
         if (node.name === 'Tz' || (node.name === 'Translate' && node.axis === 'z')) return { node, message: 'a loft profile cannot be moved in Z (ζ); give the loft its z value instead' }
         if (node.name === 'Rx' || node.name === 'Ry' || (node.name === 'Rotate' && node.axis !== 'z')) return { node, message: 'a loft profile must stay in the XY plane (rotate only about Z)' }
-        if (node.name === 'Offset') return { node, message: "an offset inside a loft profile is not supported yet (BOSL2's round path offset); offset the solid or the profile outside the loft instead" }
-        if (['Hull', 'Union', 'Intersect', 'Minkowski'].includes(node.name)) return { node, message: 'a loft profile must be a single closed outline: booleans (⊕ ⊖ ∩ ⇓ ⊞) between profiles are not supported' }
         return this.loftProfileProblem(node.target, byName, stack)
       }
       case 'boolean_operation':
-        if (node.symbol === '↯') return { node, message: "an offset inside a loft profile is not supported yet (BOSL2's round path offset); offset the solid or the profile outside the loft instead" }
-        return { node, message: 'a loft profile must be a single closed outline: booleans (⊕ ⊖ ∩ ⇓ ⊞) between profiles are not supported' }
+        return null // the compiler checks section connectivity after meshing
       case 'attachment_operation': return { node, message: 'a loft profile must be a single closed outline: attachments between profiles are not supported' }
       case 'loft': return { node, message: 'a loft profile must be a 2D outline, not a loft' }
       case 'pipeline_operation': {
@@ -1421,7 +1529,7 @@ class COSCADParser {
         if (node.name === 'z') return { node, message: 'a loft profile cannot be moved in Z (ζ); give the loft its z value instead' }
         if (['rotx', 'roty'].includes(node.name)) return { node, message: 'a loft profile must stay in the XY plane (rotate only about Z)' }
         if (node.name === 'move') return this.loftProfileProblem(node.input, byName, stack)
-        return { node, message: 'a loft profile must be a single closed outline: booleans (⊕ ⊖ ∩ ⇓ ⊞) between profiles are not supported' }
+        return null // the compiler checks section connectivity after meshing
       }
       default: return null
     }

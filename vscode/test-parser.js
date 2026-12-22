@@ -203,9 +203,9 @@ assert.deepEqual(messages('!simple\nmain = Loft 0 (Circle 3) 10 (Triangle 2)\n')
 checks += 6
 
 ok(messages('main = loft 0 (● 3) 10 (⭘ 5)\n').some(m => m.includes('loft profiles must be 2D')), 'loft of solid')
-ok(messages('main = loft 0 (⭘ 3 ⊕ χ 5 (⭘ 3)) 10 (⭘ 5)\n').some(m => m.includes('single closed outline')), 'boolean profile')
-ok(messages('main = loft 0 (△ 4 ↯ ⭘ 1) 10 (⭘ 5)\n').some(m => m.includes('offset inside a loft profile')), 'offset in loft profile')
-ok(messages('!simple\nmain = Loft 0 (Offset 1 (Triangle 4)) 10 (Circle 5)\n').some(m => m.includes('offset inside a loft profile')), 'Offset in Loft profile')
+ok(messages('main = loft 0 (⭘ 3 ⊕ χ 5 (⭘ 3)) 10 (⭘ 5)\n').length === 0, 'boolean profile')
+ok(messages('main = loft 0 (△ 4 ↯ ⭘ 1) 10 (⭘ 5)\n').length === 0, 'offset in loft profile')
+ok(messages('!simple\nmain = Loft 0 (Offset 1 (Triangle 4)) 10 (Circle 5)\n').length === 0, 'Offset in Loft profile')
 ok(messages('main = loft 0 (⭘ 3)\n').some(m => m.includes('at least two profiles')), 'one profile')
 ok(messages('main = loft 0 (θ 90 (⭘ 3)) 10 (⭘ 5)\n').some(m => m.includes('XY plane')), 'out of plane')
 ok(messages('p = ζ 3 (⭘ 3)\nmain = loft 0 p 10 (⭘ 5)\n').some(m => m.includes('moved in Z')), 'z inside profile via variable')
@@ -253,6 +253,58 @@ ok(messages('main = △ 8\n').some(m => m.includes("'main' is a 2D profile")), '
 ok(messages('main = box 2 2 2 |> add (⭘ 1)\n').some(m => m.includes('cannot union a 2D profile')), 'mixed pipeline add')
 assert.deepEqual(messages('main = ⮕ 5 (△ 8 ↯ ⭘ 2)\n'), [])
 checks += 10
+
+// The same inputs also run through validate in the compiler CI job.
+const valid = [
+  'main = rib 4 3\nrib = shape (w, h) box w 2 h',
+  'a = shape () cube 2\nmain = a',
+  'main = repeat i 6 (let s (box (i + 1) 2 2) (s |> add (s |> y 5)))',
+  'main = ⭘ 1 |> sweep 0 0 0 0 0 10',
+  'main = sweep (⭘ 1) each i 4 { 0 0 (i * 5) }',
+  'main = box 20 10 6 |> chamfer top+rt 2 |> fillet bot+fwd 3',
+  'main = box 20 10 6 |> frame f ctr top bak |> in @f (rotz 30 |> x 5)',
+  'main = ⭘ 3 |> extrude 10 1',
+  'main = loft 0 (⭘ 3 ⊖ ⭘ 1) 10 (⭘ 5 ⊖ ⭘ 1)'
+]
+const invalid = [
+  'rib = shape (w, h) box w 2 h\nmain = rib 4',
+  'rib = shape (w) box w 2 2\nmain = rib 4 1',
+  'rib = shape (w, w) box w 2 2\nmain = rib 4 1',
+  'rib = shape (w) box w 2 2\nmain = rib w',
+  'main = (let s (cube 2) s) |> add s',
+  'main = ⭘ 1 |> sweep 1 2 3 4',
+  'main = cube 2 |> sweep 0 0 0 0 0 1',
+  'main = cube 4 |> chamfer top 1',
+  'main = cube 4 |> fillet top+rt+bak 1',
+  'main = ⭘ 3 |> extrude 2 1',
+  'main = main |> cut (cube 3)'
+]
+function compareCompiler(input, expected, file = 'test.coscad') {
+  if (!process.env.COSCAD_BIN) return
+  const result = require('child_process').spawnSync(process.env.COSCAD_BIN,
+    ['validate','--json','--stdin',file], {encoding:'utf8', input, timeout:15000})
+  assert.ok(expected ? result.status === 0 : [1,2].includes(result.status), file + ': ' + (result.error || result.stdout + result.stderr))
+  assert.equal(JSON.parse(result.stdout).valid, expected)
+}
+for (const input of [...valid, ...invalid]) {
+  const expected = valid.includes(input)
+  ok((messages(input+'\n').length === 0) === expected, input)
+  compareCompiler(input+'\n',expected)
+}
+const root = path.resolve(__dirname,'..')
+if (fs.existsSync(path.join(root,'models')) && fs.existsSync(path.join(root,'.git'))) {
+  const files = require('child_process').execFileSync('git',
+    ['grep','-l','-E','(= shape \\(|\\|> sweep |\\|> chamfer |\\|> fillet |let [a-z]+ \\(box)','--','models/*.coscad'],
+    {cwd:root,encoding:'utf8'}).trim().split('\n')
+  for (const file of files) {
+    const source = fs.readFileSync(path.join(root,file),'utf8')
+    const errors = messages(source)
+    const brokenTrial = file === 'models/cowl-cover/trial/panel/x1c/panel.coscad' && /^main = main$/m.test(source)
+    ok(brokenTrial ? errors.some(e=>e.includes('circular dependency')) : errors.length === 0, file+': '+errors.join(', '))
+    compareCompiler(source,!brokenTrial,path.join(root,file))
+  }
+  console.log('Compared '+files.length+' tracked model sources')
+}
 
 // --- optional: every example in a compiler checkout is clean ---------
 const examplesRoot = process.env.COSCAD_EXAMPLES

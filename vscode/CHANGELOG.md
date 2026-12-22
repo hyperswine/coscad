@@ -1,6 +1,12 @@
 # Changelog for the CoScad VS Code extension
 
-## 2.0.0 - unreleased (ships with CoScad 2.0.0.0)
+## 2.0.1 - unreleased
+
+- Parse parametric shapes, shape-valued `let`, sweeps, edge and rim treatments,
+  frame-local stages and loft sections. Provide navigation, hover and completion
+  for parameters and scoped names ([#62](https://github.com/hyperswine/coscad/issues/62)).
+
+## 2.0.0 - 2026-12-14
 
 - Versioned 2.0.0 so the extension's major version matches CoScad 2.0; it was 0.8.0.
 

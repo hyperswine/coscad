@@ -46,6 +46,10 @@ jobs:
         run: "! command -v openscad"
       - name: coscad doctor
         run: cabal run coscad -- doctor
+      - name: Compare editor syntax with the built compiler
+        run: |
+          apt-get install -y nodejs
+          COSCAD_BIN="$(cabal list-bin exe:coscad)" COSCAD_EXAMPLES=examples node vscode/test-parser.js
       - name: tests with no OpenSCAD (diagnostics, examples, snapshots, native geometry, cli)
         run: |
           if cabal test --test-show-details=direct > suite.log 2>&1; then

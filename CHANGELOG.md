@@ -12,6 +12,10 @@ Additions only: nothing in the 2.0.0.0 API, command line or exit statuses
 changed (checked by `scripts/release-check.sol` against
 `release/api/v2.0.0.0.txt`).
 
+- **Editor support for current syntax.** VS Code recognises parametric shapes,
+  shape-valued local bindings, sweeps, connected loft sections, frame-local
+  stages and edge treatments. The editor resolves local names within their
+  scopes ([#62](https://github.com/hyperswine/coscad/issues/62)).
 - **Step pictures show hidden work from a second side.** When the usual view
   of a `coscad plan --png` step shows less than half of the step's new parts
   and screw heads, the picture puts the usual view on the left and, on the

@@ -76,7 +76,7 @@ const documentation = {
     '⟲': { name: 'Revolve', description: 'Surface of revolution about the Y axis: profile y becomes height, only the +X half is kept (2D → 3D)', usage: '⟲ degrees profile / ⟲ degrees segments profile', example: '⟲ 360 (χ 6 (⭘ 2))' },
     Revolve: { name: 'Revolve', description: 'Surface of revolution about the Y axis (simple mode)', usage: 'Revolve degrees profile / Revolve degrees segments profile', example: 'Revolve 360 (Circle 5)' },
     '⟰': { name: 'Loft', description: 'Loft: skin 2D profiles at ascending z into one solid (BOSL2 skin; profiles may differ in vertex count)', usage: '⟰ z0 profile0 z1 profile1 [z2 profile2 ...]', example: '⟰ 0 (⭘ 10) 30 (△ 5)' },
-    loft: { name: 'loft', description: 'Loft: skin 2D profiles at ascending z into one solid. Profiles must be single closed outlines (△ ⬠ ⭘ ✎ poly and their in-plane transforms), no offsets, no booleans, no ζ/θ/ϕ', usage: 'loft z0 profile0 z1 profile1 [...]', example: 'loft 0 (⭘ 10) 30 (⭘ 5)' },
+    loft: { name: 'loft', description: 'Loft: skin 2D profiles at ascending z into one solid. Use connected sections in the XY plane with matching hole counts', usage: 'loft z0 profile0 z1 profile1 [...]', example: 'loft 0 (⭘ 10) 30 (⭘ 5)' },
     Loft: { name: 'Loft', description: 'Loft (simple mode): skin 2D profiles at ascending z into one solid', usage: 'Loft z0 profile0 z1 profile1 [...]', example: 'Loft 0 (Circle 10) 30 (Triangle 5)' },
     '⚓': { name: 'Anchor', description: 'Re-origin a shape at one of its own bounding-box anchors', usage: '⚓ anchor shape', example: '⚓ bot (cyl 5 20) // bottom face at z = 0' }
   },
@@ -134,7 +134,11 @@ const documentation = {
     rotz: { name: 'rotz', description: 'Rotate about Z (degrees)', usage: '|> rotz deg', example: 'gusset |> rotz -90' },
     scale: { name: 'scale', description: 'Non-uniform scale', usage: '|> scale sx sy sz', example: 'ball |> scale 2 1 0.5' },
     mirror: { name: 'mirror', description: 'Mirror across the plane with this normal', usage: '|> mirror nx ny nz', example: 'arch |> mirror 1 0 0' },
-    extrude: { name: 'extrude', description: 'Linear extrusion of a 2D profile', usage: '|> extrude h', example: 'limb2d |> extrude 14' },
+    sweep: { name: 'sweep', description: 'Sweep a profile along a path', usage: '|> sweep x y z ...', example: '⭘ 2 |> sweep 0 0 0 0 0 20' },
+    in: { name: 'in', description: 'Apply stages in a local frame', usage: '|> in @frame (stages)', example: 'part |> in @base (x 5)' },
+    chamfer: { name: 'chamfer', description: 'Cut a bounding-box edge', usage: '|> chamfer edge size', example: 'box 10 10 10 |> chamfer top+rt 1' },
+    fillet: { name: 'fillet', description: 'Round a bounding-box edge', usage: '|> fillet edge radius', example: 'box 10 10 10 |> fillet bot+rt 1' },
+    extrude: { name: 'extrude', description: 'Linear extrusion with optional rim chamfer', usage: '|> extrude h [rim]', example: 'limb2d |> extrude 14' },
     revolve: { name: 'revolve', description: 'Surface of revolution about the Y axis: profile y becomes height, only the +X half is kept', usage: '|> revolve deg [segs]', example: 'χ 6 (⭘ 2) |> revolve 360' },
     loft: { name: 'loft', description: 'Loft stage: start a loft from the 2D shape so far (at z = 0), or extend an existing loft with another profile', usage: '|> loft z profile', example: '⭘ 10 |> loft 20 (△ 5) |> loft 35 (⬠ 3)' },
     anchor: { name: 'anchor', description: 'Re-origin at one of the shape’s own anchors', usage: '|> anchor v', example: 'cyl 5 20 |> anchor bot' },
@@ -379,8 +383,16 @@ connection.onCompletion((params) => {
       else item.insertText = '@'+node.frameName
       completionItems.push(item)
     })
+    for (const b of parser.bindingsAt(ast, offset)) {
+      completionItems.push({label:b.name, kind:CompletionItemKind.Variable, detail:b.kind})
+    }
     const variables = ast.body.filter(node => ['variable_declaration', 'part_declaration'].includes(node.type))
     for (const variable of variables) {
+      if (variable.isFunction) {
+        completionItems.push({label:variable.name, kind:CompletionItemKind.Function,
+          detail:[variable.name, ...variable.parameters.map(p => p.value)].join(' ')})
+        continue
+      }
       const isNumber = variable.kind === 'number'
       completionItems.push({
         label: variable.name,
@@ -397,6 +409,9 @@ connection.onCompletion((params) => {
     }
   }
 
+  for (const keyword of ['shape', 'let', 'repeat', 'each']) {
+    completionItems.push({label:keyword, kind:CompletionItemKind.Keyword, detail:'Shape expression'})
+  }
   // Add all COSCAD symbols as completion items
   for (const [symbol, info] of Object.entries(parser.allSymbols)) {
     const docInfo = getDocumentation(symbol)
@@ -473,7 +488,7 @@ connection.onDefinition((params) => {
   const variableName = symbolInfo.token.value
 
   // Parse the document to find variable declarations
-  const variable = ast.body.find(node =>
+  const variable = parser.bindingsAt(ast, offset).find(b => b.name === variableName) || ast.body.find(node =>
     ['variable_declaration', 'part_declaration'].includes(node.type) && node.name === variableName
   )
 

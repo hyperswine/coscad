@@ -30,6 +30,12 @@ const syntax = {
   frame: ['MatingFrame', '|> frame name ref normal up [dx dy dz]. Saves an origin, outward +Z normal and projected +Y up direction on a 3D solid. The geometry is unchanged.'],
   datum: ['Point datum', '|> datum name ref [dx dy dz]. Saves a construction point without adding material. It follows transforms and CSG.'],
   place: ['Placement', 'child |> place parent target own [dx dy dz]. Translates the child so its selected point meets the parent point; returns the child only.'],
+  shape: ['Parametric shape', 'Define with name = shape (width, height) body. Call with space-separated numeric arguments.'],
+  let: ['Local binding', 'Bind a number or shape inside the following shape.'],
+  sweep: ['Path sweep', 'Sweep a 2D profile along x y z triples. Use each to generate stations.'],
+  chamfer: ['Edge chamfer', 'Cut along a bounding-box edge, e.g. chamfer top+rt 2.'],
+  fillet: ['Edge fillet', 'Round a bounding-box edge, e.g. fillet bot+fwd 3.'],
+  in: ['Local frame', 'Run the parenthesised stages in a named frame, e.g. in @socket (x 3).'],
   grid: ['Rectangular grid', '|> grid n m pitch_x pitch_y. Repeats the shape in an N×M grid. Counts are positive integers and pitches are millimetres.'],
   hull: ['Convex hull', '|> hull takes the convex hull of the whole input group. The binary form also accepts a second shape.'],
   plate: ['Build plate', 'plate width depth [margin]. Dimensions are millimetres; default margin is 6 mm.'],
@@ -74,7 +80,8 @@ function walk(node, fn) {
 function shapeType(node, declarations, seen = new Set()) {
   if (!node) return 'Shape (unresolved)'
   if (node.type === 'shape') return node.dim === 2 ? 'Profile2D' : 'Solid3D'
-  if (node.type === 'loft' || node.name === 'extrude' || node.name === 'Extrude' || node.name === 'revolve' || node.name === 'Revolve') return 'Solid3D'
+  if (node.type === 'let') return shapeType(node.target, declarations, seen)
+  if (node.type === 'loft' || node.name === 'sweep' || node.name === 'extrude' || node.name === 'Extrude' || node.name === 'revolve' || node.name === 'Revolve') return 'Solid3D'
   if (node.type === 'variable_reference') {
     if (seen.has(node.name)) return 'Shape (cyclic reference)'
     seen.add(node.name)
@@ -123,6 +130,7 @@ function hoverInfo(text, offset, options = {}) {
   const token = found.token, value = String(token.raw ?? token.value)
   const ast = options.ast || parser.parse(text, {fileType:options.fileType || 'coscad'})
   const declarations = new Map(ast.body.filter(n => ['variable_declaration','part_declaration'].includes(n.type)).map(n => [n.name,n]))
+  const local = parser.bindingsAt(ast, token.position).find(b => b.name === token.value)
   const declaration = declarations.get(token.value)
   const sourcePart = ast.body.find(n => n.type === 'part_declaration' && offset >= n.sourcePosition && offset < n.sourcePosition+n.source.length)
   let markdown
@@ -136,8 +144,11 @@ function hoverInfo(text, offset, options = {}) {
     const optionType = ['roll','gap','inset','through','torque','mass','beam','astar','at','profile'].includes(key) ? 'Number' : ['seat'].includes(key) ? 'MatingFrame' : ['after'].includes(key) ? 'Part instance list' : ['rest','pocket','ends'].includes(key) ? 'Anchor / enum list' : 'option value'
     const type = owner?.kind === 'number' ? 'Number' : owner ? shapeType(owner.value,declarations) : optionType
     markdown = `**= · ${owner && firstEqual === token.column ? 'Definition' : 'Option assignment'}**\n\n${syntax['='][1]}\n\nRight-hand side: **${type}**.`
+  } else if (local) {
+    markdown = '**' + local.kind + '** `' + value + '`'
   } else if (declaration) {
     if (declaration.type === 'part_declaration') markdown = `**Part** \`${value}\`\n\nSource: \`${declaration.source}\`\n\nPrint count: ${declaration.count}${declaration.orientation ? '; bed face: '+declaration.orientation : ''}. Assembled pose is independent of print orientation.`
+    else if (declaration.isFunction) markdown = '**Parametric shape** `' + [value, ...declaration.parameters.map(p => p.value)].join(' ') + '` → ' + shapeType(declaration.value, declarations)
     else if (declaration.kind === 'number') markdown = `**Number** \`${value}\` = ${Number.isFinite(declaration.numericValue) ? declaration.numericValue : '(unresolved)'}\n\nNumeric binding; usable in arithmetic and numeric argument positions.`
     else markdown = `**${shapeType(declaration.value,declarations)}** \`${value}\`\n\nShape binding defined on line ${declaration.line+1}.`
     const preceding = text.slice(0,declaration.position).split(/\r?\n/)

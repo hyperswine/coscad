@@ -40,6 +40,28 @@ async function run() {
     const hover = (uri,text,needle,delta=0)=>connection.sendRequest('textDocument/hover',{textDocument:{uri},position:at(text,needle,delta)})
     assert.match((await hover(uri,part,'=')).contents.value,/Solid3D/)
     assert.match((await hover(uri,part,'20')).contents.value,/Number/)
+    const shapeUri = pathToFileURL(path.join(dir, 'shape.coscad')).href
+    const shape = 'rib = shape (span) box span 2 2\nmain = let piece (rib 8) (piece |> chamfer top+rt 1)\n'
+    const ready = nextDiagnostics(shapeUri)
+    connection.sendNotification('textDocument/didOpen', {textDocument:{uri:shapeUri,languageId:'coscad',version:1,text:shape}})
+    assert.deepEqual(await ready, [])
+    const requestAt = (request, needle) => connection.sendRequest('textDocument/'+request,
+      {textDocument:{uri:shapeUri},position:at(shape,needle,1)})
+    for (const [use, definition, role] of [['span 2','span)','Shape parameter'], ['rib 8','rib =','rib span'], ['piece |>','piece (','Local shape']]) {
+      assert.match((await hover(shapeUri,shape,use,1)).contents.value,new RegExp(role))
+      assert.deepEqual((await requestAt('definition',use)).range.start,at(shape,definition))
+    }
+    const inside = await requestAt('completion','span 2')
+    assert(inside.some(c=>c.label==='span'))
+    const outside = await requestAt('completion','piece |>')
+    assert(!outside.some(c=>c.label==='span'))
+    assert(outside.some(c=>c.label==='rib' && c.detail==='rib span'))
+    assert(outside.some(c=>c.label==='piece'))
+    const changed = nextDiagnostics(shapeUri)
+    connection.sendNotification('textDocument/didChange',{textDocument:{uri:shapeUri,version:2},
+      contentChanges:[{text:shape.replace('shape (span)','shape (length)')}]})
+    assert((await changed).some(d=>d.message.includes('span')))
+    assert.equal(await requestAt('definition','span 2'),null)
     const assembly='base ← part.coscad ×1\nchild ← part.coscad ×1\nfixed base\nmate child @socket base @socket roll=90 gap=0\n'
     const asmUri=pathToFileURL(path.join(dir,'test.assemble')).href
     connection.sendNotification('textDocument/didOpen',{textDocument:{uri:asmUri,languageId:'coscad',version:1,text:assembly}})
