@@ -2,6 +2,8 @@
 
 ## 2.0.1 - unreleased
 
+- Support closed, hollow, tapered and twisted sweeps ([#64](https://github.com/hyperswine/coscad/issues/64)).
+
 - Parse parametric shapes, shape-valued `let`, sweeps, edge and rim treatments,
   frame-local stages and loft sections. Provide navigation, hover and completion
   for parameters and scoped names ([#62](https://github.com/hyperswine/coscad/issues/62)).

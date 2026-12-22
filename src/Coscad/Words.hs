@@ -17,6 +17,7 @@ import Coscad.Directive (Analysis (..), describeLoad, describeWhere)
 import Coscad.Format (showD)
 import Coscad.Geometry (bbox, resolve)
 import Coscad.Parser (SynMode (..), parseProgramFull, reservedNames)
+import Coscad.Sweep (sweepProfile, SweepOptions (..))
 import Coscad.Shape
 
 -- | Render one shape tree as a word expression. The tree is resolved
@@ -112,7 +113,11 @@ go s = case s of
         pairs <- mapM (\(z, p) -> (\(t, f) -> showD z ++ " " ++ (t <<+ f)) <$> go p) ps
         Right ("loft " ++ unwords pairs, Tight)
     | otherwise -> Left "a loft needs at least two profiles"
-  Sweep p path -> (\(t, f) -> ("sweep " ++ (t <<+ f) ++ concat [" " ++ d3 x y z | (x, y, z) <- path], Tight)) <$> go p
+  Sweep profile path ->
+    let (SweepOptions closed taper twist, p) = sweepProfile profile
+        opts = ["closed" | closed] ++ ["taper " ++ showD taper | taper /= 1] ++ ["twist " ++ showD twist | twist /= 0]
+        extra = if null opts then "" else " { " ++ unwords opts ++ " }"
+     in (\(t, f) -> ("sweep " ++ (t <<+ f) ++ extra ++ concat [" " ++ d3 x y z | (x, y, z) <- path], Tight)) <$> go p
   Offset r x -> (\(t, f) -> ("Offset " ++ showD r ++ " " ++ (t <<+ f), Tight)) <$> go x
   -- booleans: a flat chain reparses left-nested, exactly the nesting the
   -- glyph operators build; anything else on a right-hand side gets parens

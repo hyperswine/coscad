@@ -180,8 +180,37 @@ languageTier t = do
     (p "main = sweep (⭘ 2) 0 0 0 10 0 0 0 0 0\n") ["doubles back", "point 2"] []
   expectErr t "a solid cannot be swept"
     (p "main = sweep (box 1 2 3) 0 0 0 0 0 5\n") ["sweep needs a 2D profile"] []
-  expectErr t "a profile must be one outline"
-    (p "main = sweep (⭘ 2 ⊕ ⭘ 3) 0 0 0 0 0 5\n") ["in sweep profile", "a sweep profile must be a single closed outline"] ["loft"]
+  let square = "poly -1 -1 1 -1 1 1 -1 1"
+      ring = "0 0 0 30 0 0 30 20 0 0 20 0"
+      swept opts path = "main = " ++ square ++ " |> sweep { " ++ opts ++ " } " ++ path ++ "\n"
+      bore = "(poly -2 -2 2 -2 2 2 -2 2 ⊖ " ++ square ++ ")"
+  solid "a closed sweep has no end caps" (swept "closed" ring)
+    (\v (lo,hi) -> near v 400 && near3 lo (-1,-1,-1) && near3 hi (31,21,1))
+  solid "closed hollow rail with explicit seam"
+    ("main = sweep " ++ bore ++ " { closed } " ++ ring ++ " 0 0 0\n") (\v _ -> near v 1200)
+  solid "hollow tapered section leaves both ends open"
+    ("main = " ++ bore ++ " |> sweep { taper 0.5 } 0 0 0 0 0 30\n") (\v _ -> near v 210)
+  solid "linear taper volume" (swept "taper 2" "0 0 0 0 0 3 0 0 30") (\v _ -> near v 280)
+  solid "twist subdivides a two-point path" (swept "twist 180" "0 0 0 0 0 30")
+    (\v ((x,_,_),_) -> x < -1.38 && abs (v-120) < 10)
+  solid "closed nonplanar path with roll compensation" (swept "closed twist 360" (ring ++ " -20 10 10"))
+    (\v _ -> v > 0)
+  let varied = swept "taper 0.8 twist -90" "0 0 0 0 0 30"
+  case renderWords "t.coscad" varied >>= p of
+    Left e -> failT t "words retains sweep controls" e
+    Right (_,m) -> assertT t "words retains sweep controls"
+      ((p varied >>= nativeMesh . snd) == nativeMesh m) "mesh changed"
+  expectErr t "no zero taper" (p (swept "taper 0" ring)) ["positive"] []
+  expectErr t "no half-turn seam" (p (swept "closed twist 180" ring)) ["whole number"] []
+  expectErr t "no open taper seam" (p (swept "closed taper 2" ring)) ["scale 1"] []
+  expectErr t "no two-point loop" (p (swept "closed" "0 0 0 10 0 0")) ["three points"] []
+  expectErr t "no unbounded twist" (p (swept "twist 4000" ring)) ["ten turns"] []
+  expectErr t "no reversal at the seam" (p (swept "closed" "0 0 0 10 0 0 10 10 0 5 0 0")) ["doubles back"] []
+  case p "main = (⭘ 1 ⊕ (⭘ 1 |> x 10)) |> sweep 0 0 0 0 0 20\n" of
+    Left e -> failT t "disconnected sweep profile reaches section evaluation" e
+    Right (_,m) -> nativeCSGMesh m >>= \r -> case r of
+      Left e -> assertT t "disconnected sweep rejected" ("one connected piece" `isInfixOf` e) e
+      Right _ -> failT t "disconnected sweep rejected" "accepted"
   expectErr t "sweep is a reserved word"
     (p "sweep = box 1 1 1\nmain = sweep\n") ["reserved word 'sweep'"] []
   expectErr t "a path that folds its profile over is refused where it is written, with the segment"

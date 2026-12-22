@@ -13,6 +13,7 @@ module Coscad.Loft
   , loftTriangles
   , ccwPolygon
   , sweepTriangles
+  , sweepTrianglesWith
   , reindexPolygon
   , distanceMatch
   , triangulatePolygon
@@ -28,7 +29,7 @@ import Coscad.Mesh (Tri)
 import Coscad.Profile (Path2, Primitive (..), Refusal (..), contour, cosD, sinD)
 import Coscad.Section (sectionProgram)
 import Coscad.Shape
-import Coscad.Sweep (sweepPathErrors, sweepStations)
+import Coscad.Sweep (SweepOptions (..), plainSweep, sweepProfile, sweepLayout)
 import Coscad.Validate (finite)
 
 -- | A loft profile as the list of 2D points BOSL2's path expression for it
@@ -101,7 +102,13 @@ loftErrors s = case s of
   Loft ps -> mapM_ (\(_, p) -> either (\e -> either (const (Left ("in loft profile: " ++ e))) (const (Right ())) (sectionProgram "a loft profile" p)) (const (Right ())) (profilePath p)) ps
   -- the whole sweep is built here, so a path its profile cannot follow is
   -- reported at the definition, not when the part is rendered
-  Sweep p path -> either (\e -> Left ("in sweep profile: " ++ sweepWording e)) Right (profilePath p) >>= \outline -> () <$ sweepTriangles outline path
+  Sweep profile path ->
+    let (opts,p) = sweepProfile profile
+     in case profilePath p of
+          Right outline -> () <$ sweepTrianglesWith opts outline path
+          Left e -> case sectionProgram "a sweep profile" p of
+            Left _ -> Left ("in sweep profile: " ++ sweepWording e)
+            Right _ -> () <$ sweepLayout opts path
   Tx _ x -> loftErrors x
   Ty _ x -> loftErrors x
   Tz _ x -> loftErrors x
@@ -285,14 +292,17 @@ sweepWording = go
 -- outline's points at every path point ('sweepStations'), quads between
 -- neighbouring rings, and a cap at each end. Closed and oriented outward.
 sweepTriangles :: Path2 -> [V3] -> Either String [Tri]
-sweepTriangles outline path = do
-  sweepPathErrors path
+sweepTriangles = sweepTrianglesWith plainSweep
+
+sweepTrianglesWith :: SweepOptions -> Path2 -> [V3] -> Either String [Tri]
+sweepTrianglesWith opts@(SweepOptions closed _ _) outline path = do
+  layout <- sweepLayout opts path
+  let (points,stations) = unzip layout
   unless (all (\(x, y) -> finite x && finite y) outline) (Left "a sweep profile must be finite")
   let area2 = sum [x0 * y1 - x1 * y0 | ((x0, y0), (x1, y1)) <- zip outline (drop 1 outline ++ take 1 outline)]
   when (length outline < 3 || area2 == 0) (Left "a sweep profile needs an outline with an area")
   let ccw = if area2 > 0 then outline else reverse outline
       n = length ccw
-      stations = sweepStations path
       rings = [A.listArray (0, n - 1) (map place ccw) :: A.Array Int V3 | place <- stations]
       -- the outline runs counter-clockwise seen from ahead on the path, so
       -- edge x direction points out of the solid
@@ -305,13 +315,13 @@ sweepTriangles outline path = do
   -- Between two path points every profile point must move forward along
   -- the segment. Where one does not, the mitres at the two ends cross
   -- inside the profile and the surface would turn inside out there.
-  let dirs = [vsub q p' | (p', q) <- zip path (drop 1 path)]
+  let dirs = [vsub q p' | (p', q) <- zip points (drop 1 points)]
       folded = [i | (i, (lower, upper, d)) <- zip [1 :: Int ..] (zip3 rings (drop 1 rings) dirs)
                   , any (\k -> dot3 (vsub (upper A.! k) (lower A.! k)) d <= 0) [0 .. n - 1]]
   case folded of
     i : _ -> Left ("sweep folds over itself between path points " ++ show i ++ " and " ++ show (i + 1) ++ ": the path turns more tightly there than the profile is wide; widen the turn, shorten the profile on the inside of it, or use fewer, longer segments")
     [] -> Right ()
-  flat <- triangulatePolygon ccw
+  flat <- if closed then Right [] else triangulatePolygon ccw
   (start, end) <- case stations of
     st : _ -> Right (st, last stations)
     [] -> Left "sweep needs a path of at least two points (x y z x y z ...)"

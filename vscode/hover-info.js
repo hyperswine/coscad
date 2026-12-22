@@ -32,7 +32,7 @@ const syntax = {
   place: ['Placement', 'child |> place parent target own [dx dy dz]. Translates the child so its selected point meets the parent point; returns the child only.'],
   shape: ['Parametric shape', 'Define with name = shape (width, height) body. Call with space-separated numeric arguments.'],
   let: ['Local binding', 'Bind a number or shape inside the following shape.'],
-  sweep: ['Path sweep', 'Sweep a 2D profile along x y z triples. Use each to generate stations.'],
+  sweep: ['Path sweep', 'Sweep a 2D profile along x y z triples. Optional { closed taper SCALE twist DEGREES } before the path. Use each to generate stations.'],
   chamfer: ['Edge chamfer', 'Cut along a bounding-box edge, e.g. chamfer top+rt 2.'],
   fillet: ['Edge fillet', 'Round a bounding-box edge, e.g. fillet bot+fwd 3.'],
   in: ['Local frame', 'Run the parenthesised stages in a named frame, e.g. in @socket (x 3).'],

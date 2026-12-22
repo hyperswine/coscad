@@ -448,7 +448,23 @@ class ExpressionParser {
   }
 
   sweep(node) {
+    if (this.match('{')) {
+      node.closed = !!this.match('closed')
+      if (this.match('taper')) node.taper = this.numArg()
+      if (this.match('twist')) node.twist = this.numArg()
+      this.expect('}')
+      const literal = arg => arg?.type === 'number_literal' ? Number(arg.value)
+        : arg?.operator === 'neg' ? -literal(arg.operand) : NaN
+      const scale = literal(node.taper), degrees = literal(node.twist)
+      if (scale <= 0 || (node.closed && Number.isFinite(scale) && scale !== 1)) {
+        throw new ParseError('Use a positive taper, or scale 1 on a closed sweep', node)
+      }
+      if (Math.abs(degrees) > 3600 || (node.closed && degrees % 360)) {
+        throw new ParseError('Use at most ten turns and whole turns on closed sweeps', node)
+      }
+    }
     const repeated = this.polyItems(node, true)
+    if (node.closed && !repeated && node.params.length < 9) throw new ParseError("A closed sweep needs three points", node)
     if (!repeated && (node.params.length < 6 || node.params.length % 3)) {
       throw new ParseError('sweep needs at least two x y z triples', node)
     }

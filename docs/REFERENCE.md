@@ -279,7 +279,7 @@ The infix operators have one precedence level and associate to the left, so `a -
 | repetition | `repeat i N shape`; in a polygon, `each i N { … }` | [FUNCTIONS-AND-REPEAT](2026-12-02-FUNCTIONS-AND-REPEAT.md) |
 | local name | `let name value rest` | same; a shape too, see [SHAPE-DEFS-AND-SWEEP](2026-12-10-SHAPE-DEFS-AND-SWEEP.md) |
 | shape definition | `rib = shape (span, h) …`, called as `rib 40 10` | [SHAPE-DEFS-AND-SWEEP](2026-12-10-SHAPE-DEFS-AND-SWEEP.md) |
-| sweep a profile along a path | `sweep p x y z x y z …`, `p \|> sweep …` | same |
+| sweep a profile along a path | `sweep p x y z x y z …`, `p \|> sweep …` | Before the path, optional `{ closed taper k twist degrees }`. Each clause is optional, in order. Native sections can have holes. [Sweep controls](2026-12-22-SWEEP-CONTROLS-INTENT.md) |
 | standard connections | `thread_male`, `thread_female`, `globe_stud`, `globe_socket`, `clearance_pin`, `clearance_bore`, `captive_bearing` | `Coscad.Stdlib`; README "Printable connection standard library" |
 | analysis directives | `support …`, `load …`, `stress material=… safety=… cell=…`, `case NAME` | [STRESS-COMMAND](2026-10-27-STRESS-COMMAND.md), `coscad --help` |
 

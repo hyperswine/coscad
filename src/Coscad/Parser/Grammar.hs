@@ -12,6 +12,7 @@ import Coscad.Dim (Dim (..), dimOf)
 import Coscad.Geometry (MatingFrame (..), PointRef (..), bbox, datumPoints, frameOf, makeFrame, matingPose, pointOf, resolve)
 import Coscad.Linalg (mApply, matMul, matTranspose, rodMat, vadd, vneg, vsub)
 import Coscad.Parser.Core
+import Coscad.Sweep (SweepOptions (..), sweepWith)
 import Coscad.Shape
 import Coscad.Stdlib (standardShape)
 import Coscad.Validate (maxQuantity, maxSides, suggestion, validateShape)
@@ -86,7 +87,7 @@ pipeStage ctx = choice
       , num3 "scale" Scale
       , num3 "mirror" Mirror
       , keyword "loft" *> (loftStage <$> num ctx <*> primaryExpression ctx)
-      , keyword "sweep" *> (flip Sweep <$> sweepPath ctx)
+      , keyword "sweep" *> sweepStage ctx
       , rel "at" Position
       , rel "on" AttachTo
       , rel "cutat" CutAt
@@ -395,7 +396,7 @@ transformation ctx =
         then fail "loft needs at least two profiles: loft z0 profile0 z1 profile1 ..."
         else return (Loft ps)
     -- sweep PROFILE x y z x y z ... : carry a 2D profile along a 3D path
-    wordTs = [keyword "loft" *> loftPairs, keyword "sweep" *> (Sweep <$> primaryExpression ctx <*> sweepPath ctx)]
+    wordTs = [keyword "loft" *> loftPairs, keyword "sweep" *> (primaryExpression ctx >>= \p -> ($ p) <$> sweepStage ctx)]
     glyphTs
       | glyphOK ctx =
           [ g1 "χ" Tx, g1 "ψ" Ty, g1 "ζ" Tz
@@ -747,6 +748,17 @@ shapeCall ctx o name fun = do
   where
     plural n = show n ++ (if n == 1 then " argument" else " arguments")
     nestedFailure b = listToMaybe [m | FancyError _ fs <- NE.toList (bundleErrors b), ErrorFail m <- Set.toList fs, "in shape '" `isPrefixOf` m || "shape definitions are nested" `isPrefixOf` m]
+
+-- Braces keep existing paths beginning with variables named closed,
+-- taper or twist unambiguous. The clauses have a fixed canonical order.
+sweepStage :: Ctx -> Parser (Shape -> Shape)
+sweepStage ctx = do
+  opts <- between (symbol "{") (symbol "}") (SweepOptions
+    <$> option False (keyword "closed" *> pure True)
+    <*> option 1 (keyword "taper" *> num ctx)
+    <*> option 0 (keyword "twist" *> num ctx)) <|> pure (SweepOptions False 1 0)
+  path <- sweepPath ctx
+  return (\p -> sweepWith opts p path)
 
 -- | The path of a sweep: x y z triples, at least two points. Like a
 -- polygon's points it may use `each NAME COUNT { x y z }` and `let`.

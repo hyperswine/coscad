@@ -700,6 +700,16 @@ Glyph forms:
 positions,
 .Ql a ⋈ v b
 attaches.
+.Pp
+A sweep accepts optional controls before the path, for example
+.Ql profile |> sweep { taper 0.5 twist 90 } 0 0 0 0 0 20 .
+Use
+.Ql { closed }
+for a loop with at least three points.
+The optional clauses in order are closed, taper (positive end scale)
+and twist (degrees, at most ten turns).
+Loops require unit end scale and whole turns.
+For profiles with holes use native STL.
 .Sh ASSEMBLIES
 .Bd -literal -offset indent
 plate 250 250 6 180 brim=8           // bed width depth [margin [max height]] [brim=N|auto]

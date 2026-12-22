@@ -18,7 +18,8 @@ where
 import Coscad.Format (showD)
 import Coscad.Geometry
 import Coscad.IO (writeFileUtf8)
-import Coscad.Loft (loftMethod, profilePath, sweepTriangles)
+import Coscad.Sweep (sweepProfile)
+import Coscad.Loft (loftMethod, profilePath, sweepTrianglesWith)
 import Coscad.Shape
 import Data.List (intercalate)
 
@@ -130,8 +131,11 @@ gen (Loft ps) =
     ++ intercalate ", " (map (showD . fst) ps) ++ "], slices = 0, method = \"" ++ loftMethod (map snd ps) ++ "\");"
 -- A sweep has no OpenSCAD primitive: the export is the same triangles the
 -- kernel is given, as a polyhedron (faces listed clockwise from outside).
-gen (Sweep p path) =
-  let tris = either error id (profilePath p >>= \outline -> sweepTriangles outline path)
+gen (Sweep profile _) | Left _ <- profilePath (snd (sweepProfile profile)) =
+  "assert(false, \"coscad: a sweep with section booleans or holes has no OpenSCAD export; use the STL\");"
+gen (Sweep profile path) =
+  let (opts,p) = sweepProfile profile
+      tris = either error id (profilePath p >>= \outline -> sweepTrianglesWith opts outline path)
       pt (x, y, z) = "[" ++ intercalate ", " (map showD [x, y, z]) ++ "]"
       face i = "[" ++ intercalate ", " (map show [3 * i, 3 * i + 2, 3 * i + 1]) ++ "]"
    in "polyhedron(points = [" ++ intercalate ", " (concat [[pt a, pt b, pt c] | (a, b, c) <- tris])

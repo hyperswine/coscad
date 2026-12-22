@@ -134,7 +134,7 @@ const documentation = {
     rotz: { name: 'rotz', description: 'Rotate about Z (degrees)', usage: '|> rotz deg', example: 'gusset |> rotz -90' },
     scale: { name: 'scale', description: 'Non-uniform scale', usage: '|> scale sx sy sz', example: 'ball |> scale 2 1 0.5' },
     mirror: { name: 'mirror', description: 'Mirror across the plane with this normal', usage: '|> mirror nx ny nz', example: 'arch |> mirror 1 0 0' },
-    sweep: { name: 'sweep', description: 'Sweep a profile along a path', usage: '|> sweep x y z ...', example: '⭘ 2 |> sweep 0 0 0 0 0 20' },
+    sweep: { name: 'sweep', description: 'Sweep a profile along a path', usage: '|> sweep [{ closed taper SCALE twist DEGREES }] x y z ...', example: '⭘ 2 |> sweep 0 0 0 0 0 20' },
     in: { name: 'in', description: 'Apply stages in a local frame', usage: '|> in @frame (stages)', example: 'part |> in @base (x 5)' },
     chamfer: { name: 'chamfer', description: 'Cut a bounding-box edge', usage: '|> chamfer edge size', example: 'box 10 10 10 |> chamfer top+rt 1' },
     fillet: { name: 'fillet', description: 'Round a bounding-box edge', usage: '|> fillet edge radius', example: 'box 10 10 10 |> fillet bot+rt 1' },

@@ -12,6 +12,7 @@ Additions only: nothing in the 2.0.0.0 API, command line or exit statuses
 changed (checked by `scripts/release-check.sol` against
 `release/api/v2.0.0.0.txt`).
 
+- Support closed, hollow, tapered and twisted sweeps ([#64](https://github.com/hyperswine/coscad/issues/64)).
 - **Geometry regression tests.** Replay a seed, shrink failing programs and
   compare an older compiler ([#63](https://github.com/hyperswine/coscad/issues/63)).
 - **Support removal.** `coscad analyze printcheck` locates narrow pockets

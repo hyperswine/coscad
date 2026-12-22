@@ -109,3 +109,4 @@ at the first three.
 | 2026-12-17 | [RELEASE-CHECK](2026-12-17-RELEASE-CHECK.md) | the release check: extension major version, the vsix on a release, and the API compared with the last release snapshot under the PVP |
 | 2026-12-22 | [SUPPORT-REMOVAL-INTENT](2026-12-22-SUPPORT-REMOVAL-INTENT.md) | Pocket geometry and straight exit probes for trapped supports |
 | 2026-12-22 | [GENERATED-GEOMETRY](2026-12-22-GENERATED-GEOMETRY.md) | Seeded geometry checks, reduction and revision comparisons |
+| 2026-12-22 | [SWEEP-CONTROLS-INTENT](2026-12-22-SWEEP-CONTROLS-INTENT.md) | Closed paths, hollow sections and variation by distance |

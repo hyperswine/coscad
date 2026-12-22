@@ -256,6 +256,8 @@ checks += 10
 
 // The same inputs also run through validate in the compiler CI job.
 const valid = [
+  'main = (⭘ 2 ⊖ ⭘ 1) |> sweep { taper 0.6 twist -90 } 0 0 0 0 0 30',
+  'main = sweep (⭘ 1) { closed } 0 0 0 20 0 0 20 20 0 0 20 0',
   'main = rib 4 3\nrib = shape (w, h) box w 2 h',
   'a = shape () cube 2\nmain = a',
   'main = repeat i 6 (let s (box (i + 1) 2 2) (s |> add (s |> y 5)))',
@@ -267,6 +269,9 @@ const valid = [
   'main = loft 0 (⭘ 3 ⊖ ⭘ 1) 10 (⭘ 5 ⊖ ⭘ 1)'
 ]
 const invalid = [
+  'main = ⭘ 1 |> sweep { closed } 0 0 0 0 0 10',
+  'main = ⭘ 1 |> sweep { taper 0 } 0 0 0 0 0 10',
+  'main = ⭘ 1 |> sweep { closed twist 60 } 0 0 0 20 0 0 20 20 0',
   'rib = shape (w, h) box w 2 h\nmain = rib 4',
   'rib = shape (w) box w 2 2\nmain = rib 4 1',
   'rib = shape (w, w) box w 2 2\nmain = rib 4 1',

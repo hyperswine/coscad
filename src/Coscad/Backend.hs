@@ -19,7 +19,8 @@ import Coscad.Codegen (renderScad)
 import Coscad.Geometry (resolve)
 import Coscad.IO (writeFileUtf8)
 import Coscad.Linalg
-import Coscad.Loft (ccwPolygon, loftErrors, loftMethod, loftTriangles, profilePath, sweepTriangles)
+import Coscad.Sweep (sweepProfile)
+import Coscad.Loft (ccwPolygon, loftErrors, loftMethod, loftTriangles, profilePath, sweepTrianglesWith)
 import Coscad.Section (circleOutline, sectionProgram)
 import Coscad.Profile (Primitive (..), Refusal (..), contour, refusalName)
 import Coscad.Mesh (Tri, meshMap, stlAscii, triArea)
@@ -118,6 +119,18 @@ nativeIndexedCSGMesh shape = case structure shape >> validateShape shape of
       Tag _ x -> go x
       Datum _ _ x -> go x
       Frame _ _ _ x -> go x
+      Sweep profile path | (opts,p) <- sweepProfile profile, isLeft (profilePath p) ->
+        case sectionProgram "a sweep profile" p of
+          Left err -> return (Left err)
+          Right ops -> do
+            result <- sectionPolygons ops
+            let solid outline = sweepTrianglesWith opts outline path >>= weldTriangles
+                build contours = case filter ((> 0) . area2) contours of
+                  [outer] -> (,) <$> solid outer <*> mapM (solid . reverse) (filter ((< 0) . area2) contours)
+                  _ -> Left "native: a sweep profile must be one connected piece"
+            case result >>= build of
+              Left err -> return (Left err)
+              Right (outer, holes) -> foldl cutBore (return (Right outer)) holes
       Loft layers | any (isLeft . profilePath . snd) layers -> sectionLoft layers
       Offset _ _ -> return (Left "native: a 2D offset (↯) must be extruded (⮕) or revolved (⟲) before it is a solid; OpenSCAD renders nothing for it either")
       _ -> return (nativeMesh s >>= weldTriangles)
@@ -349,7 +362,7 @@ nativeMesh shape = do
       Loft layers -> do
         paths <- mapM (\(z,p) -> (,) z <$> either (Left . ("native: in loft profile: "++)) Right (profilePath p)) layers
         loftTriangles (loftMethod (map snd layers)) paths
-      Sweep p path -> either (Left . ("native: in sweep profile: "++)) Right (profilePath p) >>= \outline -> sweepTriangles outline path
+      Sweep profile path -> let (opts,p) = sweepProfile profile in either (Left . ("native: in sweep profile: "++)) Right (profilePath p) >>= \outline -> sweepTrianglesWith opts outline path
       _ -> Left ("native: unsupported " ++ takeWhile (/= ' ') (show s)
                  ++ "")
     orient False = id
@@ -533,7 +546,7 @@ sectionLoft layers = case loftErrors (Loft layers) of
     stations <- mapM station layers
     case sequence stations >>= build of
       Left err -> return (Left err)
-      Right (outer, holes) -> foldl cut (return (Right outer)) holes
+      Right (outer, holes) -> foldl cutBore (return (Right outer)) holes
   where
     station (z, p) = case profilePath p of
       Right path -> return (Right (z, ccwPolygon path, []))
@@ -568,7 +581,12 @@ sectionLoft layers = case loftErrors (Loft layers) of
     dropAt i xs = take i xs ++ drop (i + 1) xs
     centre pts = let n = fromIntegral (length pts) in (sum (map fst pts) / n, sum (map snd pts) / n)
     dist2 (a, b) (c, d) = (a - c) * (a - c) + (b - d) * (b - d)
-    area2 pts = sum [x0 * y1 - x1 * y0 | ((x0, y0), (x1, y1)) <- zip pts (drop 1 pts ++ take 1 pts)]
-    cut acc hole = acc >>= \r -> case r of
-      Left err -> return (Left err)
-      Right mesh -> indexedOperation MeshDifference mesh hole
+
+-- Section lofts and sweeps share the contour winding and bore subtraction.
+area2 :: [(Double, Double)] -> Double
+area2 pts = sum [x0 * y1 - x1 * y0 | ((x0, y0), (x1, y1)) <- zip pts (drop 1 pts ++ take 1 pts)]
+
+cutBore :: IO (Either String IndexedMesh) -> IndexedMesh -> IO (Either String IndexedMesh)
+cutBore acc hole = acc >>= \r -> case r of
+  Left err -> return (Left err)
+  Right mesh -> indexedOperation MeshDifference mesh hole

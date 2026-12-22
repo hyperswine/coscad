@@ -15,8 +15,16 @@
 module Coscad.Sweep
   ( sweepStations
   , sweepPathErrors
+  , SweepOptions (..)
+  , plainSweep
+  , sweepWith
+  , sweepProfile
+  , sweepLayout
   ) where
 
+import Coscad.Shape (Shape (..))
+import Data.List (stripPrefix)
+import Text.Read (readMaybe)
 import Coscad.Linalg (V3, cross, dot3, scale3, vadd, vlen, vsub)
 
 -- | Why a path cannot be swept along, if it cannot.
@@ -39,26 +47,85 @@ directions pts = [unit (vsub q p) | (p, q) <- zip pts (drop 1 pts)]
 unit :: V3 -> V3
 unit v = scale3 (1 / vlen v) v
 
--- | For each path point, the map from profile coordinates to space. Call
--- only on a path 'sweepPathErrors' accepts.
+-- | Close the path, scale the last profile and rotate it in degrees.
+data SweepOptions = SweepOptions Bool Double Double deriving (Eq, Show, Read)
+
+plainSweep :: SweepOptions
+plainSweep = SweepOptions False 1 0
+
+-- A metadata tag on the immediate profile keeps the public 2.x Sweep
+-- constructor and its original path intact. NUL cannot begin a part name.
+-- Encode and inspect the tag only here. A plain sweep needs no wrapper.
+optionKey :: String
+optionKey = "\0coscad.sweep.v1/"
+
+sweepWith :: SweepOptions -> Shape -> [V3] -> Shape
+sweepWith opts p = Sweep (if opts == plainSweep then p else Tag (optionKey ++ show opts) p)
+
+sweepProfile :: Shape -> (SweepOptions, Shape)
+sweepProfile (Tag k p) | Just opts <- stripPrefix optionKey k >>= readMaybe = (opts, p)
+sweepProfile p = (plainSweep, p)
+
+type Station = (Double, Double) -> V3
+
+-- | For each path point, the map from profile coordinates to space.
 sweepStations :: [V3] -> [(Double, Double) -> V3]
-sweepStations pts = case dirs of
-  [] -> []
-  d0 : _ ->
-    let frames = scanl turn (firstFrame d0) (zip dirs (drop 1 dirs))
-        flat p (u, v) (x, y) = vadd p (vadd (scale3 x u) (scale3 y v))
-        first = flat (headOr pts) (headOr frames)
-        final = flat (last pts) (last frames)
-        corner p (d, d', f) q =
-          let b = unit (vadd d d')
-              at = flat p f q
-           in vadd at (scale3 (dot3 (vsub p at) b / dot3 d b) d)
-        corners = zipWith corner (drop 1 pts) (zip3 dirs (drop 1 dirs) frames)
-     in first : corners ++ [final]
+sweepStations = either (const []) (map snd) . sweepLayout plainSweep
+
+-- | Pair the centreline and profile maps, including intermediate twist
+-- stations. Reuse the first ring exactly at a closed seam.
+sweepLayout :: SweepOptions -> [V3] -> Either String [(V3, Station)]
+sweepLayout (SweepOptions closed taper degrees) input
+  | not (taper > 0) || isInfinite taper = Left "sweep taper needs a finite positive end scale"
+  | not (abs degrees <= 3600) = Left "sweep twist must be finite and within ten turns"
+  | closed && length pts < 3 = Left "a closed sweep needs at least three points"
+  | closed && (taper /= 1 || degrees /= 360 * fromIntegral (round (degrees / 360) :: Int)) =
+      Left "a closed sweep must finish at scale 1 with a whole number of turns"
+  | otherwise = do
+      sweepPathErrors (if closed then path ++ take 1 (drop 1 pts) else path)
+      if isInfinite total || isNaN total then Left "sweep path is too long" else
+        Right (zip samples placed)
   where
-    dirs = directions pts
-    headOr xs = case xs of x : _ -> x; [] -> error "sweepStations: empty"
-    turn (u, v) (d, d') = (rotate d d' u, rotate d d' v)
+    first (x:_) = x
+    first [] = error "sweepLayout: validated empty path"
+    pts | closed && length input > 1 && last input == first input = init input
+        | otherwise = input
+    path = if closed then pts ++ take 1 pts else pts
+    dirs = directions path
+    d0 = first dirs
+    (u0,v0) = firstFrame d0
+    turn (u,v) (d,e) = (rotate d e u, rotate d e v)
+    frames = scanl turn (u0,v0) (zip dirs (drop 1 dirs))
+    -- Transport once around the loop. Cancel the residual roll gradually,
+    -- distributing both this correction and the requested twist by length.
+    correction
+      | not closed = 0
+      | otherwise = let (u,_) = turn (last frames) (last dirs,d0)
+                     in atan2 (dot3 u v0) (dot3 u u0)
+    angle = degrees * pi / 180 - correction
+    lengths = zipWith (\p q -> vlen (vsub q p)) path (drop 1 path)
+    total = sum lengths
+    steps len = max 1 (ceiling (abs angle * len / total * 18 / pi) :: Int)
+    split p q len = let n = steps len in p : [vadd p (scale3 (fromIntegral i / fromIntegral n) (vsub q p)) | i <- [1..n-1]]
+    samples = concat (zipWith3 split path (drop 1 path) lengths) ++ [last path]
+    tangents = concat (zipWith (replicate . steps) lengths dirs)
+    axes = concat (zipWith (replicate . steps) lengths frames)
+    distances = scanl (+) 0 (zipWith (\p q -> vlen (vsub q p)) samples (drop 1 samples))
+    flat p (u,v) (x,y) = vadd p (vadd (scale3 x u) (scale3 y v))
+    mitre p (d,e,f) xy =
+      let b = unit (vadd d e)
+          at = flat p f xy
+       in vadd at (scale3 (dot3 (vsub p at) b / dot3 d b) d)
+    start | closed = mitre (first pts) (d0,last dirs,(u0,v0))
+          | otherwise = flat (first pts) (u0,v0)
+    corners = zipWith mitre (drop 1 samples) (zip3 tangents (drop 1 tangents) axes)
+    change dist place (x,y) =
+      let t = min 1 (dist / total)
+          k = 1 + t * (taper - 1)
+          a = t * angle
+       in place (k * (x*cos a - y*sin a), k * (x*sin a + y*cos a))
+    placed = start : zipWith change (drop 1 distances) corners
+      ++ [if closed then start else change total (flat (last path) (last frames))]
 
 firstFrame :: V3 -> (V3, V3)
 firstFrame d@(_, _, dz)
