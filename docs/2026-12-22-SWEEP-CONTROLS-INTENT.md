@@ -21,7 +21,11 @@ twist must be a whole number of revolutions. The limit is ten turns.
 The transport frame may roll around a nonplanar loop. Measure that roll at
 the seam, distribute its inverse over the path, then reuse the exact first
 mitred ring and omit caps. Subdivide until each applied roll step is at most
-10 degrees. A section that folds at a tight corner can still need a larger
+10 degrees. Split nonplanar side faces around their bilinear midpoint to
+avoid a volume bias from choosing the same diagonal on every face. Even
+then a tessellated twist is approximate. A 2 mm square twisted half a turn
+over 30 mm gives about 119.4 mm³ in either direction (ideal 120 mm³).
+A section that folds at a tight corner can still need a larger
 bend radius. Distant parts of a path can intersect without a local fold.
 
 For a section with holes, the native section kernel extracts one outer

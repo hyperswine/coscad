@@ -14,7 +14,8 @@ changed (checked by `scripts/release-check.sol` against
 
 - Fit the effective modulus of a solid coupon from probe motion and report
   measurement bounds ([#65](https://github.com/hyperswine/coscad/issues/65)).
-- Support closed, hollow, tapered and twisted sweeps ([#64](https://github.com/hyperswine/coscad/issues/64)).
+- Support closed, hollow, tapered and twisted sweeps with a symmetric
+  face split for either twist direction ([#64](https://github.com/hyperswine/coscad/issues/64)).
 - **Geometry regression tests.** Replay a seed, shrink failing programs and
   compare an older compiler ([#63](https://github.com/hyperswine/coscad/issues/63)).
 - **Support removal.** `coscad analyze printcheck` locates narrow pockets

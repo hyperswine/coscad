@@ -192,7 +192,11 @@ languageTier t = do
     ("main = " ++ bore ++ " |> sweep { taper 0.5 } 0 0 0 0 0 30\n") (\v _ -> near v 210)
   solid "linear taper volume" (swept "taper 2" "0 0 0 0 0 3 0 0 30") (\v _ -> near v 280)
   solid "twist subdivides a two-point path" (swept "twist 180" "0 0 0 0 0 30")
-    (\v ((x,_,_),_) -> x < -1.38 && abs (v-120) < 10)
+    (\v ((x,_,_),_) -> x < -1.38 && abs (v-120) < 0.7)
+  let twistVolume a = meshVolume <$> (p (swept ("twist " ++ a) "0 0 0 0 0 30") >>= nativeMesh . snd)
+  case (twistVolume "180",twistVolume "-180") of
+    (Right l,Right r) -> assertT t "twist handedness preserves volume" (near l r) (show (l,r))
+    result -> failT t "twist handedness" (show result)
   solid "closed nonplanar path with roll compensation" (swept "closed twist 360" (ring ++ " -20 10 10"))
     (\v _ -> v > 0)
   let varied = swept "taper 0.8 twist -90" "0 0 0 0 0 30"

@@ -24,7 +24,7 @@ import qualified Data.Array as A
 import qualified Data.Array.Unboxed as U
 import Data.List (foldl')
 import Coscad.Geometry (resolve)
-import Coscad.Linalg (V3, cross, dot3, vlen, vsub)
+import Coscad.Linalg (V3, cross, dot3, vlen, vsub, vadd, scale3)
 import Coscad.Mesh (Tri)
 import Coscad.Profile (Path2, Primitive (..), Refusal (..), contour, cosD, sinD)
 import Coscad.Section (sectionProgram)
@@ -306,8 +306,18 @@ sweepTrianglesWith opts@(SweepOptions closed _ _) outline path = do
       rings = [A.listArray (0, n - 1) (map place ccw) :: A.Array Int V3 | place <- stations]
       -- the outline runs counter-clockwise seen from ahead on the path, so
       -- edge x direction points out of the solid
+      -- A twisted quad is a saddle. Always picking the same diagonal
+      -- biases volume in opposite directions for left and right turns.
+      -- Its bilinear midpoint gives a symmetric split. Preserve the old
+      -- triangulation for plain sweeps and coplanar sides.
+      face a b c d
+        | opts == plainSweep || abs (dot3 (cross (vsub b a) (vsub c a)) (vsub d a)) < 1e-12 =
+            [(a,b,c),(a,c,d)]
+        | otherwise =
+            let m = scale3 0.25 (vadd (vadd a b) (vadd c d))
+             in [(a,b,m),(b,c,m),(c,d,m),(d,a,m)]
       side lower upper = concat
-        [ [(a, b, c), (a, c, d)]
+        [ face a b c d
         | k <- [0 .. n - 1]
         , let k' = (k + 1) `mod` n
               a = lower A.! k; b = lower A.! k'; c = upper A.! k'; d = upper A.! k
