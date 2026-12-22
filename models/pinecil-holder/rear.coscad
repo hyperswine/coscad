@@ -1,0 +1,15 @@
+// Rear upright, drawn the way it prints (the assemblies turn it over: rotx 180). Hinge pin along y at
+// the origin, leaf running to +x, 5 thick.
+// The iron's body sits in the stepped channel (13.4 wide for a 12.8 body, 17 above for a 16.2 one).
+// The bottom 2 mm (z -2.5..-0.5, the side facing the user when open) is the sill: its slot starts
+// 2.5 higher up the leaf, so the body's end face stops against it and the plug passes above.
+// Sill down on the bed, so the wider channel above it needs no bridge.
+floor = 8.9
+pin = ycyl 2.5 36.6
+knuckles = (block 8 6 5 |> move 0 12.3 -2.5) ⊕ (block 8 6 5 |> move 0 -18.3 -2.5)
+leaf = block 11.9 36.6 5 |> move 6 -18.3 -2.5
+slot_n = block 20 13.4 3.2 |> move floor -6.7 -0.5
+slot_w = block 20 17 3.2 |> move (floor + 5) -8.5 -0.5
+sill_n = block 20 13.4 2.3 |> move (floor + 2.5) -6.7 -2.7
+sill_w = block 20 17 2.3 |> move (floor + 7.5) -8.5 -2.7
+main = pin ⊕ knuckles ⊕ leaf ⊖ slot_n ⊖ slot_w ⊖ sill_n ⊖ sill_w

@@ -1,0 +1,7 @@
+// Pinecil V2 holder, folded: both uprights lying forward inside the base frame. 154 x 50 x 8.
+plate 256 256 6 250 layout=elegant
+base ← base.coscad ×1 ▽bot material=petg
+rear ← rear.coscad ×1 ▽bot material=petg
+front ← front.coscad ×1 ▽bot material=petg
+asm = base ⊕ (rear |> rotx 180 |> z 3.8) ⊕ (front |> move 87.26 0 3.8)
+clearance 0.1

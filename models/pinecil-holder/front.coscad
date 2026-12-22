@@ -1,0 +1,10 @@
+// Front upright, drawn folded flat: hinge pin along y at the origin, leaf running to +x, 5 thick.
+// The stepped channel goes right through; the body rests on its floor 82 mm ahead of the rear sill.
+floor = 38.74
+pin = ycyl 2.5 36.6
+knuckles = (block 8 6 5 |> move 0 12.3 -2.5) ⊕ (block 8 6 5 |> move 0 -18.3 -2.5)
+leaf = block 41.75 36.6 5 |> move 6 -18.3 -2.5
+slot_n = block 20 13.4 6 |> move floor -6.7 -3
+slot_w = block 20 17 6 |> move (floor + 5) -8.5 -3
+window = block 20 20 6 |> move 12 -10 -3
+main = pin ⊕ knuckles ⊕ leaf ⊖ slot_n ⊖ slot_w ⊖ window

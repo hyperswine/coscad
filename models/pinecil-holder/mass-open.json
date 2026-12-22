@@ -1,0 +1,45 @@
+{
+ "schema": "coscad.mass-components/1",
+ "components": [
+  {
+   "name": "base",
+   "kind": "sliced",
+   "mass_g": 12.4,
+   "center_mm": [
+    61.505,
+    0,
+    2.816
+   ]
+  },
+  {
+   "name": "rear",
+   "kind": "sliced",
+   "mass_g": 1.96,
+   "center_mm": [
+    -2.559,
+    0,
+    10.685
+   ]
+  },
+  {
+   "name": "front",
+   "kind": "sliced",
+   "mass_g": 4.55,
+   "center_mm": [
+    79.588,
+    0,
+    24.879
+   ]
+  },
+  {
+   "name": "pinecil",
+   "kind": "hardware",
+   "mass_g": 28,
+   "center_mm": [
+    57.615,
+    0.0,
+    42.861
+   ]
+  }
+ ]
+}

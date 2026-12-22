@@ -1,0 +1,55 @@
+{
+  "schema": "coscad.next/1",
+  "geometry_backend": "native",
+  "source": "base-only.assemble",
+  "bed": {
+    "w": 256,
+    "d": 256,
+    "margin": 6,
+    "max_z": 250,
+    "layout": "elegant"
+  },
+  "variants": [
+    {
+      "id": "base_bot",
+      "part": "base",
+      "source": "./base.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.252,
+      "printability": {
+        "bed_contact_mm2": 3270.527,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 3270.527,
+        "min_width_mm": 50,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [154, 50, 8],
+      "mesh": "base-only_next_base_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    }
+  ],
+  "beds": [
+    {
+      "index": 1,
+      "stl": "base-only_bed1.stl",
+      "placements": [
+        {
+          "instance": "base_1",
+          "variant": "base_bot",
+          "x": 51,
+          "y": 103,
+          "w": 154,
+          "d": 50,
+          "brim_mm": 0,
+          "rot_z": 0
+        }
+      ]
+    }
+  ],
+  "assembly_only": []
+}

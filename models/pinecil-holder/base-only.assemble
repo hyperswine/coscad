@@ -1,0 +1,4 @@
+plate 256 256 6 250 layout=elegant
+base ← base.coscad ×1 ▽bot material=petg
+asm = base
+clearance 0.1

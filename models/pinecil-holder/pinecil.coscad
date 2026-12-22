@@ -1,0 +1,6 @@
+// Stand-in for the Pinecil V2 with the ST-B2 tip, for clearance checks and pictures only (not printed).
+// Rear end face at x 0, axis along +x. Body 103 x 12.8 x 16.2 and 52 mm of tip are Pine64's figures;
+// which of 12.8 / 16.2 is the width, and the 5.5 mm sleeve diameter, are estimates.
+body = block 103 12.8 16.2 |> move 0 -6.4 -8.1
+tip = xcyl 2.75 52 |> x 129
+main = body ⊕ tip

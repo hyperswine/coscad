@@ -1,0 +1,9 @@
+// Pinecil V2 holder, open: both uprights swung to 110 degrees against their stops, iron at 20 degrees.
+// The iron is a stand-in (×0, not printed). Print from this file or holder-folded: same three parts.
+plate 256 256 6 250 layout=elegant
+base ← base.coscad ×1 ▽bot material=petg
+rear ← rear.coscad ×1 ▽bot material=petg
+front ← front.coscad ×1 ▽bot material=petg
+iron ← pinecil.coscad ×0
+asm = base ⊕ (rear |> rotx 180 |> roty -110 |> z 3.8) ⊕ (front |> roty -110 |> move 87.26 0 3.8) ⊕ (iron |> roty -20 |> move -6.28 0 19.61)
+clearance 0.1

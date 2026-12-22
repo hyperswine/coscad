@@ -1,0 +1,119 @@
+{
+  "schema": "coscad.next/1",
+  "geometry_backend": "native",
+  "source": "holder-folded.assemble",
+  "bed": {
+    "w": 256,
+    "d": 256,
+    "margin": 6,
+    "max_z": 250,
+    "layout": "elegant"
+  },
+  "variants": [
+    {
+      "id": "base_bot",
+      "part": "base",
+      "source": "./base.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.252,
+      "printability": {
+        "bed_contact_mm2": 3270.527,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 3270.527,
+        "min_width_mm": 50,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [154, 50, 8],
+      "mesh": "holder-folded_next_base_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "rear_bot",
+      "part": "rear",
+      "source": "./rear.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.178,
+      "printability": {
+        "bed_contact_mm2": 424.647,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 480.184,
+        "min_width_mm": 20.4,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [20.4, 36.6, 5],
+      "mesh": "holder-folded_next_rear_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    },
+    {
+      "id": "front_bot",
+      "part": "front",
+      "source": "./front.coscad",
+      "down": "bot",
+      "orientation_mode": "declared",
+      "fff_score": 0.243,
+      "printability": {
+        "bed_contact_mm2": 1074.487,
+        "elevated_start_heights_mm": [],
+        "overhang_mm2": 0,
+        "first_layer_mm2": 1130.024,
+        "min_width_mm": 36.6,
+        "warnings": [],
+        "warning_codes": []
+      },
+      "footprint": [50.25, 36.6, 5],
+      "mesh": "holder-folded_next_front_bot.stl",
+      "hints": {
+        "material": "petg"
+      }
+    }
+  ],
+  "beds": [
+    {
+      "index": 1,
+      "stl": "holder-folded_bed1.stl",
+      "placements": [
+        {
+          "instance": "base_1",
+          "variant": "base_bot",
+          "x": 9.675,
+          "y": 103,
+          "w": 154,
+          "d": 50,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "rear_1",
+          "variant": "rear_bot",
+          "x": 169.675,
+          "y": 109.7,
+          "w": 20.4,
+          "d": 36.6,
+          "brim_mm": 0,
+          "rot_z": 0
+        },
+        {
+          "instance": "front_1",
+          "variant": "front_bot",
+          "x": 196.075,
+          "y": 109.7,
+          "w": 50.25,
+          "d": 36.6,
+          "brim_mm": 0,
+          "rot_z": 0
+        }
+      ]
+    }
+  ],
+  "assembly_only": []
+}
