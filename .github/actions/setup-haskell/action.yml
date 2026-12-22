@@ -25,3 +25,15 @@ runs:
               'third-party/manifold/include/**', 'third-party/manifold/src/**',
               'third-party/clipper2/CPP/**') }}
         restore-keys: ${{ inputs.cache-prefix || runner.os }}-cabal-
+    # Some runners receive HTTP 403 from the default HTTP mirrors. Keep
+    # Cabal's signed index checks and prefer the HTTPS primary endpoint.
+    - name: Refresh the Hackage index over HTTPS
+      shell: sh
+      run: |
+        config="$(cabal path -z --config-file)"
+        sed -i.bak 's|http://hackage\.haskell\.org/|https://hackage.haskell.org/|g' "$config"
+        for delay in 0 10 30; do
+          sleep "$delay"
+          if cabal update; then exit 0; fi
+        done
+        exit 1

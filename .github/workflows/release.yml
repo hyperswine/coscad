@@ -62,7 +62,6 @@ jobs:
       # linux-package job (Debian 13) against these exact binaries.
       - uses: ./.github/actions/setup-sol
         if: runner.os == 'macOS'
-      - run: cabal update
       - name: Build
         run: cabal build --enable-tests all
       # Every tier guards a release, including native geometry against the
@@ -242,7 +241,6 @@ jobs:
         with:
           name: coscad-vscode
           path: vscode-assets
-      - run: cabal update
       - run: cabal build -j2 lib:coscad exe:coscad
       - name: Release check
         shell: sh

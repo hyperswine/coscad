@@ -40,7 +40,6 @@ jobs:
       - name: Warnings are errors (CI only)
         run: |
           printf 'package coscad\n  ghc-options: -Werror\n' > cabal.project.local
-      - run: cabal update
       - run: cabal build --enable-tests all
       - name: openscad is not installed
         run: "! command -v openscad"
@@ -106,7 +105,6 @@ jobs:
       - uses: ./.github/actions/setup-debian
       - uses: ./.github/actions/setup-haskell
       - uses: ./.github/actions/setup-sol
-      - run: cabal update
       - run: cabal build -j2 lib:coscad exe:coscad
       # The whole command is quoted: a plain scalar cannot start with a quote.
       - run: '"$SOL" scripts/release-check.sol check'
