@@ -36,5 +36,10 @@ try them on the car, then change the numbers below.
 | Gap from the panel's glass edge down to the glass | `flap.coscad` `len` | 60 |
 | Panel underside to the tray | `foot.coscad` `h` | 40 |
 
+## Trial set, 2026-12-20
+
+Two panels (X2D, green PETG) with flaps and feet (X1C) printed and assembled well (owner, 2026-12-20).
+This is a bench result: the fit on the car is not reported yet.
+
 Not drawn yet: end panels for the tapering corners, anything round the wiper arms or washer jets, and a
 hook under the bonnet's edge against wind.
