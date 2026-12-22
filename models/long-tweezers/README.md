@@ -44,3 +44,7 @@ way: the arms now curve apart and no longer close straight
 ([photo](photos-20261212/car-bent-tips.jpg), [second photo](photos-20261212/car-straight.jpg)).
 The owner's reading is that the cabin went past the PLA's glass transition (about 60 C), so the
 sprung arms relaxed. The cabin temperature was not measured. A PETG copy has not been tried.
+
+**2026-12-18 (owner):** moved to a cooler, shaded place inside the car, the tweezers went back to their
+normal shape after a while. So the bend was not permanent: PLA warmed with no load on it tends to
+return to the shape it was printed in. It is still the wrong material for a part kept in a car.

@@ -1,0 +1,33 @@
+// Print plate for the Blink holder: definitions copied from frame.coscad, bar.coscad,
+// depth-screw.coscad and lock-screw.coscad (keep in step). Sliced by print/*/print.json.
+plate = box 76 8 56 |> move 0 4 2
+seat = box 76 30 5 |> move 0 23 2.5
+cableHole = box 16 16 9 |> move 0 19 2.5
+tz = -14.85
+neck = box 68 1.7 7 |> move -4 -0.85 tz
+head = box 68 1.9 10.6 |> move -4 -2.65 tz
+socket = thread_female 3.05 4 3 10 2.2 0.2 24 0.35 0.18 |> rotx 90 |> y -1
+mouth = ycyl 4.7 1.2 |> y 8
+tap = socket ⊕ mouth
+frameBody = (plate ⊕ seat ⊕ neck ⊕ head) ⊖ cableHole ⊖ (tap |> move -30 0 20) ⊖ (tap |> move 30 0 20) ⊖ (tap |> move 20 0 -8)
+pad = zcyl 6 0.2 |> z 0.1
+// Frame stands on its x = -38 end, with 0.2 mm mouse-ear pads at the foot's three ends.
+framePrint = (frameBody |> roty -90 |> z 38) ⊕ (pad |> move -30 4 0) ⊕ (pad |> move 26 4 0) ⊕ (pad |> move -2.5 38 0)
+barBlank = box 76 6 14
+barHole = ycyl 4.6 10
+barBody = barBlank ⊖ (barHole |> x -30) ⊖ (barHole |> x 30)
+barPrint = barBody |> rotx 90 |> z 3 |> move 0 -22 0
+dThread = thread_male 3.05 4 3 36 2.2 0.2 24 |> rotx 180 |> rotz 300 |> z 6
+dBlank = zcyl 8 6 |> z 3
+dScallop = zcyl 2.2 8 |> move 9 0 3
+dKnob = dBlank ⊖ dScallop ⊖ (dScallop |> rotz 60) ⊖ (dScallop |> rotz 120) ⊖ (dScallop |> rotz 180) ⊖ (dScallop |> rotz 240) ⊖ (dScallop |> rotz 300)
+dscrew = dKnob ⊕ dThread
+lThread = thread_male 3.05 4 3 7.5 2.2 0.2 24 |> rotx 180 |> rotz 150 |> z 5
+lTip = zcyl 2.4 2.5 |> z 13.5
+lBlank = zcyl 7 5 |> z 2.5
+lScallop = zcyl 2 7 |> move 8 0 2.5
+lKnob = lBlank ⊖ lScallop ⊖ (lScallop |> rotz 60) ⊖ (lScallop |> rotz 120) ⊖ (lScallop |> rotz 180) ⊖ (lScallop |> rotz 240) ⊖ (lScallop |> rotz 300)
+lscrew = lKnob ⊕ lThread ⊕ lTip
+screwPad = zcyl 11 0.2 |> z 0.1
+screwsPrint = (dscrew ⊕ screwPad) ⊕ ((dscrew ⊕ screwPad) |> x 30) ⊕ ((lscrew ⊕ screwPad) |> x 60)
+main = screwsPrint
