@@ -1,0 +1,13 @@
+// rocket.coscad: the launch vehicle at 1:20 beside a 1.75 m person, on one base.
+// The design note gives the vehicle only as 150-200 kg, single stage, pressure fed. The size here
+// (0.4 m across, 3.0 m long) is an estimate from that mass, not a figure from the note.
+// At the pyramid model's 1:100,000 the vehicle would be 0.03 mm long, so it cannot share that scale.
+nozzle = frustum 7 4 10
+boat = frustum 4 10 6 |> z 10
+body = poly 0 16 10 16 10 110 9.9 118 9.4 126 8.5 133 7.2 139 5.6 144 3.6 148 1.8 149.6 0 150 |> revolve 360
+rocket = nozzle |> add boat |> add body
+legs = block 9 5 42 |> move -4.5 -2.5 0
+torso = block 13 6 32 |> move -6.5 -3 42
+head = sphere 6.2 |> z 80.8
+person = legs |> add torso |> add head
+main = (block 70 34 1.2 |> move -22 -17 0) |> add (rocket |> z 1.2) |> add (person |> move 30 0 1.2)

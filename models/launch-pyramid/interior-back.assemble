@@ -1,0 +1,3 @@
+plate 256 256 6 250
+p ← interior.coscad ×1 ▽bot material=pla
+asm = p |> rotz 180

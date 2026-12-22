@@ -1,0 +1,23 @@
+// half.coscad: pyramid.coscad cut in half through the launch tube, to show the tube, its bore and
+// the spokes that hold it. The definitions are a copy of pyramid.coscad; only the last line differs.
+hr = 17.6777          // row height measured up the face (141.42 / 8)
+r = 6.47              // inradius of one 25 x 17.68 face cell
+up = repeat i 7 (repeat j (8 - i) (let k ((r - 1.3 + 0.07 * i) / r) (poly (0 - 12.5 * k) (0 - r * k) (12.5 * k) (0 - r * k) 0 ((hr - r) * k) |> extrude 3.1 |> move (i * 12.5 + j * 25 - 87.5) (i * hr + r) -2.6)))
+down = repeat i 7 (repeat j (7 - i) (let k ((r - 1.3 + 0.07 * i) / r) (poly (0 - 12.5 * k) (r * k) 0 ((r - hr) * k) (12.5 * k) (r * k) |> extrude 3.1 |> move (i * 12.5 + j * 25 - 75) (i * hr + hr - r) -2.6)))
+faceCut = (up |> add down) |> rotx 45 |> y -100
+windows = repeat q 4 (faceCut |> rotz (q * 90))
+outer = ⏢ 200 200 0 0 100 |> z 50
+shell = outer |> cut (outer |> z -2.83) |> cut windows |> cut (block 30 30 10 |> move -15 -15 96)
+summit = box 8 8 1.5 |> z 95.25
+spoke0 = box 72 2.4 2.4 |> roty -45 |> move 25 0 25
+spoke1 = box 54 2.4 2.4 |> roty -45 |> move 18.75 0 43.75
+spoke2 = box 36 2.4 2.4 |> roty -45 |> move 12.5 0 62.5
+spoke3 = box 18 2.4 2.4 |> roty -45 |> move 6.25 0 81.25
+spokes4 = spoke0 |> add spoke1 |> add spoke2 |> add spoke3
+spokes = repeat q 4 (spokes4 |> rotz (q * 90)) |> isect outer
+launchTube = pillar 2.5 96
+basePlate = box 210 210 1 |> z -0.5
+burj = frustum 1.2 0.4 8.3 |> move -102.5 -102.5 0
+whole = shell |> add summit |> add spokes |> add launchTube |> add basePlate |> add burj |> cut (pillar 1 120 |> z -10) |> z 1
+section = whole |> isect (block 220 110 100 |> move -110 0 0)
+main = section
