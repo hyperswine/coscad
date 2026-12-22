@@ -1,0 +1,10 @@
+plate 256 256 6 250
+cylinder ← cylinder.coscad ×1 ▽bot material=pla
+noseOnly ← nose-only.coscad ×1 ▽bot material=pla
+tailOnly ← tail-only.coscad ×1 ▽bot material=pla
+plain ← plain.coscad ×1 ▽bot material=pla
+blunt ← blunt.coscad ×1 ▽bot material=pla
+noseFins ← nose-fins.coscad ×1 ▽bot material=pla
+tailFins ← tail-fins.coscad ×1 ▽bot material=pla
+finned ← finned.coscad ×1 ▽bot material=pla
+asm = (cylinder |> x -120) ⊕ (noseOnly |> x -40) ⊕ (tailOnly |> x 40) ⊕ (plain |> x 120) ⊕ (blunt |> move -120 -110 0) ⊕ (noseFins |> move -40 -110 0) ⊕ (tailFins |> move 40 -110 0) ⊕ (finned |> move 120 -110 0)

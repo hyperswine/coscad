@@ -1,0 +1,9 @@
+// tower.coscad: temperature tower for a foaming (light weight) PLA, printed in vase mode.
+// A 30 mm square tube, 70 mm tall, one wall. print.json steps the nozzle 10 C every 10 mm:
+// 200 C for z 0..10, then 210, 220, 230, 240, 250, and 260 C for z 60..70. Flow is 1.0, so a
+// wall thicker than the 0.42 mm line is foam: flow to use at that temperature = 0.42 / wall.
+// A 1 mm step in the corner at each 10 mm marks the bands (bigger notch = hotter).
+body = block 30 30 70 |> move -15 -15 0
+mark = repeat i 7 (block (1 + 0.5 * i) (1 + 0.5 * i) 10.2 |> move -15 -15 (i * 10))
+tower = body |> cut mark
+main = tower

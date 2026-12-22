@@ -1,0 +1,82 @@
+{
+  "schema": "coscad.stress-cases/1",
+  "source": "nose.coscad",
+  "geometry_backend": "native",
+  "material": {
+    "name": "pla",
+    "young_mpa": 3500,
+    "poisson": 0.36,
+    "strength_mpa": 50,
+    "across_layers_mpa": 35,
+    "printed": true
+  },
+  "mesh": {
+    "cell_mm": 0.8,
+    "grid_cells": [30, 30, 85],
+    "solid_cells": 40144,
+    "degrees_of_freedom": 536955,
+    "voxel_volume_mm3": 19254.309925926373,
+    "mesh_volume_mm3": 19283.194689742526
+  },
+  "supports": [
+    {
+      "where": "bot",
+      "faces": 264,
+      "nodes": 1008
+    }
+  ],
+  "cases": [
+    {
+      "name": "nose",
+      "loads": [
+        {
+          "where": "top",
+          "faces": 24,
+          "nodes": 97,
+          "force_n": [0, 0, -100]
+        }
+      ],
+      "result": {
+        "max_displacement_mm": 1.9956477870504412e-2,
+        "max_displacement_at_mm": [-2.3999999999999986, 0.8000000000000007, 157],
+        "peak_von_mises_mpa": 33.953310994213204,
+        "peak_von_mises_at_mm": [-1.9999999999999987, -0.3999999999999989, 156.6],
+        "max_cell_centre_von_mises_mpa": 23.32227635599332,
+        "max_across_layer_tension_mpa": 1.2807966848817913,
+        "max_across_layer_tension_at_mm": [2.0000000000000013, -1.9999999999999987, 155.8],
+        "support_reaction_n": [-3.525571182216858e-8, 6.885046929284988e-9, 100.00000025583564],
+        "support_moment_n_mm": [1.9568629457955566e-6, -3.679348131391258e-6, -1.38222958454004e-7],
+        "strain_energy_n_mm": 0.8051969131869233,
+        "iterations": 34,
+        "free_residual_relative": 9.091048312420619e-8,
+        "preconditioner": "multigrid"
+      },
+      "safety": {
+        "requested": 1,
+        "in_plane": 1.4726104328535645,
+        "across_layers": 27.32674156103883,
+        "pass": true
+      },
+      "notes": ["Peak stress is the largest Gauss-point value on a stair-stepped mesh; refine the cell to check it has settled", "Across-layer strength assumes layers stacked along the part's z axis"]
+    }
+  ],
+  "safety": {
+    "requested": 1,
+    "pass": true
+  },
+  "limitations": ["Small-strain linear elasticity of a homogeneous isotropic solid; infill, layer bonding, contact, friction, buckling, fatigue and large deflection are not modelled.", "Material values are table defaults, not measurements of this spool or print.", "Supports are fully clamped faces or nodes; loads are uniform tractions over selected faces or single nodes.", "Geometry is a stair-stepped voxel grid; refine the cell and compare before trusting a peak."],
+  "artifacts": {
+    "source": {
+      "path": "nose-stress.json.assets-2/source.coscad",
+      "sha256": "7529c782520add6e3d9887958969cfb3fe1b2b06f43c2333a58c75c0ca8e9bd0"
+    },
+    "mesh": {
+      "path": "nose-stress.json.assets-2/mesh.stl",
+      "sha256": "9e31440fb57409769d6459054a8a3b525422864525c213366839bc86b6443624"
+    },
+    "scad": {
+      "path": "nose-stress.json.assets-2/model.scad",
+      "sha256": "34c54ff12ec610a6359830e9334b3196939e5aee58164336a036826b0898cbfb"
+    }
+  }
+}

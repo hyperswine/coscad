@@ -1,0 +1,27 @@
+// more.coscad: the five further combinations on one bed, copied from ../*.coscad.
+// Finless ones get a 0.2 mm pad under the foot; peel it off.
+noseOnlyouter = poly 0 0 12 0 12 120 11.89 124 11.56 128 11 132 10.22 136 9.19 140 7.92 144 6.39 148 4.57 152 3.9 154 2.8 155.8 1.5 156.8 0 157 |> revolve 360
+noseOnlyhollow = poly 0 2 10 2 10 100 0 110 |> revolve 360
+noseOnlyPart = (noseOnlyouter |> cut noseOnlyhollow) |> add (pillar 16 0.2) |> x -96
+noseFinsouter = poly 0 0 12 0 12 120 11.89 124 11.56 128 11 132 10.22 136 9.19 140 7.92 144 6.39 148 4.57 152 3.9 154 2.8 155.8 1.5 156.8 0 157 |> revolve 360
+noseFinshollow = poly 0 2 10 2 10 100 0 110 |> revolve 360
+noseFinsblade = poly 11 0 40 0 40 22 11 50 |> extrude 1.6 |> z -0.8
+noseFinsroot = poly 11 0 12.5 0 12.5 48.5 11 50 |> extrude 4 |> z -2
+noseFinsfin = noseFinsblade |> hull noseFinsroot |> rotx 90
+noseFinsfins = noseFinsfin |> add (noseFinsfin |> rotz 90) |> add (noseFinsfin |> rotz 180) |> add (noseFinsfin |> rotz 270)
+noseFinsPart = (noseFinsouter |> add noseFinsfins |> cut noseFinshollow) |> rotz 45 |> x 20
+tailOnlyouter = poly 0 0 8 0 12 20 12 160 0 160 |> revolve 360
+tailOnlyhollow = poly 0 2 6 2 10 20 10 140 0 150 |> revolve 360
+tailOnlyPart = (tailOnlyouter |> cut tailOnlyhollow) |> add (pillar 16 0.2) |> x -64
+tailFinsouter = poly 0 0 8 0 12 20 12 160 0 160 |> revolve 360
+tailFinshollow = poly 0 2 6 2 10 20 10 140 0 150 |> revolve 360
+tailFinsblade = poly 7 0 40 0 40 22 11 50 11 20 |> extrude 1.6 |> z -0.8
+tailFinsroot = poly 7 0 12.5 0 12.5 48.5 11 50 11 20 |> extrude 4 |> z -2
+tailFinsfin = tailFinsblade |> hull tailFinsroot |> rotx 90
+tailFinsfins = tailFinsfin |> add (tailFinsfin |> rotz 90) |> add (tailFinsfin |> rotz 180) |> add (tailFinsfin |> rotz 270)
+tailFinsPart = (tailFinsouter |> add tailFinsfins |> cut tailFinshollow) |> rotz 45 |> x 82
+cylinderouter = poly 0 0 12 0 12 160 0 160 |> revolve 360
+cylinderhollow = poly 0 2 10 2 10 140 0 150 |> revolve 360
+cylinderPart = (cylinderouter |> cut cylinderhollow) |> add (pillar 16 0.2) |> x -32
+morePrint = noseOnlyPart |> add noseFinsPart |> add tailOnlyPart |> add tailFinsPart |> add cylinderPart
+main = morePrint

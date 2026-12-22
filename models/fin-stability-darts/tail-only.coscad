@@ -1,0 +1,4 @@
+// tail-only.coscad: flat front, boat tail, no fins. Same 24 mm body, 2 mm wall and fins as the rest of the set.
+outer = poly 0 0 8 0 12 20 12 160 0 160 |> revolve 360
+hollow = poly 0 2 6 2 10 20 10 140 0 150 |> revolve 360
+main = outer |> cut hollow
