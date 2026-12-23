@@ -21,7 +21,7 @@ shown x =
   d = N.dropTrailingZeros d0;
   if F64.ofInt w == x then J.JNum w
   else if and (ax >= 0.1) (ax < 10000000.0) then J.JReal (N.positional (x < 0.0) d e10)
-  else J.JReal ((if x < 0.0 then "-" else "") + N.take 1 d + "." + (if Str.len d == 1 then "0" else N.drop 1 d) + "e" + str (e10 - 1)).
+  else J.JReal ((if x < 0.0 then "-" else "") + N.take 1 d + "." + (if String.len d == 1 then "0" else N.drop 1 d) + "e" + str (e10 - 1)).
 # The same for every number inside a value read from the report.
 ShownFrame = Type (SEval v | SBuildObj ks n | SBuildArr n).
 shownAll : J.Json -> J.Json .
@@ -70,7 +70,7 @@ gauges report =
   # jq projects just the requested nodes from the full report. Matching the
   # nearest integer here is deliberately broad; Sol applies the seven-place test.
   targets = J.render (J.JArr (List.map J.nums ([near,far] + corners)));
-  selection = Str.join " " [
+  selection = String.join " " [
     "def required($keys): . as $obj | if all($keys[]; . as $k | $obj | has($k)) then . else error(\"missing gauge input\") end;",
     ".result | required([\"degrees_of_freedom\",\"iterations\",\"free_residual_relative\",\"equilibrium_residual\",\"interfaces\",\"bodies\"]) |",
     "\{degrees_of_freedom, iterations, free_residual_relative, equilibrium_residual,",
@@ -78,7 +78,7 @@ gauges report =
     "bodies: [.bodies[] | select(.name == \"wing\" or .name == \"body\") |",
     "\{name, nodes: [.nodes[] | (.position_mm | map(round)) as $p |",
     "select(any($targets[]; . == $p))]\}]\}"];
-  path = if Str.startsWith "/" report then report else "./{report}";
+  path = if String.startsWith "/" report then report else "./{report}";
   compact = unwrap (P.output (Proc.query (P.spec ["jq","-ce","--argjson","targets",targets,selection,path])));
   result = unwrap (J.parse compact);
   wing = bodyNamed "wing" result;

@@ -17,8 +17,8 @@ scenario mass fraction =
   speed = Num.sqrt (2.0*m*0.00980665/(1.225*area*0.6));
   J.JObj [("fraction_of_PLA_mass",num fraction),("mass_g",num m),("loading_g_dm2",num (m/(area*100.0))),("speed_at_CL_0.6_m_s",num speed),("Re_at_MAC",num (speed*mac/1000.0/0.000015))].
 > case args Unit of [mesh,file] ->
-    (lx,hx,ly,hy,_) = List.fold F.bounds (1e9,0.0 - 1e9,1e9,0.0 - 1e9,1e9) (Str.lines (readPath mesh));
-    (_,_,_,_,e,sx,sy,_) = List.fold F.advance (0.0,0.0,0.0,False,0.0,0.0,0.0,0.0) (Str.lines (readPath file));
+    (lx,hx,ly,hy,_) = List.fold F.bounds (1e9,0.0 - 1e9,1e9,0.0 - 1e9,1e9) (String.lines (readPath mesh));
+    (_,_,_,_,e,sx,sy,_) = List.fold F.advance (0.0,0.0,0.0,False,0.0,0.0,0.0,0.0) (String.lines (readPath file));
     x = sx / e - 128.0 + (lx+hx) / 2.0;
     y = sy / e - 128.0 + (ly+hy) / 2.0;
     cg = (y - x) / Num.sqrt 2.0;

@@ -90,7 +90,7 @@ changes expected current selected =
             Ok scope -> List.has scope selected | Err missing -> False) |> J.JObj;
   names = L.sortWith O.string (L.unique (keys want + keys current));
   List.filter (fn name -> (J.get name want |> mapOk canonical) != (J.get name current |> mapOk canonical)) names.
-fullCommit s = Str.len s == 40 and List.all (fn c -> (c >= 48 and c <= 57) or (c >= 97 and c <= 102)) (Str.codes s).
+fullCommit s = String.len s == 40 and List.all (fn c -> (c >= 48 and c <= 57) or (c >= 97 and c <= 102)) (String.codes s).
 checkCI : String -> J.Json -> Unit .
 checkCI root pins =
   config = jsonFile "{root}/ci-actions.lock.json";
@@ -105,7 +105,7 @@ checkCI root pins =
         else refuse "unpinned/mismatched CI action in {workflow}: {name}"
     | [workflow,"bosl2",name,revision] -> if revision == bosl then Unit else refuse "CI BOSL2 revision differs from pipeline lock"
     | [workflow,"tool",name,version] -> (case J.get name pins of Err missing -> Unit | Ok pin ->
-        v = string "version" pin; want = if Str.startsWith "v" v then Str.slice v 1 (Str.len v) else v;
+        v = string "version" pin; want = if String.startsWith "v" v then String.slice v 1 (String.len v) else v;
         if version == want then Unit else refuse "CI {name}-version differs from pipeline lock")
     | _ -> refuse "invalid CI reference") refs;
   Unit.
@@ -134,7 +134,7 @@ baseline root =
   second = inventory root paths scopes;
   _ = if canonical first == canonical second then Unit else refuse "dependency changed during inventory; previous lock preserved";
   _ = checkCI root first;
-  revision = Str.trim (must (Git.head (Git.repo root)));
+  revision = String.trim (must (Git.head (Git.repo root)));
   J.JObj [("repository",J.JStr "coscad-pipeline"),("layout",J.JNum 1),("baseline_source_revision",J.JStr revision),("pins",first)].
 pinCandidate : String -> Unit.
 pinCandidate root = print (J.render (baseline root)).
@@ -174,9 +174,9 @@ mainWith root argv =
       paths = Pins.paths root;
       current = inventory root paths selected;
       drift = changes expected current selected;
-      if drift != [] then refuse ("dependency drift: " + Str.join ", " drift + "; restore the pin or review an explicit --pin update") else
+      if drift != [] then refuse ("dependency drift: " + String.join ", " drift + "; restore the pin or review an explicit --pin update") else
         _ = checkCI root expected;
         _ = unwrap (IO.stdoutText ("Pipeline lock holds ({List.len (keys current)} pins)\n"));
         if run then runTool selected paths after else Unit.
->! root = Str.trim (must (P.output (Proc.query (P.spec ["realpath",env "COSCAD_PIN_ROOT" "."]))));
+>! root = String.trim (must (P.output (Proc.query (P.spec ["realpath",env "COSCAD_PIN_ROOT" "."]))));
   case args Unit of ["--capture-candidate"] -> pinCandidate root | argv -> mainWith root argv.

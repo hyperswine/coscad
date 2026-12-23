@@ -12,7 +12,7 @@ height x = 3.0 + 3.0*N.clamp 0.0 1.0 ((20.0 - x) / 17.0).
 edge : F64 -> F64 -> String .
 edge x y = post 1.5 (height x) x y (mid x).
 # The thicker section continues into the fuselage at constant root thickness.
-root = Str.join " ⇓ " [post 1.5 6.0 0.0 (0.0 - 40.0) (0.0 - 4.0),post 1.5 6.0 0.0 45.0 (0.0 - 4.0),edge 3.0 (0.0 - 40.0),edge 3.0 45.0,edge 20.0 (leading 20.0),edge 20.0 45.0].
+root = String.join " ⇓ " [post 1.5 6.0 0.0 (0.0 - 40.0) (0.0 - 4.0),post 1.5 6.0 0.0 45.0 (0.0 - 4.0),edge 3.0 (0.0 - 40.0),edge 3.0 45.0,edge 20.0 (leading 20.0),edge 20.0 45.0].
 # Each trapezoidal bay leaves a full-depth web at either span station.
 # Fixed fractional chord stations keep the spars continuous through the ribs.
 bayPoint : F64 -> F64 -> F64 -> String .
@@ -22,13 +22,13 @@ bayPoint x fraction inset =
 cell : F64 -> F64 -> Int -> String .
 cell a b j =
   lo = Num.div j 10; hi = Num.div (j+1) 10;
-  Str.join " ⇓ " [bayPoint a lo 0.65,bayPoint a hi (0.0 - 0.65),bayPoint b lo 0.65,bayPoint b hi (0.0 - 0.65)].
+  String.join " ⇓ " [bayPoint a lo 0.65,bayPoint a hi (0.0 - 0.65),bayPoint b lo 0.65,bayPoint b hi (0.0 - 0.65)].
 bay : F64 -> F64 -> List String .
 bay a b = List.map (fn j -> "(" + cell a b j + ")") (List.range 0 9).
-> source = Str.lines (readPath "../glider.coscad");
-  prefix = List.filter (fn s -> not (Str.startsWith "cell" s or Str.startsWith "lightR =" s or Str.startsWith "wings =" s or Str.startsWith "main =" s)) source;
+> source = String.lines (readPath "../glider.coscad");
+  prefix = List.filter (fn s -> not (String.startsWith "cell" s or String.startsWith "lightR =" s or String.startsWith "wings =" s or String.startsWith "main =" s)) source;
   ranges = [(7.0,19.4),(20.6,34.0),(35.2,49.0),(50.2,64.0),(65.2,79.0),(80.2,92.0)];
   cutters = List.concat (List.map (fn r -> (a,b)=r; bay a b) ranges);
-  defs = Str.join "\n" prefix + "\nroot = " + root + "\nlightR = (wingR ⊕ root) ⊖ (" + Str.join " ⊕ " cutters + ")\n";
-  end = List.filter (fn s -> Str.startsWith "wings =" s or Str.startsWith "main =" s) source;
-  writePath "glider.coscad" (defs + Str.join "\n" end + "\n").
+  defs = String.join "\n" prefix + "\nroot = " + root + "\nlightR = (wingR ⊕ root) ⊖ (" + String.join " ⊕ " cutters + ")\n";
+  end = List.filter (fn s -> String.startsWith "wings =" s or String.startsWith "main =" s) source;
+  writePath "glider.coscad" (defs + String.join "\n" end + "\n").

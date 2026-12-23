@@ -60,6 +60,6 @@ entry u =
   if List.has "--help" argv or List.has "-h" argv then print usage else
     opts = unwrap (C.parse [] argv);
     case C.operands opts of
-      [mode,dir] -> center (Str.trim (unwrap (P.output (Proc.query (P.spec ["realpath",dir]))))) mode
+      [mode,dir] -> center (String.trim (unwrap (P.output (Proc.query (P.spec ["realpath",dir]))))) mode
     | _ -> error usage.
 > entry Unit.

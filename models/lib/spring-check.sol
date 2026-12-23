@@ -22,12 +22,12 @@ R = use "root".
 # Python float() accepts ".4", "-.8" and "1."; pad those before parsing.
 pnum : String -> F64 .
 pnum s =
-  n = Str.len s;
-  c0 = Str.at s 0;
+  n = String.len s;
+  c0 = String.at s 0;
   # (and/or evaluate both arguments, so guard the second index with if.)
-  minusPoint = if and (c0 == 45) (n > 1) then Str.at s 1 == 46 else False;
+  minusPoint = if and (c0 == 45) (n > 1) then String.at s 1 == 46 else False;
   t0 = if c0 == 46 then "0" + s else if minusPoint then "-0" + N.drop 1 s else s;
-  t = if Str.at s (n - 1) == 46 then t0 + "0" else t0;
+  t = if String.at s (n - 1) == 46 then t0 + "0" else t0;
   unwrap (Try.parseF64 t).
 
 # Centre the plate's xy bounding box on the 256 mm bed, as the slicer did.
@@ -35,7 +35,7 @@ mid : List F64 -> F64 .
 mid vs = (List.fold N.fmin (vs ! 0) vs + List.fold N.fmax (vs ! 0) vs) / 2.0.
 plateOffset : String -> (F64, F64) .
 plateOffset stl =
-  verts = List.filter (fn ws -> case ws of w :: _ -> w == "vertex" | _ -> False) (List.map Str.words (Str.lines stl));
+  verts = List.filter (fn ws -> case ws of w :: _ -> w == "vertex" | _ -> False) (List.map String.words (String.lines stl));
   xs = List.map (fn ws -> pnum (ws ! 1)) verts;
   ys = List.map (fn ws -> pnum (ws ! 2)) verts;
   (128.0 - mid xs, 128.0 - mid ys).
@@ -46,16 +46,16 @@ capsule x1 y1 x2 y2 r = (N.fmin x1 x2 - r, N.fmax x1 x2 + r, N.fmin y1 y2 - r, N
 moveFields : String -> (F64, F64, F64, F64) -> (F64, F64, F64, F64) .
 moveFields code st = List.fold (fn acc w ->
     (a, b, c, e) = acc;
-    k = Str.at w 0;
+    k = String.at w 0;
     if k == 88 then (pnum (N.drop 1 w), b, c, e)
     else if k == 89 then (a, pnum (N.drop 1 w), c, e)
     else if k == 90 then (a, b, pnum (N.drop 1 w), e)
-    else if k == 69 then (a, b, c, pnum (N.drop 1 w)) else acc) st (List.drop 1 (Str.words code)).
+    else if k == 69 then (a, b, c, pnum (N.drop 1 w)) else acc) st (List.drop 1 (String.words code)).
 gmove : String -> (F64, F64, F64, F64, List (Int, (F64, F64, F64, F64, F64, F64, F64, F64, F64))) -> (F64, F64, F64, F64, List (Int, (F64, F64, F64, F64, F64, F64, F64, F64, F64))) .
 gmove line st =
   (x, y, z, width, segs) = st;
-  if or (Str.startsWith "G0 " line) (Str.startsWith "G1 " line) then
-    cut = Str.indexOf ";" line;
+  if or (String.startsWith "G0 " line) (String.startsWith "G1 " line) then
+    cut = String.indexOf ";" line;
     code = if cut < 0 then line else N.take cut line;
     (a, b, c, e) = moveFields code (x, y, z, 0.0);
     keep = and (e > 0.0) (and (or (a != x) (b != y)) (and (c >= 0.19) (c <= 1.21)));
@@ -67,10 +67,10 @@ extrusions : String -> List (Int, (F64, F64, F64, F64, F64, F64, F64, F64, F64))
 extrusions gcode =
   (x, y, z, width, segs) = List.fold (fn st line ->
       (x, y, z, width, segs) = st;
-      c0 = if Str.len line > 2 then Str.at line 0 else 0;
+      c0 = if String.len line > 2 then String.at line 0 else 0;
       if c0 == 71 then gmove line st else if c0 != 59 then st
-      else if Str.startsWith "; LINE_WIDTH:" line then (x, y, z, pnum (Str.trim (Str.split 58 line ! 1)), segs)
-      else st) (0.0, 0.0, 0.0, 0.42, []) (Str.lines gcode);
+      else if String.startsWith "; LINE_WIDTH:" line then (x, y, z, pnum (String.trim (String.split 58 line ! 1)), segs)
+      else st) (0.0, 0.0, 0.0, 0.42, []) (String.lines gcode);
   segs.
 
 # Squared distance from a point to a segment.
@@ -104,18 +104,18 @@ bandMm = 2.0.
 entryOrder : (F64, Int, F64, F64, F64, F64, (F64, F64, F64, F64, F64, F64, F64, F64, F64), Int) -> (F64, Int, F64, F64, F64, F64, (F64, F64, F64, F64, F64, F64, F64, F64, F64), Int) -> O.Ordering .
 entryOrder e f = (k, b, xl, xh, yl, yh, c, i) = e; (k2, b2, xl2, xh2, yl2, yh2, c2, i2) = f; if k < k2 then O.Less else if k > k2 then O.Greater else O.Equal.
 
-find : Int -> Vector Int -> (Int, Vector Int).
+find : Int -> Vector 1 Int -> (Int, Vector 1 Int).
 find i v = Sys.loop (i, v) (fn st ->
   (cur, vec) = st;
-  (p, v1) = Vec.get cur vec;
+  (p, v1) = Vector.Lin.get cur vec;
   if p == cur then (False, (cur, v1)) else
-    (gp, v2) = Vec.get p v1;
-    (True, (gp, Vec.set cur gp v2))).
+    (gp, v2) = Vector.Lin.get p v1;
+    (True, (gp, Vector.Lin.set cur gp v2))).
 # Join capsule c (band b, box right edge xh, box rows yl..yh, set root ra)
 # with every later entry in its band whose box starts before c's ends. The
 # distance test is skipped when both are already in one set, which on a dense
 # layer is most of the time; linking c's root under the other keeps ra current.
-scan : Int -> F64 -> F64 -> F64 -> (F64, F64, F64, F64, F64, F64, F64, F64, F64) -> Int -> (rest : List (F64, Int, F64, F64, F64, F64, (F64, F64, F64, F64, F64, F64, F64, F64, F64), Int) | measure rest) -> Vector Int -> Vector Int.
+scan : Int -> F64 -> F64 -> F64 -> (F64, F64, F64, F64, F64, F64, F64, F64, F64) -> Int -> (rest : List (F64, Int, F64, F64, F64, F64, (F64, F64, F64, F64, F64, F64, F64, F64, F64), Int) | measure rest) -> Vector 1 Int -> Vector 1 Int.
 scan b xh yl yh c ra rest v = case rest of
     [] -> v
   | e :: t ->
@@ -125,9 +125,9 @@ scan b xh yl yh c ra rest v = case rest of
       else
         (rb, v2) = find j v;
         if ra == rb then scan b xh yl yh c ra t v2
-        else if touches c c2 then scan b xh yl yh c rb t (Vec.set ra rb v2)
+        else if touches c c2 then scan b xh yl yh c rb t (Vector.Lin.set ra rb v2)
         else scan b xh yl yh c ra t v2.
-sweep : (xs : List (F64, Int, F64, F64, F64, F64, (F64, F64, F64, F64, F64, F64, F64, F64, F64), Int) | measure xs) -> Vector Int -> Vector Int.
+sweep : (xs : List (F64, Int, F64, F64, F64, F64, (F64, F64, F64, F64, F64, F64, F64, F64, F64), Int) | measure xs) -> Vector 1 Int -> Vector 1 Int.
 sweep xs v = case xs of
     [] -> v
   | h :: t -> (k, b, xl, xh, yl, yh, c, i) = h; (ra, v2) = find i v; sweep t (scan b xh yl yh c ra t v2).
@@ -145,10 +145,10 @@ connectedAt caps ax ay bx by =
   ia = firstCovering ax ay indexed;
   ib = firstCovering bx by indexed;
   if or (ia < 0) (ib < 0) then False else
-    v = sweep (L.sortWith entryOrder (List.fold bandEntries [] indexed)) (Vec.fromList (List.range 0 (n - 1)));
+    v = sweep (L.sortWith entryOrder (List.fold bandEntries [] indexed)) (Vector.Lin.fromList (List.range 0 (n - 1)));
     (ra, v2) = find ia v;
     (rb, v3) = find ib v2;
-    _ = Vec.free v3;
+    _ = Vector.Lin.free v3;
     ra == rb.
 
 # First capsule covering a point, trying the previous sample's capsule first.
@@ -186,7 +186,7 @@ check g =
   (ox, oy) = plateOffset (readPath "{root}/plate.stl");
   segs = extrusions (readPath "{root}/a1-wing-right/slice/plate_1.gcode");
   report = List.map (fn key -> layerReport segs ox oy key g) [20, 40, 60, 80, 100, 120];
-  text = "[\n" + Str.join ",\n" (List.map entryJson report) + "\n]";
+  text = "[\n" + String.join ",\n" (List.map entryJson report) + "\n]";
   _ = print text;
   _ = writePath "{root}/spiral-coverage.json" text;
   # Like the Python original, keep the report even when the check fails.

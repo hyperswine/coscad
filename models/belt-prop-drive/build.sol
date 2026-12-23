@@ -88,7 +88,7 @@ pitchLine = List.concat (List.map arcPoints arcs).
 band : F64 -> List (F64, F64) .
 band off = List.map (fn pn -> (p, nrm) = pn; (x, y) = p; (nx, ny) = nrm; (x + off * nx, y + off * ny)) pitchLine.
 poly : List (F64, F64) -> F64 -> F64 -> String .
-poly pts h z = "(⮕ " + ps h + " (poly " + Str.join " " (List.map pt pts) + ") |> z " + ps z + ")".
+poly pts h z = "(⮕ " + ps h + " (poly " + String.join " " (List.map pt pts) + ") |> z " + ps z + ")".
 beltZ = beltBot + 0.5.
 # The band runs from 0.2 mm on the teeth side (land, 0.254) to 0.32 mm on the
 # back (back face, 0.38), less the 1.5 mm chords' sag, so it marks contact
@@ -100,7 +100,7 @@ belt = "belt = " + poly (band (0.0 - 0.32)) beltW beltZ + " ⊖ " + poly (band 0
 gt2 : String -> Int -> F64 -> String .
 gt2 name z hubR =
   rp = pitchR z; ro = rp - 0.254; fr = ro + 1.6;
-  grooves = Str.join " ⊕ " (List.map (fn k -> th = (twoPi * F64.ofInt k) / F64.ofInt z;
+  grooves = String.join " ⊕ " (List.map (fn k -> th = (twoPi * F64.ofInt k) / F64.ofInt z;
       "(zcyl 0.7 " + ps (gap + 2.0) + " |> move " + ps ((ro + 0.65) * N.cos th) + " " + ps ((ro + 0.65) * N.sin th) + " " + ps (beltBot + gap / 2.0) + ")") (List.range 0 (z - 1)));
   name + "Teeth = (zcyl " + ps ro + " " + ps gap + " |> z " + ps (beltBot + gap / 2.0) + ") ⊖ (" + grooves + ")\n"
   + name + "Flanges = (zcyl " + ps fr + " " + ps flangeT + " |> z " + ps (stackBot + flangeT / 2.0) + ") ⊕ (zcyl " + ps fr + " " + ps flangeT + " |> z " + ps (beltTop + flangeT / 2.0) + ")\n"
@@ -124,12 +124,12 @@ ox = 100.0.
 # Both pulleys sit on a 1 mm floor shoulder and a 2.2 mm radius pin, so they
 # print flat; the bars' bearings carry their top journals.
 pinHole = "pinHole = zcyl 2.48 2.6 |> z " + ps (stackBot + 1.2).
-drive = pinHole + "\n" + gt2 "drive" zD 8.0 + "\n" + Str.join "\n"
+drive = pinHole + "\n" + gt2 "drive" zD 8.0 + "\n" + String.join "\n"
   [ "driveJournals = zcyl 4 " + ps (driveTopJournal - stackTop + 0.1) + " |> z " + ps ((stackTop + driveTopJournal) / 2.0 - 0.05)
   , "driveSocket = (zcyl 2.85 " + ps (driveTopJournal - 6.9) + " ∩ box 4 7.7 40) |> z " + ps ((driveTopJournal + 7.1) / 2.0)
   , "drivePulley = ((driveTeeth ⊕ driveFlanges ⊕ driveCore ⊕ driveJournals) ⊖ driveSocket ⊖ pinHole)" + at dx dy ].
 
-output = gt2 "output" zO 4.0 + "\n" + Str.join "\n"
+output = gt2 "output" zO 4.0 + "\n" + String.join "\n"
   [ "outputJournals = zcyl 4 " + ps (outputShoulder - stackTop + 0.1) + " |> z " + ps ((stackTop + outputShoulder) / 2.0 - 0.05)
   , "outputShaft = (zcyl 2.7 " + ps shaftLen + " ∩ box 3.7 8 40) |> z " + ps (outputShoulder + shaftLen / 2.0)
   , "outputGroove = (zcyl 4 2.6 ⊖ zcyl 1.68 4) |> z " + ps (outputShoulder + 23.3)
@@ -142,7 +142,7 @@ idlerBore = 4.25.
 postTop = stackTop + 0.2.
 idlerR : F64 -> F64 -> F64 .
 idlerR r s = if s > 0.0 then r - 1.0 else r - 0.38.
-idlerParts = Str.join "\n" (List.concat (List.map (fn pul -> (name, x, y, r, s) = pul;
+idlerParts = String.join "\n" (List.concat (List.map (fn pul -> (name, x, y, r, s) = pul;
     if name == "drive" or name == "output" then [] else
       rr = idlerR r s;
       [ name + "Idler = ((zcyl " + ps rr + " " + ps gap + " |> z " + ps (beltBot + gap / 2.0) + ") ⊕ (zcyl " + ps (rr + 2.0) + " " + ps flangeT + " |> z " + ps (stackBot + flangeT / 2.0) + ") ⊕ (zcyl " + ps (rr + 2.0) + " " + ps flangeT + " |> z " + ps (beltTop + flangeT / 2.0) + ") ⊖ zcyl " + ps idlerBore + " 40)" + at x y
@@ -160,7 +160,7 @@ pillars = [dp1, dp2, op1, op2].
 # `seat` is under a screw's head, `hole` where the parts meet, `nut` where the nut bears.
 seatHole : String -> F64 -> (F64, F64) -> String .
 seatHole name z p = "(zcyl 2.8 40 |> frame " + name + " top top bak 0 0 " + ps (z - 20.0) + " |> move " + pt p + " 0)".
-bars = Str.join "\n"
+bars = String.join "\n"
   [ "driveBar = (((zcyl 6 " + ps barT + " |> move " + pt dp1 + " " + ps (barBot + barT / 2.0) + ") |> hull (zcyl 6 " + ps barT + " |> move " + pt dp2 + " " + ps (barBot + barT / 2.0) + ")) ⊕ (zcyl 7 " + ps barT + " |> move " + ps dx + " " + ps dy + " " + ps (barBot + barT / 2.0) + ")) ⊖ (zcyl " + ps bearingR + " 40" + at dx dy + ") ⊖ " + seatHole "seatA" barTop dp1 + " ⊖ " + seatHole "seatB" barTop dp2
   , "outputBar = ((zcyl 6 " + ps barT + " |> move " + pt op1 + " " + ps (barBot + barT / 2.0) + ") |> hull (zcyl 6 " + ps barT + " |> move " + pt op2 + " " + ps (barBot + barT / 2.0) + ")) ⊖ (zcyl " + ps bearingR + " 40" + at ox 0.0 + ") ⊖ " + seatHole "seatA" barTop op1 + " ⊖ " + seatHole "seatB" barTop op2 ].
 
@@ -179,12 +179,12 @@ jointHole name z p = (x, y) = p; "(zcyl 2.8 40 |> frame hole_" + name + " top to
 fixedIdlers = List.filter (fn pul -> (n, _, _, _, _) = pul; not (List.has n ["drive", "output", "tensioner"])) path.
 slot : F64 -> F64 -> F64 -> String .
 slot x ya yb = "((zcyl 2.8 40 |> move " + ps x + " " + ps ya + " 0) |> hull (zcyl 2.8 40 |> move " + ps x + " " + ps yb + " 0))".
-base = Str.join "\n"
+base = String.join "\n"
   [ "floorPlate = box 228 208 " + ps floorT + " |> move -1 -4 " + ps (floorT / 2.0)
   , "barPillar = zcyl 5 " + ps (barBot - floorT) + " |> z " + ps (floorT + (barBot - floorT) / 2.0)
   , "shaftSeat = (zcyl 7 1 |> z " + ps (floorT + 0.5) + ") ⊕ (zcyl 2.2 3.3 |> z " + ps (floorT + 1.65) + ")"
-  , "baseSolid = floorPlate ⊖ (" + Str.join " ⊕ " (List.map win windows) + ") ⊕ " + Str.join " ⊕ " (List.map (fn p -> (x, y) = p; "(barPillar" + at x y + ")") pillars) + " ⊕ (shaftSeat" + at dx dy + ") ⊕ (shaftSeat" + at ox 0.0 + ")"
-  , "baseCuts = " + Str.join " ⊕ " (List.map hole legs
+  , "baseSolid = floorPlate ⊖ (" + String.join " ⊕ " (List.map win windows) + ") ⊕ " + String.join " ⊕ " (List.map (fn p -> (x, y) = p; "(barPillar" + at x y + ")") pillars) + " ⊕ (shaftSeat" + at dx dy + ") ⊕ (shaftSeat" + at ox 0.0 + ")"
+  , "baseCuts = " + String.join " ⊕ " (List.map hole legs
       + List.map (fn np -> (n, p) = np; jointHole n barBot p) (List.zip ["driveA", "driveB", "outputA", "outputB"] pillars)
       + List.map (fn pul -> (n, x, y, _, _) = pul; jointHole n floorT (x, y)) fixedIdlers)
       + " ⊕ " + jointHole "tensioner" floorT (0.0 - 50.0, tensionY) + " ⊕ " + slot (0.0 - 50.0) (tensionY - 10.0) (tensionY + 10.0)
@@ -193,7 +193,7 @@ base = Str.join "\n"
 # Legs: 12 mm, enough for the nuts and screw tips under the floor; a captive
 # M5 nut at the top takes one M5 x 12 from above.
 legParts = "leg = (zcyl 8 12 |> z -6) ⊖ (⎏ 6 4.792 4.2 |> z -4.19) ⊖ (zcyl 2.8 30 |> z -10)\n"
-  + Str.join "\n" (List.map (fn t -> (i, p) = t; (x, y) = p; "leg" + str i + " = leg" + at x y) (List.zip (List.range 1 4) legs)).
+  + String.join "\n" (List.map (fn t -> (i, p) = t; (x, y) = p; "leg" + str i + " = leg" + at x y) (List.zip (List.range 1 4) legs)).
 
 # Hand crank on the drive shaft: the hand-crank crank, with the drive pulley's
 # own top journal as its bearing, so the crank is stub, collar and arm only.
@@ -201,7 +201,7 @@ throw = 32.0.
 armBot = barTop + 6.5.
 armT = 6.0.
 armTop = armBot + armT.
-crank = Str.join "\n"
+crank = String.join "\n"
   [ "crankStub = (zcyl 2.65 " + ps (driveTopJournal + 0.2 - 8.5) + " ∩ box 3.6 7 40) |> move " + ps dx + " " + ps dy + " " + ps ((8.5 + driveTopJournal + 0.2) / 2.0)
   , "crankCollar = zcyl 6 " + ps (armBot - driveTopJournal) + " |> move " + ps dx + " " + ps dy + " " + ps ((driveTopJournal + 0.1 + armBot) / 2.0)
   , "crankArm = (zcyl 7 " + ps armT + " |> move " + ps dx + " " + ps dy + " " + ps (armBot + armT / 2.0) + ") |> hull (zcyl 7 " + ps armT + " |> move " + ps (dx + throw) + " " + ps dy + " " + ps (armBot + armT / 2.0) + ")"
@@ -221,7 +221,7 @@ motorBridge = "motorBridge = (box 15 48 5 |> z 2.5) ⊖ (zcyl 2.8 12 |> move 0 1
 
 > root = R.modelDir "models/belt-prop-drive" "build.sol";
   _ = print "belt pitch length {N.repr beltLength} mm (closed belt 1142)";
-  defs = Str.join "\n" [belt, drive, output, idlerParts, bars, base, legParts, crank, motorPlate, motorBridge] + "\n";
+  defs = String.join "\n" [belt, drive, output, idlerParts, bars, base, legParts, crank, motorPlate, motorBridge] + "\n";
   part name expr = writePath "{root}/{name}.coscad" (defs + "main = " + expr + "\n");
   _ = part "belt" "belt";
   _ = part "base" "beltBase";

@@ -3,24 +3,24 @@ P = use "sol/lib/proc".
 T = use "../lib/tools".
 env key fallback = T.env key fallback.
 command spec = case Proc.streamNow spec of Ok 0 -> Unit | Ok code -> error "command exited {code}" | Err why -> error why.
-query spec = Str.trim (unwrap (P.output (Proc.query spec))).
+query spec = String.trim (unwrap (P.output (Proc.query spec))).
 logged log argv = P.spec (["sh","-c","log=$1; shift; exec \"$@\" >\"$log\" 2>&1","globe-build",log] + argv).
 sourcePrefix : String -> String.
 sourcePrefix source =
   (_, acc) = Sys.loop (source, []) (fn st ->
     (cur, acc) = st;
-    next = Str.indexOf "main =" cur;
+    next = String.indexOf "main =" cur;
     if next < 0 then (False, ("", cur :: acc)) else
-      rest = Str.slice cur (next + 6) (Str.len cur);
-      before = Str.slice cur 0 next;
-      if Str.contains "main =" rest then (True, (rest, "main =" :: before :: acc)) else (False, ("", before :: acc)));
-  Str.join "" (List.rev acc).
+      rest = String.slice cur (next + 6) (String.len cur);
+      before = String.slice cur 0 next;
+      if String.contains "main =" rest then (True, (rest, "main =" :: before :: acc)) else (False, ("", before :: acc)));
+  String.join "" (List.rev acc).
 partSource file prefix shape =
   input = PipeBytes (unwrap (Utf8.encode (prefix + "main = {shape}\n")));
   put = PipelineSpec [P.spec ["cat"]] input (PipeFileNew file) PipeOutputInherit 0 PipeFail;
   case Proc.pipeline put of Ok (PipelineResult 0 _ _ _) -> Unit | other -> error "could not stage {file}: {other}".
 prefixOf : String -> String.
-prefixOf file = sourcePrefix (readPath file |> Str.replace "\r\n" "\n" |> Str.replace "\r" "\n").
+prefixOf file = sourcePrefix (readPath file |> String.replace "\r\n" "\n" |> String.replace "\r" "\n").
 startRender dir tmp compiler prefix entry =
   (name,shape) = entry;
   source = "{tmp}/{name}.coscad";

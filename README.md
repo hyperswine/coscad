@@ -281,7 +281,7 @@ for editor diagnostics, backend selection and a reproducible stress-to-slice exa
 
 ## Sol batch scripts
 
-Use FP-RISC 0.18.0's Sol runner, or set `SOL` to its executable. From this checkout:
+Use FP-RISC 0.24.0's Sol runner, or set `SOL` to its executable. From this checkout:
 
 ```sh
 sol scripts/sol-only-check.sol

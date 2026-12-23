@@ -11,8 +11,8 @@ disk r h x y z = "(zcyl " + ps r + " " + ps h + " |> move " + ps x + " " + ps y 
 box : F64 -> F64 -> F64 -> F64 -> F64 -> F64 -> String .
 box w d h x y z = "(box " + ps w + " " + ps d + " " + ps h + " |> move " + ps x + " " + ps y + " " + N.repr (z + h / 2.0) + ")".
 poly : List (F64, F64) -> F64 -> String .
-poly pts h = "(⮕ " + ps h + " (poly " + Str.join " " (List.map (fn p -> (x, y) = p; N.fixed 4 x + " " + N.fixed 4 y) pts) + "))".
-union parts = "(" + Str.join " ⊕ " parts + ")".
+poly pts h = "(⮕ " + ps h + " (poly " + String.join " " (List.map (fn p -> (x, y) = p; N.fixed 4 x + " " + N.fixed 4 y) pts) + "))".
+union parts = "(" + String.join " ⊕ " parts + ")".
 move : String -> F64 -> F64 -> F64 -> String .
 move s x y z = "(" + s + " |> move " + ps x + " " + ps y + " " + ps z + ")".
 m1 = 0.0 - 1.0.

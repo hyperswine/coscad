@@ -34,7 +34,7 @@ generate dir columns rows =
   cells = List.concat (List.map (fn y -> List.map (cell y) (List.range 0 (columns - 1))) (List.range 0 (rows - 1)));
   definitions = List.map (fn item -> (name,line) = item; line) cells;
   cuts = List.map (fn item -> (name,line) = item; "⊖ {name}") cells;
-  _ = writePath "{dir}/egg-box.coscad" (Str.join "\n" (header columns rows + definitions + ["main = body " + Str.join " " cuts,""]));
+  _ = writePath "{dir}/egg-box.coscad" (String.join "\n" (header columns rows + definitions + ["main = body " + String.join " " cuts,""]));
   _ = writePath "{dir}/egg-box_manifest.json" (J.pretty manifest + "\n");
   print "Generated {columns} x {rows} egg box".
 > opts = unwrap (C.parse [C.Option "columns" "" C.One,C.Option "rows" "" C.One] (args Unit));

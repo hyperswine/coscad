@@ -13,15 +13,15 @@ env key fallback = T.env key fallback.
 fail why = _ = unwrap (IO.stderrText ("error: {why}\n")); Script.exit 1.
 must result = case result of Ok value -> value | Err why -> _ = fail why; error why.
 usage = "usage: slice-mass.sol MANIFEST [-o REPORT] [--components-out COMPONENTS]".
-dirOf path = if not (Str.contains "/" path) then "." else
-  case List.rev (Str.split 47 path) of last :: rest -> Str.join "/" (List.rev rest) | [] -> ".".
-baseOf path = case List.rev (Str.split 47 path) of last :: rest -> last | [] -> path.
+dirOf path = if not (String.contains "/" path) then "." else
+  case List.rev (String.split 47 path) of last :: rest -> String.join "/" (List.rev rest) | [] -> ".".
+baseOf path = case List.rev (String.split 47 path) of last :: rest -> last | [] -> path.
 # An absolute path with symbolic links resolved; the file itself need not exist.
 resolved path =
-  dir = Str.trim (must (P.output (Proc.query (P.spec ["realpath", (if dirOf path == "" then "/" else dirOf path)]))));
+  dir = String.trim (must (P.output (Proc.query (P.spec ["realpath", (if dirOf path == "" then "/" else dirOf path)]))));
   name = baseOf path;
   whole = "{dir}/{name}";
-  case P.output (Proc.query (P.spec ["realpath", whole])) of Ok real -> Str.trim real | Err why -> whole.
+  case P.output (Proc.query (P.spec ["realpath", whole])) of Ok real -> String.trim real | Err why -> whole.
 mass opts input =
   scripts = env "COSCAD_MASS_SCRIPTS" "scripts";
   reader = "{scripts}/lib/mass.sol";
@@ -29,7 +29,7 @@ mass opts input =
   manifest = must (Utf8.decode source |>? J.parse);
   base = dirOf input;
   jobs = case J.get "jobs" manifest of Ok v -> (case J.items v of Ok xs -> xs | Err e -> []) | Err e -> [];
-  gcodes = List.map (fn j -> case J.get "gcode" j of Ok (J.JStr t) -> resolved (if Str.startsWith "/" t then t else "{base}/{t}") | _ -> "") jobs;
+  gcodes = List.map (fn j -> case J.get "gcode" j of Ok (J.JStr t) -> resolved (if String.startsWith "/" t then t else "{base}/{t}") | _ -> "") jobs;
   inputs = resolved input :: gcodes;
   reportOut = C.values "output" opts;
   componentsOut = C.values "components-out" opts;

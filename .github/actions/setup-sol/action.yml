@@ -19,15 +19,15 @@ runs:
         mkdir -p "$root"
         if [ "${{ runner.os }}" = macOS ]; then
           platform=macos-arm64
-          expected=ab88bfc7a15b4c5a43c07f055213993b319c0adda2ca3f558454ad72883f6182
+          expected=5d6a980e280c77abd85b7d32c0f23c91fb29bb2b63f1af8ef63699c41ca07e1f
         elif [ "$(uname -m)" = aarch64 ]; then
           platform=linux-arm64
-          expected=29d3a7b70dca50db70391b8d146ae117f69cb2eb8aed446a641cc138da8be4ce
+          expected=b115fc07dfc5fc3e09e745267f1794629ab2ec9e3a60799388d37d64d06a03fd
         else
           platform=linux-x86_64
-          expected=b16a4d2d75ea4142da584ab55dbd5c746dda613213bba73e09061909758b722d
+          expected=2b402de516bd55ba3295fab28a74753be8445979e89644c856c2baa148b9cb2d
         fi
-        curl -fL --retry 3 "https://github.com/hyperswine/fprisc/releases/download/v0.18.0/fprisc-0.18.0-$platform.tar.gz" -o "$root/runner.tar.gz"
+        curl -fL --retry 3 "https://github.com/hyperswine/fprisc/releases/download/v0.24.0/fprisc-0.24.0-$platform.tar.gz" -o "$root/runner.tar.gz"
         have=$(shasum -a 256 "$root/runner.tar.gz" | cut -d ' ' -f 1)
         test "$have" = "$expected"
         tar -xzf "$root/runner.tar.gz" -C "$root"

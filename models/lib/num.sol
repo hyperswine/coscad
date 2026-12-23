@@ -147,9 +147,9 @@ pow x y = exp (y * ln x).
 # ---- formatting ---------------------------------------------------------------
 
 take : Int -> String -> String .
-take n s = Str.slice s 0 n.
+take n s = String.slice s 0 n.
 drop : Int -> String -> String .
-drop n s = Str.slice s n (Str.len s).
+drop n s = String.slice s n (String.len s).
 
 pow10 : Int -> Int .
 pow10 n = List.fold (fn acc i -> acc * 10) 1 (List.range 1 n).
@@ -157,9 +157,9 @@ pow10 n = List.fold (fn acc i -> acc * 10) 1 (List.range 1 n).
 pow10f : Int -> F64 .
 pow10f n = List.fold (fn acc i -> acc * 10.0) 1.0 (List.range 1 n).
 zeros : Int -> String .
-zeros n = Str.join "" (List.map (fn i -> "0") (List.range 1 n)).
+zeros n = String.join "" (List.map (fn i -> "0") (List.range 1 n)).
 padLeft : Int -> String -> String -> String .
-padLeft w c s = if Str.len s >= w then s else Str.join "" (List.map (fn i -> c) (List.range 1 (w - Str.len s))) + s.
+padLeft w c s = if String.len s >= w then s else String.join "" (List.map (fn i -> c) (List.range 1 (w - String.len s))) + s.
 digitsOf : Int -> String .
 digitsOf n = str n.
 # Exact product a*b = p + e (Dekker), used to settle rounding ties exactly.
@@ -191,13 +191,13 @@ fixed n x =
 # The generators' f(): fixed 4, trailing zeros and a bare point dropped.
 # drop trailing zeros after a decimal point, then a bare point
 countTrailing : Int -> String -> Int .
-countTrailing c s = List.fold (fn acc i -> if and (acc == i - 1) (Str.at s (Str.len s - i) == c) then i else acc) 0 (List.range 1 (Str.len s)).
+countTrailing c s = List.fold (fn acc i -> if and (acc == i - 1) (String.at s (String.len s - i) == c) then i else acc) 0 (List.range 1 (String.len s)).
 countLeading : Int -> String -> Int .
-countLeading c s = List.fold (fn acc i -> if and (acc == i) (Str.at s i == c) then i + 1 else acc) 0 (List.range 0 (Str.len s - 1)).
+countLeading c s = List.fold (fn acc i -> if and (acc == i) (String.at s i == c) then i + 1 else acc) 0 (List.range 0 (String.len s - 1)).
 stripZeros : String -> String .
 stripZeros s =
-  t = if Str.contains "." s then take (Str.len s - countTrailing 48 s) s else s;
-  if Str.endsWith "." t then take (Str.len t - 1) t else t.
+  t = if String.contains "." s then take (String.len s - countTrailing 48 s) s else s;
+  if String.endsWith "." t then take (String.len t - 1) t else t.
 trim : F64 -> String .
 trim x =
   s = stripZeros (fixed 4 x);
@@ -205,11 +205,11 @@ trim x =
 
 # Python repr of a float: the shortest digits that read back as the same float.
 dropTrailingZeros : String -> String .
-dropTrailingZeros s = take (Str.len s - countTrailing 48 s) s.
+dropTrailingZeros s = take (String.len s - countTrailing 48 s) s.
 # digits d (no point) with decimal exponent e10 meaning value = 0.d * 10^e10
 positional : Bool -> String -> Int -> String .
 positional neg d e10 =
-  n = Str.len d;
+  n = String.len d;
   body = if e10 <= 0 then "0." + zeros (0 - e10) + d
          else if e10 >= n then d + zeros (e10 - n) + ".0"
          else take e10 d + "." + drop e10 d;
@@ -217,7 +217,7 @@ positional neg d e10 =
 scientific : Bool -> String -> Int -> String .
 scientific neg d e10 =
   e = e10 - 1;
-  m = if Str.len d == 1 then d else take 1 d + "." + drop 1 d;
+  m = if String.len d == 1 then d else take 1 d + "." + drop 1 d;
   es = if e < 0 then "-" + padLeft 2 "0" (str (0 - e)) else "+" + padLeft 2 "0" (str e);
   (if neg then "-" else "") + m + "e" + es.
 # The decimal exponent e with 10^e <= ax < 10^(e+1), for ax > 0.
@@ -252,10 +252,10 @@ roundDigits : Int -> String -> Bool -> (String, Int) .
 roundDigits n d exact =
   v = unwrap (Try.parseInt (take (n + 1) d));
   tail = drop (n + 1) d;
-  tie = v % 10 == 5 and exact and countTrailing 48 tail == Str.len tail;
+  tie = v % 10 == 5 and exact and countTrailing 48 tail == String.len tail;
   up = v % 10 > 5 or (v % 10 == 5 and (not tie or (v / 10) % 2 == 1));
   t = str (v / 10 + (if up then 1 else 0));
-  if Str.len t > n then (take n t, 1) else (padLeft n "0" t, 0).
+  if String.len t > n then (take n t, 1) else (padLeft n "0" t, 0).
 reprDigits : F64 -> (String, Int) .
 reprDigits ax =
   e0 = decade ax;
@@ -265,8 +265,8 @@ reprDigits ax =
   raw = if big then bigRaw else str cut;
   exact = if big then bigExact else exactCut;
   # the cut can land one digit long or short when ax sits at a power of ten
-  e = if big then Str.len raw - 4 else e0 + (Str.len raw - 18);
-  d18 = if Str.len raw >= 18 then raw else raw + zeros (18 - Str.len raw);
+  e = if big then String.len raw - 4 else e0 + (String.len raw - 18);
+  d18 = if String.len raw >= 18 then raw else raw + zeros (18 - String.len raw);
   List.fold (fn acc n ->
       (best, be) = acc;
       (c, carry) = roundDigits n d18 exact;

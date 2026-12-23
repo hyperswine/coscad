@@ -5,7 +5,7 @@
 # talks to a printer.
 J = use "std/jsondoc".
 L = use "std/list".
-M = use "std/map".
+M = use "std/sortedmap".
 O = use "std/order".
 N = use "../../models/lib/num".
 T = use "../../models/lib/tools".
@@ -26,9 +26,9 @@ positiveOf name j = case j of
   | _ -> (case realOf j of Ok v -> (if finite v and v > 0.0 then Ok v else Err "{name} must be positive and finite")
                          | Err e -> Err "{name} must be numeric").
 positiveText : String -> String -> Result F64 String .
-positiveText name s = case Try.parseF64 (Str.trim s) of
+positiveText name s = case Try.parseF64 (String.trim s) of
     Ok v -> if finite v and v > 0.0 then Ok v else Err "{name} must be positive and finite"
-  | Err e -> Err "could not convert string to float: '{Str.trim s}'".
+  | Err e -> Err "could not convert string to float: '{String.trim s}'".
 field : String -> J.Json -> Result J.Json String .
 field key obj = case J.get key obj of Ok v -> Ok v | Err e -> Err "missing key '{key}'".
 listOf : J.Json -> Result (List J.Json) String .
@@ -72,17 +72,17 @@ apply m c = List.map (fn r -> (r ! 0) * (c ! 0) + (r ! 1) * (c ! 1) + (r ! 2) * 
 accepted : List String .
 accepted = ["Outer wall","Inner wall","Overhang wall","Sparse infill","Internal solid infill","Top surface","Bottom surface","Bridge","Internal bridge","Gap infill","Floating vertical shell"].
 excludedFeature : String -> Bool .
-excludedFeature f = f == "Custom" or f == "Skirt" or Str.startsWith "Support" f or Str.startsWith "Brim" f or Str.startsWith "Wipe" f.
+excludedFeature f = f == "Custom" or f == "Skirt" or String.startsWith "Support" f or String.startsWith "Brim" f or String.startsWith "Wipe" f.
 afterColon : String -> String .
-afterColon s = case Str.split 58 s of first :: second :: rest -> second | _ -> "".
+afterColon s = case String.split 58 s of first :: second :: rest -> second | _ -> "".
 afterFirstColon : String -> String .
-afterFirstColon s = case Str.split 58 s of first :: rest -> Str.join ":" rest | [] -> "".
+afterFirstColon s = case String.split 58 s of first :: rest -> String.join ":" rest | [] -> "".
 afterLastColon : String -> String .
-afterLastColon s = case List.rev (Str.split 58 s) of last :: rest -> last | [] -> "".
+afterLastColon s = case List.rev (String.split 58 s) of last :: rest -> last | [] -> "".
 afterLetter : String -> String .
-afterLetter w = Str.sub w 1 (Str.len w).
+afterLetter w = String.sub w 1 (String.len w).
 isToolChange : String -> Bool .
-isToolChange op = Str.len op > 1 and Str.startsWith "T" op and List.all (fn i -> charAt op i >= 48 and charAt op i <= 57) (List.range 1 (Str.len op - 1)).
+isToolChange op = String.len op > 1 and String.startsWith "T" op and List.all (fn i -> String.at op i >= 48 and String.at op i <= 57) (List.range 1 (String.len op - 1)).
 # The last value of a letter in a motion line, or the fallback.
 valueOr : Int -> F64 -> List (Int, F64) -> F64 .
 valueOr letter fallback vs = List.fold (fn acc p -> (k, v) = p; if k == letter then v else acc) fallback vs.
@@ -91,42 +91,42 @@ hasLetter letter vs = List.any (fn p -> (k, v) = p; k == letter) vs.
 
 # Each line moves the state on; once an error is set the rest of the file is skipped.
 # Only comment lines carry the slicer's annotations, and only other lines carry a command.
-step : {ids : M.Map Int String, single : String, factor : F64, ox : F64, oy : F64} -> {n : Int, x : F64, y : F64, obj : String, feat : String, relE : Bool, absXYZ : Bool, plane : String, mm : Bool, z : F64, hasZ : Bool, h : F64, hasH : Bool, tool : Int, many : Bool, vol : Bool, flow : F64, acc : M.Map String (List F64), err : String} -> String -> {n : Int, x : F64, y : F64, obj : String, feat : String, relE : Bool, absXYZ : Bool, plane : String, mm : Bool, z : F64, hasZ : Bool, h : F64, hasH : Bool, tool : Int, many : Bool, vol : Bool, flow : F64, acc : M.Map String (List F64), err : String} .
+step : {ids : M.SortedMap Int String, single : String, factor : F64, ox : F64, oy : F64} -> {n : Int, x : F64, y : F64, obj : String, feat : String, relE : Bool, absXYZ : Bool, plane : String, mm : Bool, z : F64, hasZ : Bool, h : F64, hasH : Bool, tool : Int, many : Bool, vol : Bool, flow : F64, acc : M.SortedMap String (List F64), err : String} -> String -> {n : Int, x : F64, y : F64, obj : String, feat : String, relE : Bool, absXYZ : Bool, plane : String, mm : Bool, z : F64, hasZ : Bool, h : F64, hasH : Bool, tool : Int, many : Bool, vol : Bool, flow : F64, acc : M.SortedMap String (List F64), err : String} .
 step ctx s0 line =
   if s0.err != "" then s0 else
   s = { s0 | n = s0.n + 1 };
-  if Str.startsWith ";" line then annotation ctx s line else command ctx s line.
+  if String.startsWith ";" line then annotation ctx s line else command ctx s line.
 
-annotation : {ids : M.Map Int String, single : String, factor : F64, ox : F64, oy : F64} -> {n : Int, x : F64, y : F64, obj : String, feat : String, relE : Bool, absXYZ : Bool, plane : String, mm : Bool, z : F64, hasZ : Bool, h : F64, hasH : Bool, tool : Int, many : Bool, vol : Bool, flow : F64, acc : M.Map String (List F64), err : String} -> String -> {n : Int, x : F64, y : F64, obj : String, feat : String, relE : Bool, absXYZ : Bool, plane : String, mm : Bool, z : F64, hasZ : Bool, h : F64, hasH : Bool, tool : Int, many : Bool, vol : Bool, flow : F64, acc : M.Map String (List F64), err : String} .
+annotation : {ids : M.SortedMap Int String, single : String, factor : F64, ox : F64, oy : F64} -> {n : Int, x : F64, y : F64, obj : String, feat : String, relE : Bool, absXYZ : Bool, plane : String, mm : Bool, z : F64, hasZ : Bool, h : F64, hasH : Bool, tool : Int, many : Bool, vol : Bool, flow : F64, acc : M.SortedMap String (List F64), err : String} -> String -> {n : Int, x : F64, y : F64, obj : String, feat : String, relE : Bool, absXYZ : Bool, plane : String, mm : Bool, z : F64, hasZ : Bool, h : F64, hasH : Bool, tool : Int, many : Bool, vol : Bool, flow : F64, acc : M.SortedMap String (List F64), err : String} .
 annotation ctx s line =
   at = "line {s.n}: ";
-  if Str.startsWith "; start printing object, unique label id:" line then
-    (case Try.parseInt (Str.trim (afterLastColon line)) of
-        Err e -> { s | err = "invalid literal for int() with base 10: '{Str.trim (afterLastColon line)}'" }
+  if String.startsWith "; start printing object, unique label id:" line then
+    (case Try.parseInt (String.trim (afterLastColon line)) of
+        Err e -> { s | err = "invalid literal for int() with base 10: '{String.trim (afterLastColon line)}'" }
       | Ok id -> name = M.getOr "" id ctx.ids; if name == "" then { s | err = at + "unknown object ID {id}" } else { s | obj = name })
-  else if Str.startsWith "; stop printing object" line then { s | obj = "" }
-  else if Str.startsWith "; FEATURE:" line then { s | feat = Str.trim (afterFirstColon line) }
-  else if Str.startsWith "; Z_HEIGHT:" line then
+  else if String.startsWith "; stop printing object" line then { s | obj = "" }
+  else if String.startsWith "; FEATURE:" line then { s | feat = String.trim (afterFirstColon line) }
+  else if String.startsWith "; Z_HEIGHT:" line then
     (case positiveText "layer Z" (afterColon line) of
         Err e -> { s | err = e }
       | Ok v -> { s | z = v, hasZ = True, obj = (if ctx.single != "" then ctx.single else s.obj) })
-  else if Str.startsWith "; LAYER_HEIGHT:" line then
+  else if String.startsWith "; LAYER_HEIGHT:" line then
     (case positiveText "layer height" (afterColon line) of Err e -> { s | err = e } | Ok v -> { s | h = v, hasH = True })
   else s.
 
-command : {ids : M.Map Int String, single : String, factor : F64, ox : F64, oy : F64} -> {n : Int, x : F64, y : F64, obj : String, feat : String, relE : Bool, absXYZ : Bool, plane : String, mm : Bool, z : F64, hasZ : Bool, h : F64, hasH : Bool, tool : Int, many : Bool, vol : Bool, flow : F64, acc : M.Map String (List F64), err : String} -> String -> {n : Int, x : F64, y : F64, obj : String, feat : String, relE : Bool, absXYZ : Bool, plane : String, mm : Bool, z : F64, hasZ : Bool, h : F64, hasH : Bool, tool : Int, many : Bool, vol : Bool, flow : F64, acc : M.Map String (List F64), err : String} .
+command : {ids : M.SortedMap Int String, single : String, factor : F64, ox : F64, oy : F64} -> {n : Int, x : F64, y : F64, obj : String, feat : String, relE : Bool, absXYZ : Bool, plane : String, mm : Bool, z : F64, hasZ : Bool, h : F64, hasH : Bool, tool : Int, many : Bool, vol : Bool, flow : F64, acc : M.SortedMap String (List F64), err : String} -> String -> {n : Int, x : F64, y : F64, obj : String, feat : String, relE : Bool, absXYZ : Bool, plane : String, mm : Bool, z : F64, hasZ : Bool, h : F64, hasH : Bool, tool : Int, many : Bool, vol : Bool, flow : F64, acc : M.SortedMap String (List F64), err : String} .
 command ctx s line =
-  code = Str.trim (case Str.split 59 line of first :: rest -> first | [] -> "");
+  code = String.trim (case String.split 59 line of first :: rest -> first | [] -> "");
   if code == "" then s else
   at = "line {s.n}: ";
-  words = Str.words code;
+  words = String.words code;
   op = words ! 0;
   operands = List.drop 1 words;
   if op == "G0" or op == "G1" or op == "G2" or op == "G3" then motion ctx s at op operands else
-  if op == "G92" and List.any (fn w -> List.has (charAt w 0) [88, 89, 90]) operands then { s | err = at + "coordinate resets are unsupported" } else
+  if op == "G92" and List.any (fn w -> List.has (String.at w 0) [88, 89, 90]) operands then { s | err = at + "coordinate resets are unsupported" } else
   toolNumber = if isToolChange op then unwrap (Try.parseInt (afterLetter op)) else 255;
-  flows = List.map (fn w -> Try.parseF64 (afterLetter w)) (List.filter (fn w -> Str.startsWith "S" w and Str.len w > 1) operands);
-  ds = List.map (fn w -> Try.parseF64 (afterLetter w)) (List.filter (fn w -> Str.startsWith "D" w) operands);
+  flows = List.map (fn w -> Try.parseF64 (afterLetter w)) (List.filter (fn w -> String.startsWith "S" w and String.len w > 1) operands);
+  ds = List.map (fn w -> Try.parseF64 (afterLetter w)) (List.filter (fn w -> String.startsWith "D" w) operands);
   bad = List.filter (fn r -> case r of Ok v -> False | Err e -> True) ((if op == "M221" then flows else []) + (if op == "M200" then ds else []));
   if List.len bad != 0 then { s | err = "could not convert string to float" } else
   if op == "M200" and List.len ds == 0 then { s | err = at + "unknown volumetric extrusion setting" } else
@@ -139,17 +139,17 @@ command ctx s line =
              many = s.many or (toolNumber < 255 and s.tool >= 0 and toolNumber != s.tool),
              flow = (if op == "M221" and List.len flows != 0 then lastOk flows else s.flow),
              vol = (if op == "M200" then lastOk ds != 0.0 else s.vol) };
-  if s2.obj != "" and List.has s2.feat accepted and Str.startsWith "G" op and List.any (fn w -> Str.startsWith "E" w) operands and op != "G92"
+  if s2.obj != "" and List.has s2.feat accepted and String.startsWith "G" op and List.any (fn w -> String.startsWith "E" w) operands and op != "G92"
   then { s2 | err = at + "unsupported extrusion command {op}" } else s2.
 
-motion : {ids : M.Map Int String, single : String, factor : F64, ox : F64, oy : F64} -> {n : Int, x : F64, y : F64, obj : String, feat : String, relE : Bool, absXYZ : Bool, plane : String, mm : Bool, z : F64, hasZ : Bool, h : F64, hasH : Bool, tool : Int, many : Bool, vol : Bool, flow : F64, acc : M.Map String (List F64), err : String} -> String -> String -> List String -> {n : Int, x : F64, y : F64, obj : String, feat : String, relE : Bool, absXYZ : Bool, plane : String, mm : Bool, z : F64, hasZ : Bool, h : F64, hasH : Bool, tool : Int, many : Bool, vol : Bool, flow : F64, acc : M.Map String (List F64), err : String} .
+motion : {ids : M.SortedMap Int String, single : String, factor : F64, ox : F64, oy : F64} -> {n : Int, x : F64, y : F64, obj : String, feat : String, relE : Bool, absXYZ : Bool, plane : String, mm : Bool, z : F64, hasZ : Bool, h : F64, hasH : Bool, tool : Int, many : Bool, vol : Bool, flow : F64, acc : M.SortedMap String (List F64), err : String} -> String -> String -> List String -> {n : Int, x : F64, y : F64, obj : String, feat : String, relE : Bool, absXYZ : Bool, plane : String, mm : Bool, z : F64, hasZ : Bool, h : F64, hasH : Bool, tool : Int, many : Bool, vol : Bool, flow : F64, acc : M.SortedMap String (List F64), err : String} .
 motion ctx s at op operands =
-  fields = List.filter (fn w -> List.has (charAt w 0) [88, 89, 69, 73, 74, 82, 80]) operands;
+  fields = List.filter (fn w -> List.has (String.at w 0) [88, 89, 69, 73, 74, 82, 80]) operands;
   parsed = List.map (fn w -> (w, Try.parseF64 (afterLetter w))) fields;
   malformed = List.filter (fn p -> (w, r) = p; case r of Ok v -> False | Err e -> True) parsed;
   firstBad = case malformed of (w, r) :: rest -> w | [] -> "";
   if List.len malformed != 0 then { s | err = at + "malformed motion field {firstBad}" } else
-  vs = List.map (fn p -> (w, r) = p; (charAt w 0, unwrap r)) parsed;
+  vs = List.map (fn p -> (w, r) = p; (String.at w 0, unwrap r)) parsed;
   if not (List.all (fn p -> (k, v) = p; finite v) vs) then { s | err = at + "nonfinite motion" } else
   ex = if s.absXYZ then valueOr 88 s.x vs else s.x + valueOr 88 0.0 vs;
   ey = if s.absXYZ then valueOr 89 s.y vs else s.y + valueOr 89 0.0 vs;
@@ -190,7 +190,7 @@ moments text objects density diameter offset =
   start = {n = 0, x = 0.0, y = 0.0, obj = "", feat = "", relE = False, absXYZ = True, plane = "G17", mm = True,
            z = 0.0, hasZ = False, h = 0.0, hasH = False, tool = 0 - 1, many = False, vol = False, flow = 100.0,
            acc = List.fold (fn m name -> M.insert name [0.0, 0.0, 0.0, 0.0] m) (M.empty O.string) names, err = ""};
-  final = List.fold (step ctx) start (Str.lines text);
+  final = List.fold (step ctx) start (String.lines text);
   if final.err != "" then Err final.err else
   results = List.map (fn name -> v = M.getOr [0.0, 0.0, 0.0, 0.0] name final.acc;
     (name, v ! 0, [(v ! 1) / (v ! 0), (v ! 2) / (v ! 0), (v ! 3) / (v ! 0)], List.all finite v and v ! 0 > 0.0)) names;
@@ -232,7 +232,7 @@ job base j =
   names = List.map (fn r -> case J.get "name" r of Ok (J.JStr t) -> t | _ -> "") rows;
   if List.any (fn i -> i < 0) ids or List.len (L.unique ids) != List.len rows then Err "object IDs must be unique nonnegative integers" else
   gcode = unwrap (J.get "gcode" j);
-  path = if Str.startsWith "/" (textOf gcode) then textOf gcode else "{base}/{textOf gcode}";
+  path = if String.startsWith "/" (textOf gcode) then textOf gcode else "{base}/{textOf gcode}";
   case readBytes path of
       Err why -> Err "{path}: {why}"
     | Ok data -> (case Utf8.decode data of

@@ -16,8 +16,8 @@ unit v = n = Num.sqrt (Stl.dot v v); List.map (fn x -> x / n) v.
 negate : List F64 -> List F64 .
 negate v = List.map (fn x -> 0.0 - x) v.
 escapeHtml : String -> String .
-escapeHtml s = s |> Str.replace "&" "&amp;" |> Str.replace "<" "&lt;" |> Str.replace ">" "&gt;"
-  |> Str.replace "\"" "&quot;" |> Str.replace "'" "&#x27;".
+escapeHtml s = s |> String.replace "&" "&amp;" |> String.replace "<" "&lt;" |> String.replace ">" "&gt;"
+  |> String.replace "\"" "&quot;" |> String.replace "'" "&#x27;".
 hex2 : Int -> String .
 hex2 n = Hex.encode (Bytes.putU8 n).
 byDepth : (F64, a) -> (F64, a) -> O.Ordering .
@@ -53,16 +53,16 @@ render facets title axis =
   ordered = L.sortWith byDepth (List.map (fn pair -> (n, f) = pair; (depth eye f, pair)) shaded);
   polygon = fn entry -> (d, pair) = entry; (n, f) = pair;
     brightness = 0.53 + 0.47 * Stl.fmax 0.0 (Stl.dot n light);
-    color = "#" + Str.join "" (List.map (fn v -> hex2 (Num.round (v * brightness))) [250.0, 185.0, 64.0]);
-    points = Str.join " " (List.map point (Stl.corners f));
+    color = "#" + String.join "" (List.map (fn v -> hex2 (Num.round (v * brightness))) [250.0, 185.0, 64.0]);
+    points = String.join " " (List.map point (Stl.corners f));
     "<polygon points=\"{points}\" fill=\"{color}\" stroke=\"{color}\" stroke-width=\"0.35\" stroke-linejoin=\"round\"/>";
   head = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\" viewBox=\"0 0 128 128\" role=\"img\"><title>{escapeHtml title}</title>";
   tail = if axis == "" then ["</svg>", ""] else [badge axis, "</svg>", ""];
-  Str.join "\n" ([head] + List.map polygon ordered + tail).
+  String.join "\n" ([head] + List.map polygon ordered + tail).
 
 stage compiler tmp item =
   name = text "id" item;
-  _ = if name == "" or List.has name [".",".."] or Str.contains "/" name then error "invalid shape ID" else Unit;
+  _ = if name == "" or List.has name [".",".."] or String.contains "/" name then error "invalid shape ID" else Unit;
   file = "{tmp}/{name}.coscad";
   _ = unwrap (P.output (Proc.query (P.withStdin ("main = " + text "source" item + "\n") (P.spec ["sh","-c","cat > \"$1\"","sh",file]))));
   _ = unwrap (P.output (Proc.query (P.spec [compiler,"stl",file,"-o","{tmp}/{name}.stl"])));

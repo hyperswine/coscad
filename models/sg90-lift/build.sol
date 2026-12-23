@@ -11,9 +11,9 @@ point z clearance i =
 section : F64 -> Int -> String .
 section clearance step =
   z = Num.div step 2;
-  N.trim z + " (poly " + Str.join " " (List.map (point z clearance) (List.range 0 79)) + ")".
+  N.trim z + " (poly " + String.join " " (List.map (point z clearance) (List.range 0 79)) + ")".
 thread : Int -> F64 -> String .
-thread height clearance = "loft " + Str.join " " (List.map (section clearance) (List.range 0 (height * 2))).
+thread height clearance = "loft " + String.join " " (List.map (section clearance) (List.range 0 (height * 2))).
 > dir = R.modelDir "models/sg90-lift" "build.sol";
-  source = readPath "{dir}/plate.template" |> Str.replace "MALE_THREAD" (thread 23 0.0) |> Str.replace "NUT_PROFILE" (thread 10 0.45);
+  source = readPath "{dir}/plate.template" |> String.replace "MALE_THREAD" (thread 23 0.0) |> String.replace "NUT_PROFILE" (thread 10 0.45);
   writePath "{dir}/plate.coscad" source.

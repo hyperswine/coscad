@@ -58,7 +58,7 @@ sol scripts/sol-only-check.sol && sol scripts/check-docs.sol
 (cd vscode && npm ci && npm test)            # if you touched the extension
 ```
 
-Sol is the runner from FP-RISC 0.18.0, the version CI pins. Code comments should say *why*
+Sol is the runner from FP-RISC 0.24.0, the version CI pins. Code comments should say *why*
 when the reason isn't obvious.
 
 ## 5. Suggested labels

@@ -1,13 +1,13 @@
 # Running CoScad batch jobs with Sol
 
 Every repository script is a Sol script, and they all run on one release:
-FP-RISC 0.18.0, whose `sol` runner is installed at `~/.fpr/0.18.0/bin/sol`
+FP-RISC 0.24.0, whose `sol` runner is installed at `~/.fpr/0.24.0/bin/sol`
 by `fprmeta`. CI installs the same release through
 `.github/actions/setup-sol`, which checks the archive's SHA-256 before it
 unpacks it. Run the commands from the repository root.
 
 ```sh
-export SOL="$HOME/.fpr/0.18.0/bin/sol"
+export SOL="$HOME/.fpr/0.24.0/bin/sol"
 "$SOL" --check scripts/slice-mass.sol        # type and safety check only
 "$SOL" scripts/bonded-shelf.sol --output-dir /tmp/shelf --refinement 2
 "$SOL" scripts/assembly-region-preview.sol /tmp/regions.json /tmp/regions.svg

@@ -34,7 +34,7 @@ S = use "../../scripts/lib/stl".
 J = use "std/jsondoc".
 N = use "../lib/num".
 P = use "sol/lib/proc".
-M = use "std/map".
+M = use "std/sortedmap".
 O = use "std/order".
 C = use "sol/lib/cli".
 
@@ -55,7 +55,7 @@ lookup key rows = case List.filter (fn r -> (k, v) = r; k == key) rows of
     (k, v) :: rest -> v
   | [] -> error "verify.sol: no entry {key}".
 lastLine : String -> String .
-lastLine text = List.fold (fn acc l -> if Str.trim l == "" then acc else Str.trim l) "" (Str.lines text).
+lastLine text = List.fold (fn acc l -> if String.trim l == "" then acc else String.trim l) "" (String.lines text).
 
 # ---- kernel volumes ---------------------------------------------------------------
 # A CoScad expression and the placement that puts it in the use frame.
@@ -202,13 +202,13 @@ aero dd = case dd of A.Design d ->
 preview : Kit -> String -> Unit .
 preview kit dir = case kit of Kit k ->
   out = tempDir "coscad-glider-preview";
-  alias = fn part -> Str.join "_" (Str.split 45 part);
+  alias = fn part -> String.join "_" (String.split 45 part);
   lines = ["// Balanced bolted glider in flight position, for preview.png (written by verify.sol).",
     "// Use frame: x right, y aft, z up; placements from assembly.sol. The plate only bounds the render.",
     "plate 600 600 6"] +
     List.map (fn part -> "{alias part} ← {dir}/{part}.coscad ×1") A.parts +
-    ["asm = " + Str.join " ⊕ " (List.map (fn part -> A.placed (A.place k.design part) (alias part)) A.parts)];
-  _ = writeNow "{out}/glider.assemble" (Str.join "\n" lines + "\n");
+    ["asm = " + String.join " ⊕ " (List.map (fn part -> A.placed (A.place k.design part) (alias part)) A.parts)];
+  _ = writeNow "{out}/glider.assemble" (String.join "\n" lines + "\n");
   _ = case Proc.query (P.spec [k.compiler, "design", "{out}/glider.assemble"]) of
       Ok (ProcessResult 0 o e) -> Unit
     | Ok (ProcessResult code o e) -> error "verify.sol: preview render exited {code}: {e}{o}"

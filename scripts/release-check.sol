@@ -37,16 +37,16 @@ stdinOf input argv = ProcessResult code out err = unwrap (Proc.runNow (P.withStd
 
 # --- versions --------------------------------------------------------------
 
-numbers text = List.map (fn p -> unwrap (Try.parseInt p)) (Str.split 46 text).
+numbers text = List.map (fn p -> unwrap (Try.parseInt p)) (String.split 46 text).
 # Compare component by component, padding the shorter with zeros, because the
 # tool has four components (2.0.0.0) and the extension three (2.0.0).
 component i v = case List.drop i (numbers v) of h :: _ -> h | [] -> 0.
 cmpVersions a b = cmpPadded (numbers a) (numbers b).
 pad4 xs = xs + List.map (fn _ -> 0) (List.drop (List.len xs) [0,0,0,0]).
 # Zero-padded decimal text, so ordinary string order is numeric order.
-padText n = t = "{n}"; Str.repeat 6 "0" |> fn z -> Str.slice (z + t) (Str.len z + Str.len t - 6) (Str.len z + Str.len t).
-versionKey v = Str.join "." (List.map padText (pad4 (numbers v))).
-cmpPadded a b = ka = Str.join "." (List.map padText (pad4 a)); kb = Str.join "." (List.map padText (pad4 b));
+padText n = t = "{n}"; String.repeat 6 "0" |> fn z -> String.slice (z + t) (String.len z + String.len t - 6) (String.len z + String.len t).
+versionKey v = String.join "." (List.map padText (pad4 (numbers v))).
+cmpPadded a b = ka = String.join "." (List.map padText (pad4 a)); kb = String.join "." (List.map padText (pad4 b));
   if ka == kb then 0 else if ka < kb then 0 - 1 else 1.
 
 # Under the PVP the first two components are the major version: changing
@@ -58,8 +58,8 @@ pvpLevel base cur =
   else if cmpVersions base cur != 0 then "patch" else "none".
 
 cabalVersion root =
-  ls = List.filter (fn l -> Str.startsWith "version:" l) (Str.lines (readPath "{root}/coscad.cabal"));
-  case ls of l :: _ -> (case Str.words l of _ :: v :: _ -> v | _ -> error "coscad.cabal: bad version line") | [] -> error "coscad.cabal has no version".
+  ls = List.filter (fn l -> String.startsWith "version:" l) (String.lines (readPath "{root}/coscad.cabal"));
+  case ls of l :: _ -> (case String.words l of _ :: v :: _ -> v | _ -> error "coscad.cabal: bad version line") | [] -> error "coscad.cabal has no version".
 
 jsonField path key =
   j = unwrap (J.parse (readPath path));
@@ -78,8 +78,8 @@ between header lines =
   step = fn acc -> fn l ->
     (started, closed, kept) = acc;
     if closed then acc
-    else if started then (if Str.trim l == "" then (started, True, kept) else (started, closed, kept + [l]))
-    else if Str.trim l == header then (True, False, kept) else acc;
+    else if started then (if String.trim l == "" then (started, True, kept) else (started, closed, kept + [l]))
+    else if String.trim l == header then (True, False, kept) else acc;
   (_, _, kept) = List.fold step (False, False, []) lines;
   kept.
 
@@ -88,32 +88,32 @@ between header lines =
 # with "--openscad", so a line only counts when every word of its spec is a
 # flag, '|', or an upper-case value name such as FILE or G_PER_CM3.
 optionLines help =
-  candidates = List.filter (fn l -> Str.startsWith "  -" l) (Str.lines help);
-  specs = Str.lines (stdinOf (Str.join "\n" candidates + "\n") ["sed","-E","s/^(  [^ ].*[^ ])  +.*$/\\1/; s/^  //"]);
+  candidates = List.filter (fn l -> String.startsWith "  -" l) (String.lines help);
+  specs = String.lines (stdinOf (String.join "\n" candidates + "\n") ["sed","-E","s/^(  [^ ].*[^ ])  +.*$/\\1/; s/^  //"]);
   List.filter isOptionSpec specs.
 isOptionSpec spec =
-  ws = Str.words spec;
-  and (ws != []) (List.all (fn w -> or (Str.startsWith "-" w) (or (w == "|") (isValueName w))) ws).
-isValueName w = and (w != "") (Str.trim (stdinOf w ["tr","-d","A-Z0-9_,|"]) == "").
-optionName spec = longs = List.filter (fn w -> Str.startsWith "--" w) (Str.words spec);
-  case longs of l :: _ -> l | [] -> case Str.words spec of s :: _ -> Str.replace "," "" s | [] -> "".
+  ws = String.words spec;
+  and (ws != []) (List.all (fn w -> or (String.startsWith "-" w) (or (w == "|") (isValueName w))) ws).
+isValueName w = and (w != "") (String.trim (stdinOf w ["tr","-d","A-Z0-9_,|"]) == "").
+optionName spec = longs = List.filter (fn w -> String.startsWith "--" w) (String.words spec);
+  case longs of l :: _ -> l | [] -> case String.words spec of s :: _ -> String.replace "," "" s | [] -> "".
 
 helpEntries coscad label argv =
   ProcessResult code out err = runProc ([coscad] + argv + ["--help"]);
-  _ = if code == 0 then Unit else error "coscad {Str.join " " argv} --help exited {code}: {err}";
-  lines = Str.lines out;
-  usage = List.filter (fn l -> Str.startsWith "Usage:" l) lines;
+  _ = if code == 0 then Unit else error "coscad {String.join " " argv} --help exited {code}: {err}";
+  lines = String.lines out;
+  usage = List.filter (fn l -> String.startsWith "Usage:" l) lines;
   [entry "cli" label label] +
-  List.map (fn u -> entry "cli-usage" label (Str.trim u)) usage +
+  List.map (fn u -> entry "cli-usage" label (String.trim u)) usage +
   List.map (fn spec -> entry "cli-option" "{label} {optionName spec}" spec) (optionLines out).
 
 overviewEntries coscad =
   ProcessResult code out err = runProc [coscad,"--help"];
   _ = if code == 0 then Unit else error "coscad --help exited {code}: {err}";
-  lines = Str.lines out;
+  lines = String.lines out;
   cmds = between "Commands:" lines;
-  names = List.concat (List.map (fn l -> case Str.words l of w :: _ -> if Str.startsWith "--" w then [] else [w] | [] -> []) cmds);
-  exits = List.map (fn l -> Str.trim l) (exitBlock lines);
+  names = List.concat (List.map (fn l -> case String.words l of w :: _ -> if String.startsWith "--" w then [] else [w] | [] -> []) cmds);
+  exits = List.map (fn l -> String.trim l) (exitBlock lines);
   (names, List.map (fn n -> entry "cli" n n) names + List.map (fn e -> entry "cli-exit" e e) exits).
 # The overview's "Exit status:" paragraph, since exit statuses are part of the
 # frozen command line (REFERENCE section 1).
@@ -124,8 +124,8 @@ exitBlock lines =
   step = fn acc -> fn l ->
     (started, closed, kept) = acc;
     if closed then acc
-    else if started then (if Str.trim l == "" then (started, True, kept) else (started, closed, kept + [l]))
-    else if Str.startsWith "Exit status:" (Str.trim l) then (True, False, [Str.trim l]) else acc;
+    else if started then (if String.trim l == "" then (started, True, kept) else (started, closed, kept + [l]))
+    else if String.startsWith "Exit status:" (String.trim l) then (True, False, [String.trim l]) else acc;
   (_, _, kept) = List.fold step (False, False, []) lines;
   kept.
 
@@ -136,7 +136,7 @@ capabilitiesEntries coscad =
   strs key = case J.get key caps of Ok (J.JArr xs) -> List.map (fn x -> case x of J.JStr s -> s | _ -> J.pretty x) xs | Ok (J.JStr s) -> [s] | Ok other -> [J.pretty other] | Err _ -> [];
   mats = case J.get "materials" caps of Ok (J.JArr xs) -> List.map (fn x -> case J.get "name" x of Ok (J.JStr s) -> s | _ -> J.pretty x) xs | _ -> [];
   # The version field changes with every release, so it is left out.
-  [entry "capabilities" "schema" (Str.join "" (strs "schema")), entry "capabilities" "default_backend" (Str.join "" (strs "default_backend"))] +
+  [entry "capabilities" "schema" (String.join "" (strs "schema")), entry "capabilities" "default_backend" (String.join "" (strs "default_backend"))] +
   List.map (fn b -> entry "capabilities" "backend {b}" b) (strs "backends") +
   List.map (fn f -> entry "capabilities" "feature {f}" f) (strs "features") +
   List.map (fn m -> entry "capabilities" "material {m}" m) mats.
@@ -181,21 +181,21 @@ probeEntries root coscad =
 
 withCompilerFlag w = if w == "" then [] else ["-w",w].
 cabalField w name = ProcessResult code out _ = runProc (["cabal","path"] + withCompilerFlag w);
-  ls = List.filter (fn l -> Str.startsWith "{name}:" l) (Str.lines out);
-  case ls of l :: _ -> Str.trim (Str.slice l (Str.len name + 1) (Str.len l)) | [] -> error "cabal path has no {name}".
+  ls = List.filter (fn l -> String.startsWith "{name}:" l) (String.lines out);
+  case ls of l :: _ -> String.trim (String.slice l (String.len name + 1) (String.len l)) | [] -> error "cabal path has no {name}".
 
 exposedModules root w =
   cid = cabalField w "compiler-id";
   conf = "{root}/dist-newstyle/packagedb/{cid}/coscad-{cabalVersion root}-inplace.conf";
   _ = if pathThere "-f" conf then Unit else error "{conf} not found (build the library first)";
-  exposedCollect (Str.lines (readPath conf)).
+  exposedCollect (String.lines (readPath conf)).
 # The indented module names after "exposed-modules:", up to the next field.
 exposedCollect lines =
   step = fn acc -> fn l ->
     (on, done, mods) = acc;
     if done then acc
-    else if Str.startsWith "exposed-modules:" l then (True, False, mods)
-    else if on then (if Str.startsWith " " l then (on, done, mods + Str.words l) else (on, True, mods))
+    else if String.startsWith "exposed-modules:" l then (True, False, mods)
+    else if on then (if String.startsWith " " l then (on, done, mods + String.words l) else (on, True, mods))
     else acc;
   (_, _, mods) = List.fold step (False, False, []) lines;
   mods.
@@ -209,69 +209,69 @@ ghci root w input =
   db = "{root}/dist-newstyle/packagedb/{cid}";
   store = "{cabalField w "compiler-store-path"}/package.db";
   ghc = cabalField w "compiler-path";
-  dir = Str.trim (ok ["dirname",ghc]);
-  base = Str.trim (ok ["basename",ghc]);
-  ghciBin = "{dir}/{Str.replace "ghc" "ghci" base}";
+  dir = String.trim (ok ["dirname",ghc]);
+  base = String.trim (ok ["basename",ghc]);
+  ghciBin = "{dir}/{String.replace "ghc" "ghci" base}";
   pkg = "coscad-{cabalVersion root}-inplace";
   ProcessResult code out err = runInStdin root input [ghciBin,"-v0","-package-env","-","-package-db",db,"-package-db",store,"-package-id",pkg];
-  if and (code == 0) (not (Str.contains "error:" out)) then out else error "ghci exited {code}: {err}{out}".
+  if and (code == 0) (not (String.contains "error:" out)) then out else error "ghci exited {code}: {err}{out}".
 
 marker = "@@MODULE ".
 # Marked ghci output -> [(module, declaration lines)], in order.
 groupLines lines =
   step = fn acc -> fn l ->
     (current, done) = acc;
-    if Str.startsWith marker l then
-      name = Str.trim (Str.slice l (Str.len marker) (Str.len l));
+    if String.startsWith marker l then
+      name = String.trim (String.slice l (String.len marker) (String.len l));
       ([(name, [])], if current == [] then done else done + current)
     else case current of
         [] -> acc
       | (m, ls) :: _ -> ([(m, ls + [l])], done);
   (current, done) = List.fold step ([], []) lines;
   done + current.
-groups text = groupLines (Str.lines text).
+groups text = groupLines (String.lines text).
 
 # "type T :: *" is the kind signature ghci prints above T's definition.
 # The text before the first occurrence of sep, or all of s when sep is absent.
-beforeSep sep s = i = Str.indexOf sep s; if i < 0 then s else Str.slice s 0 i.
+beforeSep sep s = i = String.indexOf sep s; if i < 0 then s else String.slice s 0 i.
 
-isKindSig l = and (Str.startsWith "type " l) (not (Str.contains " = " l)).
-isTypeDecl l = or (Str.startsWith "data " l) (Str.startsWith "newtype " l).
+isKindSig l = and (String.startsWith "type " l) (not (String.contains " = " l)).
+isTypeDecl l = or (String.startsWith "data " l) (String.startsWith "newtype " l).
 
 declName l =
-  ws = Str.words l;
-  if or (isTypeDecl l) (or (Str.startsWith "pattern " l) (or (Str.startsWith "class " l) (Str.startsWith "type " l))) then
+  ws = String.words l;
+  if or (isTypeDecl l) (or (String.startsWith "pattern " l) (or (String.startsWith "class " l) (String.startsWith "type " l))) then
     case ws of _ :: n :: _ -> n | _ -> l
-  else Str.trim (beforeSep "::" l).
+  else String.trim (beforeSep "::" l).
 
 declEntries g = case g of (m, ls) ->
-  kept = List.filter (fn l -> and (Str.trim l != "") (not (isKindSig l))) ls;
-  List.map (fn l -> entry (if isTypeDecl l then "hs-type" else "hs-decl") "{m}.{declName l}" (Str.trim l)) kept.
+  kept = List.filter (fn l -> and (String.trim l != "") (not (isKindSig l))) ls;
+  List.map (fn l -> entry (if isTypeDecl l then "hs-type" else "hs-decl") "{m}.{declName l}" (String.trim l)) kept.
 dataTypes g = case g of (_, ls) -> List.concat (List.map (fn l -> if isTypeDecl l then [declName l] else []) ls).
 
 instanceEntry l =
-  if not (Str.startsWith "instance " l) then [] else
-    text = Str.trim (beforeSep "-- Defined in" l);
+  if not (String.startsWith "instance " l) then [] else
+    text = String.trim (beforeSep "-- Defined in" l);
     # Drop the overlap/safety annotation ("[safe]"), which is not part of the API.
-    bare = Str.join " " (List.filter (fn w -> not (and (Str.startsWith "[" w) (Str.endsWith "]" w))) (Str.words text));
+    bare = String.join " " (List.filter (fn w -> not (and (String.startsWith "[" w) (String.endsWith "]" w))) (String.words text));
     [entry "hs-instance" bare bare].
 
 haskellEntries root w =
   _ = ok (["cabal","build","-j2"] + withCompilerFlag w + ["lib:coscad"]);
   mods = exposedModules root w;
   set1 = ":set -dppr-cols=100000 -fprint-explicit-foralls\n";
-  browse = ghci root w (set1 + Str.join "" (List.map (fn m -> ":! echo {marker}{m}\n:browse {m}\n") mods));
+  browse = ghci root w (set1 + String.join "" (List.map (fn m -> ":! echo {marker}{m}\n:browse {m}\n") mods));
   gs = groups browse;
   types = sorted (List.concat (List.map dataTypes gs));
-  info = ghci root w (":set -dppr-cols=100000\n" + Str.join "" (List.map (fn t -> ":info {t}\n") types));
-  instances = List.concat (List.map instanceEntry (Str.lines info));
+  info = ghci root w (":set -dppr-cols=100000\n" + String.join "" (List.map (fn t -> ":info {t}\n") types));
+  instances = List.concat (List.map instanceEntry (String.lines info));
   List.map (fn m -> entry "hs-module" m m) mods + List.concat (List.map declEntries gs) + instances.
 
 # --- snapshot assembly -----------------------------------------------------
 
 findBinary root w given =
-  if given != "" then Str.trim (ok ["realpath",given]) else
-    Str.trim (ok (["cabal","list-bin"] + withCompilerFlag w + ["exe:coscad"])).
+  if given != "" then String.trim (ok ["realpath",given]) else
+    String.trim (ok (["cabal","list-bin"] + withCompilerFlag w + ["exe:coscad"])).
 
 apiSnapshot root w given =
   _ = ok (["cabal","build","-j2"] + withCompilerFlag w + ["lib:coscad","exe:coscad"]);
@@ -279,14 +279,14 @@ apiSnapshot root w given =
   (names, overview) = overviewEntries coscad;
   aHelp = runProc [coscad,"analyze","--help"];
   ProcessResult _ aOut _ = aHelp;
-  analysisNames = List.concat (List.map (fn l -> case Str.words l of a :: _ -> [a] | [] -> []) (between "Analyses:" (Str.lines aOut)));
+  analysisNames = List.concat (List.map (fn l -> case String.words l of a :: _ -> [a] | [] -> []) (between "Analyses:" (String.lines aOut)));
   cli = overview +
     List.concat (List.map (fn n -> helpEntries coscad n [n]) names) +
     List.concat (List.map (fn a -> helpEntries coscad "analyze {a}" ["analyze",a]) analysisNames) +
     capabilitiesEntries coscad + probeEntries root coscad;
   hs = haskellEntries root w;
   header = "# coscad API snapshot for {cabalVersion root}\n# Written by scripts/release-check.sol snapshot; do not edit by hand.\n";
-  header + Str.join "\n" (sorted (cli + hs)) + "\n".
+  header + String.join "\n" (sorted (cli + hs)) + "\n".
 
 envText key = case unwrap (Env.get key) of EnvText v -> v | EnvMissing -> "".
 # On a tag push GitHub sets GITHUB_REF_TYPE=tag and GITHUB_REF_NAME to the tag.
@@ -306,10 +306,10 @@ stripQualifiers text =
 parseSnapshot raw =
   text = stripQualifiers raw;
   List.concat (List.map (fn l ->
-    if or (Str.trim l == "") (Str.startsWith "#" l) then [] else
-      parts = Str.split 9 l;
-      case parts of kind :: key :: rest -> if rest == [] then error "bad snapshot line: {l}" else [(kind, key, Str.join "\t" rest)]
-        | _ -> error "bad snapshot line: {l}") (Str.lines text)).
+    if or (String.trim l == "") (String.startsWith "#" l) then [] else
+      parts = String.split 9 l;
+      case parts of kind :: key :: rest -> if rest == [] then error "bad snapshot line: {l}" else [(kind, key, String.join "\t" rest)]
+        | _ -> error "bad snapshot line: {l}") (String.lines text)).
 entryId e = case e of (kind, key, _) -> "{kind}\t{key}".
 entryValue e = case e of (_, _, v) -> v.
 entryKind e = case e of (kind, _, _) -> kind.
@@ -319,9 +319,9 @@ lookupEntry id entries = List.filter (fn e -> entryId e == id) entries.
 # are not frozen: the bonded assembly FEA and the capabilities it adds. They
 # are reported but never demand a version bump.
 experimental e = case e of (kind, key, _) ->
-  or (Str.startsWith "Coscad.Stress.Bonded." key)
-    (or (and (kind == "capabilities") (Str.contains "bonded" key))
-      (and (Str.startsWith "cli-option" kind) (Str.startsWith "stress --bonded" key))).
+  or (String.startsWith "Coscad.Stress.Bonded." key)
+    (or (and (kind == "capabilities") (String.contains "bonded" key))
+      (and (String.startsWith "cli-option" kind) (String.startsWith "stress --bonded" key))).
 
 describe e = case e of (kind, key, value) ->
   if kind == "hs-instance" then value else if value == key then "{kind} {key}" else "{kind} {key}: {value}".
@@ -352,8 +352,8 @@ diffApi base cur =
 snapshotFiles root =
   dir = "{root}/{snapshotDir}";
   if not (pathThere "-d" dir) then [] else
-    List.filter (fn f -> and (Str.startsWith "v" f) (Str.endsWith ".txt" f)) (Str.lines (ok ["ls",dir])).
-snapshotVersion f = Str.slice f 1 (Str.len f - 4).
+    List.filter (fn f -> and (String.startsWith "v" f) (String.endsWith ".txt" f)) (String.lines (ok ["ls",dir])).
+snapshotVersion f = String.slice f 1 (String.len f - 4).
 
 # The baseline is the newest recorded release snapshot whose version is not
 # above the current version. While the version is still the last release's,
@@ -376,7 +376,7 @@ extensionChecks root toolVersion =
   lockRoot = case J.get "packages" lock of
       Ok ps -> (case J.get "" ps of Ok p -> (case J.get "version" p of Ok (J.JStr v) -> v | _ -> "") | _ -> "")
     | _ -> "";
-  parts = Str.split 46 ext;
+  parts = String.split 46 ext;
   problems =
     (if List.len parts == 3 then [] else ["vscode/package.json version {ext} is not a three-part VS Code version"]) +
     (if component 0 ext == component 0 toolVersion then [] else
@@ -392,8 +392,8 @@ assetChecks assets name ext tag toolVersion =
   want = "{name}-{ext}.vsix";
   tagProblem = if or (tag == "") (tag == "v{toolVersion}") then [] else ["tag {tag} does not match coscad.cabal version {toolVersion} (expected v{toolVersion})"];
   if assets == "" then tagProblem else
-    files = if pathThere "-d" assets then Str.lines (ok ["ls",assets]) else [];
-    vsix = List.filter (fn f -> and (Str.startsWith "{name}-" f) (Str.endsWith ".vsix" f)) files;
+    files = if pathThere "-d" assets then String.lines (ok ["ls",assets]) else [];
+    vsix = List.filter (fn f -> and (String.startsWith "{name}-" f) (String.endsWith ".vsix" f)) files;
     tagProblem +
     (if List.has want vsix then [] else ["release assets in {assets} do not include {want} (found: {vsix})"]) +
     List.map (fn f -> "release assets in {assets} include {f}, which is not the extension's version {ext}") (List.filter (fn f -> f != want) vsix).
@@ -407,8 +407,8 @@ apiChecks root w given baselineOverride toolVersion =
   | path :: _ ->
     if not (pathThere "-f" path) then (["baseline snapshot {path} not found"], [], [], path) else
       base = parseSnapshot (readPath path);
-      baseVersion = case List.filter (fn l -> Str.startsWith "# coscad API snapshot for " l) (Str.lines (readPath path)) of
-          l :: _ -> Str.trim (Str.slice l (Str.len "# coscad API snapshot for ") (Str.len l))
+      baseVersion = case List.filter (fn l -> String.startsWith "# coscad API snapshot for " l) (String.lines (readPath path)) of
+          l :: _ -> String.trim (String.slice l (String.len "# coscad API snapshot for ") (String.len l))
         | [] -> error "{path}: missing the '# coscad API snapshot for <version>' header";
       (breaking, added, exp) = diffApi base current;
       level = pvpLevel baseVersion toolVersion;
@@ -429,7 +429,7 @@ usage = "usage: release-check.sol check|snapshot|api [--coscad PATH] [--with-com
 
 >! opts = unwrap (C.parse [C.Option "coscad" "" C.One, C.Option "with-compiler" "" C.One, C.Option "assets" "" C.One,
     C.Option "tag" "" C.One, C.Option "baseline" "" C.One, C.Option "output" "" C.One] (args Unit));
-  root = Str.trim (ok ["git","rev-parse","--show-toplevel"]);
+  root = String.trim (ok ["git","rev-parse","--show-toplevel"]);
   w = C.valueOr "" "with-compiler" opts;
   given = C.valueOr "" "coscad" opts;
   command = case C.operands opts of c :: [] -> c | _ -> error usage;
@@ -437,7 +437,7 @@ usage = "usage: release-check.sol check|snapshot|api [--coscad PATH] [--with-com
   if command == "api" then print (apiSnapshot root w given) else
   if command == "snapshot" then
     out = C.valueOr "{root}/{snapshotDir}/v{toolVersion}.txt" "output" opts;
-    _ = ok ["mkdir","-p",Str.trim (ok ["dirname",out])];
+    _ = ok ["mkdir","-p",String.trim (ok ["dirname",out])];
     # Store the snapshot without package qualifiers, so the recorded file
     # reads the same whichever way GHC printed them.
     text = stripQualifiers (apiSnapshot root w given);

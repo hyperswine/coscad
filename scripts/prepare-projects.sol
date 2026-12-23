@@ -1,4 +1,4 @@
-# Prepare print projects from each model's job table: the four flattened presets, the Bambu
+# Intent: prepare print projects from each model's job table: the four flattened presets, the Bambu
 # 3MF project (one object per part at its plate position) and, for multi-part plates,
 # layout.json. Fixed layouts (two-hand top, TT propellers, tank) use the tables the models'
 # prepare_slice.py held; the boats one hull per plate; the bolted gliders join each part's
@@ -11,7 +11,7 @@ C = use "sol/lib/cli".
 D = use "sol/lib/digest".
 J = use "std/jsondoc".
 P = use "sol/lib/proc".
-M = use "std/map".
+M = use "std/sortedmap".
 O = use "std/order".
 L = use "std/list".
 N = use "../models/lib/num".
@@ -141,9 +141,9 @@ prepareBoat : String -> String -> String -> String -> Unit .
 prepareBoat repo root model job =
   twin = model == "twin-boat-trials";
   mono = model == "beach-monohull";
-  printer = if job == "monohull" or Str.startsWith "p1s-" job then "P1S"
-            else if Str.startsWith "x1c-" job then "X1C" else "A1";
-  spool = if Str.endsWith "-petg" job then "PETG HF" else "PLA Basic";
+  printer = if job == "monohull" or String.startsWith "p1s-" job then "P1S"
+            else if String.startsWith "x1c-" job then "X1C" else "A1";
+  spool = if String.endsWith "-petg" job then "PETG HF" else "PLA Basic";
   nozzle = if printer == "P1S" then " 0.4 nozzle" else "";
   stem = if twin then job else model;
   label = if twin then "{job} buoyancy trial" else "{model} {job}";
@@ -198,10 +198,10 @@ pad : F64 .
 pad = 5.0.
 gliderCommon = [("enable_support","0"),("support_on_build_plate_only","1"),("only_one_wall_top","0"),("brim_type","no_brim"),
   ("brim_width","0"),("brim_object_gap","0.1"),("sparse_infill_pattern","gyroid"),("top_shell_thickness","0"),("bottom_shell_thickness","0")].
-gliderShells job = if Str.endsWith "-fuselage" job
+gliderShells job = if String.endsWith "-fuselage" job
   then [("wall_loops","2"),("sparse_infill_density","8%"),("top_shell_layers","3"),("bottom_shell_layers","3")]
   else [("wall_loops","2"),("sparse_infill_density","8%"),("top_shell_layers","3"),("bottom_shell_layers","2")].
-gliderProfile job = case (Str.split 45 job) ! 0 of
+gliderProfile job = case (String.split 45 job) ! 0 of
     "a1" -> (a1, False) | "p1s" -> (p1s, True) | "x1c" -> (x1c, True) | other -> error "unknown printer: {other}".
 digest root name = unwrap (D.sha256File "{root}/{name}").
 geometry root =
@@ -212,9 +212,9 @@ geometry root =
 # The right-hand side of a one-definition CoScad source (`main = ...`, comments aside).
 mainOf : String -> String .
 mainOf path =
-  lines = List.filter (fn l -> Str.trim l != "" and not (Str.startsWith "//" (Str.trim l))) (Str.lines (readPath path));
+  lines = List.filter (fn l -> String.trim l != "" and not (String.startsWith "//" (String.trim l))) (String.lines (readPath path));
   case lines of
-    [one] -> if Str.startsWith "main =" one then Str.trim (Str.slice one 6 (Str.len one)) else error "{path}: expected main = ..."
+    [one] -> if String.startsWith "main =" one then String.trim (String.slice one 6 (String.len one)) else error "{path}: expected main = ..."
   | _ -> error "{path}: expected one definition".
 near : F64 -> F64 -> Bool .
 near a b = N.abs (a - b) <= 0.0001.
@@ -248,9 +248,15 @@ popWhile chain p = case chain of
   | [] -> chain.
 halfHull : List (F64, F64) -> List (F64, F64) .
 halfHull pts = List.fold (fn chain p -> p :: popWhile chain p) [] pts.
+# Equal points are neighbours once sorted. The language has no (==) for decimals inside
+# a pair, so pointOrder, which sorted them, also says which are equal.
+dropRepeats : List (F64, F64) -> List (F64, F64) .
+dropRepeats sorted = List.rev (List.fold (fn kept p -> case kept of
+    q :: _ -> (case pointOrder q p of O.Equal -> kept | _ -> p :: kept)
+  | [] -> [p]) [] sorted).
 hull : List (F64, F64) -> List (F64, F64) .
 hull pts =
-  sorted = L.unique (L.sortWith pointOrder pts);
+  sorted = dropRepeats (L.sortWith pointOrder pts);
   lower = halfHull sorted;
   upper = halfHull (List.rev sorted);
   List.drop 1 lower + List.drop 1 upper.
@@ -346,7 +352,7 @@ exportGlider compiler repo root job stage parts =
               ("bounds_mm",J.JArr [reals (List.map round2 (List.take 3 b)), reals (List.map round2 (List.drop 3 b))]),
               ("mesh_volume_mm3",X.jfloat (X.meshVolume (X.facetsOf mm faces)))]) onPlate;
   _ = X.put "{stage}/layout.json" (X.indented 1 (J.JArr rows) + "\n");
-  summary = Str.join ", " (List.map (fn e -> (p, mm, faces, ang, x, y, b) = e;
+  summary = String.join ", " (List.map (fn e -> (p, mm, faces, ang, x, y, b) = e;
       "'{p}': ({N.repr (round2 (ang * 10.0) / 10.0)}, [{Num.round x}, {Num.round y}])") onPlate);
   print "Prepared {job} \{{summary}\}".
 prepareGlider : String -> String -> String -> String -> String -> Unit .
@@ -364,9 +370,9 @@ prepareGlider compiler repo root model job =
   fingerprint = fn name -> (name,J.JStr (digest root name));
   initial = if balanced then List.map fingerprint source else [];
   checked = if balanced then geometry root else [];
-  parts = if Str.endsWith "-tail" job then ["stab","fin"]
-          else if Str.endsWith "-fuselage" job then ["fuselage"]
-          else [if Str.endsWith "-right" job then "wing-right" else "wing-left"];
+  parts = if String.endsWith "-tail" job then ["stab","fin"]
+          else if String.endsWith "-fuselage" job then ["fuselage"]
+          else [if String.endsWith "-right" job then "wing-right" else "wing-left"];
   stage = tempDir "coscad-glider-project";
   _ = exportGlider compiler repo root job stage parts;
   _ = if balanced and (geometry root != checked or List.map fingerprint source != initial) then error "glider inputs changed during preparation" else Unit;
@@ -378,7 +384,7 @@ prepareGlider compiler repo root model job =
     _ = if geometry root == checked and List.map fingerprint source == initial then Unit else error "glider inputs changed before receipt";
     # The receipt hashes the meshes, the prepared project and the scripts that produced it.
     names = ["meshes.json","{job}/glider-project.3mf","{job}/layout.json"] +
-      List.map (fn n -> "{job}/presets/{n}") (List.filter (Str.endsWith ".json") (ls "{folder}/presets")) + producers;
+      List.map (fn n -> "{job}/presets/{n}") (List.filter (String.endsWith ".json") (ls "{folder}/presets")) + producers;
     generated = List.map fingerprint names;
     receipt = "{stage}/prepared-inputs.json";
     _ = G.publish receipt generated;
@@ -394,8 +400,8 @@ run argv =
     compiler = C.valueOr "coscad" "coscad" opts;
     case C.operands opts of
       directory :: chosen ->
-        root = Str.trim (query ["realpath",directory]);
-        repo = Str.trim (query ["realpath","{root}/../.."]);
+        root = String.trim (query ["realpath",directory]);
+        repo = String.trim (query ["realpath","{root}/../.."]);
         model = B.baseName root;
         boats = boatJobs model;
         glider = List.has model ["bolted-glider","bolted-glider-balanced"];

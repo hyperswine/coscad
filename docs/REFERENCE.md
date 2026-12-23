@@ -465,7 +465,7 @@ Main entry points:
 
 ### Repository scripts (Sol; not shipped)
 
-The scripts under `scripts/` and `models/` run with the Sol runner from FP-RISC 0.18.0 (the
+The scripts under `scripts/` and `models/` run with the Sol runner from FP-RISC 0.24.0 (the
 version CI pins). The runner is `sol` on PATH, or the `SOL` variable.
 
 | Variable | Used by | Default |

@@ -56,7 +56,7 @@ worker sigma kth total =
   mine = List.filter (fn q -> (i, row) = q; i % total == kth) (List.zip (List.range 0 (List.len grid - 1)) grid);
   _ = List.map (fn q -> (i, row) = q; (j, ok, fields) = one sigma i row;
         okText = if ok then "1" else "0";
-        summary = Str.join "\t" (List.map (fn c -> pyStr (field c fields)) cols);
+        summary = String.join "\t" (List.map (fn c -> pyStr (field c fields)) cols);
         print ("@@ROW\t{j}\t{okText}\t{N.repr (num (field "v_glider_90pct" fields))}\t{N.repr (num (field "limb_mass_g" fields))}\t"
                + summary + "\n " + S.renderObj 1 fields + "\n@@END")) mine;
   Unit.
@@ -74,12 +74,12 @@ collectJob job = case Proc.wait job of
 # parse "@@ROW ... @@END" blocks into (index, ok, v90, mass, summary, json text)
 blocks text =
   (rows, cur) = List.fold (fn st line -> (acc, open) = st;
-      if Str.startsWith "@@ROW\t" line then (acc, [line])
+      if String.startsWith "@@ROW\t" line then (acc, [line])
       else if line == "@@END" then (List.rev open :: acc, [])
-      else if open == [] then st else (acc, line :: open)) ([], []) (Str.lines text);
-  List.map (fn b -> hdr = Str.split 9 (b ! 0);
+      else if open == [] then st else (acc, line :: open)) ([], []) (String.lines text);
+  List.map (fn b -> hdr = String.split 9 (b ! 0);
       (unwrap (Try.parseInt (hdr ! 1)), (hdr ! 2) == "1", unwrap (Try.parseF64 (hdr ! 3)), unwrap (Try.parseF64 (hdr ! 4)),
-       Str.join " " (List.drop 5 hdr), Str.join "\n" (List.drop 1 b))) rows.
+       String.join " " (List.drop 5 hdr), String.join "\n" (List.drop 1 b))) rows.
 # stable insertion: equal keys keep their order (keys are floats; an index key
 # goes through F64.ofInt, exact for any list length)
 insertBy : (a -> F64) -> a -> List a -> List a .
@@ -91,7 +91,7 @@ run : Unit -> Unit.
 run u =
   argv = args Unit;
   case argv of
-    ["--worker", spec, sig] -> parts = Str.split 47 spec;
+    ["--worker", spec, sig] -> parts = String.split 47 spec;
       worker (unwrap (Try.parseF64 sig)) (unwrap (Try.parseInt (parts ! 0))) (unwrap (Try.parseInt (parts ! 1)))
   | _ ->
     sigma = case argv of [s] -> unwrap (Try.parseF64 s) | [] -> 30.0 | _ -> error "usage: search.sol [SIGMA_MPa]";
@@ -100,11 +100,11 @@ run u =
     jobs = List.map (startWorker sol "{dir}/search.sol" sigma) (List.range 0 (workers - 1));
     rows = List.concat (List.map (fn j -> blocks (collectJob j)) jobs) |> sortBy (fn r -> (i, ok, v, m, sm, js) = r; F64.ofInt i);
     _ = if List.len rows == List.len grid then Unit else error "workers returned {List.len rows} of {List.len grid} designs";
-    json = "[\n" + Str.join ",\n" (List.map (fn r -> (i, ok, v, m, sm, js) = r; js) rows) + "\n]";
+    json = "[\n" + String.join ",\n" (List.map (fn r -> (i, ok, v, m, sm, js) = r; js) rows) + "\n]";
     ok = List.filter (fn r -> (i, okr, v, m, sm, js) = r; okr) rows;
     _ = writePath "{dir}/search-{Num.floor sigma}.json" json;
     _ = print "{List.len ok}/{List.len rows} solved at {N.repr sigma} MPa";
-    _ = print (Str.join " " cols);
+    _ = print (String.join " " cols);
     best = sortBy (fn r -> (i, okr, v, m, sm, js) = r; 0.0 - v) ok;
     _ = List.map (fn r -> (i, okr, v, m, sm, js) = r; print sm) (List.take 12 best);
     hit = sortBy (fn r -> (i, okr, v, m, sm, js) = r; m) (List.filter (fn r -> (i, okr, v, m, sm, js) = r; v >= 8.0) best);

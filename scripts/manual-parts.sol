@@ -164,24 +164,24 @@ wingMarks name normal up height side =
   markOn "{name}_{side}1" normal up (flangeX side) "26.4" height (flange side) + markOn "{name}_{side}2" normal up (flangeX side) "74.4" height (flange side).
 gliderParts tilt screws platTop finAt headAt nutAt =
   tail = if tilt == "0" then "" else " |> move 0 -184 -19 |> rotx {tilt} |> move 0 184 19";
-  tailMarks = fn name normal up height -> Str.join "" (List.map (fn s -> (n, x, y) = s; markOn "{name}_t{n}" normal up x y height tail) screws);
+  tailMarks = fn name normal up height -> String.join "" (List.map (fn s -> (n, x, y) = s; markOn "{name}_t{n}" normal up x y height tail) screws);
   wing = fn side -> "(part{if side == "r" then "" else " |> mirror 0 1 0"} |> rotz 90 |> x 2 |> roty -6 |> rotx -2.5 |> z 44{if side == "r" then "" else " |> mirror 1 0 0"})" + wingMarks "seat" "top" "bak" "4.1" side;
   [("fuselage","fuselage.coscad","part" + wingMarks "hole" "top" "bak" "0" "r" + wingMarks "hole" "top" "bak" "0" "l" + wingMarks "nut" "bot" "bak" "-3.1" "r" + wingMarks "nut" "bot" "bak" "-3.1" "l" + tailMarks "hole" "top" "bak" platTop + tailMarks "nut" "bot" "bak" nutAt),
    ("wing_right","wing-right.coscad",wing "r"),
    ("wing_left","wing-left.coscad",wing "l"),
    ("stab","stab.coscad","part |> rotz 90 |> move 0 161 19"),
-   ("fin","fin.coscad","(part |> move 0 164 {finAt})" + Str.join "" (List.map (fn s -> (n, x, y) = s; mark "seat_t{n}" "top" "bak" x y headAt) screws))].
+   ("fin","fin.coscad","(part |> move 0 164 {finAt})" + String.join "" (List.map (fn s -> (n, x, y) = s; mark "seat_t{n}" "top" "bak" x y headAt) screws))].
 boltedGliderParts = gliderParts "0" [("1","6.5","197"),("2","-6.5","171")] "19" "22.2" "26.2" "17.1".
 balancedGliderParts = gliderParts "5.5" [("1","4.5","194"),("2","-4.5","174")] "19" "21.4" "23.4" "17.3".
 
 # ---- bow launcher, the carriage near the bumper end, where it goes on. Its six screws have head and nut on the riser.
 launcherScrews = [("ra","13.5","12"),("rb","13.5","-12"),("la","-13.5","12"),("lb","-13.5","-12")].
-limbHoles side = Str.join "" (List.map (fn s -> (n, y, z) = s; if Str.startsWith side n then mark "hole_{n}" "rt" "top" "1.4" y z else "") launcherScrews).
+limbHoles side = String.join "" (List.map (fn s -> (n, y, z) = s; if String.startsWith side n then mark "hole_{n}" "rt" "top" "1.4" y z else "") launcherScrews).
 launcherParts = [
   ("rail","rail.coscad","part" + mark "hole_1" "top" "bak" "6" "0" "-6.1" + mark "hole_2" "top" "bak" "14" "0" "-6.1"),
   ("carriage","carriage.coscad","part |> x -60"),
-  ("riser","riser.coscad","part" + Str.join "" (List.map (fn s -> (n, x) = s; mark "seat_{n}" "top" "bak" x "0" "25.9" + mark "nut_{n}" "bot" "bak" x "0" "-27.9") [("1","6"),("2","14")])
-     + Str.join "" (List.map (fn s -> (n, y, z) = s; mark "seat_{n}" "rt" "top" "21.9" y z + mark "nut_{n}" "lft" "top" "-7.9" y z) launcherScrews)),
+  ("riser","riser.coscad","part" + String.join "" (List.map (fn s -> (n, x) = s; mark "seat_{n}" "top" "bak" x "0" "25.9" + mark "nut_{n}" "bot" "bak" x "0" "-27.9") [("1","6"),("2","14")])
+     + String.join "" (List.map (fn s -> (n, y, z) = s; mark "seat_{n}" "rt" "top" "21.9" y z + mark "nut_{n}" "lft" "top" "-7.9" y z) launcherScrews)),
   ("limb_right","limb.coscad","part" + limbHoles "r"),
   ("limb_left","limb.coscad","(part |> rotx 180)" + limbHoles "l"),
   ("bumper","bumper.coscad","part")].

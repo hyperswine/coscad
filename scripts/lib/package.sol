@@ -5,7 +5,7 @@
 # printer model ID in Metadata/slice_info.config without touching the G-code, writes
 # package-validation.json and keeps the model's packages.json index.
 J = use "std/jsondoc".
-M = use "std/map".
+M = use "std/sortedmap".
 O = use "std/order".
 L = use "std/list".
 P = use "sol/lib/proc".
@@ -21,7 +21,7 @@ query argv = T.query argv.
 ran : List String -> Unit .
 ran argv = case Proc.streamNow (P.spec argv) of
     Ok 0 -> Unit
-  | Ok code -> error "{Str.join " " argv} exited {code}"
+  | Ok code -> error "{String.join " " argv} exited {code}"
   | Err why -> error (str why).
 digest : String -> String .
 digest path = unwrap (D.sha256File path).
@@ -41,7 +41,7 @@ reals xs = J.JArr (List.map X.jfloat xs).
 layoutVolume = ["bolted-glider","bolted-glider-balanced","orbit-tower-v2"].
 hashed = ["bolted-glider-balanced","orbit-tower-v2"].
 baseName : String -> String .
-baseName path = case List.rev (Str.split 47 path) of last :: rest -> last | [] -> path.
+baseName path = case List.rev (String.split 47 path) of last :: rest -> last | [] -> path.
 
 # ---------------------------------------------------------------- Python numbers
 # Python's sum() over floats: Neumaier-compensated after the first term.
@@ -55,9 +55,9 @@ pySum xs = case xs of
 # float() of a regex match (-?\d*\.?\d+): a point needs a digit on both sides for Try.parseF64.
 decode : String -> F64 .
 decode r =
-  n = Str.len r;
-  body = if n > 0 and Str.at r 0 == 46 then "0" + r
-         else if n > 1 and Str.at r 0 == 45 and Str.at r 1 == 46 then "-0" + Str.slice r 1 n else r;
+  n = String.len r;
+  body = if n > 0 and String.at r 0 == 46 then "0" + r
+         else if n > 1 and String.at r 0 == 45 and String.at r 1 == 46 then "-0" + String.slice r 1 n else r;
   case Try.parseF64 body of Ok v -> v | Err e -> error "could not convert string to float: '{r}'".
 # Python's x % y for y > 0 and |x| < 2y (atan2 differences): fmod is exact there, then the
 # result takes the divisor's sign.
@@ -112,32 +112,32 @@ isDigit : Int -> Bool .
 isDigit c = c >= 48 and c <= 57.
 digitsEnd : String -> Int -> (rem : Int | measure rem) -> Int .
 digitsEnd s i rem | rem <= 0 = i.
-digitsEnd s i rem = if i >= Str.len s then i else if isDigit (Str.at s i) then digitsEnd s (i + 1) (rem - 1) else i.
+digitsEnd s i rem = if i >= String.len s then i else if isDigit (String.at s i) then digitsEnd s (i + 1) (rem - 1) else i.
 # The end of a match of -?\d*\.?\d+ starting at k, or -1.
 numberEnd : String -> Int -> Int .
 numberEnd s k =
-  n = Str.len s;
-  start = if k < n then (if Str.at s k == 45 then k + 1 else k) else k;
+  n = String.len s;
+  start = if k < n then (if String.at s k == 45 then k + 1 else k) else k;
   d1 = digitsEnd s start (n - start);
-  fraction = if d1 + 1 < n then Str.at s d1 == 46 and isDigit (Str.at s (d1 + 1)) else False;
+  fraction = if d1 + 1 < n then String.at s d1 == 46 and isDigit (String.at s (d1 + 1)) else False;
   if fraction then digitsEnd s (d1 + 1) (n - d1 - 1) else if d1 > start then d1 else 0 - 1.
 # re.findall(r'([LETTERS])(-?\d*\.?\d+)', s) as (letter, float) pairs in order.
 findAll : List Int -> String -> Int -> List (Int, F64) .
 findAll letters s i0 =
-  n = Str.len s;
+  n = String.len s;
   (_, rev) = Sys.loop (i0, []) (fn st ->
     (i, acc) = st;
     if i >= n then (False, (i, acc)) else
-      c = Str.at s i;
+      c = String.at s i;
       if not (List.has c letters) then (True, (i + 1, acc)) else
         e = numberEnd s (i + 1);
-        if e < 0 then (True, (i + 1, acc)) else (True, (e, (c, decode (Str.slice s (i + 1) e)) :: acc)));
+        if e < 0 then (True, (i + 1, acc)) else (True, (e, (c, decode (String.slice s (i + 1) e)) :: acc)));
   List.rev rev.
 # Python's str.split() separators among ASCII bytes: \t \n \v \f \r, \x1c-\x1f and space.
 pySpace : Int -> Bool .
 pySpace c = c == 32 or (c >= 9 and c <= 13) or (c >= 28 and c <= 31).
 spaceAt : String -> Int -> Bool .
-spaceAt w i = i < Str.len w and pySpace (Str.at w i).
+spaceAt w i = i < String.len w and pySpace (String.at w i).
 # str.split() of a trimmed G-code text. Slicer lines separate words with single spaces, so a
 # byte split does it (Str.words is ten times slower). Only the command can come out unlike
 # Python's split, and only when another separator sits before it or where a 2- or 3-letter
@@ -145,10 +145,10 @@ spaceAt w i = i < Str.len w and pySpace (Str.at w i).
 # which Python also splits on, are not separators here.)
 fields : String -> List String .
 fields text =
-  ws = List.filter (fn w -> w != "") (Str.split 32 text);
+  ws = List.filter (fn w -> w != "") (String.split 32 text);
   case ws of
     w :: rest -> if spaceAt w 0 or spaceAt w 2 or spaceAt w 3 then
-        List.filter (fn v -> v != "") (Str.split 32 (Str.mapCodes (fn c -> if pySpace c then 32 else c) text))
+        List.filter (fn v -> v != "") (String.split 32 (String.mapCodes (fn c -> if pySpace c then 32 else c) text))
       else ws
   | [] -> [].
 # The number after a word's letter when the rest is one whole match of -?\d*\.?\d+: a digit,
@@ -160,23 +160,23 @@ leadOK : Int -> Bool .
 leadOK c = c == 46 or isDigit c.
 wholeNumber : String -> Result F64 Unit .
 wholeNumber t =
-  n = Str.len t;
-  c0 = if n > 0 then Str.at t 0 else 0;
-  shaped = leadOK c0 or (c0 == 45 and n > 1 and leadOK (Str.at t 1));
-  if not shaped or Str.lower t != Str.upper t then Err Unit else
+  n = String.len t;
+  c0 = if n > 0 then String.at t 0 else 0;
+  shaped = leadOK c0 or (c0 == 45 and n > 1 and leadOK (String.at t 1));
+  if not shaped or String.lower t != String.upper t then Err Unit else
     case Try.parseF64 t of Ok v -> Ok v | Err e -> Err Unit.
 # The same pairs from the words of a move (after its command): a word that is a letter and a
 # whole number is its one match, a word without those letters has none; any other shape
 # scans the line with findAll.
 wordPairs : List Int -> String -> List String -> List (Int, F64) .
 wordPairs letters text words =
-  marks = List.map Str.fromCode letters;
+  marks = List.map String.fromCode letters;
   quick = List.fold (fn acc w -> case acc of
       Err u -> acc
     | Ok rev ->
-      c = Str.at w 0;
-      if List.has c letters then (case wholeNumber (Str.slice w 1 (Str.len w)) of Ok v -> Ok ((c, v) :: rev) | Err u -> Err Unit)
-      else if List.any (fn k -> Str.contains k w) marks then Err Unit else acc) (Ok []) words;
+      c = String.at w 0;
+      if List.has c letters then (case wholeNumber (String.slice w 1 (String.len w)) of Ok v -> Ok ((c, v) :: rev) | Err u -> Err Unit)
+      else if List.any (fn k -> String.contains k w) marks then Err Unit else acc) (Ok []) words;
   case quick of Ok rev -> List.rev rev | Err u -> findAll letters text 0.
 # dict(...)[letter] with the later match winning, else the fallback.
 valueOr : Int -> F64 -> List (Int, F64) -> F64 .
@@ -185,55 +185,55 @@ present : Int -> List (Int, F64) -> Bool .
 present letter pairs = List.any (fn p -> (c, v) = p; c == letter) pairs.
 # One line as Python's text-mode iteration and rstrip('\r\n') leave it.
 cleanLine : String -> String .
-cleanLine l = if Str.endsWith "\r" l then Str.slice l 0 (Str.len l - 1) else l.
+cleanLine l = if String.endsWith "\r" l then String.slice l 0 (String.len l - 1) else l.
 codeText : String -> String .
-codeText line = at = Str.indexOf ";" line; Str.trim (if at < 0 then line else Str.slice line 0 at).
+codeText line = at = String.indexOf ";" line; String.trim (if at < 0 then line else String.slice line 0 at).
 afterColon : String -> String .
-afterColon line = case Str.split 58 line of a :: b :: rest -> b | _ -> error "no ':' in {line}".
+afterColon line = case String.split 58 line of a :: b :: rest -> b | _ -> error "no ':' in {line}".
 settingOf : String -> (String, String) .
-settingOf line = body = Str.slice line 2 (Str.len line); at = Str.indexOf " = " body;
-  (Str.slice body 0 at, Str.slice body (at + 3) (Str.len body)).
+settingOf line = body = String.slice line 2 (String.len line); at = String.indexOf " = " body;
+  (String.slice body 0 at, String.slice body (at + 3) (String.len body)).
 isSetting : String -> Bool .
-isSetting line = Str.startsWith "; " line and Str.contains " = " line.
+isSetting line = String.startsWith "; " line and String.contains " = " line.
 fcmp : F64 -> F64 -> O.Ordering .
 fcmp a b = if a < b then O.Less else if a > b then O.Greater else O.Equal.
 # Shared header state: settings, feature counts (first-counted order), layer heights,
 # feature, active, and the current feature's run of counted segments, which joins the counts
 # when the feature changes or a reader looks (one map update a run, not one a segment).
-startHeader : (M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int) .
+startHeader : (M.SortedMap String String, M.SortedMap String Int, List String, M.SortedMap F64 Int, String, Bool, Int) .
 startHeader = (M.empty O.string, M.empty O.string, [], M.empty fcmp, "", False, 0).
-flush : (M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int) -> (M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int) .
+flush : (M.SortedMap String String, M.SortedMap String Int, List String, M.SortedMap F64 Int, String, Bool, Int) -> (M.SortedMap String String, M.SortedMap String Int, List String, M.SortedMap F64 Int, String, Bool, Int) .
 flush st =
   (settings, counts, order, layers, feature, active, run) = st;
   if run == 0 then st else
     seen = M.member feature counts;
     (settings, M.insert feature (M.getOr 0 feature counts + run) counts, if seen then order else feature :: order, layers, feature, active, 0).
-header : (M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int) -> String -> (M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int) .
-header st line = if not (Str.startsWith "; " line) then st else
+header : (M.SortedMap String String, M.SortedMap String Int, List String, M.SortedMap F64 Int, String, Bool, Int) -> String -> (M.SortedMap String String, M.SortedMap String Int, List String, M.SortedMap F64 Int, String, Bool, Int) .
+header st line = if not (String.startsWith "; " line) then st else
   (settings, counts, order, layers, feature, active, run) = st;
   s1 = if isSetting line then (k, v) = settingOf line; M.insert k v settings else settings;
-  a1 = active or Str.startsWith "; CHANGE_LAYER" line;
-  l1 = if Str.startsWith "; Z_HEIGHT:" line then M.insert (decode (Str.trim (afterColon line))) 1 layers else layers;
-  if Str.startsWith "; FEATURE:" line then
+  a1 = active or String.startsWith "; CHANGE_LAYER" line;
+  l1 = if String.startsWith "; Z_HEIGHT:" line then M.insert (decode (String.trim (afterColon line))) 1 layers else layers;
+  if String.startsWith "; FEATURE:" line then
     (s2, c2, o2, l2, f2, a2, r2) = flush (s1, counts, order, l1, feature, a1, run);
-    (s2, c2, o2, l2, Str.trim (afterColon line), a2, r2)
+    (s2, c2, o2, l2, String.trim (afterColon line), a2, r2)
   else (s1, counts, order, l1, feature, a1, run).
-counted : (M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int) -> (M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int) .
+counted : (M.SortedMap String String, M.SortedMap String Int, List String, M.SortedMap F64 Int, String, Bool, Int) -> (M.SortedMap String String, M.SortedMap String Int, List String, M.SortedMap F64 Int, String, Bool, Int) .
 counted st = (settings, counts, order, layers, feature, active, run) = st; (settings, counts, order, layers, feature, active, run + 1).
-featureJson : (M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int) -> J.Json .
+featureJson : (M.SortedMap String String, M.SortedMap String Int, List String, M.SortedMap F64 Int, String, Bool, Int) -> J.Json .
 featureJson st = (settings, counts, order, layers, feature, active, run) = flush st;
   J.JObj (List.map (fn f -> (f, J.JNum (M.getOr 0 f counts))) (List.rev order)).
-featureNames : (M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int) -> List String .
+featureNames : (M.SortedMap String String, M.SortedMap String Int, List String, M.SortedMap F64 Int, String, Bool, Int) -> List String .
 featureNames st = (settings, counts, order, layers, feature, active, run) = flush st; List.rev order.
-featureCount : (M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int) -> String -> Int .
+featureCount : (M.SortedMap String String, M.SortedMap String Int, List String, M.SortedMap F64 Int, String, Bool, Int) -> String -> Int .
 featureCount st f = (settings, counts, order, layers, feature, active, run) = flush st; M.getOr 0 f counts.
-settingsOf : (M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int) -> M.Map String String .
+settingsOf : (M.SortedMap String String, M.SortedMap String Int, List String, M.SortedMap F64 Int, String, Bool, Int) -> M.SortedMap String String .
 settingsOf st = (settings, counts, order, layers, feature, active, run) = st; settings.
-layerCount : (M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int) -> Int .
+layerCount : (M.SortedMap String String, M.SortedMap String Int, List String, M.SortedMap F64 Int, String, Bool, Int) -> Int .
 layerCount st = (settings, counts, order, layers, feature, active, run) = st; M.size layers.
-featureOf : (M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int) -> String .
+featureOf : (M.SortedMap String String, M.SortedMap String Int, List String, M.SortedMap F64 Int, String, Bool, Int) -> String .
 featureOf st = (settings, counts, order, layers, feature, active, run) = st; feature.
-activeOf : (M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int) -> Bool .
+activeOf : (M.SortedMap String String, M.SortedMap String Int, List String, M.SortedMap F64 Int, String, Bool, Int) -> Bool .
 activeOf st = (settings, counts, order, layers, feature, active, run) = st; active.
 firstWord : List String -> String .
 firstWord ws = case ws of w :: rest -> w | [] -> "".
@@ -266,9 +266,9 @@ keep acc p =
 parseLine : String -> (Int, String, (Int, F64, F64, F64, F64, F64, F64)) .
 parseLine raw =
   line = cleanLine raw;
-  if Str.startsWith "; " line then (1, line, noValues) else
+  if String.startsWith "; " line then (1, line, noValues) else
     text = codeText line;
-    c0 = if text == "" then 0 else Str.at text 0;
+    c0 = if text == "" then 0 else String.at text 0;
     if c0 != 71 and c0 != 77 and not (pySpace c0) then (0, "", noValues) else
       ws = fields text;
       kind = commandKind (firstWord ws);
@@ -286,8 +286,8 @@ chunkBytes = 262144.
 # separator, so text ending in a newline is all whole lines.
 wholeLines : String -> (List String, String) .
 wholeLines text =
-  pieces = Str.split 10 text;
-  if Str.endsWith "\n" text then (pieces, "") else
+  pieces = String.split 10 text;
+  if String.endsWith "\n" text then (pieces, "") else
     case List.rev pieces of last :: rest -> (List.rev rest, last) | [] -> ([], "").
 gcodeChunk : (b -> (Int, String, (Int, F64, F64, F64, F64, F64, F64)) -> b) -> (Bytes, String, b) -> Bytes -> (Bytes, String, b) .
 gcodeChunk step st chunk =
@@ -303,12 +303,12 @@ foldGcode step z path =
   (pending, carry, acc) = unwrap got;
   (tail, left) = unwrap (Utf8.decodeChunk pending (unwrap (Bytes.fromList [])) True);
   last = carry + tail;
-  if last == "" then acc else List.fold step acc (List.map parseLine (Str.split 10 last)).
+  if last == "" then acc else List.fold step acc (List.map parseLine (String.split 10 last)).
 bit : Int -> Int -> Bool .
 bit m b = band m b != 0.
 
 # measure_paths: model extrusion with the extruder offset, its XY bounds and the excluded corner.
-pathStep : (F64, F64) -> Bool -> ((M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int), F64, F64, (F64, F64, F64, F64), (Int, Int, Int)) -> (Int, String, (Int, F64, F64, F64, F64, F64, F64)) -> ((M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int), F64, F64, (F64, F64, F64, F64), (Int, Int, Int)) .
+pathStep : (F64, F64) -> Bool -> ((M.SortedMap String String, M.SortedMap String Int, List String, M.SortedMap F64 Int, String, Bool, Int), F64, F64, (F64, F64, F64, F64), (Int, Int, Int)) -> (Int, String, (Int, F64, F64, F64, F64, F64, F64)) -> ((M.SortedMap String String, M.SortedMap String Int, List String, M.SortedMap F64 Int, String, Bool, Int), F64, F64, (F64, F64, F64, F64), (Int, Int, Int)) .
 pathStep offset exclude st parsed =
   (kind, line, values) = parsed;
   (h, x, y, box, tallies) = st;
@@ -326,10 +326,10 @@ pathStep offset exclude st parsed =
       (ax, ay, bx, by) = (x + ox, y + oy, nx + ox, ny + oy);
       grown = (S.fmin (S.fmin lo0 ax) bx, S.fmin (S.fmin lo1 ay) by, S.fmax (S.fmax hi0 ax) bx, S.fmax (S.fmax hi1 ay) by);
       hits = if not exclude then 0 else (if ax < 18.0 and ay < 28.0 then 1 else 0) + (if bx < 18.0 and by < 28.0 then 1 else 0);
-      (counted h, nx, ny, grown, (count + 1, support + (if Str.startsWith "Support" feature then 1 else 0), corner + hits)).
+      (counted h, nx, ny, grown, (count + 1, support + (if String.startsWith "Support" feature then 1 else 0), corner + hits)).
 inf : F64 .
 inf = 2.0 ^ 1000.0.
-measurePaths : String -> (F64, F64) -> Bool -> ((M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int), F64, F64, (F64, F64, F64, F64), (Int, Int, Int)) .
+measurePaths : String -> (F64, F64) -> Bool -> ((M.SortedMap String String, M.SortedMap String Int, List String, M.SortedMap F64 Int, String, Bool, Int), F64, F64, (F64, F64, F64, F64), (Int, Int, Int)) .
 measurePaths path offset exclude =
   done = foldGcode (pathStep offset exclude) (startHeader, 0.0, 0.0, (inf, inf, X.neg inf, X.neg inf), (0, 0, 0)) path;
   (h, x, y, box, tallies) = done;
@@ -355,7 +355,7 @@ arcPoints centre ccw from to offsets =
   angles = linspace a (a + delta) n;
   zs = linspace z nz n;
   List.map (fn p -> (t, zz) = p; ((cx + radius * Num.cos t) - c0, (cy + radius * Num.sin t) - c1, zz)) (List.zip angles zs).
-boatStep : (F64, F64) -> ((M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int), (F64, F64, F64, F64), (Bool, Bool), F64, (F64, F64, F64, F64, F64, F64)) -> (Int, String, (Int, F64, F64, F64, F64, F64, F64)) -> ((M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int), (F64, F64, F64, F64), (Bool, Bool), F64, (F64, F64, F64, F64, F64, F64)) .
+boatStep : (F64, F64) -> ((M.SortedMap String String, M.SortedMap String Int, List String, M.SortedMap F64 Int, String, Bool, Int), (F64, F64, F64, F64), (Bool, Bool), F64, (F64, F64, F64, F64, F64, F64)) -> (Int, String, (Int, F64, F64, F64, F64, F64, F64)) -> ((M.SortedMap String String, M.SortedMap String Int, List String, M.SortedMap F64 Int, String, Bool, Int), (F64, F64, F64, F64), (Bool, Bool), F64, (F64, F64, F64, F64, F64, F64)) .
 boatStep centre st parsed =
   (kind, line, values) = parsed;
   (h, pos, modes, bridge, box) = st;
@@ -383,7 +383,7 @@ boatStep centre st parsed =
             (S.fmin l0 px, S.fmin l1 py, S.fmin l2 pz, S.fmax u0 px, S.fmax u1 py, S.fmax u2 pz)) box pts;
         b2 = if feature == "Bridge" then S.fmax bridge (hypot (nx - x) (ny - y)) else bridge;
         (counted h, (nx, ny, nz, e2), (absolute, relative), b2, grown).
-boatPaths : String -> (F64, F64) -> ((M.Map String String, M.Map String Int, List String, M.Map F64 Int, String, Bool, Int), (F64, F64, F64, F64), (Bool, Bool), F64, (F64, F64, F64, F64, F64, F64)) .
+boatPaths : String -> (F64, F64) -> ((M.SortedMap String String, M.SortedMap String Int, List String, M.SortedMap F64 Int, String, Bool, Int), (F64, F64, F64, F64), (Bool, Bool), F64, (F64, F64, F64, F64, F64, F64)) .
 boatPaths path centre =
   done = foldGcode (boatStep centre) (startHeader, (0.0, 0.0, 0.0, 0.0), (True, True), 0.0,
     (inf, inf, inf, X.neg inf, X.neg inf, X.neg inf)) path;
@@ -405,32 +405,32 @@ successfulPlate sliced =
 entry : String -> String -> String .
 entry archive name = query ["unzip","-p",archive,name].
 entryHash : String -> String -> String .
-entryHash archive name = Str.trim (query ["sh","-c","unzip -p \"$1\" \"$2\" | shasum -a 256 | cut -d ' ' -f 1","package-entry",archive,name]).
+entryHash archive name = String.trim (query ["sh","-c","unzip -p \"$1\" \"$2\" | shasum -a 256 | cut -d ' ' -f 1","package-entry",archive,name]).
 entryMd5 : String -> String -> String .
-entryMd5 archive name = Str.trim (query ["sh","-c","unzip -p \"$1\" \"$2\" | /sbin/md5 -q","package-entry",archive,name]).
+entryMd5 archive name = String.trim (query ["sh","-c","unzip -p \"$1\" \"$2\" | /sbin/md5 -q","package-entry",archive,name]).
 # XML found by text, as the globe's finalize.sol does: the tag carrying key="NAME" and an attribute in it.
 tagWithKey : String -> String -> (Int, Int) .
 tagWithKey xml key =
-  at = Str.indexOf "key=\"{key}\"" xml;
-  start = if at < 0 then 0 - 1 else List.fold (fn acc i -> if Str.at xml i == 60 then i else acc) (0 - 1) (List.range 0 at);
-  stop = if at < 0 then 0 - 1 else at + Str.indexOf ">" (Str.slice xml at (Str.len xml));
+  at = String.indexOf "key=\"{key}\"" xml;
+  start = if at < 0 then 0 - 1 else List.fold (fn acc i -> if String.at xml i == 60 then i else acc) (0 - 1) (List.range 0 at);
+  stop = if at < 0 then 0 - 1 else at + String.indexOf ">" (String.slice xml at (String.len xml));
   (start, stop + 1).
 attr : String -> String -> Result String String .
-attr name tag = at = Str.indexOf " {name}=\"" tag;
+attr name tag = at = String.indexOf " {name}=\"" tag;
   if at < 0 then Err name else
-  rest = Str.slice tag (at + Str.len name + 3) (Str.len tag);
-  Ok (Str.slice rest 0 (Str.indexOf (Str.fromCode 34) rest)).
+  rest = String.slice tag (at + String.len name + 3) (String.len tag);
+  Ok (String.slice rest 0 (String.indexOf (String.fromCode 34) rest)).
 # The printer_model_id value, an error when the element or its value is missing.
 modelIdOf : String -> Result String String .
 modelIdOf xml = (start, stop) = tagWithKey xml "printer_model_id";
-  if start < 0 then Err "printer_model_id" else attr "value" (Str.slice xml start stop).
+  if start < 0 then Err "printer_model_id" else attr "value" (String.slice xml start stop).
 valueAttr : String -> String .
 valueAttr v = " value=\"{v}\"".
 withModelId : String -> String -> String .
 withModelId xml id = (start, stop) = tagWithKey xml "printer_model_id";
-  tag = Str.slice xml start stop;
+  tag = String.slice xml start stop;
   old = case attr "value" tag of Ok v -> valueAttr v | Err e -> error "printer_model_id has no value";
-  Str.slice xml 0 start + Str.replace old (valueAttr id) tag + Str.slice xml stop (Str.len xml).
+  String.slice xml 0 start + String.replace old (valueAttr id) tag + String.slice xml stop (String.len xml).
 # package_settings: an intact archive whose embedded G-code is the plate's, and its project settings.
 packageSettings : String -> String -> String -> J.Json .
 packageSettings path codeHash modelId =
@@ -438,12 +438,12 @@ packageSettings path codeHash modelId =
   _ = check (tested == 0) "Corrupt 3MF";
   cfg = case J.parse (entry path "Metadata/project_settings.config") of Ok j -> j | Err why -> error "project_settings.config: {why}";
   _ = check (entryHash path "Metadata/plate_1.gcode" == codeHash) "Package G-code differs from plate";
-  _ = check (entryMd5 path "Metadata/plate_1.gcode" == Str.lower (Str.trim (entry path "Metadata/plate_1.gcode.md5"))) "Package G-code MD5 differs";
+  _ = check (entryMd5 path "Metadata/plate_1.gcode" == String.lower (String.trim (entry path "Metadata/plate_1.gcode.md5"))) "Package G-code MD5 differs";
   current = modelIdOf (entry path "Metadata/slice_info.config");
   _ = check (case current of Ok v -> v == "" or v == modelId | Err e -> False) "Wrong printer model ID";
   cfg.
 offsetOf : String -> (F64, F64) .
-offsetOf folder = case List.map decode (Str.split 120 (textOf (first "extruder_offset" (X.readJson "{folder}/presets/machine.json")))) of
+offsetOf folder = case List.map decode (String.split 120 (textOf (first "extruder_offset" (X.readJson "{folder}/presets/machine.json")))) of
     [a, b] -> (a, b)
   | _ -> error "Expected XY extruder offset".
 cfgFirst : String -> J.Json -> J.Json .
@@ -452,7 +452,7 @@ bedTemperature : J.Json -> J.Json .
 bedTemperature cfg = if has "textured_plate_temp" cfg then cfgFirst "textured_plate_temp" cfg else J.JStr "".
 subset : List String -> (String -> Result J.Json String) -> J.Json .
 subset keys look = J.JObj (List.concat (List.map (fn k -> case look k of Ok v -> [(k, v)] | Err e -> []) keys)).
-fromMap : M.Map String String -> String -> Result J.Json String .
+fromMap : M.SortedMap String String -> String -> Result J.Json String .
 fromMap m k = if M.member k m then Ok (J.JStr (M.getOr "" k m)) else Err k.
 fromJson : J.Json -> String -> Result J.Json String .
 fromJson obj k = case J.get k obj of Ok v -> Ok v | Err e -> Err k.
@@ -460,7 +460,7 @@ fromJson obj k = case J.get k obj of Ok v -> Ok v | Err e -> Err k.
 # ---------------------------------------------------------------- receipts
 # check_inputs for the hash-receipted models, written by the Python helpers or by the Sol scripts.
 retired : String -> String -> Bool .
-retired root name = Str.endsWith ".py" name and not (exists "{root}/{name}").
+retired root name = String.endsWith ".py" name and not (exists "{root}/{name}").
 rows : String -> List (String, J.Json) .
 rows path = X.fields (X.readJson path).
 keysOf : List (String, J.Json) -> List String .
@@ -477,9 +477,9 @@ checkInputs root job =
   gKeys = keysOf geometry;
   pythonEra = List.has "prepare_slice.py" pKeys;
   geometryKeys = if model == "bolted-glider-balanced" then
-      sources = List.filter (Str.endsWith ".coscad") (ls root);
+      sources = List.filter (String.endsWith ".coscad") (ls root);
       [if List.has "design.py" gKeys then "design.py" else "design.sol","design.json"] +
-        List.concat (List.map (fn s -> [s, Str.slice s 0 (Str.len s - 7) + ".stl"]) sources)
+        List.concat (List.map (fn s -> [s, String.slice s 0 (String.len s - 7) + ".stl"]) sources)
     else
       parts = ["axle","base","cap","rotor","satellite"];
       ["orbit-tower.assemble","../bolted-glider/prepare_slice.py","prepare_print.py"] +
@@ -542,10 +542,10 @@ measure root job stem device modelId =
   facts = J.JObj [
     ("settings",subset ["wall_loops","sparse_infill_density","enable_support","layer_height","brim_type"] (fromMap settings)),
     ("config",subset ["printer_model","enable_support","curr_bed_type"] (fn k -> Ok (field k cfg))),
-    ("material",J.JStr (Str.upper (textOf (cfgFirst "filament_type" cfg)))),
+    ("material",J.JStr (String.upper (textOf (cfgFirst "filament_type" cfg)))),
     ("solid",X.jfloat solid),("weight",weight),("segments",J.JNum count),("support",J.JNum support),("in_corner",J.JNum corner),
     ("on_plate",J.JBool (lo0 >= 0.0 and lo1 >= 0.0 and hi0 <= 256.0 and hi1 <= 256.0)),
-    ("has_brim",J.JBool (List.any (Str.startsWith "Brim") (featureNames h)))];
+    ("has_brim",J.JBool (List.any (String.startsWith "Brim") (featureNames h)))];
   (report, facts).
 # measure_boat: the hull's report and facts (twin trials record the extruder offset instead of material).
 measureBoat : String -> String -> String -> String -> String -> String -> (J.Json, J.Json) .
@@ -571,7 +571,7 @@ measureBoat root job stem device modelId material =
   cfg = packageSettings path codeHash modelId;
   weight = field "total_used_g" (first "filaments" plate);
   segments = List.fold (fn acc f -> acc + featureCount h f) 0 (featureNames h);
-  support = List.fold (fn acc f -> if Str.startsWith "Support" f then acc + featureCount h f else acc) 0 (featureNames h);
+  support = List.fold (fn acc f -> if String.startsWith "Support" f then acc + featureCount h f else acc) 0 (featureNames h);
   seconds = field "total_predication" plate;
   report = J.JObj ([("printer",J.JStr device)] +
     (if twin then [] else [("material",J.JStr material),("filament",cfgFirst "filament_settings_id" cfg),
@@ -591,7 +591,7 @@ measureBoat root job stem device modelId material =
   facts = J.JObj [
     ("settings",subset ["wall_loops","enable_support","sparse_infill_density","sparse_infill_pattern","layer_height"] (fromMap settings)),
     ("config",subset ["printer_model","enable_support","curr_bed_type","wall_loops"] (fromJson cfg)),
-    ("material",if twin then J.JNull else J.JStr (Str.upper (textOf (cfgFirst "filament_type" cfg)))),
+    ("material",if twin then J.JNull else J.JStr (String.upper (textOf (cfgFirst "filament_type" cfg)))),
     ("temperature",if twin then J.JNull else cfgFirst "nozzle_temperature" cfg),
     ("solid",X.jfloat solid),("weight",weight),("layers",J.JNum (layerCount h)),("segments",J.JNum segments),
     ("support",J.JNum support),
@@ -610,7 +610,7 @@ unchanged sliced path archiveHash codeHash =
 # replace the package. A package that already carries the ID is left as it is.
 stamp : String -> String -> String -> String -> String .
 stamp path modelId archiveHash codeHash =
-  sliced = Str.join "/" (List.rev (List.drop 1 (List.rev (Str.split 47 path))));
+  sliced = String.join "/" (List.rev (List.drop 1 (List.rev (String.split 47 path))));
   key = "Metadata/slice_info.config";
   xml = entry path key;
   if modelIdOf xml == Ok modelId then (_ = unchanged sliced path archiveHash codeHash; digest path) else

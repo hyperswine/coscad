@@ -7,7 +7,7 @@ J = use "std/jsondoc".
 
 hexDigits = "0123456789abcdef".
 hex4 : Int -> String .
-hex4 n = Str.join "" (List.map (fn s -> d = (n / s) % 16; Str.slice hexDigits d (d + 1)) [4096, 256, 16, 1]).
+hex4 n = String.join "" (List.map (fn s -> d = (n / s) % 16; String.slice hexDigits d (d + 1)) [4096, 256, 16, 1]).
 codePoint : Int -> String .
 codePoint cp = if cp < 65536 then "\\u" + hex4 cp else
   v = cp - 65536;
@@ -20,23 +20,23 @@ control b = if b == 10 then "\\n" else if b == 13 then "\\r" else if b == 9 then
 stepByte : String -> (Int, List String, Int, Int) -> Int -> (Int, List String, Int, Int) .
 stepByte s acc i =
   (start, out, left, cp) = acc;
-  b = Str.at s i;
+  b = String.at s i;
   if left > 0 then
     next = cp * 64 + band b 63;
     if left == 1 then (i + 1, codePoint next :: out, 0, 0) else (start, out, left - 1, next)
-  else if b < 32 or b == 34 or b == 92 then (i + 1, control b :: Str.slice s start i :: out, 0, 0)
+  else if b < 32 or b == 34 or b == 92 then (i + 1, control b :: String.slice s start i :: out, 0, 0)
   else if b < 128 then acc
-  else if b >= 240 then (start, Str.slice s start i :: out, 3, band b 7)
-  else if b >= 224 then (start, Str.slice s start i :: out, 2, band b 15)
-  else (start, Str.slice s start i :: out, 1, band b 31).
+  else if b >= 240 then (start, String.slice s start i :: out, 3, band b 7)
+  else if b >= 224 then (start, String.slice s start i :: out, 2, band b 15)
+  else (start, String.slice s start i :: out, 1, band b 31).
 quote : String -> String .
 quote s =
-  n = Str.len s;
+  n = String.len s;
   (start, out, left, cp) = List.fold (stepByte s) (0, [], 0, 0) (List.range 0 (n - 1));
-  "\"" + Str.join "" (List.rev (Str.slice s start n :: out)) + "\"".
+  "\"" + String.join "" (List.rev (String.slice s start n :: out)) + "\"".
 
 spaces : Int -> String .
-spaces n = Str.join "" (List.map (fn i -> " ") (List.range 1 n)).
+spaces n = String.join "" (List.map (fn i -> " ") (List.range 1 n)).
 Tok = Type (Val level v | Raw s).
 joinVals : String -> Int -> (xs : List J.Json | measure xs) -> List Tok -> List Tok .
 joinVals sep level xs tail = case xs of
@@ -73,7 +73,7 @@ dumpAt indent level0 v0 =
           else
             inner = "\n" + spaces (indent * (level + 1));
             (True, (Raw ("\{" + inner) :: joinKvs ("," + inner) (level + 1) kvs (Raw ("\n" + spaces (indent * level) + "}") :: rest), acc)));
-  Str.join "" (List.rev out).
+  String.join "" (List.rev out).
 # json.dumps(value) and json.dumps(value, indent=n).
 compact : J.Json -> String .
 compact v = dumpAt (0 - 1) 0 v.

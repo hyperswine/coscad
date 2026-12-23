@@ -17,13 +17,13 @@ show x =
   sign = if x < 0.0 then "-" else "";
   if F64.ofInt whole == x then str whole
   else if e10 >= 0 and e10 <= 7 then N.positional (x < 0.0) d e10
-  else sign + N.take 1 d + "." + (if Str.len d == 1 then "0" else N.drop 1 d) + "e" + str (e10 - 1).
+  else sign + N.take 1 d + "." + (if String.len d == 1 then "0" else N.drop 1 d) + "e" + str (e10 - 1).
 fmin : F64 -> F64 -> F64 .
 fmin a b = N.fmin a b.
 fmax : F64 -> F64 -> F64 .
 fmax a b = N.fmax a b.
 text key obj = unwrap (J.text (field key obj)).
-xml s = s |> Str.replace "&" "&amp;" |> Str.replace "<" "&lt;" |> Str.replace ">" "&gt;" |> Str.replace "\"" "&quot;" |> Str.replace "'" "&#x27;".
+xml s = s |> String.replace "&" "&amp;" |> String.replace "<" "&lt;" |> String.replace ">" "&gt;" |> String.replace "\"" "&quot;" |> String.replace "'" "&#x27;".
 cellXY : J.Json -> (F64, F64) .
 cellXY pair = case unwrap (J.items pair) of
     [x,y] -> (number x,number y)
@@ -44,7 +44,7 @@ viewBox bodies = case List.concat (List.map bounds bodies) of
   | [] -> error "empty geometry footprint".
 bodyPath index body =
   h = height body;
-  path = Str.join " " (List.map (fn point -> (x,y) = point; "M{show x},{show (0.0 - y)}h{show h}v{show (0.0 - h)}h{show (0.0 - h)}z") (bodyCells body));
+  path = String.join " " (List.map (fn point -> (x,y) = point; "M{show x},{show (0.0 - y)}h{show h}v{show (0.0 - h)}h{show (0.0 - h)}z") (bodyCells body));
   color = case (index - 3 * (index / 3)) of 0 -> "#9bc8d2" | 1 -> "#e4ba94" | _ -> "#b6c6a8";
   title = xml (text "instance" body);
   "<path d=\"{path}\" fill=\"{color}\" opacity=\".65\"><title>{title}</title></path>".
@@ -56,14 +56,14 @@ regionPolygons region =
   color = case role of "support" -> "#225baf" | "load" -> "#bd3027" | _ -> "#188148";
   title = xml role + " on " + xml (text "instance" region);
   List.map (fn face ->
-    points = Str.join " " (List.map corner (unwrap (J.items face)));
+    points = String.join " " (List.map corner (unwrap (J.items face)));
     "<polygon points=\"{points}\" fill=\"{color}\" stroke=\"{color}\" stroke-width=\".5\"><title>{title}</title></polygon>") (array "faces_mm" region).
 render preview =
   bodies = array "geometry" preview;
   header = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"{viewBox bodies}\">";
   paths = List.zip (List.range 0 (List.len bodies - 1)) bodies |> List.map (fn p -> (i,b) = p; bodyPath i b);
   polygons = List.concat (List.map regionPolygons (array "regions" preview));
-  Str.join "\n" (List.concat [[header,"<title>Assembly regions in the analysis XY plane</title>"],paths,polygons,["</svg>",""]]).
+  String.join "\n" (List.concat [[header,"<title>Assembly regions in the analysis XY plane</title>"],paths,polygons,["</svg>",""]]).
 renderFile input output =
   # POSIX test follows symlinks and compares inode identity, including hard links.
   ProcessResult status _ message = unwrap (Proc.query (ProcessSpec ["test",input,"-ef",output] "" [] "" 0));

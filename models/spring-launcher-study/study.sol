@@ -35,7 +35,7 @@ targets = [("10 g chuck glider @ 8 m/s", 0.01, 8.0), ("20 g chuck glider @ 12 m/
            ("160 g bolted glider @ 10 m/s", 0.16, 10.0)].
 mCarriage = 0.008.
 
-padRight w s = if Str.len s >= w then s else s + Str.join "" (List.map (fn i -> " ") (List.range 1 (w - Str.len s))).
+padRight w s = if String.len s >= w then s else s + String.join "" (List.map (fn i -> " ") (List.range 1 (w - String.len s))).
 # J/kg stored at stress s (MPa) for geometry fraction eta
 energy : F64 -> F64 -> F64 -> F64 -> F64 .
 energy eta e rho s = ((eta * (s * 1000000.0) * (s * 1000000.0)) / (2.0 * e * 1000000000.0)) / (rho * 1000.0).
@@ -44,14 +44,14 @@ plasticRow p =
   (name, e, rho, s1, s2) = p;
   cells = List.map (fn g -> (gname, eta) = g;
     "{gname}: {N.fixed 3 (energy eta e rho s1 / 1000.0)}..{N.fixed 3 (energy eta e rho s2 / 1000.0)}") geometry;
-  "  {padRight 13 name} " + Str.join " | " cells.
+  "  {padRight 13 name} " + String.join " | " cells.
 massCell v mg s e rho =
   ms = springMassNeeded (energy (Num.div 1 3) e rho s) v mg mCarriage;
   if ms < 0.0 then "impossible" else "{N.fixed 0 (ms * 1000.0)} g".
 targetRow t =
   (label, mg, v) = t;
   row = List.map (fn p -> (name, e, rho, s1, s2) = p; "{name} {massCell v mg s1 e rho}..{massCell v mg s2 e rho}") plastics;
-  "  {padRight 30 label} " + Str.join "; " row.
+  "  {padRight 30 label} " + String.join "; " row.
 part1 u =
   _ = print "PART 1 - printed plastic springs";
   _ = print "Energy per gram of flexing material (J/g), repeatable .. near limit";
@@ -173,7 +173,7 @@ parallelFit u =
         | s :: rest -> (True, "    no single spring fits; {npar} in parallel: " + fmt s)) (False, "") (List.range 2 8);
   print (if done then line else "    not reachable with up to 8 springs in these limits").
 
-padLeft w s = if Str.len s >= w then s else Str.join "" (List.map (fn i -> " ") (List.range 1 (w - Str.len s))) + s.
+padLeft w s = if String.len s >= w then s else String.join "" (List.map (fn i -> " ") (List.range 1 (w - String.len s))) + s.
 part2 : Unit -> Unit.
 part2 u =
   _ = print "\nPART 2 - steel extension spring, pull-back carriage";

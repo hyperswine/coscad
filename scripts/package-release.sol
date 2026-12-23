@@ -5,7 +5,7 @@ J = use "std/jsondoc".
 P = use "sol/lib/proc".
 
 payload = ["README.md","LICENSE","CHANGELOG.md","examples","stdlib","docs","man","third-party","native-kernel.lock.json"].
-query argv = Str.trim (unwrap (P.output (Proc.query (P.spec argv)))).
+query argv = String.trim (unwrap (P.output (Proc.query (P.spec argv)))).
 command argv = case Proc.streamNow (P.spec argv) of
     Ok 0 -> Unit | Ok code -> error "exit {code}: {argv}" | Err why -> error why.
 pipeline spec = case Proc.pipeline spec of
@@ -17,7 +17,7 @@ textFile path content = pipeline (PipelineSpec [P.spec ["cat"]] (PipeBytes (unwr
 tar dir argv = P.spec (["tar"] + argv) |> P.inDir dir |> P.withEnv "COPYFILE_DISABLE" "1".
 versionOf binary =
   versionLine = query [binary,"--version"];
-  if Str.startsWith "coscad " versionLine then Str.slice versionLine 7 (Str.len versionLine) else versionLine.
+  if String.startsWith "coscad " versionLine then String.slice versionLine 7 (String.len versionLine) else versionLine.
 # The newest glibc symbol version the binary needs is its glibc floor: the
 # oldest Linux it runs on. Recorded so the formula and README can state it
 # from the build rather than from the build image's name.
@@ -35,11 +35,11 @@ metadata root binary system arch =
                  ("minimum_macos",if system == "macos" then J.JStr "15.0" else J.JNull),
                  ("minimum_glibc",if system == "linux" then J.JStr (glibcFloor binary) else J.JNull),("native_kernel",kernel)];
   if system != "macos" then meta else
-    lines = Str.lines (query ["otool","-L",binary]);
+    lines = String.lines (query ["otool","-L",binary]);
     deps = case lines of header :: rest -> rest | [] -> error "otool returned no executable header";
-    libs = List.map (fn line -> value = Str.trim line; i = Str.indexOf " (" value;
-                           if i < 0 then value else Str.slice value 0 i) deps;
-    unexpected = List.filter (fn lib -> not (or (Str.startsWith "/usr/lib/" lib) (Str.startsWith "/System/Library/" lib))) libs;
+    libs = List.map (fn line -> value = String.trim line; i = String.indexOf " (" value;
+                           if i < 0 then value else String.slice value 0 i) deps;
+    unexpected = List.filter (fn lib -> not (or (String.startsWith "/usr/lib/" lib) (String.startsWith "/System/Library/" lib))) libs;
     if unexpected == [] then J.set "runtime_libraries" (J.strs libs) meta
     else error "Unexpected non-system runtime libraries: {unexpected}".
 

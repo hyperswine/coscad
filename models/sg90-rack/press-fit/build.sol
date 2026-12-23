@@ -37,8 +37,8 @@ disk r h x y z = "(zcyl " + ps r + " " + ps h + placeAt x y (z + h / 2.0) + ")".
 cone : F64 -> F64 -> F64 -> F64 -> F64 -> F64 -> String .
 cone r1 r2 h x y z = "(frustum " + ps r1 + " " + ps r2 + " " + ps h + placeAt x y z + ")".
 poly : List (F64, F64) -> F64 -> String .
-poly pts h = "(⮕ " + ps h + " (poly " + Str.join " " (List.map (fn p -> (x, y) = p; N.fixed 4 x + " " + N.fixed 4 y) pts) + "))".
-union parts = "(" + Str.join " ⊕ " parts + ")".
+poly pts h = "(⮕ " + ps h + " (poly " + String.join " " (List.map (fn p -> (x, y) = p; N.fixed 4 x + " " + N.fixed 4 y) pts) + "))".
+union parts = "(" + String.join " ⊕ " parts + ")".
 minus shape cuts = List.fold (fn s c -> s + " ⊖ " + c) shape cuts.
 move : String -> F64 -> F64 -> F64 -> String .
 move s x y z = "(" + s + placeAt x y z + ")".
@@ -170,7 +170,7 @@ asmParts =
   , ("pinion", move pinion 0.0 0.0 pinionZ)
   , ("rack", move rack (pitch / 2.0) 0.0 shelfTop)
   , ("keeper", move keeper 0.0 slotY keeperZ) ].
-assembly = Str.join "\n"
+assembly = String.join "\n"
   [ "// Build plan for the press-fit SG90 rack and pinion (coscad plan). Written by build.sol."
   , "plate 256 256 6"
   , "base ← base.coscad ×1 ▽bot material=pla preload=hand"

@@ -7,7 +7,7 @@ R = use "../../lib/root".
 ps : F64 -> String .
 ps x = N.ps x.
 profile : List (F64, F64) -> F64 -> String .
-profile points height = "(⮕ " + ps height + " (poly " + Str.join " " (List.map (fn p -> (x, y) = p; N.fixed 4 x + " " + N.fixed 4 y) points) + "))".
+profile points height = "(⮕ " + ps height + " (poly " + String.join " " (List.map (fn p -> (x, y) = p; N.fixed 4 x + " " + N.fixed 4 y) points) + "))".
 circle : F64 -> F64 -> F64 -> F64 -> F64 -> String .
 circle r h x y z = "(zcyl " + ps r + " " + ps h + " |> move " + ps x + " " + ps y + " " + N.repr (z + h / 2.0) + ")".
 box : F64 -> F64 -> F64 -> F64 -> F64 -> F64 -> String .
@@ -65,7 +65,7 @@ keeper = List.fold (fn acc x -> acc + " ⊖ " + circle 1.41 3.0 x 13.0 m1)
   ("(" + box 21.0 4.5 1.4 0.0 13.0 0.0 + " ⊕ " + box 5.0 25.0 1.4 0.0 0.5 0.0 + " ⊕ " + circle 4.4 1.4 0.0 0.0 0.0 + " ⊕ " + box 6.0 5.0 1.4 0.0 (0.0 - 12.0) 0.0 + ") ⊖ " + circle 3.10 3.0 0.0 0.0 m1 + " ⊖ " + circle 1.65 3.0 0.0 (0.0 - 12.0) m1)
   [0.0 - 8.0, 8.0].
 # All five pieces have flat build faces.
-plate = Str.join " ⊕ " (List.map (fn p -> (shape, x, y) = p; "((" + scaled shape + ") |> move " + N.repr (1.5 * F64.ofInt x) + " " + N.repr (1.5 * F64.ofInt y) + " 0)")
+plate = String.join " ⊕ " (List.map (fn p -> (shape, x, y) = p; "((" + scaled shape + ") |> move " + N.repr (1.5 * F64.ofInt x) + " " + N.repr (1.5 * F64.ofInt y) + " 0)")
   [(base, 0, 0), (rotor, 36, 0), (carriage, 36, 8), (keeper, 0, 38), (pinion, 64, 0)]).
 
 # Every part is written at 1.5x; the plate repeats the scaled shapes.

@@ -38,7 +38,7 @@ armT = 6.0.
 armTop = armBottom + armT.
 throw = 32.0.
 
-crank = Str.join "\n"
+crank = String.join "\n"
   [ "crankStub = (zcyl 2.65 " + ps (journalBottom - stubBottom + 0.2) + " ∩ box 3.6 7 20) |> z " + ps ((journalBottom + stubBottom) / 2.0 + 0.1)
   , "crankJournal = zcyl 4 " + ps (collarBottom - journalBottom + 0.2) + " |> z " + ps ((journalBottom + collarBottom) / 2.0 + 0.1)
   , "crankCollar = zcyl 6 " + ps (armBottom - collarBottom + 0.2) + " |> z " + ps ((collarBottom + armBottom) / 2.0 + 0.1)
@@ -51,7 +51,7 @@ crank = Str.join "\n"
 sleeveLen = 16.5.
 flangeT = 1.5.
 knobLen = sleeveLen - 0.4.
-handle = Str.join "\n"
+handle = String.join "\n"
   [ "crankSleeve = ((zcyl 4 " + ps sleeveLen + " |> z " + ps (armTop + sleeveLen / 2.0) + ") ⊕ (zcyl 6.5 " + ps flangeT + " |> z " + ps (armTop + sleeveLen + flangeT / 2.0) + ") ⊖ (zcyl 2.75 40 |> z " + ps armTop + ")) |> x " + ps throw + " |> frame handleSeat top top bak"
   , "crankKnob = ((zcyl 8 " + ps knobLen + ") ⊖ (zcyl 4.3 " + ps (knobLen + 2.0) + ")) |> move " + ps throw + " 0 " + ps (armTop + 0.2 + knobLen / 2.0) ].
 
@@ -59,27 +59,27 @@ handle = Str.join "\n"
 screws = [("A", "-15", "18"), ("B", "-15", "-18"), ("C", "(span + 15)", "18"), ("D", "(span + 15)", "-18")].
 cutter id x y extra = "(bolt |> move " + x + " " + y + " 0" + extra + ")".
 # `bolt` spans z -4..16 in each part's own frame.
-coverSeats = Str.join " " (List.map (fn t -> (id, x, y) = t; "⊖ " + cutter id x y (" |> frame seat" + id + " top top bak 0 0 -13")) screws).
-baseFrames = Str.join " " (List.map (fn t -> (id, x, y) = t; "⊖ " + cutter id x y (" |> frame hole" + id + " top top bak 0 0 -7.5 |> frame nut" + id + " bot bot bak 0 0 4")) screws).
+coverSeats = String.join " " (List.map (fn t -> (id, x, y) = t; "⊖ " + cutter id x y (" |> frame seat" + id + " top top bak 0 0 -13")) screws).
+baseFrames = String.join " " (List.map (fn t -> (id, x, y) = t; "⊖ " + cutter id x y (" |> frame hole" + id + " top top bak 0 0 -7.5 |> frame nut" + id + " bot bot bak 0 0 4")) screws).
 coverPart = "crankCover = ((cover ⊖ inputBearing) " + coverSeats + ") |> z " + ps coverZ + "\nframedBase = base " + baseFrames.
 
 # Stand: a 10 mm open frame under the floor, so the box sits flat now that
 # nothing is mounted below it. The input journal hangs 1.1 mm below the
 # floor; the cover nuts sit in hex pockets with room below for M5 x 20 tips.
 standT = 10.0.
-stand = Str.join "\n"
+stand = String.join "\n"
   [ "standRim = (box length 44 " + ps standT + " ⊖ box (length - 10) 34 " + ps (standT + 2.0) + ") |> move (span / 2) 0 " + ps (0.0 - standT / 2.0)
   , "standPads = (zcyl 9 " + ps standT + " |> move -15 18 0) ⊕ (zcyl 9 " + ps standT + " |> move -15 -18 0) ⊕ (zcyl 9 " + ps standT + " |> move (span + 15) 18 0) ⊕ (zcyl 9 " + ps standT + " |> move (span + 15) -18 0) ⊕ zcyl 9 " + ps standT + " ⊕ box 6 44 " + ps standT
   , "standNut = ⎏ 6 4.792 4.21 |> z " + ps (standT / 2.0 - 4.2)
   , "standClear = zcyl 3 " + ps (standT + 2.0)
-  , "standCuts = (zcyl 5.5 " + ps (standT + 2.0) + ") " + Str.join " " (List.map (fn t -> (id, x, y) = t; "⊕ (standNut |> move " + x + " " + y + " 0 |> frame hole" + id + " top top bak 0 0 -0.01 |> frame nut" + id + " top bot bak 0 0 -0.01) ⊕ (standClear |> move " + x + " " + y + " 0)") screws)
+  , "standCuts = (zcyl 5.5 " + ps (standT + 2.0) + ") " + String.join " " (List.map (fn t -> (id, x, y) = t; "⊕ (standNut |> move " + x + " " + y + " 0 |> frame hole" + id + " top top bak 0 0 -0.01 |> frame nut" + id + " top bot bak 0 0 -0.01) ⊕ (standClear |> move " + x + " " + y + " 0)") screws)
   , "crankStand = (standRim ⊕ (standPads |> z " + ps (0.0 - standT / 2.0) + ")) ⊖ (standCuts |> z " + ps (0.0 - standT / 2.0) + ")" ].
 driverPart = "placedDriver = driver |> roty 180 |> z " + ps gearTop.
 
 > root = R.modelDir "models/tt-propeller-gearbox/m5/hand-crank" "build.sol";
   gearbox = readPath "{root}/../gearbox.coscad";
   # Every definition from the tested gearbox, without its plate `main`.
-  defs = Str.join "\n" (List.filter (fn l -> not (Str.startsWith "main =" l)) (Str.split 10 gearbox));
+  defs = String.join "\n" (List.filter (fn l -> not (String.startsWith "main =" l)) (String.split 10 gearbox));
   common = defs + "\n" + crank + "\n" + handle + "\n" + coverPart + "\n" + driverPart + "\n" + stand + "\n";
   part name expr = writePath "{root}/{name}.coscad" (common + "main = " + expr + "\n");
   _ = part "base" "framedBase";

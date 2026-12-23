@@ -65,13 +65,13 @@ noWords = {x = None, y = None, z = None, i = None, j = None, e = None}.
 # The regular expression -?\d*\.?\d+ at the start of s: the end of the match, or -1.
 digitsEnd : String -> Int -> (rem : Int | measure rem) -> Int .
 digitsEnd s k rem | rem <= 0 = k.
-digitsEnd s k rem = if k < Str.len s and Str.at s k >= 48 and Str.at s k <= 57 then digitsEnd s (k + 1) (rem - 1) else k.
+digitsEnd s k rem = if k < String.len s and String.at s k >= 48 and String.at s k <= 57 then digitsEnd s (k + 1) (rem - 1) else k.
 numberEnd : String -> Int .
 numberEnd s =
-  n = Str.len s;
-  k0 = if n > 0 and Str.at s 0 == 45 then 1 else 0;
+  n = String.len s;
+  k0 = if n > 0 and String.at s 0 == 45 then 1 else 0;
   k1 = digitsEnd s k0 (n - k0);
-  if k1 < n and Str.at s k1 == 46 and digitsEnd s (k1 + 1) (n - k1 - 1) > k1 + 1 then digitsEnd s (k1 + 1) (n - k1 - 1)
+  if k1 < n and String.at s k1 == 46 and digitsEnd s (k1 + 1) (n - k1 - 1) > k1 + 1 then digitsEnd s (k1 + 1) (n - k1 - 1)
   else if k1 > k0 then k1 else 0 - 1.
 setWord : {x : Option F64, y : Option F64, z : Option F64, i : Option F64, j : Option F64, e : Option F64} -> Int -> F64 -> {x : Option F64, y : Option F64, z : Option F64, i : Option F64, j : Option F64, e : Option F64} .
 setWord v c f = if c == 88 then { v | x = Some f } else if c == 89 then { v | y = Some f } else if c == 90 then { v | z = Some f }
@@ -80,21 +80,21 @@ isAxis : Int -> Bool .
 isAxis c = c == 88 or c == 89 or c == 90 or c == 73 or c == 74 or c == 69.
 word : {x : Option F64, y : Option F64, z : Option F64, i : Option F64, j : Option F64, e : Option F64} -> String -> {x : Option F64, y : Option F64, z : Option F64, i : Option F64, j : Option F64, e : Option F64} .
 word v w =
-  n = Str.len w;
-  if n < 2 or not (isAxis (Str.at w 0)) then v else
-  rest = Str.slice w 1 n;
+  n = String.len w;
+  if n < 2 or not (isAxis (String.at w 0)) then v else
+  rest = String.slice w 1 n;
   stop = numberEnd rest;
   if stop < 0 then v else
-  case Try.parseF64 (Str.slice rest 0 stop) of Ok f -> setWord v (Str.at w 0) f | Err why -> v.
+  case Try.parseF64 (String.slice rest 0 stop) of Ok f -> setWord v (String.at w 0) f | Err why -> v.
 eWord v = v.e.
 getOr : F64 -> Option F64 -> F64 .
 getOr d o = case o of Some f -> f | None -> d.
 # The text after "KEY:" up to the next colon, as line.split(':')[1].
 afterColon : String -> String .
-afterColon line = rest = Str.slice line (Str.indexOf ":" line + 1) (Str.len line);
-  stop = Str.indexOf ":" rest; if stop < 0 then rest else Str.slice rest 0 stop.
+afterColon line = rest = String.slice line (String.indexOf ":" line + 1) (String.len line);
+  stop = String.indexOf ":" rest; if stop < 0 then rest else String.slice rest 0 stop.
 number : String -> F64 .
-number text = case Try.parseF64 (Str.trim text) of Ok f -> f | Err why -> error "toolpaths.sol: not a number: {text}".
+number text = case Try.parseF64 (String.trim text) of Ok f -> f | Err why -> error "toolpaths.sol: not a number: {text}".
 
 # ---------------------------------------------------------------- one move's samples
 # max(2, ceil(length / 0.05) + 1) samples.
@@ -152,7 +152,7 @@ neighbour : Int -> (Int, Int) -> Int .
 neighbour cell d = (dx, dy) = d; ix = cell / cells + dx; iy = cell % cells + dy;
   if ix < 0 or ix >= cells or iy < 0 or iy >= cells then 0 - 1 else ix * cells + iy.
 # Mark the samples of one support move in the current layer.
-markPoints : Int -> (List Int, Vector Int) -> List (F64, F64) -> (List Int, Vector Int) .
+markPoints : Int -> (List Int, Vector 1 Int) -> List (F64, F64) -> (List Int, Vector 1 Int) .
 markPoints layer state pts =
   (marked0, vec0) = state;
   (out, last, vec) = List.fold (fn acc p -> (marked, prev, v) = acc; (px, py) = p;
@@ -160,20 +160,20 @@ markPoints layer state pts =
       _ = if ix < 0 or ix >= cells or iy < 0 or iy >= cells then error "toolpaths.sol: support leaves the nominal P1S bed at {F64.str px}, {F64.str py}" else Unit;
       cell = ix * cells + iy;
       if cell == prev then (marked, prev, v) else
-      (stamp, v1) = Vec.get (marks + cell) v;
-      if stamp == layer then (marked, cell, v1) else (cell :: marked, cell, Vec.set (marks + cell) layer v1))
+      (stamp, v1) = Vector.Lin.get (marks + cell) v;
+      if stamp == layer then (marked, cell, v1) else (cell :: marked, cell, Vector.Lin.set (marks + cell) layer v1))
     (marked0, 0 - 1, vec0) pts;
   (out, vec).
 fstOf p = (a, b) = p; a.
 sndOf p = (a, b) = p; b.
 # The mask: every marked cell's 3 x 3 neighbourhood, once each.
-dilate : Int -> List Int -> Vector Int -> (List Int, Vector Int) .
+dilate : Int -> List Int -> Vector 1 Int -> (List Int, Vector 1 Int) .
 dilate layer marked vec = List.fold (fn acc cell -> List.fold (fn acc2 d -> (out, v) = acc2; c = neighbour cell d;
     if c < 0 then (out, v) else
-    (stamp, v1) = Vec.get (masks + c) v;
-    if stamp == layer then (out, v1) else (c :: out, Vec.set (masks + c) layer v1)) acc around3) ([], vec) marked.
+    (stamp, v1) = Vector.Lin.get (masks + c) v;
+    if stamp == layer then (out, v1) else (c :: out, Vector.Lin.set (masks + c) layer v1)) acc around3) ([], vec) marked.
 # The 8-connected component of the mask cells on `stack`, all marked seen.
-fill : Int -> List Int -> List Int -> Vector Int -> (List Int, Vector Int) .
+fill : Int -> List Int -> List Int -> Vector 1 Int -> (List Int, Vector 1 Int) .
 fill layer stack0 comp0 vec0 =
   (_, comp, vec) = Sys.loop (stack0, comp0, vec0) (fn st ->
     (stack, comp, vec) = st;
@@ -182,35 +182,35 @@ fill layer stack0 comp0 vec0 =
       | cell :: rest ->
           (next, v2) = List.fold (fn acc d -> (s, v) = acc; c = neighbour cell d;
               if c < 0 then (s, v) else
-              (inMask, v1) = Vec.get (masks + c) v;
+              (inMask, v1) = Vector.Lin.get (masks + c) v;
               if inMask != layer then (s, v1) else
-              (was, v3) = Vec.get (seen + c) v1;
-              if was == layer then (s, v3) else (c :: s, Vec.set (seen + c) layer v3)) (rest, vec) around3;
+              (was, v3) = Vector.Lin.get (seen + c) v1;
+              if was == layer then (s, v3) else (c :: s, Vector.Lin.set (seen + c) layer v3)) (rest, vec) around3;
           (True, (next, cell :: comp, v2)));
   (comp, vec).
 # Some cell of the component lies within 2 cells of a mask of the three layers below.
-touchesBelow : Int -> (comp : List Int | measure comp) -> Vector Int -> (Bool, Vector Int) .
+touchesBelow : Int -> (comp : List Int | measure comp) -> Vector 1 Int -> (Bool, Vector 1 Int) .
 touchesBelow layer comp vec = case comp of
     [] -> (False, vec)
   | cell :: rest ->
       (hit, v2) = List.fold (fn acc d -> (found, v) = acc; c = neighbour cell d;
           if found or c < 0 then (found, v) else
-          (stamp, v1) = Vec.get (lastMask + c) v;
+          (stamp, v1) = Vector.Lin.get (lastMask + c) v;
           (stamp >= layer - 3, v1)) (False, vec) around5;
       if hit then (True, v2) else touchesBelow layer rest v2.
 anomalyJson : (Int, F64, F64, F64, Int) -> J.Json .
 anomalyJson a = (first, z, mx, my, pixels) = a;
   J.JObj [("z_mm", real z), ("xy_mm", J.JArr [real mx, real my]), ("pixels", J.JNum pixels)].
 # Close the current layer (support_roots.finish_layer).
-finishLayer : {layer : Int, height : F64, started : Bool, marked : List Int, layers : Int, components : Int, bed : Int, anomalies : List (Int, F64, F64, F64, Int)} -> Vector Int -> ({layer : Int, height : F64, started : Bool, marked : List Int, layers : Int, components : Int, bed : Int, anomalies : List (Int, F64, F64, F64, Int)}, Vector Int) .
+finishLayer : {layer : Int, height : F64, started : Bool, marked : List Int, layers : Int, components : Int, bed : Int, anomalies : List (Int, F64, F64, F64, Int)} -> Vector 1 Int -> ({layer : Int, height : F64, started : Bool, marked : List Int, layers : Int, components : Int, bed : Int, anomalies : List (Int, F64, F64, F64, Int)}, Vector 1 Int) .
 finishLayer rs vec =
   layer = rs.layer;
   (mask, v1) = dilate layer rs.marked vec;
   # label the mask: (components, anomalies found, vector)
   (count, found, v2) = List.fold (fn acc cell -> (k, bad, v) = acc;
-      (was, va) = Vec.get (seen + cell) v;
+      (was, va) = Vector.Lin.get (seen + cell) v;
       if was == layer then (k, bad, va) else
-      (comp, vb) = fill layer [cell] [] (Vec.set (seen + cell) layer va);
+      (comp, vb) = fill layer [cell] [] (Vector.Lin.set (seen + cell) layer va);
       if rs.height <= 0.21 then (k + 1, bad, vb) else
       (ok, vc) = touchesBelow layer comp vb;
       if ok then (k + 1, bad, vc) else
@@ -219,7 +219,7 @@ finishLayer rs vec =
       first = List.fold (fn m c -> if c < m then c else m) (comp ! 0) comp;
       (k + 1, (first, rs.height, F64.ofInt sx / F64.ofInt pixels * 0.5, F64.ofInt sy / F64.ofInt pixels * 0.5, pixels) :: bad, vc))
     (0, [], v1) mask;
-  v3 = List.fold (fn v c -> Vec.set (lastMask + c) layer v) v2 mask;
+  v3 = List.fold (fn v c -> Vector.Lin.set (lastMask + c) layer v) v2 mask;
   ordered = L.sortBy O.int (fn a -> (first, z, mx, my, p) = a; first) found;
   ({ rs | layer = layer + 1, marked = [], layers = rs.layers + (if count > 0 then 1 else 0), components = rs.components + count,
      bed = rs.bed + (if count > 0 and rs.height <= 0.21 then count else 0), anomalies = rs.anomalies + ordered }, v3).
@@ -290,18 +290,18 @@ move cfg m r rs vec cmd v =
 # A comment line: layer changes, heights (each closes a support raster layer), features,
 # widths and, for threaded, the settings block's "; key = value" lines.
 comment cfg m r rs vec line =
-  if Str.startsWith "; CHANGE_LAYER" line then ({ m | active = True }, r, rs, vec)
-  else if Str.startsWith "; Z_HEIGHT:" line then
+  if String.startsWith "; CHANGE_LAYER" line then ({ m | active = True }, r, rs, vec)
+  else if String.startsWith "; Z_HEIGHT:" line then
     h = number (afterColon line);
     (rs2, vec2) = if cfg.roots and rs.started then finishLayer rs vec else (rs, vec);
     ({ m | height = h }, r, { rs2 | height = h, started = True }, vec2)
-  else if Str.startsWith "; FEATURE:" line then
-    f = Str.trim (afterColon line);
-    ({ m | feature = f, support = Str.startsWith "Support" f }, r, rs, vec)
-  else if Str.startsWith "; LINE_WIDTH:" line then ({ m | width = number (afterColon line) }, r, rs, vec)
-  else if cfg.roots and Str.startsWith "; " line and Str.contains " = " line then
-    at = Str.indexOf " = " line;
-    key = Str.slice line 2 at; value = Str.slice line (at + 3) (Str.len line);
+  else if String.startsWith "; FEATURE:" line then
+    f = String.trim (afterColon line);
+    ({ m | feature = f, support = String.startsWith "Support" f }, r, rs, vec)
+  else if String.startsWith "; LINE_WIDTH:" line then ({ m | width = number (afterColon line) }, r, rs, vec)
+  else if cfg.roots and String.startsWith "; " line and String.contains " = " line then
+    at = String.indexOf " = " line;
+    key = String.slice line 2 at; value = String.slice line (at + 3) (String.len line);
     r2 = if key == "support_on_build_plate_only" then { r | buildPlate = value }
       else if key == "support_type" then { r | supportType = value }
       else if key == "wall_loops" then { r | walls = value } else r;
@@ -309,9 +309,9 @@ comment cfg m r rs vec line =
   else (m, r, rs, vec).
 
 command cfg m r rs vec line =
-  cut = Str.indexOf ";" line;
-  code = Str.trim (if cut >= 0 then Str.slice line 0 cut else line);
-  words = List.filter (fn w -> w != "") (Str.split 32 code);
+  cut = String.indexOf ";" line;
+  code = String.trim (if cut >= 0 then String.slice line 0 cut else line);
+  words = List.filter (fn w -> w != "") (String.split 32 code);
   case words of
       [] -> (m, r, rs, vec)
     | cmd :: rest ->
@@ -325,8 +325,8 @@ command cfg m r rs vec line =
 
 step cfg acc line =
   (m, r, rs, vec) = acc;
-  if Str.len line == 0 then (m, r, rs, vec) else
-  c = Str.at line 0;
+  if String.len line == 0 then (m, r, rs, vec) else
+  c = String.at line 0;
   if c == 59 then comment cfg m r rs vec line
   else if c == 71 or c == 77 or c == 32 or c == 9 then command cfg m r rs vec line
   else (m, r, rs, vec).
@@ -339,7 +339,7 @@ extruderOffset : String -> List F64 .
 extruderOffset dir =
   machine = unwrap (J.parse (readPath "{dir}/presets/machine.json"));
   case J.get "extruder_offset" machine of
-      Ok (J.JArr (J.JStr first :: more)) -> List.map number (Str.split 120 first)
+      Ok (J.JArr (J.JStr first :: more)) -> List.map number (String.split 120 first)
     | _ -> error "toolpaths.sol: {dir}/presets/machine.json has no extruder_offset".
 layoutCentre : String -> String -> List F64 -> (F64, F64) .
 layoutCentre dir part offset =
@@ -407,10 +407,10 @@ run dir mode =
   sha = case D.sha256File gcode of Ok h -> h | Err why -> fail "{gcode}: {why}" >> "";
   loose = "{dir}/slice/plate_1.gcode";
   _ = if exists loose then (case D.sha256File loose of Ok h -> (if h == sha then Unit else fail "{loose} is not the G-code inside {package}") | Err why -> fail "{loose}: {why}") else Unit;
-  vec0 = if cfg.roots then Vec.fromList (List.map (fn i -> if i >= lastMask then 0 - 100 else 0) (List.range 0 (4 * plane - 1))) else Vec.fromList [0];
-  (m, r, rs, vec) = List.fold (step cfg) (startMachine, startResults, startRoots, vec0) (Str.lines (readPath gcode));
+  vec0 = if cfg.roots then Vector.Lin.fromList (List.map (fn i -> if i >= lastMask then 0 - 100 else 0) (List.range 0 (4 * plane - 1))) else Vector.Lin.fromList [0];
+  (m, r, rs, vec) = List.fold (step cfg) (startMachine, startResults, startRoots, vec0) (String.lines (readPath gcode));
   (roots, vecF) = if cfg.roots and rs.started then finishLayer rs vec else (rs, vec);
-  _ = Vec.free vecF;
+  _ = Vector.Lin.free vecF;
   near = List.rev r.near;
   (ox, oy) = cfg.center;
   where = [("machine_extruder_offset_mm", J.JArr (List.map real cfg.offset)), ("toolpath_center_mm", J.JArr [real ox, real oy])];

@@ -22,9 +22,9 @@ jq filter file = ProcessResult code stdout err = unwrap (Proc.query (ProcessSpec
 jqFile filter file out = ProcessResult code _ err = unwrap (Proc.query (ProcessSpec ["sh", "-c", "jq -r \"$1\" \"$2\" > \"$3\"", "jq", filter, file, out] "" [] "" 0));
   if code == 0 then unwrap (Try.readPath out) else error "jq on {file}: {err}".
 nums : String -> List F64 .
-nums line = List.map (fn w -> unwrap (Try.parseF64 w)) (Str.words line).
+nums line = List.map (fn w -> unwrap (Try.parseF64 w)) (String.words line).
 rows : String -> List (List F64) .
-rows text = List.map nums (List.filter (fn l -> l != "") (Str.lines text)).
+rows text = List.map nums (List.filter (fn l -> l != "") (String.lines text)).
 mean : List F64 -> F64 .
 mean xs = if List.len xs == 0 then error "no nodes" else List.fold (fn a x -> a + x) 0.0 xs / F64.ofInt (List.len xs).
 

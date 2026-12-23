@@ -286,7 +286,7 @@ report bow lenL t b0 bt sHalf kappa0 mGlider mCarriage r0 verbose phiB xBrace dr
     Ok (fields, curve).
 
 # ---- Python-style JSON rendering -------------------------------------------------
-pad n = Str.join "" (List.map (fn i -> " ") (List.range 1 n)).
+pad n = String.join "" (List.map (fn i -> " ") (List.range 1 n)).
 RendTok = Type (RVal ind v | RRaw s).
 joinRend : String -> Int -> (xs : List Val | measure xs) -> List RendTok -> List RendTok .
 joinRend sep ind xs tail = case xs of
@@ -306,9 +306,9 @@ render ind0 v0 =
         | VL items -> if List.len items == 0 then (True, (rest, "[]" :: acc)) else
             inner = "\n" + pad (ind + 1);
             (True, (RRaw ("[" + inner) :: joinRend ("," + inner) (ind + 1) items (RRaw ("\n" + pad ind + "]") :: rest), acc))));
-  Str.join "" (List.rev out).
+  String.join "" (List.rev out).
 renderObj : Int -> List (String, Val) -> String.
-renderObj ind fields = "\{\n" + Str.join ",\n" (List.map (fn kv -> (k, v) = kv; pad (ind + 1) + "\"" + k + "\": " + render (ind + 1) v) fields) + "\n" + pad ind + "\}".
+renderObj ind fields = "\{\n" + String.join ",\n" (List.map (fn kv -> (k, v) = kv; pad (ind + 1) + "\"" + k + "\": " + render (ind + 1) v) fields) + "\n" + pad ind + "\}".
 
 run : Unit -> Unit.
 run u =

@@ -208,15 +208,15 @@ wingRight lp =
       c = chord s lp;
       t = t0 + ((t1 - t0) * s) / lp;
       x0 = 0.25 * (c0 - c) + sweep s lp;
-      pts = Str.join " " (List.map (fn p -> (x, y) = p; "{n (x0 + x)} {n y}") (section c t));
+      pts = String.join " " (List.map (fn p -> (x, y) = p; "{n (x0 + x)} {n y}") (section c t));
       "{n s} (poly {pts})") (stations lp);
   # Loft along z = span, profile in (X chord, Y thickness); theta 90 lays it flat: x chord,
   # y = -span, z = thickness (flat bottom on the plate).
-  loft = "(θ 90 (loft " + Str.join " " profs + "))";
+  loft = "(θ 90 (loft " + String.join " " profs + "))";
   holes = List.concat (List.map (fn u -> x = u * c0;
       ["(zcyl {n (holeD / 2.0)} 40 |> move {n x} {n (0.0 - screwS)} 0)",
        "(⚓ bot (zcyl {n (cbD / 2.0)} 20) |> move {n x} {n (0.0 - screwS)} {n cbFloor})"]) screwU);
-  loft + " ⊖ (" + Str.join " ⊕ " holes + ")".
+  loft + " ⊖ (" + String.join " ⊕ " holes + ")".
 
 fcmp : F64 -> F64 -> O.Ordering .
 fcmp a b = if a < b then O.Less else if a == b then O.Equal else O.Greater.
@@ -245,7 +245,7 @@ sideF u = List.map (fn r -> (a, b, c) = r; (val a, val b, val c)) (side Unit).
 pod : Unit -> String .
 pod u =
   rows = sideF Unit;
-  Str.join " ⊕ " (List.map (fn ab -> ((ya, ha, wa), (yb, hb, wb)) = ab; "({station ya ha wa} ⇓ {station yb hb wb})")
+  String.join " ⊕ " (List.map (fn ab -> ((ya, ha, wa), (yb, hb, wb)) = ab; "({station ya ha wa} ⇓ {station yb hb wb})")
     (List.zip rows (List.drop 1 rows))).
 
 # Wing frame (x along the right panel from the centreline, y aft, z up from the saddle
@@ -265,7 +265,7 @@ saddleSide u =
       # hex channel from below, its top 3 mm under the flange surface
       ["(zcyl {n 2.75} 30 |> move {n x} {n y} 0)",
        "((⎏ 6 {n ((nutAf + 0.3) / Num.sqrt 3.0)} 40) |> move {n x} {n y} {n (-3.0 - 40.0)})"]) screwU);
-  "(({flangeBox} ⇓ {root}) ⊖ ({Str.join " ⊕ " nuts}))".
+  "(({flangeBox} ⇓ {root}) ⊖ ({String.join " ⊕ " nuts}))".
 
 saddle : Unit -> String .
 saddle u = r = toUse (saddleSide Unit); "({r} ⊕ (⇋ 1 0 0 {r}))".
@@ -289,13 +289,13 @@ tail u =
   plat = "(box {n pw} {n platLen} {n pt} |> move 0 {n (platY0 + platLen / 2.0)} {n (zt - pt / 2.0)})";
   gDrop = (pw - boomW) / 2.0;
   platRoot = "(box {n boomW} {n platLen} {n gDrop} |> move 0 {n (platY0 + platLen / 2.0)} {n ((zt - pt) - gDrop / 2.0)})";
-  "(({plat} ⇓ {platRoot}) ⊖ ({Str.join " ⊕ " (tailCuts Unit)}))".
+  "(({plat} ⇓ {platRoot}) ⊖ ({String.join " ⊕ " (tailCuts Unit)}))".
 tailToUse : F64 -> String -> String .
 tailToUse tailInc shape =
   "(ψ {n platMid} (ζ {n zt} (θ {n (0.0 - tailInc)} (ψ {n (0.0 - platMid)} (ζ {n (0.0 - zt)} {shape})))))".
 fuselage : F64 -> String .
 fuselage tailInc =
-  solid = "(({pod Unit}) ⊕ {saddle Unit} ⊕ {tailToUse tailInc (tail Unit)}) ⊖ ({tailToUse tailInc ("(" + Str.join " ⊕ " (tailCuts Unit) + ")")})";
+  solid = "(({pod Unit}) ⊕ {saddle Unit} ⊕ {tailToUse tailInc (tail Unit)}) ⊖ ({tailToUse tailInc ("(" + String.join " ⊕ " (tailCuts Unit) + ")")})";
   # no ballast cavities or added nose weights
   "({solid})".
 
@@ -331,7 +331,7 @@ strip pts w =
       ((x + nx, y + ny), (x - nx, y - ny))) (List.range 0 last);
   List.map fst sides + List.rev (List.map snd sides).
 poly : List (F64, F64) -> String .
-poly pts = "(poly " + Str.join " " (List.map (fn p -> (x, y) = p; "{n x} {n y}") pts) + ")".
+poly pts = "(poly " + String.join " " (List.map (fn p -> (x, y) = p; "{n x} {n y}") pts) + ")".
 scaleIn : F64 -> List (F64, F64) -> List (F64, F64) -> List (F64, F64) .
 scaleIn d te le =
   List.map (fn p -> (x, y) = p; (x - d, (y * (hs - d)) / hs)) te + List.map (fn p -> (x, y) = p; (x + d, (y * (hs - d)) / hs)) (List.rev le).
@@ -359,8 +359,8 @@ stab u =
   block = "(box {n 34.0} {n footW} {n stabSparH} |> move {n (platMid - ys0)} 0 {n (stabSparH / 2.0)})";
   mid = scaleIn 0.6 te le;
   clip = "(ζ -1 (⮕ 12 {poly mid}))";          # ribs end inside the rim, never on the outline
-  holes = Str.join " ⊕ " (List.map (fn xd -> (x, dy) = xd; "(zcyl 1.7 30 |> move {n ((platMid + dy) - ys0)} {n (0.0 - x)} 0)") tailScrews);
-  body = "({plate} ⊕ {rim} ⊕ (({spar} ⊕ {Str.join " ⊕ " diag} ⊕ {block}) ∩ {clip}))";
+  holes = String.join " ⊕ " (List.map (fn xd -> (x, dy) = xd; "(zcyl 1.7 30 |> move {n ((platMid + dy) - ys0)} {n (0.0 - x)} 0)") tailScrews);
+  body = "({plate} ⊕ {rim} ⊕ (({spar} ⊕ {String.join " ⊕ " diag} ⊕ {block}) ∩ {clip}))";
   "{body} ⊖ ({holes})".
 
 finFootL = 66.0.                 # cs0 - 6
@@ -375,7 +375,7 @@ fin u =
   y0 = finY0;
   blade = "({post (y0 + 0.8) 0.2 0.8} ⇓ {post ((y0 + cf0) - 0.4) 0.2 0.4} ⇓ " +
           "{post ((y0 + sweepF) + 0.6) hf 0.6} ⇓ {post (((y0 + sweepF) + cf1) - 0.4) hf 0.4})";
-  holes = Str.join " ⊕ " (List.map (fn xd -> (x, dy) = xd; "(zcyl 1.7 30 |> move {n x} {n (((platMid + dy) - ys0) - 3.0)} 0)") tailScrews);
+  holes = String.join " ⊕ " (List.map (fn xd -> (x, dy) = xd; "(zcyl 1.7 30 |> move {n x} {n (((platMid + dy) - ys0) - 3.0)} 0)") tailScrews);
   "({foot} ⊕ {blade}) ⊖ ({holes})".
 
 # Width of the fuselage side profile at y.
@@ -389,7 +389,7 @@ sideWidth y =
 # ---- mouse-ear pads (print frame): 0.2 mm discs at corners that tend to lift ---------
 # Modelled, not slicer brims: Bambu's CLI keeps native brim-ear settings but slices no ears.
 ears : List (V, V) -> String .
-ears points = Str.join " ⊕ " (List.map (fn p -> (x, y) = p; "(⚓ bot (◎ {n earR} 0.2) |> move {n (val x)} {n (val y)} 0)") points).
+ears points = String.join " ⊕ " (List.map (fn p -> (x, y) = p; "(⚓ bot (◎ {n earR} 0.2) |> move {n (val x)} {n (val y)} 0)") points).
 earPoints : F64 -> List (String, List (V, V)) .
 earPoints lp =
   tipC = chord lp lp;
@@ -453,7 +453,7 @@ generate tailInc =
     ("fin.coscad", hdr + "main = {fin Unit}\n")];
   earFiles = List.map (fn pe -> (part, pts) = pe; ("ears-{part}.coscad", "// Mouse-ear pads for {part}, print frame.\nmain = {ears pts}\n")) earList;
   span = 2.0 * (rootGap + lp * fst (cosSin (rad dihedral)));
-  thick = Str.join ", " (List.map (fn u -> N.fixed 1 (rootThickness u)) screwU);
+  thick = String.join ", " (List.map (fn u -> N.fixed 1 (rootThickness u)) screwU);
   lines = ["panel length {N.fixed 0 lp} mm, span {N.fixed 0 span} mm, fit {fitText fit}", "root thickness at screws [{thick}]"];
   (parts + earFiles + [("design.json", J.pretty (info tailInc lp fit earList) + "\n")], lines).
 

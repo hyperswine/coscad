@@ -30,11 +30,11 @@ sliceJob slicer root stem job =
   print "Sliced {job}".
 batch slicer directory jobs =
   ProcessResult code path message = unwrap (Proc.query (ProcessSpec ["realpath",directory] "" [] "" 0));
-  root = if code == 0 then Str.slice path 0 (Str.len path - 1) else error message;
+  root = if code == 0 then String.slice path 0 (String.len path - 1) else error message;
   (stem,defaults) = settings (B.baseName root);
   selected = case jobs of [] -> defaults | _ -> jobs;
   _ = List.map (fn job ->
-    if or (List.has job ["",".",".."]) (Str.contains "/" job) then error "expected a job directory name: {job}"
+    if or (List.has job ["",".",".."]) (String.contains "/" job) then error "expected a job directory name: {job}"
     else if isDir "{root}/{job}" then sliceJob slicer root stem job else error "missing job directory: {job}") selected;
   Unit.
 >! case args Unit of

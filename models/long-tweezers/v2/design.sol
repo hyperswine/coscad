@@ -33,7 +33,7 @@ area : List (F64, F64) -> F64 .
 area pts = List.fold (fn acc i -> (x0, y0) = pts ! i; (x1, y1) = pts ! ((i + 1) % List.len pts); acc + x0 * y1 - x1 * y0) 0.0 (List.range 0 (List.len pts - 1)).
 poly : F64 -> List (F64, F64) -> String .
 poly h pts = ccw = if area pts < 0.0 then List.rev pts else pts;
-  "(⮕ {f h} (poly " + Str.join " " (List.map pt ccw) + "))".
+  "(⮕ {f h} (poly " + String.join " " (List.map pt ccw) + "))".
 cut : F64 -> List (F64, F64) -> String .
 cut h pts = "(ζ -1 " + poly (h + 2.0) pts + ")".
 mirror : List (F64, F64) -> List (F64, F64) .
@@ -127,7 +127,7 @@ meander p h yb = l = p.springAt - p.amp / 2.0; r = p.springAt + p.amp / 2.0; w =
   topX = if (p.legs - 1) % 2 == 0 then r else l;
   posts = [seg w (l, 0.0 - yb - 0.3) (l, legY p yb 0), seg w (topX, legY p yb (p.legs - 1)) (topX, yb + 0.3)];
   corners = List.concat (List.map (fn k -> [(l, legY p yb k), (r, legY p yb k)]) (List.range 0 (p.legs - 1)));
-  Str.join " ⊕ " (List.map (poly h) (legs + links + posts) + List.map (joint h w) corners).
+  String.join " ⊕ " (List.map (poly h) (legs + links + posts) + List.map (joint h w) corners).
 spring : {height : F64, total : F64, rootEnd : F64, slotHalf : F64, keyhole : F64, hingeEnd : F64, hingeWidth : F64, hingeRamp : F64, armWidth : F64, beamFrom : F64, beamRoot : F64, beamTip : F64, jaw : F64, jawTip : F64, gap : F64, chord : F64, web : F64, panel : F64, minWindow : F64, springAt : F64, amp : F64, legs : Int, strut : F64, springGap : F64, endPad : F64, pocketDepth : F64, pocketMargin : F64, padFrom : F64, padTo : F64, ribPitch : F64, rib : F64, toothPitch : F64, toothDepth : F64, toothFrom : F64, toothTo : F64, rootHalf : F64, hole : F64, holeX : F64} -> String .
 spring p = meander p p.height (barY p) + " ⊕ " + poly p.height (bar p) + " ⊕ " + poly p.height (mirror (bar p)).
 springReport : {height : F64, total : F64, rootEnd : F64, slotHalf : F64, keyhole : F64, hingeEnd : F64, hingeWidth : F64, hingeRamp : F64, armWidth : F64, beamFrom : F64, beamRoot : F64, beamTip : F64, jaw : F64, jawTip : F64, gap : F64, chord : F64, web : F64, panel : F64, minWindow : F64, springAt : F64, amp : F64, legs : Int, strut : F64, springGap : F64, endPad : F64, pocketDepth : F64, pocketMargin : F64, padFrom : F64, padTo : F64, ribPitch : F64, rib : F64, toothPitch : F64, toothDepth : F64, toothFrom : F64, toothTo : F64, rootHalf : F64, hole : F64, holeX : F64} -> String .
@@ -136,14 +136,14 @@ springReport p = yb = barY p; pitch = legY p yb 1 - legY p yb 0;
 
 armA : {height : F64, total : F64, rootEnd : F64, slotHalf : F64, keyhole : F64, hingeEnd : F64, hingeWidth : F64, hingeRamp : F64, armWidth : F64, beamFrom : F64, beamRoot : F64, beamTip : F64, jaw : F64, jawTip : F64, gap : F64, chord : F64, web : F64, panel : F64, minWindow : F64, springAt : F64, amp : F64, legs : Int, strut : F64, springGap : F64, endPad : F64, pocketDepth : F64, pocketMargin : F64, padFrom : F64, padTo : F64, ribPitch : F64, rib : F64, toothPitch : F64, toothDepth : F64, toothFrom : F64, toothTo : F64, rootHalf : F64, hole : F64, holeX : F64} -> String .
 armA p = h = p.height;
-  body = Str.join " ⊕ " ([poly h (outline p)] + List.map (poly h) (ribs p));
+  body = String.join " ⊕ " ([poly h (outline p)] + List.map (poly h) (ribs p));
   holes = [cut h (pocket p)] + List.map (cut h) (windows p) + List.map (cut h) (teeth p 0.0);
-  "(" + body + ")" + Str.join "" (List.map (fn c -> " ⊖ " + c) holes).
+  "(" + body + ")" + String.join "" (List.map (fn c -> " ⊖ " + c) holes).
 armB : {height : F64, total : F64, rootEnd : F64, slotHalf : F64, keyhole : F64, hingeEnd : F64, hingeWidth : F64, hingeRamp : F64, armWidth : F64, beamFrom : F64, beamRoot : F64, beamTip : F64, jaw : F64, jawTip : F64, gap : F64, chord : F64, web : F64, panel : F64, minWindow : F64, springAt : F64, amp : F64, legs : Int, strut : F64, springGap : F64, endPad : F64, pocketDepth : F64, pocketMargin : F64, padFrom : F64, padTo : F64, ribPitch : F64, rib : F64, toothPitch : F64, toothDepth : F64, toothFrom : F64, toothTo : F64, rootHalf : F64, hole : F64, holeX : F64} -> String .
 armB p = h = p.height;
-  body = Str.join " ⊕ " ([poly h (mirror (outline p))] + List.map (fn r -> poly h (mirror r)) (ribs p));
+  body = String.join " ⊕ " ([poly h (mirror (outline p))] + List.map (fn r -> poly h (mirror r)) (ribs p));
   holes = [cut h (mirror (pocket p))] + List.map (fn w -> cut h (mirror w)) (windows p) + List.map (fn t -> cut h (mirror t)) (teeth p (p.toothPitch / 2.0));
-  "(" + body + ")" + Str.join "" (List.map (fn c -> " ⊖ " + c) holes).
+  "(" + body + ")" + String.join "" (List.map (fn c -> " ⊖ " + c) holes).
 root : {height : F64, total : F64, rootEnd : F64, slotHalf : F64, keyhole : F64, hingeEnd : F64, hingeWidth : F64, hingeRamp : F64, armWidth : F64, beamFrom : F64, beamRoot : F64, beamTip : F64, jaw : F64, jawTip : F64, gap : F64, chord : F64, web : F64, panel : F64, minWindow : F64, springAt : F64, amp : F64, legs : Int, strut : F64, springGap : F64, endPad : F64, pocketDepth : F64, pocketMargin : F64, padFrom : F64, padTo : F64, ribPitch : F64, rib : F64, toothPitch : F64, toothDepth : F64, toothFrom : F64, toothTo : F64, rootHalf : F64, hole : F64, holeX : F64} -> String .
 root p = poly p.height [(0.0, 0.0 - p.rootHalf + 3.0), (3.0, 0.0 - p.rootHalf), (p.rootEnd, 0.0 - p.rootHalf), (p.rootEnd, p.rootHalf), (3.0, p.rootHalf), (0.0, p.rootHalf - 3.0)].
 relief : {height : F64, total : F64, rootEnd : F64, slotHalf : F64, keyhole : F64, hingeEnd : F64, hingeWidth : F64, hingeRamp : F64, armWidth : F64, beamFrom : F64, beamRoot : F64, beamTip : F64, jaw : F64, jawTip : F64, gap : F64, chord : F64, web : F64, panel : F64, minWindow : F64, springAt : F64, amp : F64, legs : Int, strut : F64, springGap : F64, endPad : F64, pocketDepth : F64, pocketMargin : F64, padFrom : F64, padTo : F64, ribPitch : F64, rib : F64, toothPitch : F64, toothDepth : F64, toothFrom : F64, toothTo : F64, rootHalf : F64, hole : F64, holeX : F64} -> String .
@@ -153,9 +153,9 @@ slot p = cut p.height [(p.rootEnd, 0.0 - p.slotHalf), (p.rootEnd + 2.0, 0.0 - in
 hang : {height : F64, total : F64, rootEnd : F64, slotHalf : F64, keyhole : F64, hingeEnd : F64, hingeWidth : F64, hingeRamp : F64, armWidth : F64, beamFrom : F64, beamRoot : F64, beamTip : F64, jaw : F64, jawTip : F64, gap : F64, chord : F64, web : F64, panel : F64, minWindow : F64, springAt : F64, amp : F64, legs : Int, strut : F64, springGap : F64, endPad : F64, pocketDepth : F64, pocketMargin : F64, padFrom : F64, padTo : F64, ribPitch : F64, rib : F64, toothPitch : F64, toothDepth : F64, toothFrom : F64, toothTo : F64, rootHalf : F64, hole : F64, holeX : F64} -> String .
 hang p = "(χ {f p.holeX} (ζ -1 (◎ {f p.hole} {f (p.height + 2.0)})))".
 tweezers : {height : F64, total : F64, rootEnd : F64, slotHalf : F64, keyhole : F64, hingeEnd : F64, hingeWidth : F64, hingeRamp : F64, armWidth : F64, beamFrom : F64, beamRoot : F64, beamTip : F64, jaw : F64, jawTip : F64, gap : F64, chord : F64, web : F64, panel : F64, minWindow : F64, springAt : F64, amp : F64, legs : Int, strut : F64, springGap : F64, endPad : F64, pocketDepth : F64, pocketMargin : F64, padFrom : F64, padTo : F64, ribPitch : F64, rib : F64, toothPitch : F64, toothDepth : F64, toothFrom : F64, toothTo : F64, rootHalf : F64, hole : F64, holeX : F64} -> String .
-tweezers p = "((" + Str.join " ⊕ " [root p, armA p, armB p] + ") ⊖ " + relief p + " ⊖ " + slot p + " ⊖ " + hang p + ") ⊕ " + spring p.
+tweezers p = "((" + String.join " ⊕ " [root p, armA p, armB p] + ") ⊖ " + relief p + " ⊖ " + slot p + " ⊖ " + hang p + ") ⊕ " + spring p.
 ears : {height : F64, total : F64, rootEnd : F64, slotHalf : F64, keyhole : F64, hingeEnd : F64, hingeWidth : F64, hingeRamp : F64, armWidth : F64, beamFrom : F64, beamRoot : F64, beamTip : F64, jaw : F64, jawTip : F64, gap : F64, chord : F64, web : F64, panel : F64, minWindow : F64, springAt : F64, amp : F64, legs : Int, strut : F64, springGap : F64, endPad : F64, pocketDepth : F64, pocketMargin : F64, padFrom : F64, padTo : F64, ribPitch : F64, rib : F64, toothPitch : F64, toothDepth : F64, toothFrom : F64, toothTo : F64, rootHalf : F64, hole : F64, holeX : F64} -> String .
-ears p = Str.join " ⊕ " (List.map (fn q -> (x, y) = q; "(χ {f x} (ψ {f y} (◎ 7 0.2)))")
+ears p = String.join " ⊕ " (List.map (fn q -> (x, y) = q; "(χ {f x} (ψ {f y} (◎ 7 0.2)))")
   [(2.0, 0.0), (p.total - 2.0, inner p p.total + 1.5), (p.total - 2.0, 0.0 - inner p p.total - 1.5)]).
 
 # ---------------------------------------------------------------- FEA cases
@@ -183,13 +183,13 @@ markerNames = ["a0", "a1", "a2", "a3", "a4", "b0", "b1", "b2", "b3", "b4", "c0",
 # Both arms loaded oppositely; the root block's back face is clamped. 1 N per arm.
 fullCase : {height : F64, total : F64, rootEnd : F64, slotHalf : F64, keyhole : F64, hingeEnd : F64, hingeWidth : F64, hingeRamp : F64, armWidth : F64, beamFrom : F64, beamRoot : F64, beamTip : F64, jaw : F64, jawTip : F64, gap : F64, chord : F64, web : F64, panel : F64, minWindow : F64, springAt : F64, amp : F64, legs : Int, strut : F64, springGap : F64, endPad : F64, pocketDepth : F64, pocketMargin : F64, padFrom : F64, padTo : F64, ribPitch : F64, rib : F64, toothPitch : F64, toothDepth : F64, toothFrom : F64, toothTo : F64, rootHalf : F64, hole : F64, holeX : F64} -> String -> List String -> List String .
 fullCase p name loads = ["// Full tweezers v2, case {name} (generated by design.sol).", "tw = " + tweezers p] + markers p +
-  ["main = tw" + Str.join "" (List.map (fn m -> " ⊕ " + m) markerNames), "", "support lft"] + loads + ["stress material=pla safety=2 cell=1.2"].
+  ["main = tw" + String.join "" (List.map (fn m -> " ⊕ " + m) markerNames), "", "support lft"] + loads + ["stress material=pla safety=2 cell=1.2"].
 # One source for the three unit-load cases: the same solid, supports and mesh, a `case` per load set.
 # (Until 2026-12-05 each case had its own file, fea-close/tip/side.coscad; those stay as the record
 # of the first runs and are no longer written.)
 fullCases : {height : F64, total : F64, rootEnd : F64, slotHalf : F64, keyhole : F64, hingeEnd : F64, hingeWidth : F64, hingeRamp : F64, armWidth : F64, beamFrom : F64, beamRoot : F64, beamTip : F64, jaw : F64, jawTip : F64, gap : F64, chord : F64, web : F64, panel : F64, minWindow : F64, springAt : F64, amp : F64, legs : Int, strut : F64, springGap : F64, endPad : F64, pocketDepth : F64, pocketMargin : F64, padFrom : F64, padTo : F64, ribPitch : F64, rib : F64, toothPitch : F64, toothDepth : F64, toothFrom : F64, toothTo : F64, rootHalf : F64, hole : F64, holeX : F64} -> List String .
 fullCases p = ["// Full tweezers v2, three unit-load cases (generated by design.sol).", "tw = " + tweezers p] + markers p +
-  ["main = tw" + Str.join "" (List.map (fn m -> " ⊕ " + m) markerNames), "", "support lft", "stress material=pla safety=2 cell=1.2",
+  ["main = tw" + String.join "" (List.map (fn m -> " ⊕ " + m) markerNames), "", "support lft", "stress material=pla safety=2 cell=1.2",
    "// close: 1 N on each arm's pads", "case close"] + closeLoads +
   ["// tip: 1 N outward on each jaw", "case tip"] + tipLoads +
   ["// side: 1 N along z on jaw A", "case side"] + sideLoads.
@@ -199,14 +199,14 @@ sideLoads = List.map (fn i -> "load @jawA{i} 0 0 0.333333") (List.range 0 2).
 
 saveFile path text = ProcessResult code _ err = unwrap (Proc.query (ProcessSpec ["sh", "-c", "cat > \"$1\"", "w", path] "" [] text 0));
   if code == 0 then print "wrote {path}" else error err.
-nl = Str.fromCode 10.
+nl = String.fromCode 10.
 > p = prm Unit;
-  here = Str.trim (unwrap (IO.cwd Unit));
-  u0 = if Str.endsWith "models/long-tweezers/v2" here then Unit else error "run from models/long-tweezers/v2";
+  here = String.trim (unwrap (IO.cwd Unit));
+  u0 = if String.endsWith "models/long-tweezers/v2" here then Unit else error "run from models/long-tweezers/v2";
   model = "tweezers = " + tweezers p;
-  u1 = saveFile "tweezers.coscad" (Str.join nl ["// Long PLA tweezers v2, design frame (generated by design.sol).", model, "main = tweezers", ""]);
-  u2 = saveFile "print.coscad" (Str.join nl ["// Long PLA tweezers v2 on the bed diagonal with mouse ears (generated by design.sol).", model,
+  u1 = saveFile "tweezers.coscad" (String.join nl ["// Long PLA tweezers v2, design frame (generated by design.sol).", model, "main = tweezers", ""]);
+  u2 = saveFile "print.coscad" (String.join nl ["// Long PLA tweezers v2 on the bed diagonal with mouse ears (generated by design.sol).", model,
     "ears = " + ears p, "main = ω -45 (χ {f (0.0 - p.total / 2.0)} (tweezers ⊕ ears))", ""]);
-  u3 = saveFile "fea-spring.coscad" (Str.join nl (springFea p) + nl);
-  u4 = saveFile "fea.coscad" (Str.join nl (fullCases p) + nl);
+  u3 = saveFile "fea-spring.coscad" (String.join nl (springFea p) + nl);
+  u4 = saveFile "fea.coscad" (String.join nl (fullCases p) + nl);
   print "{springReport p}; windows per arm {List.len (windows p)}".

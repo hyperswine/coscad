@@ -30,9 +30,9 @@ neg : F64 -> F64 .
 neg x = 0.0 - x.
 box x0 x1 y0 y1 z0 z1 =
   "(box {f (x1 - x0)} {f (y1 - y0)} {f (z1 - z0)} |> move {f (half x0 x1)} {f (half y0 y1)} {f (half z0 z1)})".
-poly pts h = "(⮕ {f h} (poly " + Str.join " " (List.map (fn p -> (a, b) = p; "{f a} {f b}") pts) + "))".
-un parts = "(" + Str.join " ⊕ " parts + ")".
-dif a parts = "(" + a + Str.join "" (List.map (fn q -> " ⊖ " + q) parts) + ")".
+poly pts h = "(⮕ {f h} (poly " + String.join " " (List.map (fn p -> (a, b) = p; "{f a} {f b}") pts) + "))".
+un parts = "(" + String.join " ⊕ " parts + ")".
+dif a parts = "(" + a + String.join "" (List.map (fn q -> " ⊖ " + q) parts) + ")".
 ycyl r y0 y1 x z = "(ycyl {f r} {f (y1 - y0)} |> move {f x} {f (half y0 y1)} {f z})".
 # Polygon in the x-z plane, thickness y0..y1: θ 90 maps (X,Y,Z) -> (X,-Z,Y), so
 # the poly's Y becomes z and the extrusion becomes -y.
@@ -111,7 +111,7 @@ sourceText name body = noteFor name + "main = {body}\n".
 # ---- rendering and mass properties --------------------------------------------
 runCmd argv = case Proc.streamNow (P.spec argv) of
     Ok 0 -> Unit
-  | Ok code -> error "{Str.join " " argv} exited {code}"
+  | Ok code -> error "{String.join " " argv} exited {code}"
   | Err why -> error why.
 # Stage the source on disk now (Sol writes otherwise land at commit) in a fresh
 # directory, compile it, and return the stage directory and the ASCII STL text.
@@ -124,9 +124,9 @@ render compiler name body =
   (stage, readPath "{stage}/{name}.stl").
 num : String -> F64 .
 num s = unwrap (Try.parseF64 s).
-vertices stl = List.concat (List.map (fn line -> case Str.words line of
+vertices stl = List.concat (List.map (fn line -> case String.words line of
     ["vertex", a, b, c] -> [(num a, num b, num c)]
-  | _ -> []) (Str.lines stl)).
+  | _ -> []) (String.lines stl)).
 triples vs = case vs of
     a :: b :: c :: rest -> (a, b, c) :: triples rest
   | _ -> [].

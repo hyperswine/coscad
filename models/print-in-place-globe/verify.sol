@@ -71,7 +71,7 @@ boundsOf part = (name, m) = part; m.bounds.
 results : List (String, F64) -> List (String, String) -> List F64 .
 results found probes =
   flat = List.map (fn pr -> (r, p) = pr; (name, expr) = p; name) (List.filter (fn pr -> (r, p) = pr; (kind, v) = r; kind == "flat") (List.zip found probes));
-  _ = if flat == [] then Unit else print "Zero-volume contact (the intersection is a sheet, counted as 0 mm3): {Str.join ", " flat}";
+  _ = if flat == [] then Unit else print "Zero-volume contact (the intersection is a sheet, counted as 0 mm3): {String.join ", " flat}";
   List.map (fn r -> (kind, v) = r; v) found.
 # Every value under the limit, or stop with the first that is not.
 allBelow : String -> List (String, F64) -> Unit .

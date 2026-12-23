@@ -1,4 +1,4 @@
-# fea.sol -- an independent small-strain linear-elastic finite element solver, in Sol.
+# Intent: fea.sol is an independent small-strain linear-elastic finite element solver, in Sol.
 #
 # It is the reference that scripts/fea-reference.sol compares CoScad's native FEA
 # results with. Nothing here comes from the Haskell solver: element shape functions,
@@ -38,10 +38,10 @@
 # 4e-12, against comparison tolerances of 1e-6 and 1e-7.
 #
 # K is held DENSE in one F64 vector, because Sol interprets scalar loops at about 1-4
-# microseconds a step while Vec.mmul runs a dense matrix-vector product natively. Measured
+# microseconds a step while Vector.Lin.mmul runs a dense matrix-vector product natively. Measured
 # on an M-series Mac under load: a 4,950-unknown dense product takes 0.13-0.2 s, where an
 # interpreted sparse product over a matrix of 350k nonzeros (the same size class) takes
-# about 1 s. Vec.mmul also gives copies and dot products without consuming its operands.
+# about 1 s. Vector.Lin.mmul also gives copies and dot products without consuming its operands.
 # Memory is 8 N^2 bytes for N free unknowns: about 200 MB for the finest CAD case, about
 # 230 MB for hex20 at 4 cells across; it grows as N^2, so very fine grids need a sparse
 # solver with native gather/scatter, which Sol 0.18 does not have.
@@ -52,7 +52,7 @@
 # stress tensor at every cell centre (xx yy zz xy yz zx, MPa).
 
 L = use "std/list".
-M = use "std/map".
+M = use "std/sortedmap".
 O = use "std/order".
 
 # ---- small helpers ------------------------------------------------------------
@@ -95,29 +95,29 @@ chunksGo n rem xs = case xs of
 chunks : Int -> List F64 -> List (List F64) .
 chunks n xs = if n <= 0 then [] else chunksGo n (L.length xs) xs.
 
-zeros : Int -> Vector F64 .
-zeros n = Vec.fromList (L.repeat n 0.0).
+zeros : Int -> Vector 1 F64 .
+zeros n = Vector.Lin.fromList (L.repeat n 0.0).
 
-# Vec.mmul answers its operands back, so it doubles as a non-consuming copy and dot.
-copyV : Int -> Vector F64 -> (Vector F64, Vector F64) .
+# Vector.Lin.mmul answers its operands back, so it doubles as a non-consuming copy and dot.
+copyV : Int -> Vector 1 F64 -> (Vector 1 F64, Vector 1 F64) .
 copyV n v =
-  (c, v2, one) = Vec.mmul n 1 1 v (Vec.fromList [1.0]);
-  _ = Vec.free one;
+  (c, v2, one) = Vector.Lin.mmul n 1 1 v (Vector.Lin.fromList [1.0]);
+  _ = Vector.Lin.free one;
   (c, v2).
 
-dotV : Int -> Vector F64 -> Vector F64 -> (F64, Vector F64, Vector F64) .
+dotV : Int -> Vector 1 F64 -> Vector 1 F64 -> (F64, Vector 1 F64, Vector 1 F64) .
 dotV n a b =
-  (d, a2, b2) = Vec.mmul 1 n 1 a b;
-  (x, d2) = Vec.get 0 d;
-  _ = Vec.free d2;
+  (d, a2, b2) = Vector.Lin.mmul 1 n 1 a b;
+  (x, d2) = Vector.Lin.get 0 d;
+  _ = Vector.Lin.free d2;
   (x, a2, b2).
 
 # the values of a vector at the given indices (-1 reads as 0)
-gatherV : (idx : List Int | measure idx) -> Vector F64 -> (List F64, Vector F64) .
+gatherV : (idx : List Int | measure idx) -> Vector 1 F64 -> (List F64, Vector 1 F64) .
 gatherV idx v = case idx of
     [] -> ([], v)
   | i :: rest ->
-      (x, v2) = (if i < 0 then (0.0, v) else Vec.get i v);
+      (x, v2) = (if i < 0 then (0.0, v) else Vector.Lin.get i v);
       (xs, v3) = gatherV rest v2;
       (x :: xs, v3).
 
@@ -211,16 +211,16 @@ elasticity lam mu =
    0.0, 0.0, 0.0, mu, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, mu, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, mu].
 
 # one Gauss point's contribution w |J| B^T D B, added to the element matrix
-addPoint : String -> (F64, F64, F64) -> List F64 -> Vector F64 -> (F64, F64, F64, F64) -> Vector F64 .
+addPoint : String -> (F64, F64, F64) -> List F64 -> Vector 1 F64 -> (F64, F64, F64, F64) -> Vector 1 F64 .
 addPoint kind cell dm ke q =
   (x, y, z, w) = q;
   (hx, hy, hz) = cell;
   gs = gradients kind cell x y z;
   nd = 3 * L.length gs;
-  (db, dv, bv) = Vec.mmul 6 6 nd (Vec.fromList dm) (Vec.fromList (bRows gs));
-  (k, btv, db2) = Vec.mmul nd 6 nd (Vec.fromList (bCols gs)) db;
-  _ = Vec.free dv; _ = Vec.free bv; _ = Vec.free btv; _ = Vec.free db2;
-  Vec.zipAdd ke (Vec.scale (w * hx * hy * hz / 8.0) k).
+  (db, dv, bv) = Vector.Lin.mmul 6 6 nd (Vector.Lin.fromList dm) (Vector.Lin.fromList (bRows gs));
+  (k, btv, db2) = Vector.Lin.mmul nd 6 nd (Vector.Lin.fromList (bCols gs)) db;
+  _ = Vector.Lin.free dv; _ = Vector.Lin.free bv; _ = Vector.Lin.free btv; _ = Vector.Lin.free db2;
+  Vector.Lin.Experimental.zipAdd ke (Vector.Lin.Experimental.scale (w * hx * hy * hz / 8.0) k).
 
 # element stiffness of one box cell, as rows of 3n
 stiffness : String -> (F64, F64, F64) -> F64 -> F64 -> List (List F64) .
@@ -228,16 +228,16 @@ stiffness kind cell lam mu =
   nd = 3 * L.length (refNodes kind);
   dm = elasticity lam mu;
   ke = L.fold (fn acc q -> addPoint kind cell dm acc q) (zeros (nd * nd)) (volumeRule (points kind));
-  chunks nd (Vec.toList ke).
+  chunks nd (Vector.Lin.toList ke).
 
 # stress at the cell centre per unit nodal displacement: D B(0), as 6 rows of 3n
 centreStress : String -> (F64, F64, F64) -> F64 -> F64 -> List (List F64) .
 centreStress kind cell lam mu =
   gs = gradients kind cell 0.0 0.0 0.0;
   nd = 3 * L.length gs;
-  (s, dv, bv) = Vec.mmul 6 6 nd (Vec.fromList (elasticity lam mu)) (Vec.fromList (bRows gs));
-  _ = Vec.free dv; _ = Vec.free bv;
-  chunks nd (Vec.toList s).
+  (s, dv, bv) = Vector.Lin.mmul 6 6 nd (Vector.Lin.fromList (elasticity lam mu)) (Vector.Lin.fromList (bRows gs));
+  _ = Vector.Lin.free dv; _ = Vector.Lin.free bv;
+  chunks nd (Vector.Lin.toList s).
 
 # integrals of every node's shape function over one face (axis d, side s) of a box cell
 faceWeights : String -> (F64, F64, F64) -> Int -> Int -> List F64 .
@@ -287,7 +287,7 @@ inBox r p =
   x >= ax - e and x <= bx + e and y >= ay - e and y <= by + e and z >= az - e and z <= bz + e.
 
 # exterior faces of the active cells: (cell, axis, side)
-exteriorFaces : (Int, Int, Int) -> M.Map Int Bool -> List (Int, Int, Int) -> List ((Int, Int, Int), Int, Int) .
+exteriorFaces : (Int, Int, Int) -> M.SortedMap Int Bool -> List (Int, Int, Int) -> List ((Int, Int, Int), Int, Int) .
 exteriorFaces counts active cells =
   L.concatMap (fn c -> L.filter (fn f -> (cc, d, s) = f; openFace counts active cc d s)
     [(c, 0, m1), (c, 0, 1), (c, 1, m1), (c, 1, 1), (c, 2, m1), (c, 2, 1)]) cells.
@@ -302,7 +302,7 @@ selectFaces what kind origin cell faces r =
   else Ok inside.
 
 # a face is exterior when the cell across it is outside the grid or inactive
-openFace : (Int, Int, Int) -> M.Map Int Bool -> (Int, Int, Int) -> Int -> Int -> Bool .
+openFace : (Int, Int, Int) -> M.SortedMap Int Bool -> (Int, Int, Int) -> Int -> Int -> Bool .
 openFace counts active c d s =
   (i, j, k) = c;
   n = if d == 0 then (i + s, j, k) else if d == 1 then (i, j + s, k) else (i, j, k + s);
@@ -317,7 +317,7 @@ faceLattice kind f = (c, d, s) = f; L.filter (fn p -> pick d p == 2 * pick d c +
 # ---- assembly and solve -------------------------------------------------------------
 
 # add one element row into the dense matrix row starting at `base` (-1 columns are clamped)
-addRow : Int -> (gs : List Int | measure gs) -> List F64 -> Vector F64 -> Vector F64 .
+addRow : Int -> (gs : List Int | measure gs) -> List F64 -> Vector 1 F64 -> Vector 1 F64 .
 addRow base gs row kmat = case gs of
     [] -> kmat
   | g :: gr -> (case row of
@@ -325,34 +325,34 @@ addRow base gs row kmat = case gs of
       | v :: vr ->
           if g < 0 then addRow base gr vr kmat
           else
-            (old, k2) = Vec.get (base + g) kmat;
-            addRow base gr vr (Vec.set (base + g) (old + v) k2)).
+            (old, k2) = Vector.Lin.get (base + g) kmat;
+            addRow base gr vr (Vector.Lin.set (base + g) (old + v) k2)).
 
-addElement : Int -> List (List F64) -> Vector F64 -> List Int -> Vector F64 .
+addElement : Int -> List (List F64) -> Vector 1 F64 -> List Int -> Vector 1 F64 .
 addElement n ke kmat gs = L.fold (fn acc rg -> (row, g) = rg; if g < 0 then acc else addRow (g * n) gs row acc) kmat (L.zip ke gs).
 
 # Jacobi-preconditioned conjugate gradients on the dense n x n matrix k.
 # Answers the iterations and the matrix, preconditioner, solution, residual and direction.
-pcg : Int -> Int -> (rem : Int | measure rem) -> F64 -> F64 -> Vector F64 -> Vector F64 -> Vector F64 -> Vector F64 -> Vector F64 -> (Int, Vector F64, Vector F64, Vector F64, Vector F64, Vector F64) .
+pcg : Int -> Int -> (rem : Int | measure rem) -> F64 -> F64 -> Vector 1 F64 -> Vector 1 F64 -> Vector 1 F64 -> Vector 1 F64 -> Vector 1 F64 -> (Int, Vector 1 F64, Vector 1 F64, Vector 1 F64, Vector 1 F64, Vector 1 F64) .
 pcg n it rem stop rz k dinv u r p | rem <= 0 = (it, k, dinv, u, r, p).
 pcg n it rem stop rz k dinv u r p =
-  (q, k2, p2) = Vec.mmul n n 1 k p;
+  (q, k2, p2) = Vector.Lin.mmul n n 1 k p;
   (pq, p3, q2) = dotV n p2 q;
   alpha = rz / pq;
   (pc, p4) = copyV n p3;
-  u2 = Vec.zipAdd u (Vec.scale alpha pc);
-  r2 = Vec.zipSub r (Vec.scale alpha q2);
+  u2 = Vector.Lin.Experimental.zipAdd u (Vector.Lin.Experimental.scale alpha pc);
+  r2 = Vector.Lin.Experimental.zipSub r (Vector.Lin.Experimental.scale alpha q2);
   (rc, r3) = copyV n r2;
   (rr, r4, rc2) = dotV n r3 rc;
-  _ = Vec.free rc2;
+  _ = Vector.Lin.free rc2;
   if rr <= stop or rem <= 1 or not (finite rr) then
     (it + 1, k2, dinv, u2, r4, p4)
   else
     (dc, dinv2) = copyV n dinv;
     (rc3, r5) = copyV n r4;
-    z = Vec.zipMul dc rc3;
+    z = Vector.Lin.Experimental.zipMul dc rc3;
     (rzNext, r6, z2) = dotV n r5 z;
-    p5 = Vec.zipAdd z2 (Vec.scale (rzNext / rz) p4);
+    p5 = Vector.Lin.Experimental.zipAdd z2 (Vector.Lin.Experimental.scale (rzNext / rz) p4);
     pcg n (it + 1) (rem - 1) stop rzNext k2 dinv2 u2 r6 p5.
 
 # CG stops at this relative residual; a true residual above `accepted` is a failed solve.
@@ -362,25 +362,25 @@ accepted : F64 .
 accepted = 0.0000000001.
 
 # one PCG run from u with residual r = f - K u
-pcgRun : Int -> Int -> F64 -> Vector F64 -> Vector F64 -> Vector F64 -> Vector F64 -> (Int, Vector F64, Vector F64, Vector F64) .
+pcgRun : Int -> Int -> F64 -> Vector 1 F64 -> Vector 1 F64 -> Vector 1 F64 -> Vector 1 F64 -> (Int, Vector 1 F64, Vector 1 F64, Vector 1 F64) .
 pcgRun n limit stop k dinv u r =
   (dc, dinv2) = copyV n dinv;
   (rc, r1) = copyV n r;
-  z0 = Vec.zipMul dc rc;
+  z0 = Vector.Lin.Experimental.zipMul dc rc;
   (rz0, r2, z1) = dotV n r1 z0;
   (it, k2, dinv3, u2, r3, p3) = pcg n 0 limit stop rz0 k dinv2 u r2 z1;
-  _ = Vec.free r3; _ = Vec.free p3;
+  _ = Vector.Lin.free r3; _ = Vector.Lin.free p3;
   (it, k2, dinv3, u2).
 
 # f - K u and its squared norm
-residualOf : Int -> Vector F64 -> Vector F64 -> Vector F64 -> (F64, Vector F64, Vector F64, Vector F64, Vector F64) .
+residualOf : Int -> Vector 1 F64 -> Vector 1 F64 -> Vector 1 F64 -> (F64, Vector 1 F64, Vector 1 F64, Vector 1 F64, Vector 1 F64) .
 residualOf n k u f =
-  (ku, k2, u2) = Vec.mmul n n 1 k u;
+  (ku, k2, u2) = Vector.Lin.mmul n n 1 k u;
   (fc, f2) = copyV n f;
-  r = Vec.zipSub fc ku;
+  r = Vector.Lin.Experimental.zipSub fc ku;
   (rc, r2) = copyV n r;
   (rr, r3, rc2) = dotV n r2 rc;
-  _ = Vec.free rc2;
+  _ = Vector.Lin.free rc2;
   (rr, r3, k2, u2, f2).
 
 # per-node displacement triples from the free solution (nf free nodes, then clamped ones)
@@ -390,14 +390,14 @@ triples xs = case xs of
   | _ -> [].
 
 # the displacements of an element's nodes, flattened
-elementDisp : M.Map Int (F64, F64, F64) -> List Int -> List F64 .
+elementDisp : M.SortedMap Int (F64, F64, F64) -> List Int -> List F64 .
 elementDisp disp nodes = L.concatMap (fn i -> (a, b, c) = M.getOr zero3 i disp; [a, b, c]) nodes.
 
-addForce : M.Map Int (F64, F64, F64) -> (Int, (F64, F64, F64)) -> M.Map Int (F64, F64, F64) .
+addForce : M.SortedMap Int (F64, F64, F64) -> (Int, (F64, F64, F64)) -> M.SortedMap Int (F64, F64, F64) .
 addForce m e = (i, f) = e; M.insert i (add3 (M.getOr zero3 i m) f) m.
 
 # Solve a problem. Answers a record of results, or why the case cannot be solved.
-solve : { kind : String, origin : (F64, F64, F64), cell : (F64, F64, F64), counts : (Int, Int, Int), cells : List (Int, Int, Int), young : F64, poisson : F64, force : (F64, F64, F64), support : { lo : (F64, F64, F64), hi : (F64, F64, F64), normal : (Int, Int, Int) }, load : { lo : (F64, F64, F64), hi : (F64, F64, F64), normal : (Int, Int, Int) }, stresses : Bool } -> Result { nodes : Int, dofs : Int, free : Int, iterations : Int, residual : F64, energy : F64, area : F64, volume : F64, average : (F64, F64, F64), work : F64, reaction : (F64, F64, F64), moment : (F64, F64, F64), disp : M.Map Int (F64, F64, F64), stress : M.Map Int (List F64), assembleMs : Int, solveMs : Int } String .
+solve : { kind : String, origin : (F64, F64, F64), cell : (F64, F64, F64), counts : (Int, Int, Int), cells : List (Int, Int, Int), young : F64, poisson : F64, force : (F64, F64, F64), support : { lo : (F64, F64, F64), hi : (F64, F64, F64), normal : (Int, Int, Int) }, load : { lo : (F64, F64, F64), hi : (F64, F64, F64), normal : (Int, Int, Int) }, stresses : Bool } -> Result { nodes : Int, dofs : Int, free : Int, iterations : Int, residual : F64, energy : F64, area : F64, volume : F64, average : (F64, F64, F64), work : F64, reaction : (F64, F64, F64), moment : (F64, F64, F64), disp : M.SortedMap Int (F64, F64, F64), stress : M.SortedMap Int (List F64), assembleMs : Int, solveMs : Int } String .
 solve p =
   active = L.fold (fn m c -> M.insert (cellKey p.counts c) True m) (M.empty O.int) p.cells;
   faces = exteriorFaces p.counts active p.cells;
@@ -407,7 +407,7 @@ solve p =
           Err why -> Err why
         | Ok loadFaces -> solveFaces p supportFaces loadFaces).
 
-solveFaces : { kind : String, origin : (F64, F64, F64), cell : (F64, F64, F64), counts : (Int, Int, Int), cells : List (Int, Int, Int), young : F64, poisson : F64, force : (F64, F64, F64), support : { lo : (F64, F64, F64), hi : (F64, F64, F64), normal : (Int, Int, Int) }, load : { lo : (F64, F64, F64), hi : (F64, F64, F64), normal : (Int, Int, Int) }, stresses : Bool } -> List ((Int, Int, Int), Int, Int) -> List ((Int, Int, Int), Int, Int) -> Result { nodes : Int, dofs : Int, free : Int, iterations : Int, residual : F64, energy : F64, area : F64, volume : F64, average : (F64, F64, F64), work : F64, reaction : (F64, F64, F64), moment : (F64, F64, F64), disp : M.Map Int (F64, F64, F64), stress : M.Map Int (List F64), assembleMs : Int, solveMs : Int } String .
+solveFaces : { kind : String, origin : (F64, F64, F64), cell : (F64, F64, F64), counts : (Int, Int, Int), cells : List (Int, Int, Int), young : F64, poisson : F64, force : (F64, F64, F64), support : { lo : (F64, F64, F64), hi : (F64, F64, F64), normal : (Int, Int, Int) }, load : { lo : (F64, F64, F64), hi : (F64, F64, F64), normal : (Int, Int, Int) }, stresses : Bool } -> List ((Int, Int, Int), Int, Int) -> List ((Int, Int, Int), Int, Int) -> Result { nodes : Int, dofs : Int, free : Int, iterations : Int, residual : F64, energy : F64, area : F64, volume : F64, average : (F64, F64, F64), work : F64, reaction : (F64, F64, F64), moment : (F64, F64, F64), disp : M.SortedMap Int (F64, F64, F64), stress : M.SortedMap Int (List F64), assembleMs : Int, solveMs : Int } String .
 solveFaces p supportFaces loadFaces =
   t0 = Sys.uptimeMs Unit;
   kind = p.kind;
@@ -427,8 +427,8 @@ solveFaces p supportFaces loadFaces =
   dofs = L.map (fn nodes -> L.concatMap (fn i -> if i < nf then [3 * i, 3 * i + 1, 3 * i + 2] else [m1, m1, m1]) nodes) elems;
   (lam, mu) = lame p.young p.poisson;
   ke = stiffness kind p.cell lam mu;
-  (blank, za, zb) = Vec.mmul n 1 n (zeros n) (zeros n);
-  _ = Vec.free za; _ = Vec.free zb;
+  (blank, za, zb) = Vector.Lin.mmul n 1 n (zeros n) (zeros n);
+  _ = Vector.Lin.free za; _ = Vector.Lin.free zb;
   kmat = L.fold (fn acc gs -> addElement n ke acc gs) blank dofs;
   (diag, kmat2) = gatherV (L.map (fn i -> i * n + i) (upto n)) kmat;
   # consistent nodal shares of the load faces
@@ -441,27 +441,27 @@ solveFaces p supportFaces loadFaces =
   loads = L.map (fn i -> (i, scale3 (M.getOr 0.0 i weights) traction)) (upto nn);
   fList = L.concatMap (fn e -> (i, f) = e; (a, b, c) = f; [a, b, c]) (L.take nf loads);
   t1 = Sys.uptimeMs Unit;
-  fv = Vec.fromList fList;
+  fv = Vector.Lin.fromList fList;
   (fc, fv1) = copyV n fv;
   (bb, fv2, fcopy) = dotV n fv1 fc;
-  _ = Vec.free fcopy;
+  _ = Vector.Lin.free fcopy;
   stop = bb * tolerance * tolerance;
   limit = 4 * n + 10;
-  dinv = Vec.fromList (L.map (fn d -> 1.0 / d) diag);
+  dinv = Vector.Lin.fromList (L.map (fn d -> 1.0 / d) diag);
   (r0, fv3) = copyV n fv2;
   (it1, kmat3, dinv2, u1) = pcgRun n limit stop kmat2 dinv (zeros n) r0;
   (rr1, res1, kmat4, u2, fv4) = residualOf n kmat3 u1 fv3;
   # one restart from the true residual removes the recursive residual's drift
-  (it2, kmat5, dinv3, u3) = if rr1 > stop then pcgRun n limit stop kmat4 dinv2 u2 res1 else (_ = Vec.free res1; (0, kmat4, dinv2, u2));
-  _ = Vec.free dinv3;
+  (it2, kmat5, dinv3, u3) = if rr1 > stop then pcgRun n limit stop kmat4 dinv2 u2 res1 else (_ = Vector.Lin.free res1; (0, kmat4, dinv2, u2));
+  _ = Vector.Lin.free dinv3;
   (rr, res2, kmat6, u4, fv5) = residualOf n kmat5 u3 fv4;
-  _ = Vec.free res2; _ = Vec.free fv5;
-  (ku, kmat7, u5) = Vec.mmul n n 1 kmat6 u4;
-  _ = Vec.free kmat7;
+  _ = Vector.Lin.free res2; _ = Vector.Lin.free fv5;
+  (ku, kmat7, u5) = Vector.Lin.mmul n n 1 kmat6 u4;
+  _ = Vector.Lin.free kmat7;
   (uKu, u6, ku2) = dotV n u5 ku;
-  _ = Vec.free ku2;
+  _ = Vector.Lin.free ku2;
   iters = it1 + it2;
-  uList = Vec.toList u6;
+  uList = Vector.Lin.toList u6;
   t2 = Sys.uptimeMs Unit;
   disp = L.fold (fn m e -> (i, t) = e; M.insert i t m) (M.empty O.int) (L.indexed (triples uList));
   avg = L.fold (fn acc e -> (i, w) = e; add3 acc (scale3 (w / area) (M.getOr zero3 i disp))) zero3 (M.entries weights);

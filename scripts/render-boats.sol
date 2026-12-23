@@ -2,7 +2,7 @@
 B = use "sol/lib/base".
 C = use "sol/lib/cli".
 P = use "sol/lib/proc".
-query spec = Str.trim (unwrap (P.output (Proc.query spec))).
+query spec = String.trim (unwrap (P.output (Proc.query spec))).
 groups model = case model of
     "beach-monohull" -> [["beach-monohull"],["beach-monohull-envelope"],["beach-monohull-sealed"]]
   | "beach-outrigger" -> [["beach-outrigger","beach-outrigger-envelope"]]

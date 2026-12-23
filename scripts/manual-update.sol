@@ -8,7 +8,7 @@
 Git = use "sol/lib/git".
 P = use "sol/lib/proc".
 T = use "../models/lib/tools".
-output argv = Str.trim (unwrap (P.output (Proc.query (P.spec argv)))).
+output argv = String.trim (unwrap (P.output (Proc.query (P.spec argv)))).
 command argv = T.command argv.
 tailLog lines argv =
   combined = P.spec (["sh","-c","exec \"$@\" 2>&1","manual-update"] + argv);
@@ -23,11 +23,11 @@ sol u = envOr "SOL" "sol".
 
 update www bin flag =
   _ = command ["git","fetch","-q","origin","main"];
-  previous = Str.trim (unwrap (Git.head (Git.repo ".")));
+  previous = String.trim (unwrap (Git.head (Git.repo ".")));
   incoming = output ["git","rev-parse","origin/main"];
   current = previous == incoming and flag != "--force" and P.succeeded (Proc.query (P.spec ["test","-f","{www}/index.html"]));
   if current then Unit else
-    _ = print "{stamp Unit} updating {Str.slice previous 0 7} -> {Str.slice incoming 0 7}";
+    _ = print "{stamp Unit} updating {String.slice previous 0 7} -> {String.slice incoming 0 7}";
     _ = command ["git","reset","-q","--hard","origin/main"];
     _ = command ["mkdir","-p",bin];
     _ = tailLog "1" ["cabal","update"];

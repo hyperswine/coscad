@@ -31,7 +31,7 @@ buildGlider root compiler incidence =
   _ = G.requireFresh stage rows;
   _ = G.requireFresh root initial;
   _ = if originalSources == G.sourceFiles root then Unit else error "source list changed during build";
-  exports = ls stage |> List.filter (Str.endsWith ".scad");
+  exports = ls stage |> List.filter (String.endsWith ".scad");
   _ = List.map (fn name -> G.copyFile "{stage}/{name}" "{root}/{name}")
       (geometry + exports + ["design.json","preview.png","validation.json","meshes.json"]);
   print "Verified {List.len sources} meshes; published to {root}".

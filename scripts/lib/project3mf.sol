@@ -4,7 +4,7 @@
 # and the 3MF project archive (model, model settings, project settings) packed with zip.
 # Reads Bambu Studio's installed profiles; it never talks to a printer.
 J = use "std/jsondoc".
-M = use "std/map".
+M = use "std/sortedmap".
 O = use "std/order".
 Opt = use "std/option".
 L = use "std/list".
@@ -16,7 +16,7 @@ S = use "stl".
 checked : List String -> Unit .
 checked argv = case Proc.streamNow (P.spec argv) of
     Ok 0 -> Unit
-  | Ok code -> error "exit {code}: {Str.join " " argv}"
+  | Ok code -> error "exit {code}: {String.join " " argv}"
   | Err why -> error (str why).
 output : List String -> String .
 output argv = unwrap (P.output (Proc.query (P.spec argv))).
@@ -37,7 +37,7 @@ home u = case unwrap (Env.get "HOME") of EnvText h -> h | EnvMissing -> error "H
 
 # ---------------------------------------------------------------- Python json text
 hex4 : Int -> String .
-hex4 n = Str.join "" (List.map (fn k -> Str.sub "0123456789abcdef" ((n / k) % 16) 1) [4096,256,16,1]).
+hex4 n = String.join "" (List.map (fn k -> String.sub "0123456789abcdef" ((n / k) % 16) 1) [4096,256,16,1]).
 # UTF-8 bytes to code points (the text comes from valid JSON or from this program).
 codePoints : String -> List Int .
 codePoints t =
@@ -47,19 +47,19 @@ codePoints t =
       else if b < 128 then (0, 0, b :: out)
       else if b >= 240 then (3, b % 8, out)
       else if b >= 224 then (2, b % 16, out)
-      else (1, b % 32, out)) (0, 0, []) (Str.codes t);
+      else (1, b % 32, out)) (0, 0, []) (String.codes t);
   List.rev out.
 # json.dumps escapes quote, backslash and everything outside space..tilde (ensure_ascii).
 escapeCode : Int -> String .
 escapeCode c = case c of
     34 -> "\\\"" | 92 -> "\\\\" | 10 -> "\\n" | 13 -> "\\r" | 9 -> "\\t" | 8 -> "\\b" | 12 -> "\\f"
-  | _ -> if c >= 32 and c <= 126 then Str.fromCode c
+  | _ -> if c >= 32 and c <= 126 then String.fromCode c
          else if c > 65535 then "\\u{hex4 (55296 + (c - 65536) / 1024)}\\u{hex4 (56320 + (c - 65536) % 1024)}"
          else "\\u{hex4 c}".
 plainByte : Int -> Bool .
 plainByte c = c >= 32 and c <= 126 and c != 34 and c != 92.
 quote : String -> String .
-quote t = if List.all plainByte (Str.codes t) then "\"{t}\"" else "\"{Str.join "" (List.map escapeCode (codePoints t))}\"".
+quote t = if List.all plainByte (String.codes t) then "\"{t}\"" else "\"{String.join "" (List.map escapeCode (codePoints t))}\"".
 # Python floats print as repr ("46.0" for a whole value); ints stay ints.
 scalar : J.Json -> String .
 scalar j = case j of
@@ -90,7 +90,7 @@ compact j0 =
       | JVal (J.JArr xs) :: rest -> (True, (JRaw "[" :: joinToks (JRaw ", ") (List.map JVal xs) (JRaw "]" :: rest), acc))
       | JVal (J.JObj kvs) :: rest -> (True, (JRaw "\{" :: joinObjToks (JRaw ", ") kvs "" (JRaw "\}" :: rest), acc))
       | JVal other :: rest -> (True, (rest, scalar other :: acc)));
-  Str.join "" (List.rev out).
+  String.join "" (List.rev out).
 JInd = Type (IV ind v | IR s).
 joinIndArr : String -> String -> (xs : List J.Json | measure xs) -> List JInd -> List JInd .
 joinIndArr sep inner xs tail = case xs of
@@ -118,10 +118,10 @@ indentedAt step ind0 j0 =
           inner = ind + step;
           (True, (IR "\{\n" :: joinIndObj ",\n" inner kvs (IR ("\n" + ind + "\}") :: rest), acc))
       | IV ind other :: rest -> (True, (rest, scalar other :: acc)));
-  Str.join "" (List.rev out).
+  String.join "" (List.rev out).
 # json.dumps(value, indent=n): "," at line ends and ": " after keys.
 indented : Int -> J.Json -> String .
-indented n j = indentedAt (Str.join "" (List.map (fn i -> " ") (List.range 1 n))) "" j.
+indented n j = indentedAt (String.join "" (List.map (fn i -> " ") (List.range 1 n))) "" j.
 jfloat : F64 -> J.Json .
 jfloat x = J.JReal (N.repr x).
 
@@ -159,7 +159,7 @@ presetPath kind name =
   dir = "{systemDir Unit}/{kind}";
   direct = "{dir}/{name}.json";
   if exists direct then direct else
-    hits = List.filter (fn p -> p != "") (Str.split 0 (output ["find",dir,"-name","{name}.json","-type","f","-print0"]));
+    hits = List.filter (fn p -> p != "") (String.split 0 (output ["find",dir,"-name","{name}.json","-type","f","-print0"]));
     case hits of
       [one] -> one
     | [] -> error "no {kind} preset '{name}' under {dir}"
@@ -170,7 +170,7 @@ flattenFrom active0 kind name0 =
   (_, _, layers) = Sys.loop (active0, name0, []) (fn st ->
     (active, name, stack) = st;
     path = presetPath kind name;
-    identity = Str.trim (output ["realpath",path]);
+    identity = String.trim (output ["realpath",path]);
     if List.has identity active then error "cycle in {kind} preset inheritance at '{name}'" else
       d = readJson path;
       parent = case J.get "inherits" d of Ok (J.JStr p) -> p | _ -> "";
@@ -186,15 +186,15 @@ templateGcode : String -> List String -> List (String, J.Json) .
 templateGcode dir names =
   List.fold (fn found n ->
     if found != [] then found else
-      files = List.filter (fn f -> Str.startsWith (n + " template ") f and Str.endsWith ".json" f) (L.sortWith O.string (ls dir));
-      List.concat (List.map (fn f -> List.filter (fn p -> (k, v) = p; Str.endsWith "_gcode" k) (fields (readJson "{dir}/{f}"))) files)) [] names.
+      files = List.filter (fn f -> String.startsWith (n + " template ") f and String.endsWith ".json" f) (L.sortWith O.string (ls dir));
+      List.concat (List.map (fn f -> List.filter (fn p -> (k, v) = p; String.endsWith "_gcode" k) (fields (readJson "{dir}/{f}"))) files)) [] names.
 machineWithTemplates : String -> J.Json .
 machineWithTemplates printer =
   m = flatten "machine" printer;
-  words = Str.split 32 printer;
+  words = String.split 32 printer;
   count = List.len words;
   alt = if count >= 3 and List.drop (count - 1) words == ["nozzle"] and (List.drop (count - 2) words) != ["0.4","nozzle"]
-        then [Str.join " " (List.take (count - 2) words) + " 0.4 nozzle"] else [];
+        then [String.join " " (List.take (count - 2) words) + " 0.4 nozzle"] else [];
   found = templateGcode "{systemDir Unit}/machine" ([printer] + alt);
   _ = if found == [] then unwrap (IO.stderrText "warning: no gcode templates found for '{printer}'; using the preset's inline gcode\n") else Unit;
   update m found.
@@ -322,15 +322,15 @@ facetsOf vs faces =
 
 # ---------------------------------------------------------------- the 3MF project
 xmlEscape : String -> String .
-xmlEscape s = if not (Str.contains "&" s or Str.contains "<" s or Str.contains ">" s or Str.contains "\"" s or Str.contains "\n" s) then s
-  else Str.join "" (List.map (fn c -> case c of 38 -> "&amp;" | 60 -> "&lt;" | 62 -> "&gt;" | 34 -> "&quot;" | 10 -> "&#10;" | _ -> Str.fromCode c) (Str.codes s)).
+xmlEscape s = if not (String.contains "&" s or String.contains "<" s or String.contains ">" s or String.contains "\"" s or String.contains "\n" s) then s
+  else String.join "" (List.map (fn c -> case c of 38 -> "&amp;" | 60 -> "&lt;" | 62 -> "&gt;" | 34 -> "&quot;" | 10 -> "&#10;" | _ -> String.fromCode c) (String.codes s)).
 meta : String -> String -> String .
 meta k v = "<metadata key=\"{k}\" value=\"{xmlEscape v}\" />".
 # One object of a project: its label, its mesh in object coordinates and the build transform.
 objectXml : Int -> Int -> String -> List (List F64) -> List (Int, Int, Int) -> String .
 objectXml precision i label vs faces =
-  vtext = Str.join "" (List.map (fn v -> "<vertex x=\"{fixedPy precision (v ! 0)}\" y=\"{fixedPy precision (v ! 1)}\" z=\"{fixedPy precision (v ! 2)}\" />") vs);
-  ttext = Str.join "" (List.map (fn t -> (a, b, c) = t; "<triangle v1=\"{a}\" v2=\"{b}\" v3=\"{c}\" />") faces);
+  vtext = String.join "" (List.map (fn v -> "<vertex x=\"{fixedPy precision (v ! 0)}\" y=\"{fixedPy precision (v ! 1)}\" z=\"{fixedPy precision (v ! 2)}\" />") vs);
+  ttext = String.join "" (List.map (fn t -> (a, b, c) = t; "<triangle v1=\"{a}\" v2=\"{b}\" v3=\"{c}\" />") faces);
   name = xmlEscape label;
   "<object id=\"{2 * i + 1}\" type=\"model\" name=\"{name}\"><mesh><vertices>{vtext}</vertices><triangles>{ttext}</triangles></mesh></object>" +
   "<object id=\"{2 * i + 2}\" type=\"model\" name=\"{name}\"><components><component objectid=\"{2 * i + 1}\" /></components></object>".
@@ -339,16 +339,16 @@ objectXml precision i label vs faces =
 projectXml : Int -> Bool -> String -> List (String, List (List F64), List (Int, Int, Int), String) -> (String, String) .
 projectXml precision plateFirst plateName objects =
   indexed = List.zip (List.range 0 (List.len objects - 1)) objects;
-  resources = Str.join "" (List.map (fn p -> (i, o) = p; (label, vs, faces, at) = o; objectXml precision i label vs faces) indexed);
-  items = Str.join "" (List.map (fn p -> (i, o) = p; (label, vs, faces, at) = o;
+  resources = String.join "" (List.map (fn p -> (i, o) = p; (label, vs, faces, at) = o; objectXml precision i label vs faces) indexed);
+  items = String.join "" (List.map (fn p -> (i, o) = p; (label, vs, faces, at) = o;
       "<item objectid=\"{2 * i + 2}\" transform=\"1 0 0 0 1 0 0 0 1 {at} 0\" printable=\"1\" />") indexed);
   decl = "<?xml version='1.0' encoding='utf-8'?>\n";
   model = decl + "<model xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\" unit=\"millimeter\">" +
     "<metadata name=\"Application\">BambuStudio-02.08.02.61</metadata><metadata name=\"BambuStudio:3mfVersion\">1</metadata>" +
     "<resources>{resources}</resources><build>{items}</build></model>";
-  configObjects = Str.join "" (List.map (fn p -> (i, o) = p; (label, vs, faces, at) = o;
+  configObjects = String.join "" (List.map (fn p -> (i, o) = p; (label, vs, faces, at) = o;
       "<object id=\"{2 * i + 2}\">{meta "name" label}{meta "extruder" "1"}<part id=\"1\" subtype=\"normal_part\">{meta "name" label}{meta "matrix" "1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"}</part></object>") indexed);
-  instances = Str.join "" (List.map (fn p -> (i, o) = p;
+  instances = String.join "" (List.map (fn p -> (i, o) = p;
       oid = str (2 * i + 2);
       "<model_instance>{meta "object_id" oid}{meta "instance_id" "0"}{meta "identify_id" oid}</model_instance>") indexed);
   plate = "<plate>{meta "plater_id" "1"}{meta "plater_name" plateName}{instances}</plate>";

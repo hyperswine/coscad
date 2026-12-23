@@ -38,7 +38,7 @@ B = use "sol/lib/base".
 C = use "sol/lib/cli".
 J = use "std/jsondoc".
 L = use "std/list".
-M = use "std/map".
+M = use "std/sortedmap".
 O = use "std/order".
 P = use "sol/lib/proc".
 F = use "lib/fea".
@@ -95,11 +95,11 @@ fixed places x =
   scale = 10 ^ places;
   k = Num.round (fabs x * F64.ofInt scale);
   digits = str (k % scale);
-  frac = trimZeros (Str.join "" (List.map (fn i -> "0") (L.range 1 (places - strlen digits))) + digits);
+  frac = trimZeros (String.join "" (List.map (fn i -> "0") (L.range 1 (places - String.len digits))) + digits);
   sign = if x < 0.0 and k != 0 then "-" else "";
   if frac == "" then "{sign}{k / scale}" else "{sign}{k / scale}.{frac}".
 trimZeros : String -> String .
-trimZeros s = Sys.loop s (fn cur -> if strlen cur > 0 and charAt cur (strlen cur - 1) == 48 then (True, substr cur 0 (strlen cur - 1)) else (False, cur)).
+trimZeros s = Sys.loop s (fn cur -> if String.len cur > 0 and String.at cur (String.len cur - 1) == 48 then (True, String.sub cur 0 (String.len cur - 1)) else (False, cur)).
 # x with three significant digits, for the case lines
 sci : F64 -> String .
 sci x =
@@ -144,7 +144,7 @@ analyticRecord mode tip =
 hex20Reference : J.Json -> List String -> Result J.Json String .
 hex20Reference doc params =
   mode = params ! 0;
-  ny = Str.parse (params ! 1);
+  ny = String.parse (params ! 1);
   t0 = Sys.uptimeMs Unit;
   vec3 ["tip_displacement_mm"] doc |>? (fn tip -> num ["strain_energy_n_mm"] doc |>? (fn energy ->
     (J.path ["degrees_of_freedom"] doc |>? J.num) |>? (fn dofs -> F.solve (cantilever "hex20" mode (5 * ny) ny ny) |>? (fn s ->
@@ -161,7 +161,7 @@ hex20Reference doc params =
 beamReference : J.Json -> List String -> Result J.Json String .
 beamReference doc params =
   mode = params ! 0;
-  (nx, ny, nz) = (Str.parse (params ! 1), Str.parse (params ! 2), Str.parse (params ! 3));
+  (nx, ny, nz) = (String.parse (params ! 1), String.parse (params ! 2), String.parse (params ! 3));
   t0 = Sys.uptimeMs Unit;
   (axis, sign) = if mode == "axial" then (0, 1.0) else (2, 0.0 - 1.0);
   vec3 ["tip_displacement_mm"] doc |>? (fn tip -> num ["strain_energy_n_mm"] doc |>? (fn energy ->
@@ -204,7 +204,7 @@ fixtureCells fixture origin cell counts =
   else Err "unknown fixture: {fixture}".
 
 # native node displacements against the reference, matched by position
-nodeErrors : J.Json -> (F64, F64, F64) -> (F64, F64, F64) -> (Int, Int, Int) -> M.Map Int (F64, F64, F64) -> (F64, F64, Int) .
+nodeErrors : J.Json -> (F64, F64, F64) -> (F64, F64, F64) -> (Int, Int, Int) -> M.SortedMap Int (F64, F64, F64) -> (F64, F64, Int) .
 nodeErrors nodes origin cell counts disp =
   (ox, oy, oz) = origin; (hx, hy, hz) = cell;
   latticeOf x o h = Num.round ((x - o) / (h / 2.0));
@@ -224,7 +224,7 @@ nodeErrors nodes origin cell counts disp =
     (0.0, 0.0, 0) (unwrapOr [] (J.items nodes)).
 
 # native cell-centre stresses against the reference, matched by cell
-stressErrors : J.Json -> (F64, F64, F64) -> (F64, F64, F64) -> (Int, Int, Int) -> M.Map Int (List F64) -> (F64, F64, Int) .
+stressErrors : J.Json -> (F64, F64, F64) -> (F64, F64, F64) -> (Int, Int, Int) -> M.SortedMap Int (List F64) -> (F64, F64, Int) .
 stressErrors cells origin cell counts stress =
   (ox, oy, oz) = origin; (hx, hy, hz) = cell;
   cellOf x o h = Num.floor ((x - o) / h);
@@ -283,7 +283,7 @@ cadReference doc params =
           refMises = L.fold (fn acc v -> fmax acc (vonMises v)) 0.0 (M.values s.stress);
           ms = Sys.uptimeMs Unit - t0;
           shown = L.map (fn e -> (k, v) = e; "{k} {sci v}") errors;
-          _ = print "{fixture} {nx}x{ny}x{nz}: {Str.join ", " shown}{if matched then "" else ", UNMATCHED nodes {badNodes} cells {badCells} (counts {nNodes}/{s.nodes}, {nCells}/{List.len cells})"}; {if ok then "passed" else "FAILED"} [{s.dofs} dofs, {s.iterations} iterations, residual {sci s.residual}, {ms} ms]";
+          _ = print "{fixture} {nx}x{ny}x{nz}: {String.join ", " shown}{if matched then "" else ", UNMATCHED nodes {badNodes} cells {badCells} (counts {nNodes}/{s.nodes}, {nCells}/{List.len cells})"}; {if ok then "passed" else "FAILED"} [{s.dofs} dofs, {s.iterations} iterations, residual {sci s.residual}, {ms} ms]";
           Ok (J.JObj [("source", J.JStr source), ("conditions", J.JStr conditions), ("cells", J.nums [nx, ny, nz]),
             ("elements", J.JNum (List.len cells)),
             ("load_average_displacement_mm", unwrapOr J.JNull (J.get "load_average_displacement_mm" result)),

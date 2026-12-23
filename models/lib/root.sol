@@ -13,13 +13,13 @@
 #   dir = R.modelDir "models/pla-bow-launcher" "build.sol".
 #
 # Accepts the repository root or the model directory itself as the cwd.
-lastSlash s = List.fold (fn acc i -> if Str.at s i == 47 then i else acc) (0 - 1) (List.range 0 (Str.len s - 1)).
+lastSlash s = List.fold (fn acc i -> if String.at s i == 47 then i else acc) (0 - 1) (List.range 0 (String.len s - 1)).
 modelDir rel marker =
   cwd = unwrap (IO.cwd Unit);
-  root = if Str.endsWith ("/" + rel) cwd then cwd else "{cwd}/{rel}";
+  root = if String.endsWith ("/" + rel) cwd then cwd else "{cwd}/{rel}";
   cut = lastSlash root;
-  parent = Str.slice root 0 cut;
-  base = Str.slice root (cut + 1) (Str.len root);
+  parent = String.slice root 0 cut;
+  base = String.slice root (cut + 1) (String.len root);
   usage = "run from the CoScad root or {rel}";
   case Try.ls parent of
     Ok names -> if and (List.has base names) (exists "{root}/{marker}") then root else error usage

@@ -1,4 +1,4 @@
-# Mesh checks for model builds (2026-12-06): what the deleted Python verifiers asked of
+# Intent: mesh checks for model builds (2026-12-06): what the deleted Python verifiers asked of
 # trimesh and of its mesh booleans, answered from the STL files and from the CoScad compiler.
 #
 #   Mesh = use "../lib/mesh-check".          (relative to the importing script)
@@ -24,7 +24,7 @@
 S = use "../../scripts/lib/stl".
 J = use "std/jsondoc".
 L = use "std/list".
-M = use "std/map".
+M = use "std/sortedmap".
 O = use "std/order".
 P = use "sol/lib/proc".
 N = use "num".
@@ -33,14 +33,14 @@ N = use "num".
 # ASCII STL by lines: Str.words is slow on megabyte files in Sol 0.18, Str.split is not.
 numbersAfter : Int -> String -> List F64 -> List F64 .
 numbersAfter skip line acc =
-  List.fold (fn r w -> unwrap (Try.parseF64 w) :: r) acc (List.drop skip (List.filter (fn w -> w != "") (Str.split 32 line))).
+  List.fold (fn r w -> unwrap (Try.parseF64 w) :: r) acc (List.drop skip (List.filter (fn w -> w != "") (String.split 32 line))).
 asciiFacets : String -> List (List F64) .
 asciiFacets text =
-  step = fn acc line -> t = Str.trim line;
-    if Str.startsWith "vertex " t then numbersAfter 1 t acc
-    else if Str.startsWith "facet normal " t then numbersAfter 2 t acc
+  step = fn acc line -> t = String.trim line;
+    if String.startsWith "vertex " t then numbersAfter 1 t acc
+    else if String.startsWith "facet normal " t then numbersAfter 2 t acc
     else acc;
-  S.groups (List.rev (List.fold step [] (Str.lines text))).
+  S.groups (List.rev (List.fold step [] (String.lines text))).
 load : String -> List (List F64) .
 load path = b = unwrap (readBytes path);
   if S.isBinary b then S.binary b else asciiFacets (unwrap (Utf8.decode b)).
@@ -90,23 +90,23 @@ indexed fs =
   ordered = L.sortBy O.int fstOf (List.map (fn g -> (k, members) = g;
     (List.fold (fn a b -> if b < a then b else a) (members ! 0) members, members)) groups);
   # Vector lookups: indexing a long list walks it.
-  (verts, cv) = List.fold (fn acc g -> (out, v) = acc; (first, members) = g; (p, v1) = Vec.get first v; (p :: out, v1)) ([], Vec.fromList corners) ordered;
-  _ = Vec.free cv;
+  (verts, cv) = List.fold (fn acc g -> (out, v) = acc; (first, members) = g; (p, v1) = Vector.Lin.get first v; (p :: out, v1)) ([], Vector.Lin.fromList corners) ordered;
+  _ = Vector.Lin.free cv;
   (slots, n) = List.fold (fn acc g -> (w, r) = acc; (first, members) = g;
-    (List.fold (fn w2 c -> Vec.set c r w2) w members, r + 1)) (Vec.fromList (List.map (fn i -> 0) corners), 0) ordered;
-  {vertices = List.rev verts, ids = Vec.toList slots}.
+    (List.fold (fn w2 c -> Vector.Lin.set c r w2) w members, r + 1)) (Vector.Lin.fromList (List.map (fn i -> 0) corners), 0) ordered;
+  {vertices = List.rev verts, ids = Vector.Lin.toList slots}.
 
 # ---------------------------------------------------------------- topology
-find : Int -> Vector Int -> (Int, Vector Int) .
-find i v = Sys.loop (i, v) (fn st -> (cur, vec) = st; (p, v1) = Vec.get cur vec; if p == cur then (False, (cur, v1)) else (True, (p, v1))).
+find : Int -> Vector 1 Int -> (Int, Vector 1 Int) .
+find i v = Sys.loop (i, v) (fn st -> (cur, vec) = st; (p, v1) = Vector.Lin.get cur vec; if p == cur then (False, (cur, v1)) else (True, (p, v1))).
 # Union by size: parents in [0, n), sizes in [n, 2n).
-union : Int -> Vector Int -> (Int, Int) -> Vector Int .
+union : Int -> Vector 1 Int -> (Int, Int) -> Vector 1 Int .
 union n v pair = (a, b) = pair;
   (ra, v1) = find a v; (rb, v2) = find b v1;
   if ra == rb then v2 else
-  (sa, v3) = Vec.get (n + ra) v2; (sb, v4) = Vec.get (n + rb) v3;
-  if sa < sb then Vec.set (n + rb) (sa + sb) (Vec.set ra rb v4)
-  else Vec.set (n + ra) (sa + sb) (Vec.set rb ra v4).
+  (sa, v3) = Vector.Lin.get (n + ra) v2; (sb, v4) = Vector.Lin.get (n + rb) v3;
+  if sa < sb then Vector.Lin.set (n + rb) (sa + sb) (Vector.Lin.set ra rb v4)
+  else Vector.Lin.set (n + ra) (sa + sb) (Vector.Lin.set rb ra v4).
 triples : List Int -> List (Int, Int, Int) .
 triples ids = (cur, out) = List.fold (fn acc i -> (c, o) = acc;
     case c of [b, a] -> ([], (a, b, i) :: o) | _ -> (i :: c, o)) ([], []) ids;
@@ -133,10 +133,10 @@ topology mesh =
   facets = List.len faces;
   groups = edgeGroups facets (L.sortWith O.int (edgeCodes (List.len mesh.vertices) facets faces));
   pairs = List.filter (fn g -> (n, ups, fs) = g; n == 2) groups;
-  parent0 = Vec.fromList (List.range 0 (facets - 1) + List.map (fn i -> 1) faces);
+  parent0 = Vector.Lin.fromList (List.range 0 (facets - 1) + List.map (fn i -> 1) faces);
   parent = List.fold (fn v g -> (n, ups, fs) = g; union facets v (fs ! 0, fs ! 1)) parent0 pairs;
-  (roots, rest) = List.fold (fn acc i -> (c, v) = acc; (p, v1) = Vec.get i v; (if p == i then c + 1 else c, v1)) (0, parent) (List.range 0 (facets - 1));
-  _ = Vec.free rest;
+  (roots, rest) = List.fold (fn acc i -> (c, v) = acc; (p, v1) = Vector.Lin.get i v; (if p == i then c + 1 else c, v1)) (0, parent) (List.range 0 (facets - 1));
+  _ = Vector.Lin.free rest;
   {watertight = 2 * List.len pairs == 3 * facets, winding = List.all (fn g -> (n, ups, fs) = g; ups == 1) pairs, components = roots}.
 
 # ---------------------------------------------------------------- volume
@@ -175,9 +175,9 @@ volume fs = pairwise (List.len fs) (List.map volumeTerm fs) / 6.0.
 merged : {vertices : List (List F64), ids : List Int} -> List (List F64) .
 merged mesh =
   (out, rest) = List.fold (fn acc t -> (o, v) = acc; (a, b, c) = t;
-    (pa, v1) = Vec.get a v; (pb, v2) = Vec.get b v1; (pc, v3) = Vec.get c v2;
-    (([0.0, 0.0, 0.0] + pa + pb + pc) :: o, v3)) ([], Vec.fromList mesh.vertices) (triples mesh.ids);
-  _ = Vec.free rest;
+    (pa, v1) = Vector.Lin.get a v; (pb, v2) = Vector.Lin.get b v1; (pc, v3) = Vector.Lin.get c v2;
+    (([0.0, 0.0, 0.0] + pa + pb + pc) :: o, v3)) ([], Vector.Lin.fromList mesh.vertices) (triples mesh.ids);
+  _ = Vector.Lin.free rest;
   List.rev out.
 
 # ---------------------------------------------------------------- report
@@ -204,30 +204,30 @@ isNameChar c = isNameStart c or c >= 48 and c <= 57.
 # The names a source defines: the word before " = " at the start of a line.
 definedNames : String -> List String .
 definedNames source = List.filter (fn n -> n != "" and n != "main") (List.map (fn line ->
-    at = Str.indexOf " = " line;
-    if at <= 0 or not (isNameStart (Str.at line 0)) then "" else
-    name = Str.slice line 0 at;
-    if List.all (fn i -> isNameChar (Str.at name i)) (List.range 0 (Str.len name - 1)) then name else "") (Str.lines source)).
+    at = String.indexOf " = " line;
+    if at <= 0 or not (isNameStart (String.at line 0)) then "" else
+    name = String.slice line 0 at;
+    if List.all (fn i -> isNameChar (String.at name i)) (List.range 0 (String.len name - 1)) then name else "") (String.lines source)).
 # The source with each defined name (whole words outside // comments) written as tag + name.
 renamed : String -> String -> String .
 renamed tag source =
   names = M.fromList O.string (List.map (fn n -> (n, True)) (definedNames source));
   word = fn w -> if M.getOr False w names then tag + w else w;
-  line = fn text -> if Str.startsWith "//" text then text else renameLine word text 0 0 [];
-  Str.join "\n" (List.map line (Str.lines source)) + "\n".
+  line = fn text -> if String.startsWith "//" text then text else renameLine word text 0 0 [];
+  String.join "\n" (List.map line (String.lines source)) + "\n".
 renameLine : (String -> String) -> String -> Int -> Int -> List String -> String .
 renameLine word text start0 i0 acc0 =
   (start, i, acc) = Sys.loop (start0, i0, acc0) (fn st ->
     (s, k, a) = st;
-    if k >= Str.len text then (False, (s, k, a))
-    else if isNameStart (Str.at text k) and (k == 0 or not (isNameChar (Str.at text (k - 1)))) then
+    if k >= String.len text then (False, (s, k, a))
+    else if isNameStart (String.at text k) and (k == 0 or not (isNameChar (String.at text (k - 1)))) then
       stop = nameEnd text (k + 1);
-      (True, (stop, stop, word (Str.slice text k stop) :: Str.slice text s k :: a))
-    else if Str.at text k >= 48 and Str.at text k <= 57 then (True, (s, nameEnd text (k + 1), a))
+      (True, (stop, stop, word (String.slice text k stop) :: String.slice text s k :: a))
+    else if String.at text k >= 48 and String.at text k <= 57 then (True, (s, nameEnd text (k + 1), a))
     else (True, (s, k + 1, a)));
-  Str.join "" (List.rev (Str.slice text start i :: acc)).
+  String.join "" (List.rev (String.slice text start i :: acc)).
 nameEnd : String -> Int -> Int .
-nameEnd text i = Sys.loop i (fn cur -> if cur < Str.len text and isNameChar (Str.at text cur) then (True, cur + 1) else (False, cur)).
+nameEnd text i = Sys.loop i (fn cur -> if cur < String.len text and isNameChar (String.at text cur) then (True, cur + 1) else (False, cur)).
 
 emptyMesh = "Error: native: empty mesh".
 # `coscad mass` refuses a result whose signed volume is zero (it cannot place a centre): the
@@ -249,11 +249,11 @@ finishProbe pair =
   case Proc.wait job of
     Ok (PipelineResult code _ out errs) ->
       text = Utf8.decodeReplace (Bytes.concat errs);
-      lines = List.map Str.trim (Str.lines text);
+      lines = List.map String.trim (String.lines text);
       if code == 0 then ("solid", volumeOf name (Utf8.decodeReplace out))
       else if code == 1 and List.has emptyMesh lines then ("empty", 0.0)
       else if code == 1 and List.has flatMesh lines then ("flat", 0.0)
-      else error "probe {name}: coscad mass exited {code}: {Str.trim text}"
+      else error "probe {name}: coscad mass exited {code}: {String.trim text}"
   | Err why -> error "probe {name}: {why}".
 groupsOf : Int -> List a -> List (List a) .
 groupsOf size xs = (cur, out) = List.fold (fn acc x -> (c, o) = acc;

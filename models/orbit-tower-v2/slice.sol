@@ -10,7 +10,7 @@ geometryKeys = ["orbit-tower.assemble","prepare_print.py",shared] + List.map (fn
 # The project was prepared by Python helpers that the Sol-only repository no longer has
 # (prepare_print.py here, the bolted glider's prepare_slice.py). Their rows stay in the
 # receipts as history; a missing .py file cannot change, so it is not hashed again.
-retired root row = (path,value) = row; Str.endsWith ".py" path and not (exists "{root}/{path}").
+retired root row = (path,value) = row; String.endsWith ".py" path and not (exists "{root}/{path}").
 checkInputs root rows = G.requireWith [driver] root (List.filter (fn row -> not (retired root row)) rows).
 sliceTower root slicer job =
   _ = if job == "x1c-tower" then Unit else error "unknown Orbit Tower bed: {job}";

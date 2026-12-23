@@ -32,7 +32,7 @@ profile model job =
     if job == "x1c-bed1" then ("tank","4","100%","0","0.2") else ("tank","3","25%","0","0.2")
   else if model == "orbit-tower-v2" then ("glider","3","15%","0","0.2")
   else ("glider","2","8%","0","0.2").
-printer job = case (Str.split 45 job) ! 0 of
+printer job = case (String.split 45 job) ! 0 of
     "a1" -> ("A1","Bambu Lab A1","N2S") | "p1s" -> ("P1S","Bambu Lab P1S","C12")
   | "x1c" -> ("X1C","Bambu Lab X1 Carbon","BL-P001") | other -> error "unknown printer: {other}".
 field name obj = T.field name obj.
@@ -79,7 +79,7 @@ verifyBoat root model job =
   stem = if twin then job else model;
   printerKey = if twin then (if job == "monohull" then "p1s" else "a1") else job;
   (device,fullName,modelId) = printer printerKey;
-  material = if twin then "PLA" else case Str.split 45 job of
+  material = if twin then "PLA" else case String.split 45 job of
       prefix :: "pla" :: rest -> "PLA" | prefix :: "petg" :: rest -> "PETG" | _ -> error "unknown material: {job}";
   (report, facts) = K.measureBoat root job stem device modelId material;
   settings = field "settings" facts;
@@ -105,7 +105,7 @@ verifyBoat root model job =
   K.publish root job report modelId.
 verify : String -> String -> String -> Unit .
 verify root model job =
-  _ = check (not (List.has job ["",".",".."]) and not (Str.contains "/" job)) "invalid job directory: {job}";
+  _ = check (not (List.has job ["",".",".."]) and not (String.contains "/" job)) "invalid job directory: {job}";
   selectableBoat = List.has model ["beach-monohull","beach-outrigger"];
   _ = check (selectableBoat or List.has job (defaults model)) "unknown {model} job: {job}";
   if List.has model boats then verifyBoat root model job else verifyParts root model job.
@@ -116,7 +116,7 @@ run argv =
     opts = unwrap (C.parse [] argv);
     case C.operands opts of
       dir :: selected ->
-        root = Str.trim (unwrap (P.output (Proc.query (P.spec ["realpath",dir]))));
+        root = String.trim (unwrap (P.output (Proc.query (P.spec ["realpath",dir]))));
         model = B.baseName root;
         jobs = if selected == [] then defaults model else selected;
         mode = if List.has model boats and selected == [] then "fresh" else "merge";

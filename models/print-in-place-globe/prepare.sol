@@ -88,9 +88,9 @@ machineWithTemplates : String -> String -> J.Json .
 machineWithTemplates system printer =
   m = flatten system "machine" printer [];
   dir = "{system}/machine";
-  names = L.sortBy O.string (fn s -> s) (Str.lines (W.query (P.spec ["ls", "-1", dir])));
-  files = List.filter (fn f -> Str.startsWith (printer + " template ") f and Str.endsWith ".json" f) names;
-  gcode = List.fold (fn acc f -> acc + List.filter (fn kv -> (k, x) = kv; Str.endsWith "_gcode" k) (Py.fields (readJson "{dir}/{f}"))) [] files;
+  names = L.sortBy O.string (fn s -> s) (String.lines (W.query (P.spec ["ls", "-1", dir])));
+  files = List.filter (fn f -> String.startsWith (printer + " template ") f and String.endsWith ".json" f) names;
+  gcode = List.fold (fn acc f -> acc + List.filter (fn kv -> (k, x) = kv; String.endsWith "_gcode" k) (Py.fields (readJson "{dir}/{f}"))) [] files;
   if gcode == [] then error "no G-code templates for '{printer}' in {dir}" else Py.update m gcode.
 isText : J.Json -> Bool .
 isText v = case v of J.JStr s -> True | _ -> False.
@@ -100,7 +100,7 @@ checkOverrides what preset overrides extra =
   known = keysOf preset + extra;
   unknown = L.sortBy O.string (fn s -> s) (List.filter (fn k -> not (List.has k known)) (List.map (fn kv -> (k, x) = kv; k) overrides));
   bad = List.filter (fn kv -> (k, x) = kv; not (isText x or (case x of J.JArr (y :: ys) -> List.all isText (y :: ys) | _ -> False))) overrides;
-  if unknown != [] then error "unknown {what} override settings: {Str.join ", " unknown}"
+  if unknown != [] then error "unknown {what} override settings: {String.join ", " unknown}"
   else case bad of
       (k, x) :: rest -> error "{what} override {k} must be a string or a nonempty list of strings"
     | [] -> Unit.
@@ -125,33 +125,33 @@ meshObject : String -> (Int, String) -> String .
 meshObject dir part =
   (id, name) = part;
   mesh = Mesh.indexed (Mesh.load "{dir}/{name}.stl");
-  "<object id=\"{id}\" type=\"model\" name=\"{name}\"><mesh><vertices>" + Str.join "" (List.map vertexXml mesh.vertices) +
-  "</vertices><triangles>" + Str.join "" (List.map triangleXml (Mesh.triples mesh.ids)) + "</triangles></mesh></object>".
+  "<object id=\"{id}\" type=\"model\" name=\"{name}\"><mesh><vertices>" + String.join "" (List.map vertexXml mesh.vertices) +
+  "</vertices><triangles>" + String.join "" (List.map triangleXml (Mesh.triples mesh.ids)) + "</triangles></mesh></object>".
 # An object made of others; name "" leaves the attribute out.
 groupObject : Int -> String -> List Int -> String .
 groupObject id name members =
   label = if name == "" then "" else " name=\"{name}\"";
-  "<object id=\"{id}\" type=\"model\"{label}><components>" + Str.join "" (List.map (fn m -> "<component objectid=\"{m}\" />") members) + "</components></object>".
+  "<object id=\"{id}\" type=\"model\"{label}><components>" + String.join "" (List.map (fn m -> "<component objectid=\"{m}\" />") members) + "</components></object>".
 buildItem : (Int, Int) -> String .
 buildItem item = (id, cx) = item; "<item objectid=\"{id}\" transform=\"1 0 0 0 1 0 0 0 1 {cx} 128 0\" printable=\"1\" />".
 model : List String -> List (Int, Int) -> String .
-model objects items = modelHead + "<resources>" + Str.join "" objects + "</resources><build>" + Str.join "" (List.map buildItem items) + "</build></model>".
+model objects items = modelHead + "<resources>" + String.join "" objects + "</resources><build>" + String.join "" (List.map buildItem items) + "</build></model>".
 meta : (String, String) -> String .
 meta kv = (k, v) = kv; "<metadata key=\"{k}\" value=\"{v}\" />".
 # One part of a config object: (id, name, subtype, extra metadata).
 partXml : (Int, String, String, List (String, String)) -> String .
 partXml p = (id, name, subtype, extra) = p;
-  "<part id=\"{id}\" subtype=\"{subtype}\">" + Str.join "" (List.map meta ([("name", name), ("matrix", identity)] + extra)) + "</part>".
+  "<part id=\"{id}\" subtype=\"{subtype}\">" + String.join "" (List.map meta ([("name", name), ("matrix", identity)] + extra)) + "</part>".
 configObject : (Int, String, List (Int, String, String, List (String, String))) -> String .
 configObject o = (id, label, parts) = o;
-  "<object id=\"{id}\">" + meta ("name", label) + meta ("extruder", "1") + Str.join "" (List.map partXml parts) + "</object>".
+  "<object id=\"{id}\">" + meta ("name", label) + meta ("extruder", "1") + String.join "" (List.map partXml parts) + "</object>".
 settings : List (Int, String, List (Int, String, String, List (String, String))) -> String -> String .
 settings objects plateName =
   instance = fn o -> (id, label, parts) = o;
-    "<model_instance>" + Str.join "" (List.map meta [("object_id", str id), ("instance_id", "0"), ("identify_id", str id)]) + "</model_instance>";
-  declaration + "<config>" + Str.join "" (List.map configObject objects) + "<plate>" +
-  Str.join "" (List.map meta [("plater_id", "1"), ("plater_name", plateName), ("locked", "false")]) +
-  Str.join "" (List.map instance objects) + "</plate></config>".
+    "<model_instance>" + String.join "" (List.map meta [("object_id", str id), ("instance_id", "0"), ("identify_id", str id)]) + "</model_instance>";
+  declaration + "<config>" + String.join "" (List.map configObject objects) + "<plate>" +
+  String.join "" (List.map meta [("plater_id", "1"), ("plater_name", plateName), ("locked", "false")]) +
+  String.join "" (List.map instance objects) + "</plate></config>".
 # The zip entries in this order, replacing `path` only once the archive is whole.
 writeProject : String -> List (String, String) -> Unit .
 writeProject path entries =

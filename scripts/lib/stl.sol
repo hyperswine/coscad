@@ -2,7 +2,7 @@
 # measure, translate and write binary STL. A facet is a list of 12 numbers:
 # normal, then the three corners, [nx, ny, nz, ax, ay, az, bx, by, bz, cx, cy, cz].
 N = use "../../models/lib/num".
-M = use "std/map".
+M = use "std/sortedmap".
 O = use "std/order".
 
 # List.concat is slow on long lists in Sol 0.18; this is linear.
@@ -22,7 +22,7 @@ asciiNumbers text =
     if word == "normal" or word == "vertex" then (3, xs)
     else if want > 0 then (want - 1, unwrap (Try.parseF64 word) :: xs)
     else (0, xs);
-  (left, rev) = List.fold step (0, []) (Str.words text);
+  (left, rev) = List.fold step (0, []) (String.words text);
   List.rev rev.
 # Twelve numbers to a facet, in order.
 groups : List F64 -> List (List F64) .
@@ -101,7 +101,7 @@ volume fs = List.fold (fn acc f -> cs = corners f; acc + dot (cs ! 0) (cross (cs
 # ---------------------------------------------------------------- topology
 # Corners merged as trimesh merges them: equal after rounding to 8 decimals.
 vertexKey : List F64 -> String .
-vertexKey p = Str.join " " (List.map (fn v -> str (Num.round (v * 100000000.0))) p).
+vertexKey p = String.join " " (List.map (fn v -> str (Num.round (v * 100000000.0))) p).
 edgeKey : String -> String -> String .
 edgeKey a b = if a < b then a + "|" + b else b + "|" + a.
 facetEdges : List F64 -> List String .
@@ -113,10 +113,10 @@ watertight fs =
   counts = List.fold (fn m e -> M.insertWith (fn a b -> a + b) e 1 m) (M.empty O.string) (flatten (List.map facetEdges fs));
   List.all (fn kv -> (k, n) = kv; n == 2) (M.entries counts).
 # Union-find over facet indices, by size, so a root is a few steps away.
-findRoot : M.Map Int Int -> Int -> Int .
+findRoot : M.SortedMap Int Int -> Int -> Int .
 findRoot parent i0 =
   Sys.loop i0 (fn i -> p = M.getOr i i parent; if p == i then (False, i) else (True, p)).
-joinSets : (M.Map Int Int, M.Map Int Int) -> (Int, Int) -> (M.Map Int Int, M.Map Int Int) .
+joinSets : (M.SortedMap Int Int, M.SortedMap Int Int) -> (Int, Int) -> (M.SortedMap Int Int, M.SortedMap Int Int) .
 joinSets state pair = (parent, size) = state; (a, b) = pair;
   ra = findRoot parent a; rb = findRoot parent b;
   sa = M.getOr 1 ra size; sb = M.getOr 1 rb size;

@@ -7,22 +7,22 @@ move part x y = "(" + part + " |> move " + str x + " " + str y + " 0)".
 
 copies part axes = List.map (fn xy -> (x,y) = xy; move part x y) axes.
 
-join parts = "(" + Str.join " ⊕ " parts + ")".
+join parts = "(" + String.join " ⊕ " parts + ")".
 
-holes shape tool axes = shape + " ⊖ " + Str.join " ⊖ " (copies tool axes).
+holes shape tool axes = shape + " ⊖ " + String.join " ⊖ " (copies tool axes).
 
 variant dir name width depth axes base cap printParts =
   original = readPath "{dir}/../twin/tall-screws.coscad";
-  keep line = List.any (fn key -> Str.startsWith (key + " =") line) ["shell","side","endrib","socket","feet","frame","post","stop","key","male","hub","journal","screw","female","nut","bearing","keyhole"];
+  keep line = List.any (fn key -> String.startsWith (key + " =") line) ["shell","side","endrib","socket","feet","frame","post","stop","key","male","hub","journal","screw","female","nut","bearing","keyhole"];
   deck = "(box " + str width + " " + str depth + " 12 |> move 0 0 6)";
   platform = holes (join ([deck] + copies "(zcyl 9 12 |> move 0 0 6)" axes)) "nut" axes;
-  lines = List.filter keep (Str.lines original) + ["base = " + base,"platform = " + platform,"cap = " + cap];
-  writePath "{dir}/{name}/plate.coscad" (Str.join "\n" (lines + ["main = " + join printParts,""])).
+  lines = List.filter keep (String.lines original) + ["base = " + base,"platform = " + platform,"cap = " + cap];
+  writePath "{dir}/{name}/plate.coscad" (String.join "\n" (lines + ["main = " + join printParts,""])).
 
 > dir = R.modelDir "models/sg90-lift/edge" "build.sol";
   twin = [(0 - 20,0),(20,0)];
-  original = Str.lines (readPath "{dir}/../twin/plate.coscad");
-  value key = case List.filter (Str.startsWith (key + " = ")) original of [line] -> Str.sub line (Str.len key + 3) (Str.len line) | _ -> error key;
+  original = String.lines (readPath "{dir}/../twin/plate.coscad");
+  value key = case List.filter (String.startsWith (key + " = ")) original of [line] -> String.sub line (String.len key + 3) (String.len line) | _ -> error key;
   _ = variant dir "twin" 40 48 twin (value "base") (value "cap") ["base",move "platform" 70 0,move "cap" 0 65,move "screw" 55 58,move "screw" 80 58];
   quad = [(0 - 40,0),(40,0),(0,0 - 32),(0,32)];
   corners = [(0 - 49,0 - 44),(49,0 - 44),(0 - 49,44),(49,44)];

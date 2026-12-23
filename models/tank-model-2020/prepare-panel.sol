@@ -6,14 +6,14 @@ command argv = T.command argv.
 binding name value source =
   prefix = "{name} = ";
   # A final sentinel retains trailing empty lines across the split/join.
-  lines = Str.split 10 (source + "\n.");
-  matching = List.filter (Str.startsWith prefix) lines;
+  lines = String.split 10 (source + "\n.");
+  matching = List.filter (String.startsWith prefix) lines;
   if List.len matching != 1 then error "expected exactly one {name} binding" else
-    rendered = Str.join "\n" (List.map (fn line -> if Str.startsWith prefix line then prefix + value else line) lines);
-    Str.slice rendered 0 (Str.len rendered - 2).
+    rendered = String.join "\n" (List.map (fn line -> if String.startsWith prefix line then prefix + value else line) lines);
+    String.slice rendered 0 (String.len rendered - 2).
 oneSide = "\n// Crop the actual keyed edge; flat print face is at Z=0.\n" +
           "main = panel |> isect (box 9 30 16 |> move 31.5 0 0) |> move -31.5 0 (neck / 2)\n".
-twoSide = Str.join "\n" ["","// Complete stepped T-head: matching flanges on BOTH faces of the neck.",
+twoSide = String.join "\n" ["","// Complete stepped T-head: matching flanges on BOTH faces of the neck.",
   "// 2 mm plain noses, then 3 mm ramps to the full profile at either end.",
   "bilateral = panel |> add (⇋ 0 0 1 panel)",
   "coupon = bilateral |> isect (box 9 30 16 |> move 31.5 0 0) |> x -31.5",
@@ -22,7 +22,7 @@ twoSide = Str.join "\n" ["","// Complete stepped T-head: matching flanges on BOT
   "ears = (zcyl 3 0.2 |> move -5 (neck / 2) 0.1)",
   "  |> add (zcyl 3 0.2 |> move -5 (-neck / 2) 0.1)","main = upright |> add ears",""].
 coupon bilateral wall holes clearance code =
-  panel = wall |> binding "clearance" clearance |> Str.replace "main =" "panel =";
+  panel = wall |> binding "clearance" clearance |> String.replace "main =" "panel =";
   shape = if bilateral then
     "// V3: the one-sided panel below is only an intermediate.\n" +
     "// The final sample reflects its flanges, crops one edge and prints upright.\n" +
@@ -32,7 +32,7 @@ coupon bilateral wall holes clearance code =
     if bilateral then "  |> cut (box 1 16 1 |> roty 45 |> move -3 0 {15 + offset})\n"
     else "  |> cut (zcyl 0.7 16 |> move -3.5 {offset} 4)\n") (List.range 0 (holes - 1));
   stem = if bilateral then "double" else "panel";
-  ("{stem}-c{code}-{holes}holes",shape + Str.join "" cuts).
+  ("{stem}-c{code}-{holes}holes",shape + String.join "" cuts).
 # Put sources on disk for external compilers before they run. Render the whole
 # set in private so a bad source cannot replace an earlier verified mesh.
 render compiler stage row =
@@ -47,9 +47,9 @@ prepare variant opts =
   subdir = if bilateral then "panel-fit-v3-double-flange" else "panel-fit-v2";
   base = if exists "models/tank-model-2020/prepare-panel.sol" then "models/tank-model-2020"
          else if exists "prepare-panel.sol" then "." else "..";
-  readSource name = readPath "{base}/{name}" |> Str.replace "\r\n" "\n" |> Str.replace "\r" "\n";
+  readSource name = readPath "{base}/{name}" |> String.replace "\r\n" "\n" |> String.replace "\r" "\n";
   wall = readSource "panel_wall.coscad";
-  rail = readSource "rail100.coscad" |> binding "len" "35" |> Str.replace "main =" "profile =";
+  rail = readSource "rail100.coscad" |> binding "len" "35" |> String.replace "main =" "profile =";
   sources = [coupon bilateral wall 1 "0.2" "020",coupon bilateral wall 2 "0.25" "025",coupon bilateral wall 3 "0.3" "030",
              ("rail35",rail + "\nmain = profile |> z (len / 2)\n")];
   dest = C.valueOr "{base}/{subdir}" "output" opts;
@@ -57,7 +57,7 @@ prepare variant opts =
   _ = if C.flag "render" opts then
     stage = tempDir "coscad-panel-fit";
     _ = List.map (render (C.valueOr "coscad" "coscad" opts) stage) sources;
-    artifacts = ls stage |> List.filter (fn path -> Str.endsWith ".scad" path or Str.endsWith ".stl" path);
+    artifacts = ls stage |> List.filter (fn path -> String.endsWith ".scad" path or String.endsWith ".stl" path);
     _ = List.map (fn name -> case Fs.copyPublishNow "{stage}/{name}" "{dest}/{name}" 65536 True of
                        Ok size -> command ["chmod","=rw","{dest}/{name}"] | Err why -> error (str why)) artifacts;
     Unit

@@ -27,7 +27,7 @@ plans = ["plan/corner_pair","corner/corner","plan/cube","bow3/bow3","ball/ball",
 
 output argv = unwrap (P.output (Proc.query (P.spec argv))).
 
-line argv = Str.trim (output argv).
+line argv = String.trim (output argv).
 
 command argv = T.command argv.
 
@@ -36,15 +36,15 @@ put path contents =
   case Proc.pipeline pipe of Ok (PipelineResult 0 _ _ _) -> Unit | other -> error "cannot write {path}: {other}".
 
 gitStamp u =
-  rev = case Git.shortHead (Git.repo ".") of Ok s -> Str.trim s | Err why -> "dev";
+  rev = case Git.shortHead (Git.repo ".") of Ok s -> String.trim s | Err why -> "dev";
   clean = Git.hasTrackedChanges (Git.repo ".") == Ok False;
   rev + (if clean then "" else "-dirty").
-pageName key = if key == "README" then "index" else Str.lower (B.baseName key).
+pageName key = if key == "README" then "index" else String.lower (B.baseName key).
 
 sourceOf key =
   if exists "{key}.md" then "{key}.md" else
     suffix = "-" + B.baseName key + ".md";
-    names = ls "docs" |> List.filter (Str.endsWith suffix) |> L.sortWith O.string |> List.rev;
+    names = ls "docs" |> List.filter (String.endsWith suffix) |> L.sortWith O.string |> List.rev;
     case names of name :: rest -> "docs/{name}" | [] -> error "no docs page for {key}".
 
 # A build whose parts sit in subfolders, or whose assembly's name is too plain for the index:
@@ -62,14 +62,14 @@ copyUse source dest name =
 
 copyShapes source dest assembly =
   _ = command ["mkdir","-p",dest];
-  shapes = ls source |> List.filter (Str.endsWith ".coscad") |> List.map (fn name -> "{source}/{name}");
+  shapes = ls source |> List.filter (String.endsWith ".coscad") |> List.map (fn name -> "{source}/{name}");
   if shapes == [] then error "no CoScad parts in {source}" else
     command (["cp"] + shapes + (if assembly == "" then [] else ["{source}/{assembly}.assemble"]) + [dest]).
 
 documents site scratch revision stamp =
   nav = "<nav class=\"top\"><a class=\"brand\" href=\"index.html\">CoScad manual</a>\n" +
         "<a href=\"builds/orbit-tower/index.html\">Orbit Tower instructions</a>\n" +
-        Str.join "\n" (List.map (fn page -> (key,title) = page; "<a href=\"{pageName key}.html\">{title}</a>") pages) +
+        String.join "\n" (List.map (fn page -> (key,title) = page; "<a href=\"{pageName key}.html\">{title}</a>") pages) +
         "\n<a href=\"man.html\">man coscad</a><a href=\"builds/index.html\">Builds</a></nav>\n";
   foot = "<footer>coscad {revision} · built {stamp} · <a href=\"https://github.com/hyperswine/coscad\">source</a></footer>\n";
   _ = put "{scratch}/nav.html" nav;
@@ -164,29 +164,29 @@ assemblies site scratch sol cache =
   intro = "<section><p>The illustrated steps cover the housing and five gears. See the assembly notes for the motor mount, propeller collar, spacers and eight M5 fasteners.</p><details><summary>Full assembly notes and hardware</summary>{notes}</details></section>";
   # Read through a process: a transactional read of a page this statement then republishes
   # immediately is a conflict at commit.
-  _ = put gearPage (output ["cat",gearPage] |> Str.replace "<main>" ("<main>" + intro));
+  _ = put gearPage (output ["cat",gearPage] |> String.replace "<main>" ("<main>" + intro));
   crankPage = "{site}/builds/hand-crank/index.html";
   crankNotes = output ["pandoc","-f","gfm","-t","html5","models/tt-propeller-gearbox/m5/hand-crank/README.md"];
   crankIntro = "<section><p>Converts the M5 gearbox to a hand crank. The base and input gear are the existing gearbox parts; the stand, cover, crank, sleeve and knob are new.</p><details><summary>Full notes, checks and print record</summary>{crankNotes}</details></section>";
-  _ = put crankPage (output ["cat",crankPage] |> Str.replace "<main>" ("<main>" + crankIntro));
+  _ = put crankPage (output ["cat",crankPage] |> String.replace "<main>" ("<main>" + crankIntro));
   liftPage = "{site}/builds/lift-tall-crank/index.html";
   liftIntro = "<section><p>The tall GT2 screw lift with the modular drive, built with the hand crank: the crank pivot is pressed into the servo's socket. For the servo build, press the servo with its adapter into the same socket and leave the crank off.</p><p>Three things the pictures do not show as they happen. <b>Before step 1</b>, fit the tensioner: lower the carriage inside the frame and slide it into its rails, drop the nut in, and turn the tension screw a few turns into it. <b>The belt</b> has its own picture (step 9) but goes on with the screws (steps 6 to 8): put it round the three screws and the drive pulley, teeth inwards, then pull it out past the idler post; if the idler is already on, lift it off and drop it back over the belt. <b>The platform</b> (step 10) is stood on the three screw tips over the two rods and wound down by turning the drive pulley, so all three threads pick up together; the pictures show it wound down. Then tighten the belt with the knob.</p></section>";
-  _ = put liftPage (output ["cat",liftPage] |> Str.replace "<main>" ("<main>" + liftIntro));
+  _ = put liftPage (output ["cat",liftPage] |> String.replace "<main>" ("<main>" + liftIntro));
   bevelPage = "{site}/builds/lift-tall-bevel/index.html";
   bevelIntro = "<section><p>The tall GT2 screw lift with the right-angle crank: a bevel gearbox stands in the servo's socket and the crank comes out of the back, so the handle turns like a winch. Two turns of the handle make one of the drive pulley; full travel is about seven turns. For the crank on top of the pulley, see <a href=\"../lift-tall-crank/index.html\">lift-tall-crank</a>.</p><p><b>Use the open bracket and its bearing cap.</b> The bracket printed before 2026-12-12 has a closed shaft bearing, and the pinion shaft cannot be got into it. Print <code>plate_bracket_open</code>; every other part is unchanged. Trim the mouse ear off the cap's outer face. This gearbox has not been assembled yet, so the fits are untried.</p><p>What the pictures do not show. <b>Before step 1</b>, fit the tensioner: lower the carriage inside the frame and slide it into its rails, drop the nut in, and turn the tension screw a few turns into it. <b>The gearbox</b> (steps 3 to 8): a little grease on the shaft, the cone behind the pinion and the hub's spigot; turn the shaft by hand until the gear drops into mesh, and check it turns freely before the pulley goes on. The bearing cap is loose until the crank arm is on: the arm is what keeps it in. <b>The belt</b> has its own picture (step 15) but goes on with the screws (steps 12 to 14): put it round the three screws and the drive pulley, teeth inwards, then pull it out past the idler post; if the idler is already on, lift it off and drop it back over the belt. <b>The platform</b> (step 17) is stood on the three screw tips over the two rods and wound down with the crank, so all three threads pick up together; the pictures show it wound down. Then tighten the belt with the knob.</p><p><b>Stand the lift with its back edge at the edge of the table</b>: the crank's arm is longer than its shaft is high, so the handle swings below the table top.</p></section>";
-  _ = put bevelPage (output ["cat",bevelPage] |> Str.replace "<main>" ("<main>" + bevelIntro));
+  _ = put bevelPage (output ["cat",bevelPage] |> String.replace "<main>" ("<main>" + bevelIntro));
   slidePage = "{site}/builds/linear-slide/index.html";
   slideIntro = "<section><p>A table on a dovetail rail, pulled by the closed 540 mm GT2 loop and turned with a knob: 159 mm of travel, 120 mm for each turn. Everything but the belt is printed. <b>This slide has not been assembled yet, so the fits are untried.</b></p><p>What the pictures do not show. <b>Before step 1</b>, fit the tensioner: drop the nut into the carriage and wind the tension screw fully in, turn its knob flat side down, and slide the carriage into its rails, knob first, until the knob meets the pin on the wall. <b>The belt</b> has its own picture (step 5) but goes on with the pulleys, so take steps 3 to 5 as one: put it round both, teeth inwards, and lower the two onto their posts together, hexagon up on the drive post, letting the front run enter the slot in the table's arm. Press the belt down to the slot's floor. <b>Last</b>, wind the tension screw out of the nut until the belt is lightly taut. Keep it light, and slacken it for storage.</p></section>";
-  _ = put slidePage (output ["cat",slidePage] |> Str.replace "<main>" ("<main>" + slideIntro));
+  _ = put slidePage (output ["cat",slidePage] |> String.replace "<main>" ("<main>" + slideIntro));
   _ = List.map (fn note -> (name, html) = note; page = "{site}/builds/{name}/index.html";
-    put page (output ["cat",page] |> Str.replace "<main>" ("<main><section>" + html + "</section>"))) M.notes;
+    put page (output ["cat",page] |> String.replace "<main>" ("<main><section>" + html + "</section>"))) M.notes;
   _ = List.map (fn part -> name = B.baseName part;
     command ["test","-s","{site}/builds/{name}/{name}_plan.json"]) plans;
   _ = command (["coscad","site","--index","{site}/builds"] + List.map B.baseName plans);
   command ["test","-s","{site}/builds/index.html"].
 
 # "tank/tank" -> "tank": plans are listed as FOLDER/NAME.
-folderOf part = Str.slice part 0 (Str.find 47 part).
+folderOf part = String.slice part 0 (String.find 47 part).
 
 # Content hash of a folder's files (names and bytes), short form.
 folderHash dir = line ["sh","-c","cd \"$1\" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256 | cut -c1-16","hash",dir].
@@ -206,18 +206,18 @@ binaryKey u = line ["sh","-c","shasum -a 256 \"$(command -v coscad)\" | cut -c1-
 sourceKey u =
   sources = lines (output ["find","src","src-internal","-name","*.hs"]);
   imports = lines (output ["grep","-rE","^import .*Coscad\\.","src","src-internal","--include=*.hs"]);
-  edges = List.map (fn l -> at = Str.find 58 l; (Str.slice l 0 at, moduleFile sources (Str.slice l (at + 1) (Str.len l)))) imports;
+  edges = List.map (fn l -> at = String.find 58 l; (String.slice l 0 at, moduleFile sources (String.slice l (at + 1) (String.len l)))) imports;
   files = reach edges [moduleFile sources "import Coscad.Site"] |> L.sortWith O.string;
   if List.any (fn f -> f == "") files then binaryKey Unit else
     line (["sh","-c","set -e; \{ shasum -a 256 \"$@\"; find cbits third-party -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256; sed -E '/^ +(Coscad|Tier|Oracle)[A-Za-z0-9.]*$/d; /^    (scripts|models|experiments|stdlib|test)\\//d' coscad.cabal; cat cabal.project cabal.project.freeze; ghc --numeric-version; c++ --version | head -1; \} | shasum -a 256 | cut -c1-64","source"] + files).
 
-lines text = Str.split 10 text |> List.filter (fn l -> l != "").
+lines text = String.split 10 text |> List.filter (fn l -> l != "").
 
 # "import qualified Coscad.Mesh as M" -> "src/Coscad/Mesh.hs", in whichever source folder has it.
 moduleFile sources text =
-  named = Str.split 32 (Str.replace "(" " " text) |> List.filter (Str.startsWith "Coscad.");
+  named = String.split 32 (String.replace "(" " " text) |> List.filter (String.startsWith "Coscad.");
   case named of [] -> "" | name :: rest ->
-    tail = "/" + Str.replace "." "/" name + ".hs";
+    tail = "/" + String.replace "." "/" name + ".hs";
     case List.filter (fn f -> f == "src" + tail or f == "src-internal" + tail) sources of file :: more -> file | [] -> "".
 
 # What `start` leads to. Each round adds one import's depth, and no chain of imports is longer
@@ -240,7 +240,7 @@ siteBuilds site scratch sol cache keyed =
   _ = command ["mkdir","-p","{cache}/.seconds"];
   timed = List.map (fn pk -> (part, key) = pk; (lastSeconds cache (B.baseName part), pk)) keyed;
   slowest = L.sortWith (fn a b -> (s, x) = a; (t, y) = b; O.int t s) timed;
-  queue = Str.join "" (List.map (fn t -> (s, pk) = t; (part, key) = pk; "{part}\n{key}\n") slowest);
+  queue = String.join "" (List.map (fn t -> (s, pk) = t; (part, key) = pk; "{part}\n{key}\n") slowest);
   workers = PipelineSpec [P.spec ["xargs","-P",T.env "MANUAL_JOBS" "4","-n","2",sol,"scripts/build-manual.sol","--one",site,scratch,cache]]
     (PipeBytes (unwrap (Utf8.encode queue))) PipeOutputInherit PipeOutputInherit 0 PipeFail;
   case Proc.pipeline workers of

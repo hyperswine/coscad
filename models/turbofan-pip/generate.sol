@@ -5,8 +5,8 @@
 # files it writes are byte for byte what gen.py wrote.)
 N = use "../lib/num".
 P = use "sol/lib/proc".
-nl = Str.fromCode 10.
-repoRoot unused = Str.trim (unwrap (P.output (Proc.query (P.spec ["git", "rev-parse", "--show-toplevel"])))).
+nl = String.fromCode 10.
+repoRoot unused = String.trim (unwrap (P.output (Proc.query (P.spec ["git", "rev-parse", "--show-toplevel"])))).
 # Written by an external process, so the file lands now, not at the end of the transaction.
 putNow path text = ProcessResult code _ err = unwrap (Proc.query (P.withStdin text (P.spec
     ["sh", "-c", "cat > \"$1.tmp\" && mv \"$1.tmp\" \"$1\"", "put", path])));
@@ -15,8 +15,8 @@ putNow path text = ProcessResult code _ err = unwrap (Proc.query (P.withStdin te
 f2 x = N.fixed 2 x.
 f3 x = N.fixed 3 x.
 i2f k = F64.ofInt k.
-union xs = Str.join " ⊕ " xs.
-hull xs = Str.join " ⇓ " xs.
+union xs = String.join " ⊕ " xs.
+hull xs = String.join " ⇓ " xs.
 zc r z0 z1 = "(zcyl {f3 r} {f3 (z1 - z0)} |> move 0 0 {f3 ((z0 + z1) / 2.0)})".
 fr r0 z0 r1 z1 = "({zc r0 (z0 - 0.01) (z0 + 0.01)} ⇓ {zc r1 (z1 - 0.01) (z1 + 0.01)})".
 ring name item n off = "{name} = " + union (List.map (fn k -> "(ω {f3 (off + (i2f k * 360.0) / i2f n)} {item})") (List.range 0 (n - 1))).
@@ -87,26 +87,26 @@ stator = [
 # A definition's name is the text before " = " at the start of a line. Every whole word equal to
 # a name gets the prefix; a word is a run of letters, digits, underscores and non-ASCII bytes.
 wordByte c = (c >= 48 and c <= 57) or (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or c == 95 or c >= 128.
-nameOf line = i = Str.indexOf " = " line; if i < 1 then "" else Str.slice line 0 i.
+nameOf line = i = String.indexOf " = " line; if i < 1 then "" else String.slice line 0 i.
 renameLine names prefix line =
-  n = Str.len line;
+  n = String.len line;
   (out, start) = List.fold (fn acc i -> (text, from) = acc;
-      inWord = wordByte (Str.at line i);
-      wasWord = i > 0 and wordByte (Str.at line (i - 1));
+      inWord = wordByte (String.at line i);
+      wasWord = i > 0 and wordByte (String.at line (i - 1));
       if i > 0 and inWord != wasWord then
-        piece = Str.slice line from i;
+        piece = String.slice line from i;
         (text + (if wasWord and List.has piece names then "{prefix}_{piece}" else piece), i)
       else acc) ("", 0) (List.range 0 (n - 1));
-  last = Str.slice line start n;
-  out + (if n > 0 and wordByte (Str.at line (n - 1)) and List.has last names then "{prefix}_{last}" else last).
+  last = String.slice line start n;
+  out + (if n > 0 and wordByte (String.at line (n - 1)) and List.has last names then "{prefix}_{last}" else last).
 prefixed lines prefix =
-  body = List.filter (fn l -> not (Str.startsWith "//" l)) lines;
+  body = List.filter (fn l -> not (String.startsWith "//" l)) lines;
   names = List.filter (fn s -> s != "") (List.map nameOf body);
-  Str.join nl (List.map (fn l -> renameLine names prefix l) body).
+  String.join nl (List.map (fn l -> renameLine names prefix l) body).
 
 >! dir = "{repoRoot Unit}/models/turbofan-pip";
-  u1 = putNow "{dir}/rotor.coscad" (Str.join nl rotor + nl);
-  u2 = putNow "{dir}/stator.coscad" (Str.join nl stator + nl);
+  u1 = putNow "{dir}/rotor.coscad" (String.join nl rotor + nl);
+  u2 = putNow "{dir}/stator.coscad" (String.join nl stator + nl);
   u3 = putNow "{dir}/turbofan.coscad" ("// Print-in-place turbofan: rotor and stator in print position (fan on the bed). Two separate bodies, 0.35 mm bearing gap." + nl
     + prefixed rotor "r" + nl + prefixed stator "s" + nl + "main = r_main ⊕ s_main" + nl);
   print "wrote rotor.coscad, stator.coscad and turbofan.coscad in {dir}".

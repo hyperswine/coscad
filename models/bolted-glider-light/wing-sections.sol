@@ -12,19 +12,19 @@ ribs = [0.0,8.0,20.0,31.0,49.0,67.0,85.0,103.0,121.0,139.0,157.0,175.0,193.0,206
 
 isRunChar c = or (and (c >= 48) (c <= 57)) (c == 46).
 isPointChar c = or (isRunChar c) (c == 32).
-leadingRun p s = List.fold (fn acc i -> if and (acc == i) (p (Str.at s i)) then i + 1 else acc) 0 (List.range 0 (Str.len s - 1)).
+leadingRun p s = List.fold (fn acc i -> if and (acc == i) (p (String.at s i)) then i + 1 else acc) 0 (List.range 0 (String.len s - 1)).
 trailingRun p s =
-  n = Str.len s;
-  List.fold (fn acc i -> if and (acc == i - 1) (p (Str.at s (n - i))) then i else acc) 0 (List.range 1 n).
+  n = String.len s;
+  List.fold (fn acc i -> if and (acc == i - 1) (p (String.at s (n - i))) then i else acc) 0 (List.range 1 n).
 
 # The text between the first and second "main = ", stripped (Python's
 # text.split("main = ")[1].strip()).
 mainBody text =
-  i = Str.indexOf "main = " text;
+  i = String.indexOf "main = " text;
   _ = if i < 0 then error "no main in the wing source" else Unit;
   rest = N.drop (i + 7) text;
-  j = Str.indexOf "main = " rest;
-  Str.trim (if j < 0 then rest else N.take j rest).
+  j = String.indexOf "main = " rest;
+  String.trim (if j < 0 then rest else N.take j rest).
 
 number : String -> F64 .
 number s = case Try.parseF64 s of Ok v -> v | Err e -> error "bad number in loft: {s}".
@@ -38,15 +38,15 @@ stationOf pair =
   (before, piece) = pair;
   body = N.drop 5 piece;
   k = leadingRun isPointChar body;
-  head = if Str.endsWith " " before then N.take (Str.len before - 1) before else "";
+  head = if String.endsWith " " before then N.take (String.len before - 1) before else "";
   run = trailingRun isRunChar head;
-  closed = if and (k > 0) (k < Str.len body) then Str.at body k == 41 else False;
-  if and (Str.startsWith "poly " piece) (and closed (run > 0))
-  then [(number (N.drop (Str.len head - run) head), pairUp (List.map number (Str.words (N.take k body))))]
+  closed = if and (k > 0) (k < String.len body) then String.at body k == 41 else False;
+  if and (String.startsWith "poly " piece) (and closed (run > 0))
+  then [(number (N.drop (String.len head - run) head), pairUp (List.map number (String.words (N.take k body))))]
   else [].
 stations : String -> List (F64, List (F64, F64)) .
 stations source =
-  pieces = Str.split 40 source;
+  pieces = String.split 40 source;
   List.concat (List.map stationOf (List.zip (List.take (List.len pieces - 1) pieces) (List.drop 1 pieces))).
 
 # ---- sections -----------------------------------------------------------------
@@ -93,7 +93,7 @@ ribPairs = List.zip (List.take (List.len ribs - 1) ribs) (List.drop 1 ribs).
 
 # Python f"{s:g}" for 0.1 <= s < 1e6 (six significant digits, zeros dropped).
 intDigits : F64 -> Int .
-intDigits s = Str.len (str (Num.floor s)).
+intDigits s = String.len (str (Num.floor s)).
 fmtG : F64 -> String .
 fmtG s =
   _ = if or (s < 0.1) (s >= 1000000.0) then error "station out of range for {N.repr s}" else Unit;
@@ -122,11 +122,11 @@ shellCutter sts depth xsOf s lo hi =
   up = upper p;
   profile = [(a, bottomSkin p a), (b, bottomSkin p b)]
     + List.map (fn q -> (q, fmax (bottomSkin p q + 0.02) (upperHeight up q - depth))) (List.rev (xsOf a b));
-  "{fmtG s} (poly " + Str.join " " (List.map (fn qz -> (q, z) = qz; "{N.fixed 5 q} {N.fixed 5 z}") profile) + ")".
+  "{fmtG s} (poly " + String.join " " (List.map (fn qz -> (q, z) = qz; "{N.fixed 5 q} {N.fixed 5 z}") profile) + ")".
 
 # Write the frame (outline minus cuts) as the right wing and its mirror.
 writeFrames root source cuts =
-  frame = "outline = " + source + "\nframe = outline ⊖ (" + Str.join " ⊕ " cuts + ")\n";
+  frame = "outline = " + source + "\nframe = outline ⊖ (" + String.join " ⊕ " cuts + ")\n";
   _ = writePath "{root}/wing-right.coscad" (frame + "main = frame\n");
   writePath "{root}/wing-left.coscad" (frame + "main = ⇋ 0 1 0 frame\n").
 

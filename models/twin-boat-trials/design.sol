@@ -17,7 +17,7 @@ outline = [(-50,-30),(-50,-46),(-45,-50),(-35,-50),(-20,-50),(0,-50),(15,-50),(3
 fraction n =
   places = if n % 1000 == 0 then [1000] else if n % 100 == 0 then [1000,100]
            else if n % 10 == 0 then [1000,100,10] else [1000,100,10,1];
-  Str.join "" (List.map (fn place -> str ((n / place) % 10)) places).
+  String.join "" (List.map (fn place -> str ((n / place) % 10)) places).
 formatMm a b =
   signed = a * (10000 / b);
   units = if signed < 0 then 0 - signed else signed;
@@ -27,8 +27,8 @@ formatMm a b =
 section row =
   (height,length,width) = row;
   point = fn p -> (x,y) = p; formatMm (x * length) 10000 + " " + formatMm (y * width) 10000;
-  "(ζ " + formatMm height 100 + " (⮕ 0.02 (✎ " + Str.join " " (List.map point outline) + ")))".
-hull rows = Str.join " ⇓ " (List.map section rows).
+  "(ζ " + formatMm height 100 + " (⮕ 0.02 (✎ " + String.join " " (List.map point outline) + ")))".
+hull rows = String.join " ⇓ " (List.map section rows).
 box x y z = "χ {x - 3} (ψ " + formatMm (2 * y - 3) 2 + " (ζ {z} (▬ 6 3 3)))".
 arm x side =
   a = box x (16 * side) 9;
@@ -44,7 +44,7 @@ views =
   envelope = hull centerOuter + " ⊕ (ψ -38 (" + hull pontoonOuter + ")) ⊕ (ψ 38 (" + hull pontoonOuter + "))";
   [("monohull","outer = {outer}\nvoid = {inner}","outer ⊖ void"),
    ("monohull-envelope","",outer),("monohull-opening","",hull [(2800,11000,4800),(2802,11000,4800)]),
-   ("outrigger",center + "\n" + pontoon,"center_hull ⊕ (ψ -38 pontoon) ⊕ (ψ 38 pontoon) ⊕ " + Str.join " ⊕ " arms),
+   ("outrigger",center + "\n" + pontoon,"center_hull ⊕ (ψ -38 pontoon) ⊕ (ψ 38 pontoon) ⊕ " + String.join " ⊕ " arms),
    ("outrigger-envelope","",envelope),("outrigger-opening","",hull [(2000,9400,3200),(2002,9400,3200)])].
 # Hundredths of a millimetre as a JSON number: whole values stay integers.
 hundredths : Int -> J.Json .
@@ -79,7 +79,7 @@ publish dir row =
     base = if exists "models/twin-boat-trials/design.sol" then "models/twin-boat-trials" else ".";
     dir = C.valueOr base "out" opts;
     compiler = C.valueOr "" "coscad" opts;
-    exe = if compiler != "" then compiler else Str.trim (unwrap (P.output (Proc.query (P.inDir "{base}/../.." (P.spec ["cabal","list-bin","exe:coscad"])))));
+    exe = if compiler != "" then compiler else String.trim (unwrap (P.output (Proc.query (P.inDir "{base}/../.." (P.spec ["cabal","list-bin","exe:coscad"])))));
     _ = unwrap (P.output (Proc.query (P.spec ["mkdir","-p",dir])));
     tmp = tempDir "coscad-twin-boats";
     compiled = List.map (compileView tmp exe) views;

@@ -37,7 +37,7 @@ normal d = (dx, dy) = d; (0.0 - dy, dx).
 area : List (F64, F64) -> F64 .
 area pts = List.fold (fn acc i -> (x0, y0) = pts ! i; (x1, y1) = pts ! ((i + 1) % List.len pts); acc + x0 * y1 - x1 * y0) 0.0 (List.range 0 (List.len pts - 1)).
 poly pts = ccw = if area pts < 0.0 then List.rev pts else pts;
-  "(⮕ 1 (poly " + Str.join " " (List.map (fn p -> (x, y) = p; N.fixed 4 x + " " + N.fixed 4 y) ccw) + "))".
+  "(⮕ 1 (poly " + String.join " " (List.map (fn p -> (x, y) = p; N.fixed 4 x + " " + N.fixed 4 y) ccw) + "))".
 
 # Segment i of a polyline: square caps only where the polyline ends.
 segment pts i =
@@ -59,9 +59,9 @@ strokes pts = List.map (segment pts) (List.range 0 (List.len pts - 2)) +
   List.concat (List.map (mitres pts) (List.range 1 (List.len pts - 2))).
 glyphLine entry = (ch, lines) = entry;
   parts = List.concat (List.map strokes lines);
-  "glyph{ch} = (" + Str.join " ⊕ " parts + ") ∩ (ζ -0.5 (▬ {N.trim w} {N.trim h} 2))".
-word name txt = letters = List.map (fn i -> Str.slice txt i (i + 1)) (List.range 0 (Str.len txt - 1));
-  "{name} = " + Str.join " ⊕ " (List.map (fn i -> "(χ {N.trim (F64.ofInt i * (w + gap))} glyph{letters ! i})") (List.range 0 (List.len letters - 1))).
+  "glyph{ch} = (" + String.join " ⊕ " parts + ") ∩ (ζ -0.5 (▬ {N.trim w} {N.trim h} 2))".
+word name txt = letters = List.map (fn i -> String.slice txt i (i + 1)) (List.range 0 (String.len txt - 1));
+  "{name} = " + String.join " ⊕ " (List.map (fn i -> "(χ {N.trim (F64.ofInt i * (w + gap))} glyph{letters ! i})") (List.range 0 (List.len letters - 1))).
 
 > u = List.map (fn e -> print (glyphLine e)) (glyphs Unit);
   print (word "agvn" "AGVN") >> print (word "benchy" "BENCHY") >>

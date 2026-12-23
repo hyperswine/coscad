@@ -48,32 +48,32 @@ checkSlice folder coupon =
 
 # ---------------------------------------------------------------- the 3MF package
 query argv = T.query argv.
-ran argv = case Proc.streamNow (P.spec argv) of Ok 0 -> Unit | Ok n -> error "{Str.join " " argv} exited {n}" | Err why -> error why.
+ran argv = case Proc.streamNow (P.spec argv) of Ok 0 -> Unit | Ok n -> error "{String.join " " argv} exited {n}" | Err why -> error why.
 entry archive name = query ["unzip","-p",archive,name].
-entryHash archive name = Str.trim (query ["sh","-c","unzip -p \"$1\" \"$2\" | shasum -a 256 | cut -d ' ' -f 1","globe-entry",archive,name]).
+entryHash archive name = String.trim (query ["sh","-c","unzip -p \"$1\" \"$2\" | shasum -a 256 | cut -d ' ' -f 1","globe-entry",archive,name]).
 # XML elements found by text: the opening tag that carries key="NAME", and an
 # attribute's value inside one tag. Bambu writes these elements one per line.
 tagWithKey : String -> String -> (Int, Int) .
 tagWithKey xml key =
-  at = Str.indexOf "key=\"{key}\"" xml;
-  start = if at < 0 then 0 - 1 else List.fold (fn acc i -> if Str.at xml i == 60 then i else acc) (0 - 1) (List.range 0 at);
-  stop = if at < 0 then 0 - 1 else at + Str.indexOf ">" (Str.slice xml at (Str.len xml));
+  at = String.indexOf "key=\"{key}\"" xml;
+  start = if at < 0 then 0 - 1 else List.fold (fn acc i -> if String.at xml i == 60 then i else acc) (0 - 1) (List.range 0 at);
+  stop = if at < 0 then 0 - 1 else at + String.indexOf ">" (String.slice xml at (String.len xml));
   (start, stop + 1).
-attr name tag = at = Str.indexOf " {name}=\"" tag;
+attr name tag = at = String.indexOf " {name}=\"" tag;
   if at < 0 then "" else
-  rest = Str.slice tag (at + Str.len name + 3) (Str.len tag);
-  Str.slice rest 0 (Str.indexOf "\"" rest).
+  rest = String.slice tag (at + String.len name + 3) (String.len tag);
+  String.slice rest 0 (String.indexOf "\"" rest).
 modelId xml = (start, stop) = tagWithKey xml "printer_model_id";
   if start < 0 then error "slice_info.config has no printer_model_id" else
-  tag = Str.slice xml start stop;
-  if Str.indexOf " value=\"" tag < 0 then error "printer_model_id has no value" else attr "value" tag.
+  tag = String.slice xml start stop;
+  if String.indexOf " value=\"" tag < 0 then error "printer_model_id has no value" else attr "value" tag.
 withModelId xml id = (start, stop) = tagWithKey xml "printer_model_id";
-  tag = Str.slice xml start stop;
+  tag = String.slice xml start stop;
   old = " value=\"{attr "value" tag}\"";
-  Str.slice xml 0 start + Str.replace old " value=\"{id}\"" tag + Str.slice xml stop (Str.len xml).
+  String.slice xml 0 start + String.replace old " value=\"{id}\"" tag + String.slice xml stop (String.len xml).
 # The <part> elements of model_settings.config, each up to its closing tag.
-parts xml = List.map (fn piece -> Str.slice piece 0 (Str.indexOf "</part>" piece)) (List.drop 1 (Str.split 1 (Str.replace "<part " (Str.fromCode 1) xml))).
-partSetting part key = (start, stop) = tagWithKey part key; if start < 0 then "" else attr "value" (Str.slice part start stop).
+parts xml = List.map (fn piece -> String.slice piece 0 (String.indexOf "</part>" piece)) (List.drop 1 (String.split 1 (String.replace "<part " (String.fromCode 1) xml))).
+partSetting part key = (start, stop) = tagWithKey part key; if start < 0 then "" else attr "value" (String.slice part start stop).
 
 unchanged sliced path archiveHash codeHash =
   _ = check (hash path == archiveHash) "Package changed during verification";
@@ -162,6 +162,6 @@ finalize root kind =
   if List.has "--help" argv or List.has "-h" argv then print usage else
     opts = unwrap (C.parse [] argv);
     case C.operands opts of [dir,kind] ->
-      root = Str.trim (unwrap (P.output (Proc.query (P.spec ["realpath",dir]))));
+      root = String.trim (unwrap (P.output (Proc.query (P.spec ["realpath",dir]))));
       finalize root kind
     | _ -> error usage.

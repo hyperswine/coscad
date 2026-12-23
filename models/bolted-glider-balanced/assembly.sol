@@ -34,7 +34,7 @@ numsAt keys doc = List.map real (unwrap (J.items (unwrap (J.path keys doc)))).
 pairsAt : List String -> J.Json -> List (F64, F64) .
 pairsAt keys doc = List.map (fn j -> case List.map real (unwrap (J.items j)) of
     [a, b] -> (a, b)
-  | _ -> error "design.json: {Str.join "." keys} holds a pair that is not two numbers")
+  | _ -> error "design.json: {String.join "." keys} holds a pair that is not two numbers")
   (unwrap (J.items (unwrap (J.path keys doc)))).
 
 Design = Type (Design {
@@ -95,7 +95,7 @@ seated dd part dz = steps = place dd part; k = seatDepth part;
 # ---- CoScad text ------------------------------------------------------------------
 # A plain decimal (CoScad numbers have no exponent).
 num : F64 -> String .
-num x = r = N.repr x; if Str.contains "e" r then N.stripZeros (N.fixed 12 x) else r.
+num x = r = N.repr x; if String.contains "e" r then N.stripZeros (N.fixed 12 x) else r.
 wrapStep : Step -> String -> String .
 wrapStep s shape = case s of
     Move x y z -> "({shape} |> move {num x} {num y} {num z})"
@@ -108,9 +108,9 @@ placed steps shape = List.fold (fn acc s -> wrapStep s acc) shape (List.rev step
 # one `main = ...` line; anything else would need more than inlining).
 mainExpr : String -> String .
 mainExpr text =
-  body = List.filter (fn l -> not (Str.startsWith "//" l) and Str.trim l != "") (Str.lines text);
+  body = List.filter (fn l -> not (String.startsWith "//" l) and String.trim l != "") (String.lines text);
   case body of
-    [line] -> if Str.startsWith "main = " line then Str.slice line 7 (Str.len line) else error "expected `main = ...`: {line}"
+    [line] -> if String.startsWith "main = " line then String.slice line 7 (String.len line) else error "expected `main = ...`: {line}"
   | _ -> error "a part source must hold only `main = ...` to be inlined".
 
 # ---- matrices (rows), as trimesh.transformations builds them ----------------------

@@ -11,9 +11,9 @@ perTurn = 48.
 # signed zeros in this text are part of the existing source hashes.
 formatPoints points =
   awk = "\{ a=$2*(atan2(0,-1)/180); printf(\"χ %.6f (ψ %.6f (ζ %.6f (point)))\\n\", $1*cos(a), $1*sin(a), $3) \}";
-  text = Str.join "\n" (List.map (fn p -> (radius,angle,z) = p; "{N.repr radius} {N.repr angle} {N.repr z}") points);
+  text = String.join "\n" (List.map (fn p -> (radius,angle,z) = p; "{N.repr radius} {N.repr angle} {N.repr z}") points);
   spec = P.spec ["awk",awk] |> P.withEnv "LC_ALL" "C" |> P.withStdin (text + "\n");
-  Str.lines (unwrap (P.output (Proc.query spec))) |> List.filter (fn line -> line != "").
+  String.lines (unwrap (P.output (Proc.query spec))) |> List.filter (fn line -> line != "").
 pointRow : F64 -> (F64, F64) -> (F64, F64, F64) .
 pointRow a c = (radius,dz) = c; (radius,a,(pitch * a) / 360.0 + dz).
 helix : String -> F64 -> F64 -> List String .
@@ -26,8 +26,8 @@ helix name clearance axial =
   ids = List.range 0 (List.len stations - 1);
   names = List.map (fn i -> "{name}_{i}") ids;
   _ = if List.len coords == 8 * List.len ids then Unit else error "incomplete thread coordinates";
-  ribs = List.map (fn i -> start = i * 8; "{name}_{i} = " + Str.join " ⇓ " (List.take 8 (List.drop start coords))) ids;
-  ribs + [name + " = " + Str.join " ⊕ " names].
+  ribs = List.map (fn i -> start = i * 8; "{name}_{i} = " + String.join " ⇓ " (List.take 8 (List.drop start coords))) ids;
+  ribs + [name + " = " + String.join " ⊕ " names].
 header = [
   "// Revision 2: screw-on base; captive globe and strengthened gimbal.",
   "// All printable shapes, including coarse threads, are CoScad solids.",
@@ -100,13 +100,13 @@ physicalFit dir =
         Ok doc -> (case J.get "physical_fit" doc of Ok v -> (case J.text v of Ok t -> t | Err _ -> unprinted) | Err _ -> unprinted)
       | Err _ -> unprinted.
 generate dir compiler =
-  original = readPath "{dir}/../globe.coscad" |> Str.replace "\r\n" "\n" |> Str.replace "\r" "\n";
-  start = Str.indexOf "ocean =" original;
-  end = Str.indexOf "// Support exclusion" original;
+  original = readPath "{dir}/../globe.coscad" |> String.replace "\r\n" "\n" |> String.replace "\r" "\n";
+  start = String.indexOf "ocean =" original;
+  end = String.indexOf "// Support exclusion" original;
   _ = if start < 0 or end < start then error "missing source globe relief" else Unit;
-  geography = Str.slice original start end |> Str.lines |> List.filter (fn line -> not (Str.startsWith "point =" line)) |> Str.join "\n";
+  geography = String.slice original start end |> String.lines |> List.filter (fn line -> not (String.startsWith "point =" line)) |> String.join "\n";
   lines = header + helix "male_rib" 0.0 0.0 + helix "female_rib" 0.4 0.25 + body geography;
-  source = Str.join "\n" lines + "\n";
+  source = String.join "\n" lines + "\n";
   tmp = tempDir "globe-exports";
   _ = List.map (W.exportView dir tmp compiler source "assembly") views;
   hash = Hex.encode (Sha256.bytes (unwrap (Utf8.encode original)));

@@ -33,9 +33,9 @@ box x0 x1 y0 y1 z0 z1 =
   "(box {f (x1 - x0)} {f (y1 - y0)} {f (z1 - z0)} |> move {f (half x0 x1)} {f (half y0 y1)} {f (half z0 z1)})".
 zc r z0 z1 x y = "(zcyl {f r} {f (z1 - z0)} |> move {f x} {f y} {f (half z0 z1)})".
 yc r y0 y1 x z = "(ycyl {f r} {f (y1 - y0)} |> move {f x} {f (half y0 y1)} {f z})".
-un parts = "(" + Str.join " ⊕ " parts + ")".
-dif a parts = "(" + a + Str.join "" (List.map (fn q -> " ⊖ " + q) parts) + ")".
-polyAt pts z0 z1 = "((⮕ {f (z1 - z0)} (poly " + Str.join " " (List.map (fn p -> (a, b) = p; "{N.fixed 4 a} {N.fixed 4 b}") pts) + ")) |> move 0 0 {f z0})".
+un parts = "(" + String.join " ⊕ " parts + ")".
+dif a parts = "(" + a + String.join "" (List.map (fn q -> " ⊖ " + q) parts) + ")".
+polyAt pts z0 z1 = "((⮕ {f (z1 - z0)} (poly " + String.join " " (List.map (fn p -> (a, b) = p; "{N.fixed 4 a} {N.fixed 4 b}") pts) + ")) |> move 0 0 {f z0})".
 rotZ deg s = "(ω {f deg} {s})".
 hex circ z0 z1 = "(⎏ 6 {f circ} {f (z1 - z0)} |> move 0 0 {f z0})".   # the hex prism starts at z = 0
 # A hole cylinder carrying a planner frame on the face it opens on (z1 - over), normal +z.
@@ -274,14 +274,14 @@ fixedAt cx glide wingLe withStopper =
 # through=5: every clamped part has 5 mm under the head (counterbored where the part is thicker).
 # at= positions are mm from each rail's marked end (-x for the beams, -y for the feet).
 tnut = fn part host face ats -> "fastener M5x10 {part} {host} {face}" + (if List.len ats > 1 then " ×{List.len ats}" else "")
-  + " at=" + Str.join "," (List.map f ats) + " through=5 nut=dropin\n".
+  + " at=" + String.join "," (List.map f ats) + " through=5 nut=dropin\n".
 rearAt xs = List.map (fn x -> x - beamX0) xs.
 frontAt xs = List.map (fn x -> x - beamJoint) xs.
 footY0 = beamYc - 50.0.
 buildPlan =
   "// Build plan for the spiral launcher (coscad plan): end-of-stroke pose, no glider. Written by build.sol.\n"
   # preload=hand: the post's nut slides in from the side before the base goes down.
-  + Str.replace "base.coscad ×1 ▽bot material=pla" "base.coscad ×1 ▽bot material=pla preload=hand" partsHeader + "\n" + launcherAt 0.0 False + "\n"
+  + String.replace "base.coscad ×1 ▽bot material=pla" "base.coscad ×1 ▽bot material=pla preload=hand" partsHeader + "\n" + launcherAt 0.0 False + "\n"
   + tnut "brRearR" "beamRear" "bak" (rearAt [feetX ! 0]) + tnut "brRearR" "footRear" "top" [beamY1 + 13.0 - footY0]
   + tnut "brRearL" "beamRear" "fwd" (rearAt [feetX ! 0]) + tnut "brRearL" "footRear" "top" [beamY0 - 13.0 - footY0]
   + tnut "brFrontR" "beamFront" "bak" (frontAt [feetX ! 1]) + tnut "brFrontR" "footFront" "top" [beamY1 + 13.0 - footY0]
@@ -301,8 +301,8 @@ writePart dir name body note = writePath "{dir}/{name}.coscad" (note + "main = {
 
 build dir =
   g = readPath "{dir}/../pla-bow-launcher/glider.json";
-  wingLe = case List.filter (fn l -> Str.contains "\"wing_le_x\"" l) (Str.lines g) of
-      l :: rest -> unwrap (Try.parseF64 (Str.trim (Str.replace "," "" (Str.slice l (Str.indexOf ":" l + 1) (Str.len l)))))
+  wingLe = case List.filter (fn l -> String.contains "\"wing_le_x\"" l) (String.lines g) of
+      l :: rest -> unwrap (Try.parseF64 (String.trim (String.replace "," "" (String.slice l (String.indexOf ":" l + 1) (String.len l)))))
     | [] -> error "glider.json has no wing_le_x";
   _ = writePart dir "spring" spring "// PLA spiral: print hub down, 100% infill; the strip is a 2.0 mm wall of perimeters. Turns on the base's post.\n";
   _ = writePart dir "pinion" pinion "// Spoked pinion m1.25 z44, keyed to the spring hub's hex boss, resting on the hub collar.\n";

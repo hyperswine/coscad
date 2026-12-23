@@ -106,7 +106,7 @@ verifyPackage archive process scratch =
           then Ok expected else Err "sliced toolpaths do not contain the expected supports and movement"
       | other -> Err "cannot read Metadata/plate_1.gcode from {archive}"))).
 
-summary status = Str.join "\n" [
+summary status = String.join "\n" [
   "# Shelf bracket workflow","","Status: {status}. No printer command was sent.","",
   "- [Stage results and artifact hashes](workflow.json)",
   "- [Stress summary](stress.log) and [full stress field](shelf-bracket_stress.json)",
@@ -151,7 +151,7 @@ shelfWorkflow root out bin opts =
       J.set "verified_slice_settings" (requireResult out sliced (verifyPackage "{out}/a1/slice/shelf-bracket-a1.gcode.3mf" process scratch)) sliced
     else plan;
   files = requireResult out result (query ["find",out,"-maxdepth","1","-type","f","!","-name","workflow.json","-print0"]);
-  names = Str.split 0 files |> List.filter (fn path -> path != "") |> List.map B.baseName |> L.sortWith O.string;
+  names = String.split 0 files |> List.filter (fn path -> path != "") |> List.map B.baseName |> L.sortWith O.string;
   hashes = requireResult out result (snapshot out names);
   status = if slicing then "sliced" else "planned";
   _ = publish "{out}/README.md" (summary status);
@@ -163,10 +163,10 @@ shelfWorkflow root out bin opts =
   requested = C.valueOr "" "output" opts;
   _ = if or (requested == "") (C.operands opts != []) then error "usage: shelf-bracket-workflow.sol --output NEW-DIR [--coscad PATH] [--images] [--slice]" else Unit;
   root = unwrap (Git.worktreeRoot (Git.repo "."));
-  which = Str.trim (unwrap (query ["which",C.valueOr "coscad" "coscad" opts]));
-  bin = Str.trim (unwrap (query ["realpath",which]));
-  parent = Str.trim (unwrap (query ["dirname",requested]));
+  which = String.trim (unwrap (query ["which",C.valueOr "coscad" "coscad" opts]));
+  bin = String.trim (unwrap (query ["realpath",which]));
+  parent = String.trim (unwrap (query ["dirname",requested]));
   _ = unwrap (query ["mkdir","-p",parent]);
   _ = unwrap (query ["mkdir",requested]);
-  out = Str.trim (unwrap (query ["realpath",requested]));
+  out = String.trim (unwrap (query ["realpath",requested]));
   shelfWorkflow root out bin opts.

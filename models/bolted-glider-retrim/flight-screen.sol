@@ -17,7 +17,7 @@ shown x =
   d = N.dropTrailingZeros d0;
   if F64.ofInt w == x then J.JNum w
   else if and (ax >= 0.1) (ax < 10000000.0) then J.JReal (N.positional (x < 0.0) d e10)
-  else J.JReal ((if x < 0.0 then "-" else "") + N.take 1 d + "." + (if Str.len d == 1 then "0" else N.drop 1 d) + "e" + str (e10 - 1)).
+  else J.JReal ((if x < 0.0 then "-" else "") + N.take 1 d + "." + (if String.len d == 1 then "0" else N.drop 1 d) + "e" + str (e10 - 1)).
 speed : F64 -> F64 .
 speed mass = Num.sqrt (2.0 * mass * 0.00980665 / (1.225 * 0.05 * 0.6)).
 > dir = R.modelDir "models/bolted-glider-retrim" "flight-screen.sol";

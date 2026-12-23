@@ -11,8 +11,8 @@ disk r h x y z = "(zcyl " + ps r + " " + ps h + " |> move " + ps x + " " + ps y 
 box : F64 -> F64 -> F64 -> F64 -> F64 -> F64 -> String .
 box w d h x y z = "(box " + ps w + " " + ps d + " " + ps h + " |> move " + ps x + " " + ps y + " " + N.repr (z + h / 2.0) + ")".
 poly : List (F64, F64) -> F64 -> String .
-poly pts h = "(⮕ " + ps h + " (poly " + Str.join " " (List.map (fn p -> (x, y) = p; N.fixed 4 x + " " + N.fixed 4 y) pts) + "))".
-union parts = "(" + Str.join " ⊕ " parts + ")".
+poly pts h = "(⮕ " + ps h + " (poly " + String.join " " (List.map (fn p -> (x, y) = p; N.fixed 4 x + " " + N.fixed 4 y) pts) + "))".
+union parts = "(" + String.join " ⊕ " parts + ")".
 hull a b = "(" + a + " ⇓ " + b + ")".
 move : String -> F64 -> F64 -> F64 -> String .
 move s x y z = "(" + s + " |> move " + ps x + " " + ps y + " " + ps z + ")".
@@ -57,14 +57,14 @@ postParts xy =
   (x, y) = xy;
   pad = if y < 0.0 then " ⊕ " + box 14.0 8.0 6.5 x y 3.0 else "";
   # Small crush ribs enter progressively and engage only the stationary cover.
-  ribs = Str.join "" (List.map (fn dx -> " ⊕ " + hull (disk 0.17 0.2 (x + dx) y 10.3) (disk 0.06 0.2 (x + dx) y 14.6)) [0.0 - 2.95, 2.95]);
+  ribs = String.join "" (List.map (fn dx -> " ⊕ " + hull (disk 0.17 0.2 (x + dx) y 10.3) (disk 0.06 0.2 (x + dx) y 14.6)) [0.0 - 2.95, 2.95]);
   pad + " ⊕ " + disk 3.0 12.0 x y 3.0 + ribs.
 base0 = union ([box 152.0 128.0 3.0 0.0 0.0 0.0, disk 3.45 8.0 0.0 0.0 3.0, disk 1.85 1.5 (0.0 - 57.0) 0.0 3.0] + List.map (fn x -> box 30.0 11.0 2.0 x 49.0 3.0) [0.0 - 54.0, 54.0]).
 # Stop feet on stationary outboard pads establish axial clearance.
-base = base0 + Str.join "" (List.map postParts posts) + Str.join "" (List.map (fn x -> " ⊕ " + box 5.0 5.0 6.5 x 58.0 3.0) [0.0 - 69.0, 69.0]).
+base = base0 + String.join "" (List.map postParts posts) + String.join "" (List.map (fn x -> " ⊕ " + box 5.0 5.0 6.5 x 58.0 3.0) [0.0 - 69.0, 69.0]).
 cover0 = union [box 144.0 9.0 5.0 0.0 57.0 0.0, box 100.0 10.0 5.0 0.0 47.0 0.0, box 12.0 126.0 5.0 0.0 (0.0 - 3.0) 0.0, disk 11.0 5.0 0.0 0.0 0.0, box 10.0 12.0 5.0 (0.0 - 45.0) 52.0 0.0, box 10.0 12.0 5.0 45.0 52.0 0.0] + " ⊖ " + disk 6.08 7.0 0.0 0.0 m1.
 # Close sliding fit over most of the hole, with entry chamfer.
-cover = cover0 + Str.join "" (List.map (fn xy -> (x, y) = xy; " ⊖ " + disk 3.05 7.0 x y m1 + " ⊖ " + disk 3.40 0.8 x y (0.0 - 0.1)) posts).
+cover = cover0 + String.join "" (List.map (fn xy -> (x, y) = xy; " ⊖ " + disk 3.05 7.0 x y m1 + " ⊖ " + disk 3.40 0.8 x y (0.0 - 0.1)) posts).
 
 save root name s = writePath "{root}/{name}.coscad" ("main = " + s + "\n").
 > root = R.modelDir "models/captive-spring-demo/three-bed" "build.sol";

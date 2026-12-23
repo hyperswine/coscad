@@ -10,7 +10,7 @@ checked argv = case Proc.streamNow (P.spec argv) of
   | Ok code -> error "exit {code}: {argv}"
   | Err why -> error (str why).
 output argv = unwrap (P.output (Proc.query (P.spec argv))).
-line s = if Str.endsWith "\n" s then Str.slice s 0 (Str.len s - 1) else s.
+line s = if String.endsWith "\n" s then String.slice s 0 (String.len s - 1) else s.
 modelRoot u =
   cwd = line (output ["pwd","-P"]);
   root = if exists "{cwd}/models/bolted-glider-balanced/build.sol"
@@ -21,8 +21,8 @@ modelRoot u =
 # Read its live listing so those expected writes do not invalidate a Sol snapshot.
 sourceFiles dir =
   paths = output ["find",dir,"-maxdepth","1","-name","*.coscad","-type","f","-print0"];
-  Str.split 0 paths |> List.filter (fn path -> path != "") |> List.map B.baseName |> L.sortWith O.string.
-meshName source = Str.slice source 0 (Str.len source - 7) + ".stl".
+  String.split 0 paths |> List.filter (fn path -> path != "") |> List.map B.baseName |> L.sortWith O.string.
+meshName source = String.slice source 0 (String.len source - 7) + ".stl".
 geometryFiles sources = List.concat (List.map (fn src -> [src,meshName src]) sources).
 hash root path = unwrap (D.sha256File "{root}/{path}").
 row root path = (path,J.JStr (hash root path)).
@@ -30,9 +30,9 @@ entries path =
   rows = unwrap (J.fields (unwrap (J.parse (readPath path))));
   names = List.map (fn item -> (name,value) = item; name) rows;
   if List.len (L.unique names) == List.len names then rows else error "duplicate input in {path}".
-safeKey key = List.all (fn part -> not (List.has part ["",".",".."])) (Str.split 47 key).
+safeKey key = List.all (fn part -> not (List.has part ["",".",".."])) (String.split 47 key).
 # Repository scripts that prepared a job sit two levels up, in scripts/.
-scriptKey key = Str.startsWith "../../scripts/" key and safeKey (Str.slice key 14 (Str.len key)) and not (Str.contains "/" (Str.slice key 14 (Str.len key))).
+scriptKey key = String.startsWith "../../scripts/" key and safeKey (String.slice key 14 (String.len key)) and not (String.contains "/" (String.slice key 14 (String.len key))).
 requireWith allowed root rows =
   _ = List.map (fn pair -> (path,value) = pair;
     if not (safeKey path or List.has path allowed or scriptKey path) then error "invalid input path: {path}"

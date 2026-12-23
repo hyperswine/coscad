@@ -33,12 +33,16 @@ Logs: `~/srv/logs/manual-update.log`.
 
 **Host prerequisites** (Homebrew on the mini): `git-lfs` (print photos are LFS
 objects; without it the checkout fails and the job never updates), pandoc,
-GHC 9.8 with cabal from ghcup, and the FP-RISC 0.18.0 toolchain at
-`~/.fpr/0.18.0` for `sol`. The geometry kernel is vendored and compiled by
+GHC 9.8 with cabal from ghcup, and the FP-RISC 0.24.0 toolchain at
+`~/.fpr/0.24.0` for `sol`. The geometry kernel is vendored and compiled by
 `cabal build`, so it needs no CMake or pkg-config. The toolchain is
-self-contained, so a copy of another Mac's `~/.fpr/0.18.0` works. Run `git lfs install` once. After changing
+self-contained, so a copy of another Mac's `~/.fpr/0.24.0` works. Run `git lfs install` once. After changing
 `cloud.cswine.manual-update.plist`, copy it to `~/Library/LaunchAgents/` and
 reload it (`launchctl unload` then `launchctl load` on that path).
+
+When the pinned FP-RISC release changes, install the new one on the host and
+switch the job to it **before** the change reaches `main`. The job runs with the
+release its installed plist names, and an older release refuses the newer scripts.
 
 **Public host** (Linode): nginx terminates TLS for manual.cswine.cloud and
 proxies to the mini over Tailscale (`proxy_pass http://100.107.153.43:6210`).

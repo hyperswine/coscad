@@ -140,7 +140,7 @@ header = [
   "// Tiny boxes define each radial triangle wedge; all wedges overlap the solid ocean.",
   "point = χ -0.005 (ψ -0.005 (ζ -0.005 (▬ 0.01 0.01 0.01)))"].
 footer wedges = [
-  "continent_wedges = " + Str.join " ⊕ " wedges,
+  "continent_wedges = " + String.join " ⊕ " wedges,
   "antarctic_cap = ζ -40 (χ -40 (ψ -40 (▬ 80 80 10)))",
   "// Polar trim keeps relief off both thrust-bearing surfaces.",
   "polar_trim = ζ -40 (◎ 6 80)",
@@ -156,15 +156,15 @@ footer wedges = [
 # Longitude 0 faces -y, as in the original (the angle is longitude minus 90 degrees).
 corners rows =
   awk = "\{ line = \"\"; for (i = 2; i < 8; i += 2) \{ a = ($i - 90) * (atan2(0, -1) / 180); b = $(i + 1) * (atan2(0, -1) / 180); line = line sprintf(\" ⇓ χ %.6f (ψ %.6f (ζ %.6f (point)))\", 100 * cos(b) * cos(a), 100 * cos(b) * sin(a), 100 * sin(b)) \} print line \}";
-  spec = P.spec ["awk",awk] |> P.withEnv "LC_ALL" "C" |> P.withStdin (Str.join "\n" rows + "\n");
-  Str.lines (unwrap (P.output (Proc.query spec))) |> List.filter (fn line -> line != "").
+  spec = P.spec ["awk",awk] |> P.withEnv "LC_ALL" "C" |> P.withStdin (String.join "\n" rows + "\n");
+  String.lines (unwrap (P.output (Proc.query spec))) |> List.filter (fn line -> line != "").
 source =
   points = corners triangles;
   _ = if List.len points == List.len triangles then Unit else error "incomplete wedge coordinates";
   ids = List.range 0 (List.len triangles - 1);
-  names = List.map (fn i -> "{Str.split 32 (triangles ! i) ! 0}_{i}") ids;
+  names = List.map (fn i -> "{String.split 32 (triangles ! i) ! 0}_{i}") ids;
   wedges = List.map (fn i -> (names ! i) + " = point" + (points ! i)) ids;
-  Str.join "\n" (header + wedges + footer names) + "\n".
+  String.join "\n" (header + wedges + footer names) + "\n".
 # Python's json module wrote whole numbers bare and the rest in repr form.
 real : F64 -> J.Json .
 real x = J.JReal (N.repr x).

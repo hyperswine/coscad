@@ -29,9 +29,9 @@ box x0 x1 y0 y1 z0 z1 =
   "(box {f (x1 - x0)} {f (y1 - y0)} {f (z1 - z0)} |> move {f (half x0 x1)} {f (half y0 y1)} {f (half z0 z1)})".
 zc r z0 z1 x y = "(zcyl {f r} {f (z1 - z0)} |> move {f x} {f y} {f (half z0 z1)})".
 xc r x0 x1 y z = "(xcyl {f r} {f (x1 - x0)} |> move {f (half x0 x1)} {f y} {f z})".
-un parts = "(" + Str.join " ⊕ " parts + ")".
-dif a parts = "(" + a + Str.join "" (List.map (fn q -> " ⊖ " + q) parts) + ")".
-poly pts h = "(⮕ {f h} (poly " + Str.join " " (List.map (fn p -> (a, b) = p; "{f a} {f b}") pts) + "))".
+un parts = "(" + String.join " ⊕ " parts + ")".
+dif a parts = "(" + a + String.join "" (List.map (fn q -> " ⊖ " + q) parts) + ")".
+poly pts h = "(⮕ {f h} (poly " + String.join " " (List.map (fn p -> (a, b) = p; "{f a} {f b}") pts) + "))".
 neg : F64 -> F64 .
 neg x = 0.0 - x.
 # a JSON number as a float (std/jsondoc keeps a fraction as JReal text)
