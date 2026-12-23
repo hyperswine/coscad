@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to the
 [Haskell Package Versioning Policy](https://pvp.haskell.org/).
 
+## Unreleased
+
+- Detect narrow openings under sloped roofs and reject spurious pockets
+  inside solid material. Prune section searches when choosing a print face.
+  The `next` manifest includes `support_pocket_mm2` and `support_pocket_penalty`
+  ([#53](https://github.com/hyperswine/coscad/issues/53)).
+- Preserve the original generated geometry corpus as `--corpus v1`. The
+  default v2 checks twist direction at an intermediate section
+  ([#63](https://github.com/hyperswine/coscad/issues/63)).
+- Check sampled assembly stiffness, cell sizes and reactions under gravity
+  ([#65](https://github.com/hyperswine/coscad/issues/65)).
+
 ## 2.0.1.0 - 2026-12-22
 
 Additions only: nothing in the 2.0.0.0 API, command line or exit statuses

@@ -95,6 +95,10 @@
         "title": "COSCAD: Run Stress Analysis"
       },
       {
+        "command": "coscad.openStressView",
+        "title": "COSCAD: Open Stress View"
+      },
+      {
         "command": "coscad.toggleShapeVisuals",
         "title": "COSCAD: Toggle Shape Icons"
       }
@@ -155,6 +159,11 @@
           "when": "resourceExtname == .coscad",
           "command": "coscad.stress",
           "group": "coscad@3b"
+        },
+        {
+          "when": "resourceExtname == .coscad || resourceExtname == .assemble",
+          "command": "coscad.openStressView",
+          "group": "coscad@3c"
         }
       ]
     },

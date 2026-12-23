@@ -14,7 +14,7 @@ Module._load = function (request, ...rest) {
   if (request === 'vscode-languageclient/node') return { LanguageClient: class {}, TransportKind: {} }
   return originalLoad.call(this, request, ...rest)
 }
-const { parseCompilerErrors, diagnosticsFromJson, analysisLines, parseVersion, versionAtLeast, splitCommand } = require('./extension')
+const { parseCompilerErrors, diagnosticsFromJson, analysisLines, parseVersion, versionAtLeast, splitCommand, stressHtmlCandidates } = require('./extension')
 
 // compiler 1.1: reason on the position line, excerpt after it
 const block = `Error: /tmp/x/part.coscad:3:14: unexpected "▼ 3"; expecting a shape (glyph or word), a variable, or '(' or a transform
@@ -170,5 +170,10 @@ assert.equal(versionAtLeast([1, 1, 9, 9], [1, 2, 0, 0]), false)
 assert.equal(versionAtLeast([1, 3], [1, 2, 0, 0]), true)
 assert.deepEqual(splitCommand('cabal run coscad --'), ['cabal', 'run', 'coscad', '--'])
 assert.deepEqual(splitCommand('"/Applications/My Tools/coscad"'), ['/Applications/My Tools/coscad'])
+assert.deepEqual(stressHtmlCandidates('/tmp/x/bracket.coscad'), [
+  '/tmp/x/bracket_stress.html',
+  '/tmp/x/bracket-stress.html',
+  '/tmp/x/bracket_bonded_stress.html'
+])
 
 console.log('All extension tests passed')

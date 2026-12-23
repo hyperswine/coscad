@@ -64,7 +64,7 @@ async function run(){
   assert.match(terminals.at(-1),/ plan --png \S*root\.assemble$/)
   vscode.window.activeTextEditor.document=part
   await commands.get('coscad.stress')()
-  assert.match(terminals.at(-1),/stress \S*part\.coscad --full$/)
+  assert.match(terminals.at(-1),/stress \S*part\.coscad --full --view$/)
   assert(!terminals.some(t=>t.includes('--backend')),'2.0 removed --backend; the extension never passes it')
   // the 2.0 command words need a 2.0 compiler: a 1.x one would read them as file names
   const before1x=terminals.length

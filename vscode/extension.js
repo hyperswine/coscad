@@ -383,6 +383,77 @@ async function compileForDiagnostics(document, project, signal, current) {
   compilerDiagnostics.set(document.uri,found)
 }
 
+function stressHtmlCandidates(filePath) {
+  const dir = path.dirname(filePath)
+  const base = path.basename(filePath, path.extname(filePath))
+  return [
+    path.join(dir, `${base}_stress.html`),
+    path.join(dir, `${base}-stress.html`),
+    path.join(dir, `${base}_bonded_stress.html`)
+  ]
+}
+
+function findStressHtml(filePath) {
+  return stressHtmlCandidates(filePath).find(candidate => fs.existsSync(candidate)) || null
+}
+
+let stressPanel = null
+let stressWatcher = null
+
+function disposeStressWatcher() {
+  if (stressWatcher) {
+    stressWatcher.dispose()
+    stressWatcher = null
+  }
+}
+
+function openStressView(filePath) {
+  const htmlPath = findStressHtml(filePath)
+  if (!htmlPath) {
+    const isPart = path.extname(filePath).toLowerCase() === '.coscad'
+    const buttons = isPart ? ['Run Stress Analysis'] : []
+    vscode.window.showInformationMessage(
+      `No stress viewer HTML found beside ${path.basename(filePath)} (expected *_stress.html or *-stress.html).`,
+      ...buttons
+    ).then(choice => {
+      if (choice === 'Run Stress Analysis') vscode.commands.executeCommand('coscad.stress')
+    })
+    return
+  }
+
+  const renderHtml = () => {
+    if (!stressPanel) return
+    try {
+      stressPanel.webview.html = fs.readFileSync(htmlPath, 'utf8')
+    } catch (err) {
+      vscode.window.showErrorMessage(`Could not read ${path.basename(htmlPath)}: ${err.message}`)
+    }
+  }
+
+  if (stressPanel) {
+    stressPanel.title = `Stress View: ${path.basename(htmlPath)}`
+    stressPanel.reveal(vscode.ViewColumn.Beside)
+  } else {
+    stressPanel = vscode.window.createWebviewPanel(
+      'coscadStressView',
+      `Stress View: ${path.basename(htmlPath)}`,
+      vscode.ViewColumn.Beside,
+      { enableScripts: true, retainContextWhenHidden: true, localResourceRoots: [vscode.Uri.file(path.dirname(htmlPath))] }
+    )
+    stressPanel.onDidDispose(() => {
+      disposeStressWatcher()
+      stressPanel = null
+    })
+  }
+
+  disposeStressWatcher()
+  const pattern = new vscode.RelativePattern(path.dirname(htmlPath), path.basename(htmlPath))
+  stressWatcher = vscode.workspace.createFileSystemWatcher(pattern)
+  stressWatcher.onDidChange(renderHtml)
+  stressWatcher.onDidCreate(renderHtml)
+  renderHtml()
+}
+
 function activate(context) {
   const shapeVisuals = createShapeVisuals(vscode, context)
   context.subscriptions.push(shapeVisuals)
@@ -403,7 +474,12 @@ function activate(context) {
   registerFileCommand(context, 'coscad.runmain', ['.coscad'], file => ['export', '--openscad', file])
   registerFileCommand(context, 'coscad.design', ['.assemble'], file => ['design', file])
   registerFileCommand(context, 'coscad.validate', ['.coscad', '.assemble'], file => ['validate', file])
-  registerFileCommand(context, 'coscad.stress', ['.coscad'], file => ['stress', file, '--full'])
+  registerFileCommand(context, 'coscad.stress', ['.coscad'], file => ['stress', file, '--full', '--view'])
+  context.subscriptions.push(vscode.commands.registerCommand('coscad.openStressView', () => {
+    const document = activeCoscadDocument(['.coscad', '.assemble'])
+    if (!document) return
+    openStressView(document.fileName)
+  }))
   registerFileCommand(context, 'coscad.stl', ['.coscad'], file => ['stl', file])
   registerFileCommand(context, 'coscad.check', ['.assemble'], file => ['check', file])
   registerFileCommand(context, 'coscad.next', ['.assemble'], file => ['next', file])
@@ -462,8 +538,10 @@ function activate(context) {
 }
 
 function deactivate() {
+  disposeStressWatcher()
+  if (stressPanel) { stressPanel.dispose(); stressPanel = null }
   validationQueue?.dispose()
   return client ? client.stop() : undefined
 }
 
-module.exports = { activate, deactivate, parseCompilerErrors, diagnosticsFromJson, analysisLines, parseVersion, versionAtLeast, splitCommand }
+module.exports = { activate, deactivate, parseCompilerErrors, diagnosticsFromJson, analysisLines, parseVersion, versionAtLeast, splitCommand, stressHtmlCandidates, findStressHtml }

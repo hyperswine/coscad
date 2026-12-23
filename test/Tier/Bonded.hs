@@ -489,7 +489,31 @@ assemblyJsonTier t = do
     Right rep -> do
       assertT t "assembly JSON: output schema is assembly-stress/1" (lookupKey "schema" rep == Just (JString "coscad.assembly-stress/1")) (show (lookupKey "schema" rep))
       assertT t "assembly JSON: end probe deflects downward" (maybe False (< (-1e-4)) (probeZ rep)) (show (probeZ rep))
-      assertT t "assembly JSON: stiffness_fraction recorded for printed body" ("\"stiffness_fraction\"" `isIn` encode rep) ""
+      -- The 8x4x4 root has a 6x2x2 core. The shell fills 7/8 of
+      -- each end cell and 3/4 of each inner cell. Infill adds 4% of
+      -- the remaining stiffness and 20% of the remaining mass.
+      let result = lookupKey "result" rep
+          checkGrid name h expected = do
+            JArray bs <- result >>= lookupKey "bodies"
+            [body] <- pure [b | b <- bs, lookupKey "name" b == Just (JString name)]
+            JNumber actual <- lookupKey "cell_mm" body
+            JArray cells <- lookupKey "cells" body
+            stiffness <- mapM (lookupKey "stiffness_fraction") cells
+            let matches (JNumber x) y = abs (x-y) < 1e-9
+                matches _ _ = False
+            pure (actual == h && length cells == sum (map snd expected)
+                  && all (\(k,n) -> length (filter (\v -> matches v k) stiffness) == n) expected)
+          zForce key = do
+            JArray [_,_,JNumber z] <- result >>= lookupKey key >>= lookupKey "force_n"
+            pure z
+          force = 1 + (128 - 24 + 0.2*24 + 128) * 1.2e-6 * 9.80665
+      assertT t "assembly JSON: 2 mm root has the expected shell fractions"
+        (checkGrid "root" 2 [(0.88,8),(0.76,8)] == Just True) "expected eight end and eight inner cells"
+      assertT t "assembly JSON: 1 mm tip is fully solid"
+        (checkGrid "tip" 1 [(1,128)] == Just True) "expected 128 solid cells"
+      forM_ [("applied",-force),("support",force)] $ \(key,want) ->
+        assertT t ("assembly JSON: " ++ key ++ " includes printed weight")
+          (maybe False (\z -> abs (z-want) < 1e-7) (zForce key)) (show (zForce key,want))
   -- 2. Per-area stiffness_n_mm3 reference solve -> spring calibration recovers 3x scale.
   let springBond n s = JObject
         [ ("name", JString "joint"), ("a", tieA), ("b", tieB)
@@ -537,5 +561,3 @@ assemblyJsonTier t = do
       let badYoung = JObject [("fit", JString "young_mpa"), ("probes", JArray [JString "end"]), ("axis", JString "z"), ("target_mm", JNumber (-0.01)), ("uncertainty_mm", JNumber 0.001)]
       rBad <- runReport "bad_young" (baseCfg twoBars [JObject [("name", JString "joint"), ("a", tieA), ("b", tieB)]] tipLoad [("calibrate", badYoung)])
       expectErr t "assembly JSON: rejects young_mpa fit on multi-body assembly" rBad ["homogeneous solid body"] []
-  where
-    isIn needle hay = any (\k -> take (length needle) (drop k hay) == needle) [0 .. length hay - length needle]
