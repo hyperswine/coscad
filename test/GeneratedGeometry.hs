@@ -20,14 +20,33 @@ import Text.Read (readMaybe)
 data Solid
   = Plain | Join | Common | Minus | Bore | Prism | Array | Loft
   | SweepTaper | SweepHollow | SweepClosed | SweepTwist | ChamferBox
-  deriving (Eq, Show, Enum, Bounded)
+  deriving (Eq, Show)
 data Op = Move Int Int Int | Turn Int | Scale Int | Undo Int deriving Show
 data Trial = Trial Solid Int Int Int [Op] deriving Show
 type Point = (Double, Double, Double)
 
+-- The order and size of both tables are part of a seed's meaning.
+-- Never extend a released corpus in place.
+data Corpus = V1 | V2
+
+corpusName :: Corpus -> String
+corpusName V1 = "v1"
+corpusName V2 = "v2"
+
+families :: Corpus -> [Solid]
+families V1 = [Plain,Join,Common,Minus,Bore,Prism,Array,Loft]
+families V2 = families V1 ++ [SweepTaper,SweepHollow,SweepClosed,SweepTwist,ChamferBox]
+
+mutations :: Corpus -> [String]
+mutations V1 = ["move 1 2","add (⭘ 2)","cut missing","extrude 2","add (box 1 2)"]
+mutations V2 = mutations V1 ++
+  [ "add (⭘ 1 |> sweep { closed } 0 0 0 0 0 10)"
+  , "add (⭘ 1 |> sweep { taper 0 } 0 0 0 0 0 10)"
+  , "chamfer top 1" ]
+
 -- Word64 wraparound keeps a replay identical on all supported targets.
-generate :: Word64 -> (Trial,Word64)
-generate seed =
+generate :: Corpus -> Word64 -> (Trial,Word64)
+generate corpus seed =
   let step x = x * 6364136223846793005 + 1442695040888963407
       stream = iterate step (step seed)
       draw :: Int -> Int -> Int
@@ -37,7 +56,8 @@ generate seed =
         1 -> Turn (draw (i+14) 359 + 1)
         2 -> Scale (draw (i+14) 3 + 1)
         _ -> Undo (draw (i+14) 179 + 1)
-   in (Trial (toEnum (draw 0 (fromEnum (maxBound :: Solid)+1)))
+      choices = families corpus
+   in (Trial (choices !! draw 0 (length choices))
              (draw 1 30 + 2) (draw 2 30 + 2) (draw 3 30 + 2)
              [op i | i <- [0 .. draw 4 7]], stream !! 38)
 
@@ -168,13 +188,39 @@ baseline bin program = do
         pure (parseStlAscii text >>= measure)
       Just (code,_,err) -> pure (Left ("baseline " ++ show code ++ ": " ++ take 200 err))
 
+-- A sign error preserves volume and both end caps. Look for all four
+-- rotated corners at an interior station, away from square symmetries.
+-- The step is at most 10 degrees, but its exact size is up to the mesher.
+twistMatches :: Int -> Trial -> [Tri] -> Bool
+twistMatches sign (Trial _ a b c ops) ts = any matches layerHeights
+  where
+    points = concat [[p,q,r] | (p,q,r) <- ts]
+    place p = foldl (flip transform) p ops
+    (_,_,z0) = place (0,0,0)
+    (_,_,z1) = place (0,0,fromIntegral c)
+    layerHeights = M.keys (M.fromList [(u,()) | (_,_,z) <- points,
+      let u = (z-z0)/(z1-z0), u > 0.09, u < 0.21])
+    matches u =
+      let theta = fromIntegral sign * pi * u
+          corner x y = place (x*cos theta - y*sin theta,x*sin theta + y*cos theta,u*fromIntegral c)
+          found (x,y,z) = any (\(i,j,k) -> maximum [abs (x-i),abs (y-j),abs (z-k)] < 1e-6) points
+       in and [found (corner x y) | x <- halves a, y <- halves b]
+    halves n = let h = fromIntegral n/2 in [-h,h]
+
 type Failure = (String,String)
 
 check :: Maybe FilePath -> Trial -> IO (Maybe Failure)
 check against t@(Trial kind _ _ _ _) = do
-  let build code = case parseProgram code of
+  let build sign code = case parseProgram code of
         Left why -> pure (Left why)
-        Right (_,shape) -> (>>= measure) <$> nativeCSGMesh shape
+        Right (_,shape) -> do
+          mesh <- nativeCSGMesh shape
+          pure $ do
+            ts <- mesh
+            values <- measure ts
+            when (kind == SweepTwist && not (twistMatches sign t ts))
+              (Left ("incorrect intermediate section for twist " ++ show (sign * 180)))
+            pure values
       input = source False t
       expected = oracle t
       mismatch prop xs ys = Just (prop,show xs ++ " vs " ++ show ys)
@@ -185,8 +231,8 @@ check against t@(Trial kind _ _ _ _) = do
         (SweepTwist, v0:_:_:z0:_:_:z1:[], v:_:_:az0:_:_:az1:[]) ->
           abs (v - v0) <= 0.02 * v0 && close [z0, z1] [az0, az1]
         _ -> close expected act
-  wordsOut <- build input
-  glyphOut <- build (source True t)
+  wordsOut <- build 1 input
+  glyphOut <- build 1 (source True t)
   case (wordsOut,glyphOut) of
     (Left e,_) -> pure (Just ("word mesh",e))
     (_,Left e) -> pure (Just ("glyph mesh",e))
@@ -196,7 +242,7 @@ check against t@(Trial kind _ _ _ _) = do
       | otherwise -> do
           handed <- if kind == SweepTwist
             then do
-              rev <- build (sourceWith False (-1) t)
+              rev <- build (-1) (sourceWith False (-1) t)
               pure $ case rev of
                 Left e -> Just ("twist handedness mesh", e)
                 Right r -> case (actual, r) of
@@ -213,30 +259,40 @@ check against t@(Trial kind _ _ _ _) = do
                 Right v | not (close v actual) -> mismatch "revision" v actual
                 _ -> Nothing
 
-invalid :: Trial -> Word64 -> String
-invalid t i = source False t ++ case i `mod` 8 of
-  0 -> "  |> move 1 2\n"
-  1 -> "  |> add (⭘ 2)\n"
-  2 -> "  |> cut missing\n"
-  3 -> "  |> extrude 2\n"
-  4 -> "  |> add (box 1 2)\n"
-  5 -> "  |> add (⭘ 1 |> sweep { closed } 0 0 0 0 0 10)\n"
-  6 -> "  |> add (⭘ 1 |> sweep { taper 0 } 0 0 0 0 0 10)\n"
-  _ -> "  |> chamfer top 1\n"
+invalid :: Corpus -> Trial -> Word64 -> String
+invalid corpus t i =
+  let choices = mutations corpus
+      k = fromIntegral (i `mod` fromIntegral (length choices))
+   in source False t ++ "  |> " ++ choices !! k ++ "\n"
 
-run :: Int -> Word64 -> Maybe FilePath -> IO ()
-run count seed against = do
+-- Pin the first seed where the older executable used to fail. Both
+-- the valid family and its invalid companion have to replay exactly.
+checkReplay :: IO ()
+checkReplay = do
+  let seed = 13204002949060911780
+      golden version shape bad = do
+        let (trial,next) = generate version seed
+            expected = Trial shape 23 22 12 [Undo 102,Move 2 4 3,Move (-4) 13 (-2)]
+        unless (next == 13176595342855251377 && source False trial == source False expected
+                && invalid version trial seed == source False expected ++ "  |> " ++ bad ++ "\n")
+          (die ("changed replay for corpus " ++ corpusName version))
+  golden V1 Plain "move 1 2"
+  golden V2 SweepTaper "add (box 1 2)"
+
+run :: Corpus -> Int -> Word64 -> Maybe FilePath -> IO ()
+run corpus count seed against = do
+  checkReplay
   -- The shrinker itself is tested even when all generated programs pass.
   small <- reduce (\(Trial _ _ _ _ ops) -> pure (not (null ops))) (Trial Plain 9 7 3 [Turn 90,Scale 2])
   case small of
     Trial _ 2 2 2 [_] -> pure ()
     _ -> die "shrinker failed to retain one necessary operation"
   let loop n s
-        | n == count = putStrLn (show count ++ " generated pairs passed, seed " ++ show seed ++ ", baseline " ++ show against)
+        | n == count = putStrLn (show count ++ " generated pairs passed, corpus " ++ corpusName corpus ++ ", seed " ++ show seed ++ ", baseline " ++ show against)
         | otherwise = do
-          let (t,next) = generate s
-              test trial = case parseProgram (invalid trial s) of
-                Right _ -> pure (Just ("invalid accepted", invalid trial s))
+          let (t,next) = generate corpus s
+              test trial = case parseProgram (invalid corpus trial s) of
+                Right _ -> pure (Just ("invalid accepted", invalid corpus trial s))
                 Left _ -> check against trial
           failure <- test t
           case failure of
@@ -244,20 +300,25 @@ run count seed against = do
             Just (prop,details) -> do
               reduced <- reduce (\x -> (== Just prop) . fmap fst <$> test x) t
               let render = case prop of
-                    "invalid accepted" -> flip invalid s
+                    "invalid accepted" -> flip (invalid corpus) s
                     "glyph mesh" -> source True
+                    "twist handedness mesh" -> sourceWith False (-1)
                     _ -> source False
-              die (prop ++ " at case " ++ show n ++ ", replay seed " ++ show s ++ "\n" ++ details
+              die (prop ++ " at case " ++ show n ++ ", replay with --corpus " ++ corpusName corpus ++ " 1 " ++ show s ++ "\n" ++ details
                    ++ "\nOriginal:\n" ++ render t ++ "Reduced:\n" ++ render reduced)
   loop (0::Int) seed
 
 main :: IO ()
 main = do
   args <- getArgs
-  let usage = die "usage: generated-geometry [COUNT SEED [BASELINE-COSCAD]]"
+  let usage = die "usage: generated-geometry [--corpus v1|v2] [COUNT SEED [BASELINE-COSCAD]]"
+      start version xs = case xs of
+        [] -> run version 64 20261222 Nothing
+        n:s:rest | Just count <- readMaybe n, count > 0, Just seed <- readMaybe s -> do
+          unless (length rest <= 1) usage
+          run version count seed (case rest of [bin] -> Just bin; _ -> Nothing)
+        _ -> usage
   case args of
-    [] -> run 64 20261222 Nothing
-    n:s:rest | Just count <- readMaybe n, count > 0, Just seed <- readMaybe s -> do
-      unless (length rest <= 1) usage
-      run count seed (case rest of [bin] -> Just bin; _ -> Nothing)
-    _ -> usage
+    "--corpus":"v1":xs -> start V1 xs
+    "--corpus":"v2":xs -> start V2 xs
+    _ -> start V2 args
