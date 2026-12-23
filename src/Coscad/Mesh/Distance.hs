@@ -3,7 +3,8 @@
 module Coscad.Mesh.Distance (meshDistance, triangleDistance, segmentDistance) where
 
 import Coscad.Linalg (V3, cross, dot3, scale3, vadd, vlen, vsub)
-import Coscad.Mesh (Tri, meshBounds, triNormal)
+import Coscad.Mesh (Tri, triNormal)
+import Coscad.Mesh.Tree (Bounds, Tree (..), bounds, build, size)
 import Coscad.Validate (finite)
 import Data.List (foldl',sortOn)
 
@@ -80,28 +81,6 @@ triangleDistance a b
           t=dot3 normal (vsub p x)/denom
       in denom/=0 && finite t && t>=0 && t<=1
          && pointTriDist (vadd x (scale3 t direction)) tri<=1e-9
-
-type Bounds = (V3,V3)
-data Tree = Leaf Bounds [Tri] | Branch Bounds Int Tree Tree
-bounds :: Tree -> Bounds
-bounds (Leaf b _)=b
-bounds (Branch b _ _ _)=b
-size :: Tree -> Int
-size (Leaf _ ts)=length ts
-size (Branch _ n _ _)=n
-
-build :: [Tri] -> Tree
-build ts
-  | n<=8 = Leaf box ts
-  | otherwise = Branch box n (build a) (build b)
-  where
-    n=length ts; box@(lo,hi)=meshBounds ts
-    (dx,dy,dz)=vsub hi lo
-    axis :: Int
-    axis | dx>=dy && dx>=dz=0 | dy>=dz=1 | otherwise=2
-    coordinate (x,y,z) = case axis of 0 -> x; 1 -> y; _ -> z
-    centre (p,q,r)=(coordinate p+coordinate q+coordinate r)/3
-    (a,b)=splitAt (n `div` 2) (sortOn centre ts)
 
 gap :: Bounds -> Bounds -> Double
 gap ((ax,ay,az),(aX,aY,aZ)) ((bx,by,bz),(bX,bY,bZ)) =

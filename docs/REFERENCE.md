@@ -68,6 +68,12 @@ Contents:
 `--layout` is one of `shelf`, `compact`, `removable` or `elegant`. Without it, the file's
 `plate … layout=` applies, and failing that `shelf`.
 
+Each variant in a `coscad.next/1` manifest reports the selected face's
+`support_pocket_mm2` and `support_pocket_penalty`. The latter is already
+deducted from `fff_score`. Both fields are absent in older manifests.
+A declared face still wins. This [orientation cost](2026-12-23-POCKET-ORIENTATION-INTENT.md)
+does not change the `--strict` warning list.
+
 **Native STL and OpenSCAD export support differ.** The native kernel meshes some parts that have
 no OpenSCAD form. Today that is a loft whose profiles contain booleans or holes: natively each
 profile must be one connected piece and every profile must have the same number of holes,
@@ -128,7 +134,7 @@ a point inside the pocket (`centre_mm`), `width_mm`, `opening_mm`,
 `depth_mm`, `roof_mm2` and `possible_exit_directions` in mesh axes.
 A `trapped-support` suggestion means a plug could catch in the slot.
 These are sampled geometric risks, independent of G-code support coverage.
-See [support removal](2026-12-22-SUPPORT-REMOVAL-INTENT.md) for limits.
+See [support removal and sloped roofs](2026-12-23-POCKET-ORIENTATION-INTENT.md) for limits.
 
 The man page sections GEAR MESH REPORTS through PRINT GEOMETRY CHECK describe each report's
 fields.
@@ -454,6 +460,10 @@ Main entry points:
 - the repository's print automation.
 
 ### The test suite (a source checkout)
+
+The [generated geometry runner](2026-12-22-GENERATED-GEOMETRY.md) accepts
+`[--corpus v1|v2] [COUNT SEED [BASELINE-COSCAD]]`. Choose v1 to compare
+with 2.0.0.0. The default v2 includes the newer sweep controls.
 
 | Variable | Effect |
 |---|---|

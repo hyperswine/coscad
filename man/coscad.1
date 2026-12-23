@@ -319,8 +319,8 @@ note to standard error and leaves the file in place.
 .It Nm Cm next Oo Fl -strict Oc Oo Fl -layout Ar name Oc Oo Fl o Ar base Oc Ar spec.assemble
 Manufacturing stage.
 Renders each variant once, chooses a print orientation where none was
-declared (scoring bed contact, overhang, height, and slenderness on the real
-mesh), packs instances largest-first across as many beds as needed, and
+declared (scoring bed contact, overhang, height, slenderness and potential
+support pockets), packs instances largest-first across as many beds as needed, and
 writes
 .Pa spec_bed<N>.stl
 plus
@@ -329,6 +329,13 @@ plus
 .Li coscad.next/1 ) ,
 recording per-variant orientation and printability and per-instance
 placements for slice-once, stamp-many slicing.
+Each selected face records the area of possible trapped-support roofs in
+.Li support_pocket_mm2
+and twice its fraction of total surface area in
+.Li support_pocket_penalty .
+The latter is already deducted from
+.Li fff_score .
+This cost does not override a declared face or add a strict warning.
 Printability warnings go to standard error and to the manifest, each with a
 code in
 .Ql warning_codes
@@ -1071,7 +1078,7 @@ becomes, a shallow start over half the contact, and a body that does not
 stand on the bed, each with what could be done about it.
 .Pp
 .Cm support_pockets
-lists possible trapped supports under flat roofs, with a location,
+lists possible trapped supports under roofs within 45 degrees of horizontal, with a location,
 the sampled pocket and opening widths, depth, roof area and possible
 straight exit directions. A warning is independent of the slicer.
 The samples cannot prove a support can be removed.

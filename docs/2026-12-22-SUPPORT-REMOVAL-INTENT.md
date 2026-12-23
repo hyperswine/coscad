@@ -42,3 +42,10 @@ controls. On the 250 mm span rail in its diagonal plate position the check
 found one 11 mm pocket, 6.2 mm opening, 6 mm depth, and one possible exit
 toward negative X and positive Y. The standing 200 mm span variant gave
 no pocket warning. These are geometric observations only.
+
+## Update on 23 December 2026
+
+[Support pockets in automatic print orientation](2026-12-23-POCKET-ORIENTATION-INTENT.md)
+extends the flat-roof check to sloped roofs, describes the extra probes and
+shows how `next` uses the result. The regression suite covers 15 placements
+of the same extrusion, 36 sloped slots and five negative controls.

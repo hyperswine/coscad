@@ -42,6 +42,7 @@ import Coscad.Mesh (Tri, meshBounds, parseStlAscii, triArea, triNormal)
 import Coscad.Mesh.Indexed (indexedComponents, indexedTriangles, weldTriangles)
 import Coscad.Parser (parseProgramFull)
 import qualified Coscad.PrintCheck.Removal as R
+import qualified Coscad.Mesh.Tree as Tree
 import Coscad.PrintCheck.Gcode
 import Coscad.Printability (firstLayerBand)
 import Coscad.Report
@@ -487,7 +488,8 @@ processPrintCheckWith gcode input = runCommand $ do
         _ -> Nothing
   ranked <- get (bodiesAndMeshes usable tris)
   let bodies = map fst ranked
-      risks = [(i,p) | (i,(_,ts)) <- zip [1..] ranked, p <- R.pockets bed tris ts]
+      tree = Tree.build tris
+      risks = [(i,p) | (i,(_,ts)) <- zip [1..] ranked, p <- R.pockets bed tree ts]
       extra = concat [["flag: " ++ flagText f, "  could: " ++ flagSuggest f] | f <- map removalFlag risks]
       slicedField = case sliced of
         Nothing -> []

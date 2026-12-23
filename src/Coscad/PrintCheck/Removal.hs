@@ -6,9 +6,10 @@ module Coscad.PrintCheck.Removal (Pocket (..), pockets) where
 import Coscad.Linalg (V3, dot3, scale3, vadd, vlen, vnormed, vsub)
 import Coscad.Mesh (Tri, triArea, triNormal)
 import Coscad.Mesh.Indexed (indexedComponents, indexedTriangles, weldTriangles)
-import Data.List (maximumBy, sortOn)
+import Coscad.Mesh.Tree (Tree, verticalSection)
+import Data.List (find, maximumBy, sortOn)
 import qualified Data.Map.Strict as M
-import Data.Maybe (mapMaybe)
+import Data.Maybe (listToMaybe, mapMaybe)
 import Data.Ord (comparing, Down (..))
 
 data Pocket = Pocket
@@ -28,13 +29,15 @@ edges (a,b,c) = [(a,b),(b,c),(c,a)]
 type Point = (Double, Double)
 type Segment = (Point, Point)
 
-section :: V3 -> V3 -> V3 -> [Tri] -> [Segment]
-section origin normal across = mapMaybe segment
+section :: V3 -> V3 -> V3 -> Tree -> [Segment]
+section origin normal across = mapMaybe segment . verticalSection origin normal
   where
     project p@(_,_,z) = (dot3 across (vsub p origin), z)
+    -- Compute each shared edge crossing in the same direction on both faces.
+    -- Tiny differences here can cause a later ray to miss the join.
     segment t = case
       [ project (vadd a (scale3 (u / (u-v)) (vsub b a)))
-      | (a,b) <- edges t, let u = dot3 normal (vsub a origin)
+      | (v1,v2) <- edges t, let (a,b) = (min v1 v2, max v1 v2), let u = dot3 normal (vsub a origin)
       , let v = dot3 normal (vsub b origin), (u > 0) /= (v > 0) ] of
         [a,b] -> Just (a,b)
         _ -> Nothing
@@ -47,13 +50,19 @@ hits h lines2 = [x + (h-y) * (x'-x) / (y'-y)
 -- region or a ring need not be under that roof at all. Try the largest
 -- triangles in order so a gable or multi-strip roof still hits an open mouth
 -- if the first triangle's centroid sits over a lip.
-probe :: Double -> [Tri] -> [Tri] -> Maybe Pocket
+probe :: Double -> Tree -> [Tri] -> Maybe Pocket
 probe bed mesh roof
   | null boundary || area < 4 = Nothing
-  | otherwise = case mapMaybe probeAt (take 8 (map centroid (sortOn (Down . triArea) roof))) of
-      p : _ -> Just p
-      [] -> Nothing
+  | otherwise = case find ((>0) . throat) candidates of
+      Just p -> Just p
+      Nothing -> listToMaybe candidates
   where
+    -- A centroid can land over a lip. Also sample just inside the high
+    -- edge and prefer a measured opening over an inferred sealed cavity.
+    large = take 8 (sortOn (Down . triArea) roof)
+    candidates = mapMaybe probeAt (map centroid large ++ map ridge large)
+    ridge t = let (a,b) = maximumBy (comparing (\((_,_,z),(_,_,w)) -> z+w)) (edges t)
+               in vadd (scale3 0.1 (centroid t)) (scale3 0.45 (vadd a b))
     area = sum (map triArea roof)
     occurrences = M.fromListWith (+)
       [ ((min a b, max a b),1::Int) | t <- roof, (a,b) <- edges t ]
@@ -82,9 +91,12 @@ probe bed mesh roof
         covered = any (> floorZ+height) (hits ((lo+hi)/2) [ ((y,x),(v,u)) | ((x,y),(u,v)) <- cut ])
         -- Probe near the base and at regular intervals under the roof.
         levels = 0.1 : [gap * (fromIntegral i + 0.5) / 16 | i <- [0..15::Int]]
+        -- Bracketing intersections alone can describe solid material.
+        -- A probe in air has an even number of crossings to either side.
         spans = [ (h,left,right) | h <- levels, let xs = hits (floorZ+h) cut
                 , let ls = filter (<0) xs, let rs = filter (>0) xs
-                , not (null ls || null rs), let left = maximum ls, let right = minimum rs ]
+                , not (null ls || null rs), even (length ls), even (length rs)
+                , let left = maximum ls, let right = minimum rs ]
         size (_,l,r) = r-l
         (height,lo,hi) = maximumBy (comparing size) spans
         spanWidth = hi-lo
@@ -100,7 +112,7 @@ probe bed mesh roof
 
 -- Bound the cost on decorative meshes. Existing bed-contact and support
 -- coverage measurements still use every triangle.
-pockets :: Double -> [Tri] -> [Tri] -> [Pocket]
+pockets :: Double -> Tree -> [Tri] -> [Pocket]
 pockets bed mesh body = case weldTriangles roofs of
   Left _ -> []
   Right w -> mapMaybe (probe bed mesh) (take 64 (sortOn (Down . sum . map triArea) patches))

@@ -343,6 +343,7 @@ src/Coscad/IO.hs        UTF-8 file IO, scratch directories
 src/Coscad/Report.hs    command failures (exit status + lines) and warning emitters
 src/Coscad/Format.hs    number formatting (showD)
 src/Coscad/Mesh/Distance.hs triangle/edge surface distance with bounding-volume pruning
+src/Coscad/Mesh/Tree.hs shared spatial index for mesh distances and support sections
 src/Coscad/Mesh/Indexed.hs  validated indexed mesh contract; connectivity independent of position
 src/Coscad/Backend.hs   STL/check/next backend boundary: build-time default, native meshing and CSG
 src/Coscad/Loft.hs      lofts tessellated as BOSL2 skin() builds them (reindex/distance, min_edge, caps)

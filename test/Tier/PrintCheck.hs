@@ -2,6 +2,8 @@
 -- overhang bands on shapes whose numbers can be worked out by hand.
 module Tier.PrintCheck (printCheckTier) where
 
+import Control.Monad (forM_)
+import Data.List (isSuffixOf)
 import Coscad.Backend (nativeCSGMesh)
 import Coscad.Json (JValue (..), decode, lookupKey)
 import Coscad.Mesh (Tri, meshMap)
@@ -89,47 +91,91 @@ printCheckTier t = do
   -- The slot can be open lengthwise and still catch an intact plug
   -- behind both lips. A straight-sided bridge is a negative control.
   let slot = "box 20 40 10 |> z 5 |> cut (box 6 42 4 |> z 1) |> cut (box 11 42 4 |> z 4)"
-      checkSlot label source check = do
+      checkSlot label source = checkSource label ("main = " ++ source ++ "\n")
+      checkSource label source check = do
         let path = dir </> "slot.coscad"
-        writeFile path ("main = " ++ source ++ "\n")
+        writeFile path source
         result <- processPrintCheck path
         case result of
           Right report -> case lookupKey "support_pockets" report of
             Just (JArray ps) -> assertT t label (check ps) (show ps)
             other -> failT t label (show other)
           Left (Failure _ ls) -> failT t label (unlines ls)
-      trapped n [p] = lookupKey "width_mm" p == Just (JNumber 11)
-        && lookupKey "opening_mm" p == Just (JNumber 6)
+      trapped = pocket 6
+      pocket opening n [p] = lookupKey "width_mm" p == Just (JNumber 11)
+        && lookupKey "opening_mm" p == Just (JNumber opening)
         && case lookupKey "possible_exit_directions" p of
              Just (JArray dirs) -> length dirs == n
              _ -> False
-      trapped _ _ = False
+      pocket _ _ _ = False
   checkSlot "T slot open at both ends" slot (trapped 2)
   checkSlot "diagonal T slot" (slot ++ " |> rotz 37 |> z 3") (trapped 2)
   checkSlot "T slot capped at both ends" "box 20 40 10 |> z 5 |> cut (box 6 36 4 |> z 1) |> cut (box 11 36 4 |> z 4)" (trapped 0)
+  checkSlot "sealed cavity still has zero opening" "box 20 40 12 |> z 6 |> cut (box 11 30 6 |> z 6)" (pocket 0 0)
   checkSlot "straight clearance" "box 20 40 10 |> z 5 |> cut (box 11 42 7 |> z 2.5)" null
   checkSlot "slot opens up" (slot ++ " |> rotx 180") null
   checkSlot "unobstructed eave" "block 10 10 10 |> add (block 20 20 2 |> z 9)" null
-  -- Sloped overhang roofs (within 45 deg of horizontal) inside a narrow-mouth pocket.
-  let slopedSlot = "box 20 40 12 |> z 6 |> cut (poly -3 0 3 0 3 2 5.5 2 5.5 5 0 7.75 -5.5 5 -5.5 2 -3 2 |> extrude 42 |> rotx 90 |> move 0 21 -0.1)"
-      slopedStraight = "box 20 40 12 |> z 6 |> cut (poly -5.5 0 5.5 0 5.5 5 0 7.75 -5.5 5 |> extrude 42 |> rotx 90 |> move 0 21 -0.1)"
-  checkSlot "sloped-roof T slot open at both ends" slopedSlot (trapped 2)
-  checkSlot "sloped-roof straight clearance" slopedStraight null
-  -- coscad next penalizes trapped-support pockets when ranking orientations.
+  -- A narrow mouth can sit between all triangle centroids. Capping the
+  -- ends must remove the exits without changing the downward opening.
+  let slope :: Double -> Int -> Int -> String
+      slope half len angle =
+        "box 20 40 12 |> z 6 |> cut (poly " ++ show (-half) ++ " 0 " ++ show half
+        ++ " 0 " ++ show half ++ " 2 5.5 2 5.5 5 0 7.75 -5.5 5 -5.5 2 " ++ show (-half)
+        ++ " 2 |> extrude " ++ show len ++ " |> rotx 90 |> move 0 " ++ show (len `div` 2)
+        ++ " -0.1) |> rotz " ++ show angle
+  forM_ [36,42::Int] $ \len ->
+    forM_ [1,1.5,2,3,4,4.8] $ \half ->
+      forM_ [0,37,90::Int] $ \angle ->
+        checkSlot ("sloped slot " ++ show (len,half,angle)) (slope half len angle)
+          (pocket (2*half) (if len == 42 then 2 else 0))
+  checkSlot "sloped-roof straight clearance"
+    "box 20 40 12 |> z 6 |> cut (poly -5.5 0 5.5 0 5.5 5 0 7.75 -5.5 5 |> extrude 42 |> rotx 90 |> move 0 21 -0.1)" null
+  checkSlot "sloped slot opens up" (slope 3 42 0 ++ " |> rotx 180") null
+  -- The diamond bore on this actual rail used to produce a second
+  -- pocket inside the web at z=6.1 depending on the bed rotation.
+  let railDir = "models/extrusion-bending-test"
+      rotation = " |> rotz -45"
+  rail <- lines <$> readFile (railDir </> "pla-x2d/x2d/rail.coscad")
+  assertT t "one rail orientation to vary" (length (filter (rotation `isSuffixOf`) rail) == 1) ""
+  forM_ [-90,-60,-45,-30,-5,0,10,15,25,30,40,45,50,90,135::Int] $ \a -> do
+    let turn line | rotation `isSuffixOf` line = take (length line - length rotation) line ++ " |> rotz " ++ show a
+                  | otherwise = line
+    checkSource ("250 mm rail, rotation " ++ show a) (unlines (map turn rail)) (pocket 6.2 1)
+  standing <- readFile (railDir </> "span200/pla-x2d-standing/x2d/rail.coscad")
+  checkSource "standing 200 mm rail" standing null
+  -- A straight recess opposite the T-slot ties the earlier face scores.
+  -- Without the pocket penalty the first candidate (bot) wins the tie.
   let railPart = dir </> "rail_orient.coscad"
       railAsm = dir </> "rail_orient.assemble"
-  writeFile railPart ("main = " ++ slot ++ "\n")
-  writeFile railAsm "rail \8592 rail_orient.coscad \215\49\nfixed rail 0 0 0 0 0 0\n"
-  rn <- processNext silent defaultNextOptions railAsm
-  case rn of
-    Left (Failure _ ls) -> failT t "next orients T-slot away from bed" (unlines ls)
-    Right () -> do
-      mText <- readFile (dir </> "rail_orient_manifest.json")
-      case decode mText of
-        Right rep -> case lookupKey "variants" rep of
-          Just (JArray [v]) -> assertT t "next flips T-slot off bed (not bot)" (lookupKey "down" v /= Just (JString "bot")) (show (lookupKey "down" v))
-          other -> failT t "next manifest variant" (show other)
-        Left e -> failT t "next manifest parses" e
+  writeFile railPart ("main = " ++ slot ++ " |> cut (box 6 42 4 |> z 10)\n")
+  -- A 20x40x10 box has 2800 mm² of surface. Each through cut
+  -- replaces its opening with its perimeter, less the two end voids.
+  -- The T-section adds 768 mm² and the top recess adds 136 mm².
+  let checkOrientation hint mode face area = do
+        writeFile railAsm ("rail ← rail_orient.coscad ×1" ++ hint ++ "\nfixed rail 0 0 0 0 0 0\n")
+        rn <- processNext silent defaultNextOptions railAsm
+        case rn of
+          Left (Failure _ ls) -> failT t ("next " ++ mode) (unlines ls)
+          Right () -> do
+            mText <- readFile (dir </> "rail_orient_manifest.json")
+            case decode mText of
+              Right rep -> case lookupKey "variants" rep of
+                Just (JArray [v]) -> do
+                  let penalty = 2 * area / 3704
+                      numeric key expected tol = case lookupKey key v of
+                        Just (JNumber x) -> near tol x expected
+                        _ -> False
+                  assertT t ("next " ++ mode ++ " face " ++ face)
+                    (lookupKey "down" v == Just (JString face) &&
+                     lookupKey "orientation_mode" v == Just (JString mode)) (show v)
+                  assertT t ("next " ++ mode ++ " pocket area and penalty")
+                    (numeric "support_pocket_mm2" area 1e-6 &&
+                     numeric "support_pocket_penalty" penalty 1e-8 &&
+                     numeric "fff_score" ((560 - 3*440)/3704 - 0.075 - penalty) 0.00051) (show v)
+                other -> failT t "next manifest variant" (show other)
+              Left e -> failT t "next manifest parses" e
+  checkOrientation "" "auto" "top" 0
+  checkOrientation " ▽bot" "declared" "bot" 440
   -- a binary STL: one tetrahedron, corners (0,0,0) (4,0,0) (0,4,0) (0,0,4), normals left zero
   let f32 x = case (x :: Int) of
         0 -> [0, 0, 0, 0]

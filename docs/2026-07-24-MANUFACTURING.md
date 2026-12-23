@@ -93,7 +93,10 @@ prints a `Note:` to stderr and leaves the file alone; delete it or run
    area (down-facing triangles steeper than ~65°, starting more than
    0.3 mm, the first-layer band, above the bed — lying cylinders' flanks
    deliberately don't count, they self-support), − height, − a slenderness
-   penalty (tall skinny prints wobble).
+   penalty (tall skinny prints wobble). From 23 December 2026 the
+   score also deducts twice the share of surface area in possible
+   trapped-support roofs. The selected variant records that roof area
+   and deduction in [two manifest fields](2026-12-23-POCKET-ORIENTATION-INTENT.md).
    Faces taller than the plate's max height (`bed.max_z`, the 4th `plate`
    argument) are never chosen. A part that is too tall in its declared
    `▽`, or on every face, is a design error (exit 2): the message gives
