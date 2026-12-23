@@ -1,0 +1,82 @@
+{
+  "name": "one-wheel-terrain-iron-fine",
+  "printer": "x2d",
+  "job": "x2d",
+  "cooldown_min": 10,
+  "package": "slice/one-wheel-terrain-iron-fine-x2d.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PLA",
+      "colour": "#76D9F4",
+      "idx": "GFA19",
+      "preset": "../../turbofan-pip/pla-pure/pla-pure.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.12",
+    "wall_loops": "3",
+    "sparse_infill_density": "15%",
+    "sparse_infill_pattern": "gyroid",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "ironing_type": "top"
+  },
+  "sources": {
+    "print.json": "515a5ca5cb14286aa614dd519172dda773a182b91d7398c51b77d73ed4f90e2a",
+    "../terrain.coscad": "e6457a7e552f2c08921519eafa3979de17c336f11ca39d2bb9215f2577ab9315"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 8,
+      "counted_short_below_s": 6.4,
+      "layers": 91,
+      "short_layers": 0,
+      "shortest_s": 7.82,
+      "shortest_layer": 88,
+      "shortest_z_mm": 10.64,
+      "ratio": 0.98,
+      "moves_hours": 2
+    },
+    "geometry": [
+      {
+        "mesh": "terrain.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 23125.12,
+          "height_mm": 10.98,
+          "contact_mm2": 11040,
+          "footprint_min_width_mm": 46,
+          "hold_index_mm2": 23125.12
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.1.0",
+  "sliced_at": "2026-12-24T07:56:05+1100",
+  "result": {
+    "hours": 3.96,
+    "grams": [
+      45.7
+    ],
+    "warning": "",
+    "filament_map": "2",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

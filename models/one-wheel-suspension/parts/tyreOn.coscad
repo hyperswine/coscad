@@ -55,7 +55,8 @@ body = (block 30 30 30 |> move -15 -15 0)
 
 // ---------------------------------------------------------------- axle and pin (PLA)
 // Round bars with a flat, so they print lying down. Both are a snug push fit in the fork.
-axle = (ycyl 4 28) |> cut (box 10 40 2 |> z -4.4)
+// r 3.9 since 2026-12-24: r 4.0 was too tight in the r 4.05 fork holes; 3.9 and 3.8 both fit and stay in by friction.
+axle = (ycyl 3.9 28) |> cut (box 10 40 2 |> z -4.3)
 pin  = (ycyl 2 40) |> cut (box 6 50 2 |> z -2.5)
 
 // ---------------------------------------------------------------- assembled, spring at 29 of 30
@@ -86,4 +87,13 @@ axleTrial = (axle39 |> z 3.3) |> add (axle38 |> move 15 0 3.2)
 
 // The tyre alone, for a reprint.
 tyreOnly = tyre
+
+// ---------------------------------------------------------------- spoked wheel (PLA), 2026-12-24
+// The same outside as `rim`, so the same TPU tyre fits: a 3 mm rim band, a hub with the same boss
+// and bore, and six flat spokes 3 mm thick across the full 14 mm width. Prints flat, no support.
+spokeBand  = rimBody |> cut (pillar 15.5 30 |> z -5)
+spoke      = block 10.5 3 14 |> move 6 -1.5 0
+spokes     = repeat i 6 (spoke |> rotz (i * 60))
+spokeWheel = (spokeBand |> add spokes |> add (pillar 7 15.8)) |> cut (pillar 4.15 30 |> z -5)
+spokeWheelOn = spokeWheel |> z -7 |> rotx 90
 main = tyreOn

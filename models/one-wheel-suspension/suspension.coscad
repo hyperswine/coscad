@@ -55,7 +55,8 @@ body = (block 30 30 30 |> move -15 -15 0)
 
 // ---------------------------------------------------------------- axle and pin (PLA)
 // Round bars with a flat, so they print lying down. Both are a snug push fit in the fork.
-axle = (ycyl 4 28) |> cut (box 10 40 2 |> z -4.4)
+// r 3.9 since 2026-12-24: r 4.0 was too tight in the r 4.05 fork holes; 3.9 and 3.8 both fit and stay in by friction.
+axle = (ycyl 3.9 28) |> cut (box 10 40 2 |> z -4.3)
 pin  = (ycyl 2 40) |> cut (box 6 50 2 |> z -2.5)
 
 // ---------------------------------------------------------------- assembled, spring at 29 of 30

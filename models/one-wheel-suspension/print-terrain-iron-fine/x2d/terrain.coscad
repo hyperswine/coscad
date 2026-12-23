@@ -1,0 +1,19 @@
+// terrain.coscad: a 240 x 46 mm test track for the one-wheeled suspension (PLA, prints flat).
+// Deck 6 thick with a 3 mm kerb each side; the track between the kerbs is 40 wide (tyre: 17).
+// Along x: two speed bumps (3 and 5 high), a washboard (six 1.5 mm ripples, 7 apart), a ramp up
+// to a 4 mm ledge with a sharp drop, a round pothole and a trench (3 deep), then cobbles (2 high).
+deck   = block 240 46 6 |> move 0 -23 0
+kerbs  = (block 240 3 9 |> move 0 20 0) |> add (block 240 3 9 |> move 0 -23 0)
+bump1  = ycyl 6 40 |> move 25 0 3
+bump2  = ycyl 10 40 |> move 52 0 1
+wash   = repeat i 6 (ycyl 3 40 |> move (75 + 7 * i) 0 4.5)
+ledge  = (block 0.01 40 0.01 |> move 122 -20 6) |> hull (block 12 40 4 |> move 140 -20 6)
+hole   = sphere 10 |> move 170 0 13
+trench = block 7 40 4 |> move 187 -20 3
+cobble = repeat i 5 (repeat j 5 (sphere 4 |> move (204 + 8 * i) (8 * j - 16) 4))
+raised = (bump1 |> add bump2 |> add wash |> add ledge |> add cobble) |> isect (block 240 40 30 |> move 0 -20 5)
+track  = (deck |> add kerbs |> add raised |> cut hole |> cut trench) |> x -120
+main = trackY
+
+// Along y: the X2D external spool feeds the right nozzle, which cannot reach the bed's left edge.
+trackY = track |> rotz 90

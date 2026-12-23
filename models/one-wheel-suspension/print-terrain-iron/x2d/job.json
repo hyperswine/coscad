@@ -1,0 +1,82 @@
+{
+  "name": "one-wheel-terrain-iron",
+  "printer": "x2d",
+  "job": "x2d",
+  "cooldown_min": 10,
+  "package": "slice/one-wheel-terrain-iron-x2d.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PLA",
+      "colour": "#76D9F4",
+      "idx": "GFA19",
+      "preset": "../../turbofan-pip/pla-pure/pla-pure.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "15%",
+    "sparse_infill_pattern": "gyroid",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "ironing_type": "top"
+  },
+  "sources": {
+    "print.json": "6750ebd6f3e6380d8b31e8d910e72d885f491aa09f3bd0343b7863105237dcae",
+    "../terrain.coscad": "e6457a7e552f2c08921519eafa3979de17c336f11ca39d2bb9215f2577ab9315"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 8,
+      "counted_short_below_s": 6.4,
+      "layers": 55,
+      "short_layers": 0,
+      "shortest_s": 9.54,
+      "shortest_layer": 52,
+      "shortest_z_mm": 10.4,
+      "ratio": 1.19,
+      "moves_hours": 1.68
+    },
+    "geometry": [
+      {
+        "mesh": "terrain.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 23125.12,
+          "height_mm": 10.98,
+          "contact_mm2": 11040,
+          "footprint_min_width_mm": 46,
+          "hold_index_mm2": 23125.12
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.1.0",
+  "sliced_at": "2026-12-24T07:55:49+1100",
+  "result": {
+    "hours": 2.89,
+    "grams": [
+      45.4
+    ],
+    "warning": "",
+    "filament_map": "2",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

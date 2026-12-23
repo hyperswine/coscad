@@ -98,3 +98,14 @@ in the fork with the same gaps (`coscad check`). `print-spoke-wheel`: X2D, PLA P
 sent. No stress run: a toy's wheel load is a few newtons.
 
 ![spoked wheel and tyre](spoke-wheel_asm.png)
+
+## Axle settled, track result, ironing (owner, 2026-12-24)
+
+- Both thinner axles fit; the r 3.9 one is in use and is now `axle`. Rough surfaces in the holes
+  and on the axle give enough friction to hold it.
+- The track printed very well on the X2D. The cobbles show surface marks, like spirals near the
+  top of each dome: these are the 0.2 mm layer steps of a shallow dome, each a small ring.
+- Two re-slices with ironing on every top surface (`ironing_type: top`), X2D, PLA Pure, neither
+  sent: `print-terrain-iron` at 0.2 mm layers (2.89 h, 45.4 g) and `print-terrain-iron-fine` at
+  0.12 mm layers (3.96 h, 45.7 g). Ironing flattens flat tops (deck, ledge, each step's ring); it
+  does not remove the steps themselves, which finer layers shrink.
