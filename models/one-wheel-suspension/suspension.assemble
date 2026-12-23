@@ -1,0 +1,11 @@
+plate 256 256 6 250
+frk ← parts/fork.coscad ×1 material=pla
+tyr ← parts/tyreOn.coscad ×1 material=tpu
+rm ← parts/rimOn.coscad ×1 material=pla
+wsh ← parts/washerOn.coscad ×1 material=pla
+axl ← parts/axle.coscad ×1 material=pla
+st ← parts/seatOn.coscad ×1 material=pla
+spr ← parts/springOn.coscad ×1 material=tpu
+bdy ← parts/bodyOn.coscad ×1 material=pla
+pn ← parts/pinOn.coscad ×1 material=pla
+asm = frk ⊕ tyr ⊕ rm ⊕ wsh ⊕ axl ⊕ st ⊕ spr ⊕ bdy ⊕ pn

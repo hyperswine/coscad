@@ -1,0 +1,12 @@
+// The wheel as one unit for the build plan: the TPU tyre is stretched over the rim before the
+// wheel goes into the fork (flexible=yes: the tyre's way on is not checked). The washer sits inside
+// the tyre's lip, so it cannot follow the wheel into the fork: it is held on the rim and goes in with it.
+plate 256 256 6 250
+rim ← rim.coscad ×1 material=pla
+tyre ← tyre.coscad ×1 flexible=yes material=tpu after=rim
+washer ← washer.coscad ×1 material=pla
+fixed rim 0 0 0 0 0 0
+fixed washer 0 0 0 0 0 0
+joint drop washer rim axis=bak
+fixed tyre 0 0 0 0 0 0
+plan steady=hand

@@ -23,7 +23,7 @@ plans = ["plan/corner_pair","corner/corner","plan/cube","bow3/bow3","ball/ball",
   "clamp/rail-clamp","launcher/bow-launcher","glider/bolted-glider","glider2/bolted-glider-balanced","shelf2/two-tier-shelf",
   "spring/captive-spring","top/two-hand-top",
   "joints/joint-bayonet","joints/joint-snap-pin","joints/joint-bowtie","joints/joint-crush-rib","joints/joint-clip-hinge","crane/joint-crane",
-  "clutch/clutch-gearbox","pip/spiral-launcher-pip"].
+  "clutch/clutch-gearbox","pip/spiral-launcher-pip","onewheel/one-wheel-suspension"].
 
 output argv = unwrap (P.output (Proc.query (P.spec argv))).
 
@@ -141,6 +141,8 @@ stage scratch sol =
   _ = command ["sh","-c","cp models/spiral-launcher-pip/spiral-launcher-pip.use.json \"$1\" && cp models/pla-bow-launcher/glider-*.coscad \"$1/glider\" && for f in models/spiral-launcher-pip/snapshots/*.assemble; do sed 's|\\.\\./\\.\\./pla-bow-launcher/|../glider/|' \"$f\" > \"$1/snapshots/$(basename \"$f\")\"; done","stage",pip];
   # Models with no file of their own for each part.
   _ = List.map (fn build -> liftBuild scratch build) M.builds;
+  # the one-wheel suspension's wheel (rim, tyre, washer) goes into the fork as one unit
+  _ = command ["cp","models/one-wheel-suspension/wheel.assemble","{scratch}/onewheel/"];
   # the coupon example clamps in ../general-purpose-clamp/rail-body.coscad
   _ = copyBuild "models/coupon-bending-test" "{scratch}/coupon" "rail-example" "coupon-rail-example";
   _ = command ["mkdir","-p","{scratch}/general-purpose-clamp"];

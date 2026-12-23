@@ -1,0 +1,33 @@
+{
+ "name": "one-wheel-pla",
+ "model": "../suspension.coscad",
+ "filaments": [
+  {
+   "key": "main",
+   "material": "PLA",
+   "colour": "#000000",
+   "idx": "GFSNL04",
+   "preset": "../../joint-crane/sunlu-pla-plus-2-p1s.json",
+   "note": "SUNLU PLA+ 2.0 Black, P1S external spool"
+  }
+ ],
+ "parts": [
+  {
+   "name": "frame-parts",
+   "main": "plaPlate",
+   "filament": "main"
+  }
+ ],
+ "process": {
+  "layer_height": "0.2",
+  "wall_loops": "4",
+  "sparse_infill_density": "25%",
+  "sparse_infill_pattern": "gyroid",
+  "enable_support": "0",
+  "brim_type": "no_brim"
+ },
+ "position": [
+  128,
+  128
+ ]
+}

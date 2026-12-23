@@ -1,0 +1,35 @@
+// Build plan for the one-wheel suspension (coscad plan).
+//
+// The part files are not in this folder: scripts/build-manual.sol writes each one from
+// suspension.coscad, drawn in its place (the table is in scripts/manual-parts.sol).
+// The tyre and the spring are TPU (flexible=yes), so neither one's way on is checked: the tyre is
+// stretched over the rim first (wheel.assemble, one unit here) and the spring is squeezed 1 mm under the pin.
+// Nothing here stands on its own, so the build is held by hand (steady=hand).
+// finger_size=6: the pin lies 0.7 mm above the handle and is pushed in by a fingertip on its end;
+// with the usual 16 mm of finger room the planner finds no way in for it once the body is on.
+plate 256 256 6 250
+fork ← fork.coscad ×1 material=pla
+wheel ← wheel.assemble ×1
+axle ← axle.coscad ×1 material=pla
+seat ← seat.coscad ×1 material=pla
+spring ← spring.coscad ×1 flexible=yes material=tpu after=seat
+body ← body.coscad ×1 material=pla after=spring
+pin ← pin.coscad ×1 material=pla
+
+fixed fork 0 0 0 0 0 0
+fixed wheel 0 0 0 0 0 0
+fixed axle 0 0 0 0 0 0
+fixed seat 0 0 0 0 0 0
+fixed spring 0 0 0 0 0 0
+fixed body 0 0 0 0 0 0
+fixed pin 0 0 0 0 0 0
+
+// The wheel (with its washer held on the rim) comes up between the fork's arms; the axle is pushed through.
+joint drop wheel fork axis=bot
+joint push axle fork axis=fwd
+// Seat, spring and body go down over the stem; the pin through the stem keeps the body on.
+joint drop seat fork axis=top
+joint drop body fork axis=top
+joint push pin fork axis=fwd
+plan steady=hand finger_size=6
+clearance 0.05

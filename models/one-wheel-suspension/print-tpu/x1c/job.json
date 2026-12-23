@@ -1,0 +1,86 @@
+{
+  "name": "one-wheel-tpu",
+  "printer": "x1c",
+  "job": "x1c",
+  "cooldown_min": 10,
+  "package": "slice/one-wheel-tpu-x1c.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "tpu",
+      "material": "TPU",
+      "colour": "#161616",
+      "idx": "GFU01",
+      "preset": "../tpu-95a-x1c.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "wall_generator": "arachne",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "ff94e4abf75362341c465acaf70a6f33dd76189aa927cc708c33e13f19a95d35",
+    "../suspension.coscad": "6057c7c761113da24c1a6b57529c1a922fbc05672b38c644d8a625040ef4586e"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 8,
+      "counted_short_below_s": 6.4,
+      "layers": 150,
+      "short_layers": 0,
+      "shortest_s": 7.79,
+      "shortest_layer": 89,
+      "shortest_z_mm": 17.8,
+      "ratio": 0.97,
+      "moves_hours": 1.17
+    },
+    "geometry": [
+      {
+        "mesh": "tyre-and-spring.stl",
+        "bodies": 2,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 125.14,
+          "height_mm": 30,
+          "contact_mm2": 268.68,
+          "footprint_min_width_mm": 27.94,
+          "hold_index_mm2": 125.14
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 252.27,
+        "overhang_supported_mm2": 0,
+        "flags": [
+          "body 1 near (36.26, 8.74, 15.75): possible trapped support in a pocket, width 24.36 mm, downward opening 0 mm; no sampled straight exit"
+        ],
+        "suggestions": [
+          "body 1: turn the opening upwards, split the part or use a breakaway or soluble interface"
+        ]
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.1.0",
+  "sliced_at": "2026-12-23T16:51:21+1100",
+  "result": {
+    "hours": 1.61,
+    "grams": [
+      15.5
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

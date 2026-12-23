@@ -151,6 +151,10 @@ springParts = [("base","base.coscad","part"),("rotor","rotor.coscad","part |> z 
 # ---- two-hand top: the stem's peg goes down into the body
 topParts = [("body","body.coscad","part"),("stem","stem.coscad","part |> z 29.5")].
 
+# ---- one-wheel suspension: every part is drawn in its place in suspension.coscad (the *On names)
+oneWheelParts = [("fork","fork"),("rim","rimOn"),("tyre","tyreOn"),("washer","washerOn"),("axle","axle"),
+  ("seat","seatOn"),("spring","springOn"),("body","bodyOn"),("pin","pinOn")].
+
 # ---- bolted gliders, posed as assembly.sol poses them. Wing screws stand square to each saddle flange,
 # tail screws to the platform, which the balanced glider tilts about (y 184, z 19). Its stab and fin are written level and
 # tilted by their `fixed` lines, so that the planner sees them as the thin flat parts they are.
@@ -200,10 +204,12 @@ builds =
    ("top","models/two-hand-top","two-hand-top",topParts),
    ("glider","models/bolted-glider","bolted-glider",boltedGliderParts),
    ("glider2","models/bolted-glider-balanced","bolted-glider-balanced",balancedGliderParts),
-   ("launcher","models/pla-bow-launcher","bow-launcher",launcherParts)].
+   ("launcher","models/pla-bow-launcher","bow-launcher",launcherParts),
+   ("onewheel","models/one-wheel-suspension","one-wheel-suspension",from "suspension.coscad" oneWheelParts)].
 
 # What each build's pictures cannot show, put at the top of its page: (build, html).
 notes = [
+  ("one-wheel-suspension","<p>A push toy that shows a suspension working: one wheel in a fork, the fork's stem sliding in a sleeve under a handle, and a TPU spring between them. No hardware. <b>It has not been assembled yet, so the fits are untried.</b></p><p>What the pictures do not show. The tyre is TPU and is stretched over the rim like a sock before the wheel goes into the fork; the washer sits on the rim's plain side, inside the tyre's lip, and goes in with the wheel. The axle and the pin are push fits with a flat that was the bed side. Before the pin goes through the stem, press the body down about 1 mm against the spring.</p>"),
   ("spiral-launcher-pip","<p>A spiral-spring glider launcher in three printed parts, no hardware. <b>It has not been assembled yet, so the fits and the launch are untried.</b></p><p>The two steps leave out what the planner cannot draw, so read <b>Fitting</b> under them first. The rotor goes on first but is left about 10 mm short of home, so its gear passes over the rack while the carriage slides in; it is pressed home last, with the carriage at the stop. The other way round does not work: with the carriage on, the spring cannot get past the rack. The plan draws the frame without its snap lip and latch teeth, and the rotor without gear teeth.</p><p>The glider is its own build: <a href=\"../bow-glider/index.html\">bow-glider</a>.</p>"),
   ("clutch-gearbox","<p>Three gears and a dog clutch, all printed: no screws, pins or springs. <b>It has not been assembled yet, so the fits are untried.</b></p><p>What the pictures do not show. The posts' tops are split and carry a lip: each gear and the knob is pressed down until the lip clicks out above it. The plan draws the base without the lips and the fork without its detent bump. <b>Step 4</b> is two parts: put the fork's half ring into the collar's groove first, collar teeth down, then lower both together, the fork onto the square post and the collar over the round one. Under the steps, <b>In use</b> shows the clutch going out and in.</p>"),
   ("belt-drive-crank","<p>The belt propeller drive with the hand crank. The belt has its own picture but is put on by hand: round the pulleys and idlers as drawn, teeth inwards on the pulleys. It goes on <b>before</b> the two bars, because a bar with its pillars and shaft is a closed ring the belt cannot pass. Leave the tensioner's screw finger tight at the inner end of its slot, then slide it out until the belt is taut and tighten it.</p><p>The legs are held only by their nuts' fit in the pockets, so one can drop off when the base is lifted. The propeller, its spacers and its split collar are not shown: they go on the output shaft last.</p>"),

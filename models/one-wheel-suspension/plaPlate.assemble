@@ -1,0 +1,3 @@
+plate 256 256 6 250
+p ← parts/plaPlate.coscad ×1
+asm = p

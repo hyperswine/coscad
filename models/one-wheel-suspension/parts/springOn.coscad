@@ -1,0 +1,77 @@
+// suspension.coscad: a one-wheeled push toy with a sprung wheel (2026-12-23).
+// A wheel in a fork; the fork's stem slides in a sleeve in the handle body; a TPU spring sits
+// round the stem between the fork and the body. Push it along terrain.coscad by the handle.
+//
+// TPU 95A parts: tyre, spring. PLA parts: rim, washer, fork, seat, body, axle, pin. No bought hardware.
+// Frame: wheel axle along y through the origin, z up, x is the direction of travel.
+// The tyre follows ../tpu-tyre (44 mm across, 16 grooves, 0.5 mm of stretch on the radius) and
+// adds a lip on each side, so it holds the rim like a sock.
+
+// ---------------------------------------------------------------- tyre (TPU), z = its axis here
+// Section, radius then height. 17 wide; the lips reach in to r 16 with 45 degree undersides,
+// so the upper lip prints without support.
+tyreBand = poly 16 0 21 0 22 1 22 16 21 17 16 17 16 15.5 18 13.5 18 3.5 16 1.5 |> revolve 360
+slots    = repeat i 16 (box 4 2.4 19 |> move 23 0 8.5 |> rotz (i * 22.5))
+tyre     = tyreBand |> cut slots
+
+// ---------------------------------------------------------------- rim (PLA), z = its axis
+// 14 wide, r 18.5 where the band sits (the band's bore is r 18), chamfered to fit under the lips.
+// A 1.8 mm boss on one side and a loose washer on the other keep the tyre's lips off the fork
+// (a boss on both sides would leave the rim's face hanging 1.8 mm over the bed). Bore 8.3.
+rimBody = frustum 16.5 18.5 2 |> add (pillar 18.5 10 |> z 2) |> add (frustum 18.5 16.5 2 |> z 12)
+rim     = (rimBody |> add (pillar 7 15.8)) |> cut (pillar 4.15 30 |> z -5)
+washer  = tube 7 4.15 1.8 |> z 0.9
+
+// ---------------------------------------------------------------- fork (PLA), axle at the origin
+// One flat profile 16 thick in x, so it prints lying down with the layers along the stem.
+// Stem 16 x 12: it cannot turn in the sleeve. Pin hole 64.2 above the crown.
+crownZ = 26
+stemZ  = 32
+pinZ   = 96.2
+fork = (block 16 5 34 |> move -8 9 -8)
+  |> add (block 16 5 34 |> move -8 -14 -8)
+  |> add (block 16 28 6 |> move -8 -14 crownZ)
+  |> add (block 16 12 70 |> move -8 -6 stemZ)
+  |> cut (ycyl 4.05 40)
+  |> cut (ycyl 2.1 20 |> z pinZ)
+
+// Seat: a plate on the crown that gives the spring a full ring to stand on.
+seat = (box 34 34 3 |> z 1.5) |> cut (box 16.6 12.6 10)
+
+// ---------------------------------------------------------------- spring (TPU), z = stem axis
+// Two rings joined by eight leaves that bow outwards (a lantern). Free height 30. Eight, so the
+// top ring only bridges 4 mm between leaf tops. Each leaf is a 1.6 mm arc of a 21.2 mm circle, 5 wide, leaving the rings at 45 degrees: no support needed.
+ring   = tube 14 10.5 3 |> z 1.5
+leaf   = (tube 22 20.4 5 |> rotx 90 |> move -3 0 15) |> isect (block 12 10 30 |> move 11 -5 0)
+spring = ring |> add (ring |> z 27) |> add (repeat i 8 (leaf |> rotz (i * 45)))
+
+// ---------------------------------------------------------------- body (PLA), z up from its foot
+// A 30 mm sleeve with a 100 mm handle across the top. Printed upside down, handle on the bed.
+body = (block 30 30 30 |> move -15 -15 0)
+  |> add ((block 30 100 6 |> move -15 -50 24) |> hull (block 30 30 0.01 |> move -15 -15 8))
+  |> cut (box 16.6 12.6 80)
+
+// ---------------------------------------------------------------- axle and pin (PLA)
+// Round bars with a flat, so they print lying down. Both are a snug push fit in the fork.
+axle = (ycyl 4 28) |> cut (box 10 40 2 |> z -4.4)
+pin  = (ycyl 2 40) |> cut (box 6 50 2 |> z -2.5)
+
+// ---------------------------------------------------------------- assembled, spring at 29 of 30
+tyreOn   = tyre |> z -8.5 |> rotx 90
+rimOn    = rim |> z -7 |> rotx 90
+washerOn = washer |> z -8.8 |> rotx 90
+seatOn   = seat |> z stemZ
+springOn = spring |> scale 1 1 0.9667 |> z (stemZ + 3)
+bodyOn   = body |> z (stemZ + 32)
+pinOn    = pin |> z pinZ
+
+// ---------------------------------------------------------------- print plates
+tpuPlate = tyre |> add (spring |> x 45)
+plaPlate = (fork |> roty 90 |> move 0 0 8)
+  |> add (rim |> move 20 45 0)
+  |> add (washer |> move 65 80 0)
+  |> add (seat |> move 65 45 0)
+  |> add ((body |> rotx 180 |> z 30) |> move 20 -70 0)
+  |> add ((axle |> z 3.4) |> move 70 -40 0)
+  |> add ((pin |> z 1.5) |> move 90 -40 0)
+main = springOn
