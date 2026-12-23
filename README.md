@@ -4,6 +4,8 @@
 
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
+[Release notes and upgrades](RELEASE.md) · [Full changelog](CHANGELOG.md)
+
 A concise glyph/pipeline CAD language in Haskell with its own geometry: parts
 are tessellated by the compiler and combined by the pinned Manifold kernel, with
 an assembly layer, a manufacturing stage that emits print-ready per-bed STLs,
@@ -308,6 +310,7 @@ src/Coscad/Linalg.hs    vectors, 3x3 matrices, rotations, bed orientation
 src/Coscad/Directive.hs support/load/stress analysis directives (shared leaf)
 src/Coscad/Geometry.hs  bboxes, anchors, attachment resolve (re-exports Linalg)
 src/Coscad/Codegen.hs   .scad export (OpenSCAD source for people who continue in OpenSCAD)
+src/Coscad/ThreeMF.hs   native 3MF export for parts and assemblies with filament assignments
 src/Coscad/Words.hs     `coscad words`: render a shape or part file as word syntax
 src/Coscad/Dsl.hs       Haskell-embedded glyph DSL
 src/Coscad/Parser.hs    .coscad parser facade (glyphs, words, pipelines), over:

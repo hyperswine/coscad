@@ -1,4 +1,69 @@
-# Changing and releasing CoScad
+# CoScad release notes
+
+[Downloads](https://github.com/hyperswine/coscad/releases) · [Full changelog](CHANGELOG.md) · [Maintainer guide](#changing-and-releasing-coscad)
+
+## Unreleased
+
+[Changes since 2.0.1.0](https://github.com/hyperswine/coscad/compare/v2.0.1.0...main)
+
+- **Native 3MF export.** Use `coscad export --3mf part.coscad -o part.3mf`.
+  An `.assemble` input keeps objects separate and carries filament and colour
+  hints into the package. The [export tests](test/Tier/ThreeMF.hs) cover both input formats.
+- **Print orientation.** The planner now considers hard-to-reach support
+  under sloped roofs. Inspect `support_pocket_mm2` and `support_pocket_penalty`
+  in the [manufacturing manifest](docs/REFERENCE.md) to see how that affected its choice.
+- **Assembly stress.** The tests check sampled stiffness, cell size and reactions
+  under gravity. In VS Code, use **COSCAD: Open Stress View** to inspect results.
+- **Replaying geometry tests.** The default v2 corpus checks the direction
+  of twist partway along a sweep. Use `--corpus v1` to reproduce older seeds.
+  The repository's Sol scripts now use FP-RISC 0.24.0.
+
+## [2.0.1.0](https://github.com/hyperswine/coscad/releases/tag/v2.0.1.0) · 22 December 2026
+
+Existing 2.0 commands and Haskell calls keep their signatures. The main
+changes affect how you model a part and inspect it before printing.
+
+- Sweeps support closed paths, hollow sections, taper and twist. The same
+  face split works for either direction of twist.
+- `coscad analyze printcheck` flags narrow pockets under flat overhangs
+  and suggests directions for removing support. These warnings are advisory.
+- `coscad plan --png` adds a second view when the usual angle hides more
+  than half the new parts and screw heads. Allow **2406 px** for these
+  two-view images if you embed them in a fixed-width layout.
+- `coscad site` can illustrate how to use a finished build. Add an optional
+  `NAME.use.json` next to `NAME.assemble` to supply the views.
+- Coupon calibration estimates effective stiffness from measured probe
+  motion and reports measurement bounds.
+
+## [2.0.0.0](https://github.com/hyperswine/coscad/releases/tag/v2.0.0.0) · 14 December 2026
+
+The 2.0 release established the stable language, CLI and Haskell API and
+changed the licence to MIT. Install with `brew install hyperswine/tap/coscad`.
+Linux archives require glibc 2.36 or newer.
+
+| If you used 1.x | Use in 2.x |
+| --- | --- |
+| `coscad spec.assemble` | `coscad design spec.assemble` |
+| `coscad part.coscad -o part.scad` | `coscad export --openscad part.coscad -o part.scad` |
+| `coscad printcheck` or `coscad gears` | `coscad analyze printcheck` or `coscad analyze gears` |
+| `--backend=native` | Omit the flag. |
+| `models/print.sol` | Use [CoFab](docs/2026-12-14-PRINT-TOOL-SPLIT.md) with the existing `print.json`. |
+
+Haskell callers using `Lib`, `processNextTo` or `processCheckWith` can find
+their replacements in the [2.0 migration table](CHANGELOG.md#2000---2026-12-14).
+
+## Earlier releases
+
+| Version | Highlight |
+| --- | --- |
+| [1.6.0.0](https://github.com/hyperswine/coscad/releases/tag/v1.6.0.0) | Native rendering for plans and sites. Includes the changes recorded under the unpublished 1.5.0.0. |
+| [1.4.0.0](https://github.com/hyperswine/coscad/releases/tag/v1.4.0.0) | Prebuilt native geometry and stress tools for macOS ARM64 and Linux x86-64. |
+| [1.3.0.0](https://github.com/hyperswine/coscad/releases/tag/v1.3.0.0) | JSON diagnostics and standard input for validation. |
+| [1.2.0.0](https://github.com/hyperswine/coscad/releases/tag/v1.2.0.0) | File and line diagnostics for editors and pipelines. |
+
+---
+
+## Changing and releasing CoScad
 
 How a change after 2.0 becomes a commit, and how commits become a release. The rules for
 what may change at all are in [CONTRIBUTING.md](CONTRIBUTING.md); how the API comparison
