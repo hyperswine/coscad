@@ -61,3 +61,40 @@ The P1S failure is the printer, not the slab: the owner reports it has been unre
 noise fault that lubricating its lower belts only partly cured. On the X2D the track runs along y
 (`trackY`), because the external spool feeds the right nozzle and that nozzle cannot reach the
 bed's left edge.
+
+## First assembly (owner, 2026-12-23): the axle is too tight
+
+Printed on the X2D in PLA Pure, the r 4.0 axle had too much friction in its holes (fork r 4.05,
+rim r 4.15): it did not go in on the first few tries and only went in when pushed harder.
+`print-axle-trial` holds two thinner axles to try, r 3.9 and r 3.8 (the 3.8 one has a notch near
+one end): 0.24 h, 2.4 g on the X2D. Sliced, not sent. The one that fits becomes `axle`.
+
+## Tyre rev 2: one easy side (2026-12-23)
+
+The first tyre was too hard to get onto the rim (owner): both lips reached in to r 16 and each
+had to stretch 2.5 mm to pass the r 18.5 rim. Rev 2 keeps the full lip on the bed side and gives
+the other side a flared mouth (r 18.6) and a small bead at r 17.5: 1 mm of stretch to go on, and
+the bead then sits 1 mm inside the rim's edge. Put it on mouth first; the full lip ends against
+the rim's far face. `print-tyre-rev2`: the tyre alone on the X1C, 1.14 h, 10.9 g. Sliced, not sent.
+Untried: whether the small bead holds the tyre on sideways under load.
+
+## First build works (owner, 2026-12-23)
+
+Assembled without the tyre (rev 1 would not go on): held by the handle and rolled around on the
+bare rim, it rolls; knocked down onto the desk, the spring takes the hit and returns. So the stem
+slides in the sleeve, the pin holds the body on, and the TPU lantern spring works as a suspension
+spring. Not measured: travel and rate. Still to try: with a tyre, and along the track.
+
+## Reprints work; a spoked wheel (2026-12-24)
+
+Owner: the rev 2 tyre and the thinner axles printed and work. The tyre is still a bit hard to get
+on but goes on with repeated tries, clearly easier than rev 1. Which axle (r 3.9 or r 3.8) is in
+use is not recorded yet.
+
+`spokeWheel` is a spoked wheel for the same tyre: the rim's outside unchanged, a 3 mm rim band,
+the same hub boss and bore, six flat spokes 3 mm thick across the 14 mm width. It replaces `rim`
+in the fork with the same gaps (`coscad check`). `print-spoke-wheel`: X2D, PLA Pure, 0.68 h,
+9.3 g (the solid rim's plate share was about the same; this is 4 walls, 25 % infill). Sliced, not
+sent. No stress run: a toy's wheel load is a few newtons.
+
+![spoked wheel and tyre](spoke-wheel_asm.png)

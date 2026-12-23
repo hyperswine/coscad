@@ -1,0 +1,83 @@
+{
+  "name": "one-wheel-axle-trial",
+  "printer": "x2d",
+  "job": "x2d",
+  "cooldown_min": 10,
+  "package": "slice/one-wheel-axle-trial-x2d.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PLA",
+      "colour": "#76D9F4",
+      "idx": "GFA19",
+      "preset": "../../turbofan-pip/pla-pure/pla-pure.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "25%",
+    "sparse_infill_pattern": "gyroid",
+    "enable_support": "0",
+    "brim_type": "outer_only",
+    "brim_width": "3"
+  },
+  "sources": {
+    "print.json": "238483ee61c7ceaddf6bfe1be536af91f0274f62d068b0e8b961e48107ffef79",
+    "../suspension.coscad": "292f57a90cad4fc992935d8fa67089f0b7d9727a33af645fdc9c056e4d18d355"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 8,
+      "counted_short_below_s": 6.4,
+      "layers": 36,
+      "short_layers": 0,
+      "shortest_s": 7.6,
+      "shortest_layer": 35,
+      "shortest_z_mm": 7,
+      "ratio": 0.95,
+      "moves_hours": 0.09
+    },
+    "geometry": [
+      {
+        "mesh": "axles.stl",
+        "bodies": 2,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 38.29,
+          "height_mm": 7.19,
+          "contact_mm2": 124.18,
+          "footprint_min_width_mm": 4.44,
+          "hold_index_mm2": 232.48,
+          "brim_mm2": 221.94
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.1.0",
+  "sliced_at": "2026-12-24T04:24:35+1100",
+  "result": {
+    "hours": 0.24,
+    "grams": [
+      2.4
+    ],
+    "warning": "",
+    "filament_map": "2",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

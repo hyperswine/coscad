@@ -1,0 +1,34 @@
+{
+ "name": "one-wheel-axle-trial",
+ "model": "../suspension.coscad",
+ "filaments": [
+  {
+   "key": "main",
+   "material": "PLA",
+   "colour": "#76D9F4",
+   "idx": "GFA19",
+   "preset": "../../turbofan-pip/pla-pure/pla-pure.json",
+   "note": "Bambu PLA Pure (GFA19), X2D external spool, nozzle 2; owner's choice 2026-12-23"
+  }
+ ],
+ "parts": [
+  {
+   "name": "axles",
+   "main": "axleTrial",
+   "filament": "main"
+  }
+ ],
+ "process": {
+  "layer_height": "0.2",
+  "wall_loops": "4",
+  "sparse_infill_density": "25%",
+  "sparse_infill_pattern": "gyroid",
+  "enable_support": "0",
+  "brim_type": "outer_only",
+  "brim_width": "3"
+ },
+ "position": [
+  128,
+  128
+ ]
+}
