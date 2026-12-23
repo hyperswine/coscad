@@ -51,6 +51,7 @@ import Tier.Analysis
 import Tier.Instances
 import Tier.Stress
 import Tier.Stdlib
+import Tier.ThreeMF
 import Tier.Validate
 import Tier.Words
 
@@ -133,6 +134,7 @@ coreTiers t update = do
   framedFastenerTier t
   planEaseTier t
   cliTier t
+  threeMFTier t
   silenceTier t
   validateTier t
   exportListTier t

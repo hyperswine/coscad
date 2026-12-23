@@ -44,6 +44,8 @@ extra-source-files:
     scripts/slice-prepared.sol
     scripts/sol-only-check.sol
     models/tesseract-v3-threaded/*.sol
+    models/extrusion-bending-test/pla-x2d/x2d/rail.coscad
+    models/extrusion-bending-test/span200/pla-x2d-standing/x2d/rail.coscad
     test/native/bridge_smoke.cpp
 
 source-repository head
@@ -112,10 +114,12 @@ library
       Coscad.Stress.View
       Coscad.Stress.Material
       Coscad.Stress.Part
+      Coscad.ThreeMF
       Coscad.Validate
       Coscad.Variants
       Coscad.Words
   other-modules: Coscad.PrintCheck.Removal
+                 Coscad.Mesh.Tree
   hs-source-dirs:
       src
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
@@ -266,6 +270,7 @@ test-suite coscad-test
       Tier.PrintCheck
       Tier.Stress
       Tier.Stdlib
+      Tier.ThreeMF
       Tier.Validate
       Paths_coscad
   autogen-modules:
@@ -278,7 +283,9 @@ test-suite coscad-test
   build-depends:
       base >=4.7 && <5
     , array >=0.5 && <0.6
+    , bytestring
     , containers
+    , text
     , coscad
     , coscad-internal
     , directory

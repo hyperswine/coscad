@@ -1,8 +1,9 @@
 -- | UTF-8 file access regardless of the process locale: .coscad files
 -- are full of glyphs, and a C or POSIX locale would reject them.
-module Coscad.IO (readFileUtf8, writeFileUtf8, writeFileUtf8Atomic, readFileLatin1, scratchDir) where
+module Coscad.IO (readFileUtf8, writeFileUtf8, writeFileUtf8Atomic, writeFileBytesAtomic, readFileLatin1, scratchDir) where
 
 import Control.Exception (throwIO, try, bracketOnError)
+import qualified Data.ByteString as BS
 import System.Directory (createDirectory, createDirectoryIfMissing, getTemporaryDirectory, renameFile, removeFile)
 import System.FilePath ((</>), takeDirectory, takeFileName)
 import System.IO
@@ -56,5 +57,15 @@ writeFileUtf8Atomic path s =
     (\(tmp,h) -> do
       hSetEncoding h utf8
       hPutStr h s
+      hClose h
+      renameFile tmp path)
+
+-- | Publish a complete binary file by renaming a sibling temporary file.
+writeFileBytesAtomic :: FilePath -> BS.ByteString -> IO ()
+writeFileBytesAtomic path bs =
+  bracketOnError (openBinaryTempFile (takeDirectory path) (takeFileName path ++ ".tmp"))
+    (\(tmp,h) -> hClose h >> removeFile tmp)
+    (\(tmp,h) -> do
+      BS.hPut h bs
       hClose h
       renameFile tmp path)

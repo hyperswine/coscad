@@ -16,6 +16,7 @@ import Coscad.Doctor (runDoctor)
 import Coscad.Next (NextOptions (..), processNext)
 import Coscad.Variants (Layout, layoutNames, parseLayout)
 import Coscad.Part (compilePart, renderPart)
+import Coscad.ThreeMF (exportThreeMF)
 import Coscad.Plan (processPlan)
 import Coscad.Plan.Calibrate (runCalibrate)
 import Coscad.Diagnose (validateProjectJson, validateProject, projectSources)
@@ -158,18 +159,23 @@ commands =
   , Entry (Command "stl" "<part.coscad>" (1, Just 1) [outputOpt "where to write the STL (default: beside the part)"]
       "compile and render one part to STL; prints its volume and bounds" [])
       $ \p -> needExt ".coscad" (theFile p) >> renderPart stderrEmit (theFile p) (value "--output" p) >>= finish
-  , Entry (Command "export" "--openscad <part.coscad>" (1, Just 1)
-      [ Opt ["--openscad"] [] "write OpenSCAD source (.scad)"
-      , outputOpt "where to write it (default: the part's name with .scad)" ]
-      "export one part to another tool's format"
+  , Entry (Command "export" "(--openscad | --3mf) <part.coscad|spec.assemble>" (1, Just 1)
+      [ Opt ["--openscad"] [] "write OpenSCAD source (.scad) from a .coscad part"
+      , Opt ["--3mf"] [] "write a 3MF archive (.3mf) from a .coscad part or .assemble assembly"
+      , outputOpt "where to write it (default: beside the input with .scad or .3mf)" ]
+      "export a part or assembly to another tool's format"
       [ "--openscad writes .scad source for people who continue in OpenSCAD. coscad does not"
       , "need or run OpenSCAD; install it separately only to open the exported file."
-      , "export is a command with a format flag so that other formats can be added later." ])
+      , "--3mf writes a native 3MF package (multi-object with filament/colour metadata for"
+      , ".assemble files using part hints such as filament=, colour=, material=, extruder=)." ])
       $ \p -> do
-        -- one format per run; --openscad is the only one in 2.0
-        unless (switch "--openscad" p) (bad "export needs a format: --openscad (see coscad export --help)")
-        needExt ".coscad" (theFile p)
-        compilePart stderrEmit (theFile p) (value "--output" p) >>= finish
+        let scad = switch "--openscad" p
+            threemf = switch "--3mf" p
+        when (scad && threemf) (bad "export: choose --openscad or --3mf, not both")
+        unless (scad || threemf) (bad "export needs a format: --openscad or --3mf (see coscad export --help)")
+        if scad
+          then needExt ".coscad" (theFile p) >> compilePart stderrEmit (theFile p) (value "--output" p) >>= finish
+          else exportThreeMF stderrEmit (theFile p) (value "--output" p) >>= finish
   , Entry (Command "words" "<part.coscad>" (1, Just 1) [outputOpt "where to write the result (default: stdout)"]
       "print the part in the word (!simple) spelling; the glyph spelling stays equally valid" [])
       $ \p -> do
@@ -358,7 +364,7 @@ capabilitiesJson = encode (jobj
   [("schema",JString "coscad.capabilities/1"), ("version",JString (showVersion version))
   ,("default_backend",JString backendName)
   ,("backends",JArray [JString backendName])
-  ,("features",JArray (map JString ["validate-json", "project-buffers", "stress", "stress-view", "assembly-bonded-stress", "instances", "mass", "printcheck", "gears", "belt", "float", "flight", "stl", "check", "next", "plan", "image-backends", "native-images", "openscad-retired", "plan-geometry", "plan-joints", "calibrate", "functions", "repeat", "let", "shape-defs", "sweep", "sections", "in-frame", "edge-chamfer", "design-command", "export-openscad", "analyze-group", "command-help"]))
+  ,("features",JArray (map JString ["validate-json", "project-buffers", "stress", "stress-view", "assembly-bonded-stress", "instances", "mass", "printcheck", "gears", "belt", "float", "flight", "stl", "check", "next", "plan", "image-backends", "native-images", "openscad-retired", "plan-geometry", "plan-joints", "calibrate", "functions", "repeat", "let", "shape-defs", "sweep", "sections", "in-frame", "edge-chamfer", "design-command", "export-openscad", "export-3mf", "analyze-group", "command-help"]))
   ,("materials",JArray [jobj [("name",JString (matName m)),("young_mpa",JNumber (matYoungMPa m))]
       | m <- materialTable])])
 
