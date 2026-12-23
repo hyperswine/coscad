@@ -807,3 +807,15 @@ in PLA Pure. Not done.
   direct crank, which has not been printed either.
 - The real torque at the pulley. 0.15 N m is an estimate.
 - Wear of PLA on PLA at the journal and the thrust cone. A drop of grease is assumed.
+
+## In use: it lifts, driven at the big pulley (owner, 2026-12-22, photos)
+
+The lift works: the platform rises level on its four lead screws, with a bought 2M rubber belt.
+
+- **Lead screws:** it took several prints of the lead screws to get ones with the right fit; the
+  others had too much friction on their poles. Which fit worked was not recorded.
+- **Hand crank:** not usable as built. The crank tilts noticeably on its shaft, and when turned it
+  slips against the belt instead of driving it. Turning the large white pulley directly by hand
+  works.
+
+Open: the crank drive (tilt, and too little belt grip or wrap at its pulley).

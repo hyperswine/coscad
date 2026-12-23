@@ -47,3 +47,8 @@ walls. The levels touch the lattice only through the base plate.
 The note gives the vehicle as 150-200 kg, single stage, pressure fed, with no dimensions. The model
 assumes 0.4 m across and 3.0 m long, an estimate from that mass. At the pyramid's scale it would be
 0.03 mm long, so it is drawn at 1:20 (150 mm) with a person (87.5 mm) instead.
+
+**X2D green PLA print of the whole lattice (sent 2026-12-22): cancelled at about 60 %.** The
+owner stopped it because the green PLA spool was down to its last layer of filament, and took
+the spool off. No fault in the print was reported. The spool's mass had never been set in the
+ledger, so the send had no way to warn that 102 g was more than was left.
