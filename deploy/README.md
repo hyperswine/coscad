@@ -40,9 +40,17 @@ self-contained, so a copy of another Mac's `~/.fpr/0.24.0` works. Run `git lfs i
 `cloud.cswine.manual-update.plist`, copy it to `~/Library/LaunchAgents/` and
 reload it (`launchctl unload` then `launchctl load` on that path).
 
-When the pinned FP-RISC release changes, install the new one on the host and
-switch the job to it **before** the change reaches `main`. The job runs with the
-release its installed plist names, and an older release refuses the newer scripts.
+When the pinned FP-RISC release changes, the job, its checkout and `main` must
+change together: each release refuses the other's scripts, `manual-update.sol`
+included, so a job left on the wrong side cannot fetch its own fix.
+
+1. Install the new release on the host, beside the old one.
+2. Unload the job, then push the change to `main`.
+3. On the host, in `~/srv/coscad`: `git fetch origin main` and
+   `git reset --hard origin/main`. Copy the new plist to `~/Library/LaunchAgents/`.
+4. Run `sol scripts/manual-update.sol --force` once with the new plist's PATH and
+   SOL: the checkout already matches `main`, so the job alone would not rebuild.
+5. Load the job.
 
 **Public host** (Linode): nginx terminates TLS for manual.cswine.cloud and
 proxies to the mini over Tailscale (`proxy_pass http://100.107.153.43:6210`).
