@@ -1,0 +1,81 @@
+{
+  "name": "aero-wing-section",
+  "printer": "a1",
+  "job": "a1",
+  "cooldown_min": 0,
+  "package": "slice/aero-wing-section-a1.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PLA-AERO",
+      "colour": "",
+      "idx": "GFA11",
+      "preset": "3dmeta-lw-pla-230-a1.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "2",
+    "sparse_infill_density": "15%",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "outer_wall_speed": "40"
+  },
+  "sources": {
+    "print.json": "50a3354e9a0f5d49583fa4fbb31f2a98476e541e75953244a8dd428107dea8e8",
+    "wing.coscad": "ab775b5182471ee7240d54c069f987fb2bd6fdc04eb4e671b44788c198131e09"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 8,
+      "counted_short_below_s": 6.4,
+      "layers": 69,
+      "short_layers": 0,
+      "shortest_s": 6.5,
+      "shortest_layer": 69,
+      "shortest_z_mm": 13.8,
+      "ratio": 0.81,
+      "moves_hours": 0.92
+    },
+    "geometry": [
+      {
+        "mesh": "wing-frame.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 8457.61,
+          "height_mm": 13.8,
+          "contact_mm2": 2334.3,
+          "footprint_min_width_mm": 100,
+          "hold_index_mm2": 8457.61
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 92.07,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.1.0",
+  "sliced_at": "2026-12-24T08:00:26+1100",
+  "result": {
+    "hours": 1.18,
+    "grams": [
+      14.6
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

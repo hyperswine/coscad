@@ -1,0 +1,81 @@
+{
+  "name": "aero-wing-skinned",
+  "printer": "a1",
+  "job": "a1",
+  "cooldown_min": 0,
+  "package": "slice/aero-wing-skinned-a1.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PLA-AERO",
+      "colour": "",
+      "idx": "GFA11",
+      "preset": "../3dmeta-lw-pla-230-a1.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "2",
+    "sparse_infill_density": "15%",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "outer_wall_speed": "40"
+  },
+  "sources": {
+    "print.json": "0fe3536a78a91d3cb595c74aedb4a7f1460ed114c3e5739d3bb190a93b71c416",
+    "../wing-skinned.coscad": "e43360b3bb711348e41e4de03632ff3df9f4fcfa539a4818dbd3e8c986c6a83f"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 8,
+      "counted_short_below_s": 6.4,
+      "layers": 69,
+      "short_layers": 0,
+      "shortest_s": 24.7,
+      "shortest_layer": 69,
+      "shortest_z_mm": 13.8,
+      "ratio": 3.09,
+      "moves_hours": 1.66
+    },
+    "geometry": [
+      {
+        "mesh": "wing-skinned.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 43469.2,
+          "height_mm": 13.8,
+          "contact_mm2": 11997.5,
+          "footprint_min_width_mm": 100,
+          "hold_index_mm2": 43469.2
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 9750.96,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.1.0",
+  "sliced_at": "2026-12-24T08:04:58+1100",
+  "result": {
+    "hours": 2.1,
+    "grams": [
+      28.7
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

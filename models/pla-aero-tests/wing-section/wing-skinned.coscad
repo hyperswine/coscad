@@ -1,0 +1,26 @@
+// wing-skinned.coscad: the wing frame of wing.coscad with a skin over the top and bottom, to try
+// 3D META light-weight PLA as a closed wing. Seven ribs instead of five, so the top skin bridges
+// 15 mm from rib to rib (it is printed over air: the frame lies on the bed, bottom skin down).
+// The end ribs close both ends; their lightening holes are the only way to see inside.
+// Flat-bottomed section (after Clark Y), chord 120, 13.8 thick at 40 % chord, so the whole frame
+// lies on the bed: every rib and spar is a wall standing on it and nothing overhangs but the
+// lightening holes. x = chord (leading edge at 0), y = span, z = thickness.
+chord = 120
+span  = 100
+ribT  = 1.2
+// Section outline, x then height: the upper surface from the leading edge back, then the flat bottom.
+section = poly 0 0 0.6 2.4 3 4.6 8 7.2 15 9.8 25 12.2 36 13.5 48 13.8 60 13.1 72 11.6 84 9.4 96 6.7 108 3.7 120 0.9 120 0
+// The solid wing: the outline is drawn in xy, so stand it up (y to z) and run it along +y.
+wing = section |> extrude span |> rotx 90 |> y span
+ribs   = repeat i 7 (block chord ribT 20 |> y (i * 16.4667))
+spars  = (block 1.6 span 20 |> x 35.2) |> add (block 1.6 span 20 |> x 79.2)
+edges  = (block 5 span 20) |> add (block 9 span 20 |> x 111)
+// Lightening holes through every rib, clear of the spars and edges.
+holes  = (ycyl 3 300 |> move 20 0 5.2) |> add (ycyl 4 300 |> move 57 0 6.6) |> add (ycyl 2.4 300 |> move 96 0 3.4)
+frame  = wing |> isect ((ribs |> cut holes) |> add spars |> add edges)
+// Skins, measured straight up: 0.6 (three layers) on top, 0.4 (two layers) on the bed.
+topSkin = wing |> cut (wing |> z -0.6)
+botSkin = wing |> isect (block chord span 0.4)
+skinned = frame |> add topSkin |> add botSkin
+centred = skinned |> move -60 -50 0
+main   = centred

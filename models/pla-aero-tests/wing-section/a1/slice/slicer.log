@@ -1,0 +1,6 @@
+[2026-12-24 08:00:24.687891] [0x00000001f46919c0] [trace]   Initializing StaticPrintConfigs
+[2026-12-24 08:00:24.758061] [0x00000001f46919c0] [warning] cli mode, Current BambuStudio Version 02.08.02.61
+[2026-12-24 08:00:24.768064] [0x00000001f46919c0] [warning] 2189: not support to slice plate 1, reset to 0
+[2026-12-24 08:00:24.771910] [0x00000001f46919c0] [warning] no filament colors found in projects
+[2026-12-24 08:00:24.776477] [0x00000001f46919c0] [warning] load_nozzle_infos_with_compatibility: building nozzle list from filament map and volume types
+[2026-12-24 08:00:24.857071] [0x00000001f46919c0] [warning] tree support default to organic support

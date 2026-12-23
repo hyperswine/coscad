@@ -1,0 +1,3 @@
+plate 256 256 6 250
+w ← wing-skinned.coscad ×1
+asm = w

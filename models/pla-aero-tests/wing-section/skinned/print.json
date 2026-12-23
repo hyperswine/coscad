@@ -1,0 +1,33 @@
+{
+ "name": "aero-wing-skinned",
+ "model": "../wing-skinned.coscad",
+ "filaments": [
+  {
+   "key": "main",
+   "material": "PLA-AERO",
+   "colour": "",
+   "idx": "GFA11",
+   "preset": "../3dmeta-lw-pla-230-a1.json",
+   "note": "3D META Light Weight PLA, A1 AMS slot 2; 230 C = the 4th band of the temperature tower (owner's choice 2026-12-24); flow 1.0 as on the tower, wall widths still unmeasured"
+  }
+ ],
+ "parts": [
+  {
+   "name": "wing-skinned",
+   "main": "centred",
+   "filament": "main"
+  }
+ ],
+ "process": {
+  "layer_height": "0.2",
+  "wall_loops": "2",
+  "sparse_infill_density": "15%",
+  "enable_support": "0",
+  "brim_type": "no_brim",
+  "outer_wall_speed": "40"
+ },
+ "position": [
+  128,
+  128
+ ]
+}
