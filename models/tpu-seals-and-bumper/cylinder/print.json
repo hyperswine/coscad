@@ -1,0 +1,32 @@
+{
+ "name": "bumper-test-cylinder",
+ "model": "../bumper.coscad",
+ "filaments": [
+  {
+   "key": "pla",
+   "material": "PLA",
+   "colour": "#FFFFFF",
+   "idx": "GFSNL04",
+   "preset": "sunlu-pla-plus",
+   "note": "SUNLU PLA+ 2.0, A1 external spool"
+  }
+ ],
+ "parts": [
+  {
+   "name": "cylinder",
+   "main": "cylinder",
+   "filament": "pla"
+  }
+ ],
+ "process": {
+  "layer_height": "0.2",
+  "wall_loops": "3",
+  "sparse_infill_density": "15%",
+  "enable_support": "0",
+  "brim_type": "no_brim"
+ },
+ "position": [
+  128,
+  128
+ ]
+}

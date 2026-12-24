@@ -1,0 +1,18 @@
+// bumper.coscad: a TPU 95A bumper that snaps onto the end of a 30 mm PLA cylinder (2026-12-24),
+// to try how printed TPU takes knocks before drawing a real bumper for the RC car model.
+//
+// bumper: printed pad down. A 6 mm crush pad, 33.2 mm across (print it with sparse infill: the
+//   infill is the cushion), then an 8 mm sleeve, 1.8 mm wall, bore 29.6 mm (0.4 mm under the
+//   cylinder, so it stretches on). Inside the sleeve, 6..7 mm above the pad, a bead narrows the
+//   bore to 28.6 mm; its faces are 45 degrees so it prints unsupported.
+// cylinder: the PLA test body, 30 mm across and 40 mm long, printed standing. A groove 29 mm
+//   across, 6..7 mm from the bottom end, takes the bead; the same groove is at the top end, so the
+//   cylinder takes a bumper on each end.
+// fitted: both in place, for checking the fit; not a print.
+pad      = frustum 15.6 16.6 1 |> add (pillar 16.6 5 |> z 1)
+sleeve   = poly 16.6 6 16.6 14 14.8 14 14.8 13.5 14.3 13 14.3 12 14.8 11.5 14.8 6 |> revolve 360
+bumper   = pad |> add sleeve
+grooveCut = poly 15.2 4.8 14.5 5.5 14.5 7.5 15.2 8.2 |> revolve 360
+cylinder = pillar 15 40 |> cut (grooveCut |> z 0) |> cut (grooveCut |> z 27)
+fitted   = bumper |> add (cylinder |> z 6)
+main = bumper

@@ -1,0 +1,16 @@
+// Build plan for the TPU bumper on its PLA test cylinder (coscad plan and the manual's builds page).
+//
+// The part files are not in this folder: bumper.coscad holds both parts under one `main`, so
+// scripts/build-manual.sol has to write cylinder and bumper from it. The cylinder stands as printed;
+// the bumper is turned over onto its top end, where `fitted` in bumper.coscad has it.
+// bumper is a rigid stand-in: its sleeve is bored out to 30.1 mm with no bead, because the planner
+// cannot stretch it. The real sleeve is 29.6 mm with a bead at 28.6 mm: it stretches over the 30 mm
+// cylinder and the bead snaps into the groove. Print bumper.coscad as it is.
+// Neither part is printed yet, so the stretch and the snap are untried.
+plate 256 256 6 250
+cylinder ← cylinder.coscad ×1 ▽bot material=pla
+bumper ← bumper.coscad ×1 ▽bot material=tpu
+
+fixed cylinder 0 0 0 0 0 0
+fixed bumper 0 0 0 0 0 0
+joint push bumper cylinder axis=top

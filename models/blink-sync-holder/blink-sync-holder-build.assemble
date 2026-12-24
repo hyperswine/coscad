@@ -1,0 +1,44 @@
+// Build plan: Blink Sync Module holder on the rail clamp's top track (coscad plan and the
+// manual's builds page). Poses are those of blink-sync-holder.assemble.
+//
+// The clamp, the desk leg and the module are not printed here. Every joint is printed: a slide
+// fit or a thread of pitch 3, with no bought hardware.
+// A screw joint turns about its mate's frame, so the three screws are mated as well as fixed, and
+// frame and screws come from plan_*.coscad: copies of frame.coscad, depth-screw.coscad and
+// lock-screw.coscad with `main` renamed `part` and the mate frames added. The solids are the same.
+// The clamp's own thumbscrew, which holds it on the leg, is not drawn.
+plate 256 256 6 250
+leg ← leg.coscad ×0 material=steel
+clamp ← ../general-purpose-clamp/rail-body.coscad ×0 material=pla
+frame ← plan_frame.coscad ×1 material=pla
+lock ← plan_lock_screw.coscad ×1 material=pla
+blink ← module.coscad ×0 material=abs after=lock
+bar ← bar.coscad ×1 material=pla
+screw_l ← plan_depth_screw.coscad ×1 material=pla
+screw_r ← plan_depth_screw.coscad ×1 material=pla
+
+fixed clamp 0 0 0 0 0 0
+fixed leg 6 28.5 10 0 0 0
+fixed frame 0 70.1 24.85 0 0 0
+fixed blink 0 88.875 70.35 0 0 0
+fixed bar 0 102.65 44.85 0 0 0
+fixed screw_l -30 111.65 44.85 90 0 0
+fixed screw_r 30 111.65 44.85 90 0 0
+fixed lock 20 84.9 16.85 90 0 0
+mate screw_l @shoulder frame @hole_l gap=27.55
+mate screw_r @shoulder frame @hole_r gap=27.55
+mate lock @shoulder frame @hole_lock gap=1.8
+clearance 0.1
+
+// The clamp goes onto the leg by its open side and its thumbscrew holds it there.
+joint push clamp leg axis=lft
+// The T tongue slides along the clamp's top track; the lock screw then holds it.
+joint push frame clamp axis=lft
+joint screw lock frame pitch=3
+// The module stands on the seat. The bar is held against its front until the depth screws,
+// which pass through the bar's plain holes, are in.
+joint drop blink frame axis=top
+joint drop bar blink axis=bak
+joint screw screw_l frame pitch=3
+joint screw screw_r frame pitch=3
+plan rest=bot

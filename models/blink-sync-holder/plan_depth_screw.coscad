@@ -1,0 +1,10 @@
+// Build-plan copy of depth-screw.coscad (the same solid; print depth-screw.coscad). It adds the
+// mate frame under the knob, on the screw's axis.
+// Depth screw, two needed. Print upright on the knob.
+// 36 mm of thread: flush with the back of the plate on a 21.6 mm module.
+thread = thread_male 3.05 4 3 36 2.2 0.2 24 |> rotx 180 |> rotz 300 |> z 6
+knobBlank = zcyl 8 6 |> z 3
+scallop = zcyl 2.2 8 |> move 9 0 3
+knob = knobBlank ⊖ scallop ⊖ (scallop |> rotz 60) ⊖ (scallop |> rotz 120) ⊖ (scallop |> rotz 180) ⊖ (scallop |> rotz 240) ⊖ (scallop |> rotz 300)
+part = knob ⊕ thread
+main = part |> frame shoulder bot top bak 0 0 6

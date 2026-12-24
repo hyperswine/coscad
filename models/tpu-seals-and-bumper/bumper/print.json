@@ -1,0 +1,36 @@
+{
+ "name": "tpu-bumper",
+ "model": "../bumper.coscad",
+ "filaments": [
+  {
+   "key": "tpu",
+   "material": "TPU",
+   "colour": "#161616",
+   "idx": "GFU01",
+   "preset": "../tpu-95a-x1c.json",
+   "note": "TPU 95A, X1C external spool; Generic TPU values at 230 C"
+  }
+ ],
+ "parts": [
+  {
+   "name": "bumper",
+   "main": "bumper",
+   "filament": "tpu"
+  }
+ ],
+ "process": {
+  "layer_height": "0.2",
+  "wall_generator": "arachne",
+  "enable_support": "0",
+  "brim_type": "no_brim",
+  "wall_loops": "2",
+  "sparse_infill_density": "15%",
+  "sparse_infill_pattern": "gyroid",
+  "top_shell_layers": "3",
+  "bottom_shell_layers": "3"
+ },
+ "position": [
+  128,
+  128
+ ]
+}

@@ -1,0 +1,14 @@
+// Build plan: Pinecil V2 folding holder, open pose (coscad plan and the manual's builds page).
+// Each upright's hinge pin presses down into its C-clip ring on the base (mouth up) until it snaps;
+// the upright then swings back against its stops. The iron is a stand-in (×0, not printed) and rests
+// in the two channels.
+plate 256 256 6 250 layout=elegant
+base ← plan_base.coscad ×1 ▽bot material=petg
+rear ← rear.coscad ×1 ▽bot material=petg
+front ← front.coscad ×1 ▽bot material=petg
+iron ← pinecil.coscad ×0 mass=28
+asm = base ⊕ (rear |> rotx 180 |> roty -110 |> z 3.8) ⊕ (front |> roty -110 |> move 87.26 0 3.8) ⊕ (iron |> roty -20 |> move -6.28 0 19.61)
+clearance 0.1
+joint push rear base axis=top
+joint push front base axis=top
+joint drop iron rear axis=top

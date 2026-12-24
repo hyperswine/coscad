@@ -1,0 +1,13 @@
+// Build plan: monitor phone mount (coscad plan and the manual's builds page).
+// One printed part. The monitor edge and the phone are stand-ins (×0, not printed): the mount
+// lowers onto the monitor's top edge and only rests there, then the phone stands in its slot.
+// Poses as in on-monitor.assemble: all three drawn in the mount's profile coordinates, turned upright.
+monitor ← monitor-edge.coscad ×0
+mount   ← mount.coscad        ×1 ▽bot material=pla
+phone   ← phone-16e.coscad    ×0 mass=167
+fixed monitor 0 0 0 90 0 0
+fixed mount   0 0 0 90 0 0
+fixed phone   0 0 0 90 0 0
+plate 256 256 6 256
+joint drop mount monitor axis=top
+joint drop phone mount axis=top

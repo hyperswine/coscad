@@ -23,7 +23,10 @@ plans = ["plan/corner_pair","corner/corner","plan/cube","bow3/bow3","ball/ball",
   "clamp/rail-clamp","launcher/bow-launcher","glider/bolted-glider","glider2/bolted-glider-balanced","shelf2/two-tier-shelf",
   "spring/captive-spring","top/two-hand-top",
   "joints/joint-bayonet","joints/joint-snap-pin","joints/joint-bowtie","joints/joint-crush-rib","joints/joint-clip-hinge","crane/joint-crane",
-  "clutch/clutch-gearbox","pip/spiral-launcher-pip","onewheel/one-wheel-suspension"].
+  "clutch/clutch-gearbox","pip/spiral-launcher-pip","onewheel/one-wheel-suspension",
+  "bobbin/magnet-coil-bobbin","joints/snap-pin-v2-build","pinecil/pinecil-holder","phonemount/monitor-phone-mount",
+  "blink-sync-holder/blink-sync-holder-build","server1uv/v2/server-1u-v2-box","server1uv/v3/server-1u-v3-shelf",
+  "taprig/tap-test-rig","bumper/bumper-on-cylinder","engine2/two-cylinder-engine"].
 
 output argv = unwrap (P.output (Proc.query (P.spec argv))).
 
@@ -127,7 +130,7 @@ stage scratch sol =
   _ = copyShapes "models/belt-prop-drive" "{scratch}/beltdrive" "belt-drive-crank";
   _ = copyShapes "models/belt-prop-drive" "{scratch}/beltdrive" "belt-drive-motor";
   _ = copyBuild "models/two-tier-2020-shelf" "{scratch}/shelf2" "shelf" "two-tier-shelf";
-  _ = List.map (fn name -> copyShapes "models/joint-sampler" "{scratch}/joints" name) ["joint-bayonet","joint-snap-pin","joint-bowtie","joint-crush-rib","joint-clip-hinge"];
+  _ = List.map (fn name -> copyShapes "models/joint-sampler" "{scratch}/joints" name) ["joint-bayonet","joint-snap-pin","joint-bowtie","joint-crush-rib","joint-clip-hinge","snap-pin-v2-build"];
   _ = copyShapes "models/joint-crane" "{scratch}/crane" "joint-crane";
   # the clutch's collar and fork go on as one unit (shifter.assemble); the page ends with it in use
   _ = copyShapes "models/clutch-gearbox" "{scratch}/clutch" "clutch-gearbox";
@@ -139,6 +142,15 @@ stage scratch sol =
   _ = copyShapes "models/spiral-launcher-pip" pip "spiral-launcher-pip";
   _ = command ["mkdir","-p","{pip}/snapshots","{pip}/glider"];
   _ = command ["sh","-c","cp models/spiral-launcher-pip/spiral-launcher-pip.use.json \"$1\" && cp models/pla-bow-launcher/glider-*.coscad \"$1/glider\" && for f in models/spiral-launcher-pip/snapshots/*.assemble; do sed 's|\\.\\./\\.\\./pla-bow-launcher/|../glider/|' \"$f\" > \"$1/snapshots/$(basename \"$f\")\"; done","stage",pip];
+  _ = copyShapes "models/magnet-coil-bobbin/rev2" "{scratch}/bobbin" "magnet-coil-bobbin";
+  _ = copyShapes "models/pinecil-holder" "{scratch}/pinecil" "pinecil-holder";
+  _ = copyShapes "models/monitor-phone-mount" "{scratch}/phonemount" "monitor-phone-mount";
+  # the module holder rides on ../general-purpose-clamp/rail-body.coscad (staged below for the coupon)
+  _ = copyShapes "models/blink-sync-holder" "{scratch}/blink-sync-holder" "blink-sync-holder-build";
+  # the screwless 1U box and its shelf: parts in parts/, the tie units beside the shelf, and the
+  # shelf's wedge is ../v2/parts/shelf_wedge.coscad, so v2 and v3 are staged side by side
+  _ = List.map (fn v -> _ = command ["mkdir","-p","{scratch}/server1uv/{v}"];
+    command ["rsync","-a","--prune-empty-dirs","--include=*/","--include=*.coscad","--include=*.assemble","--exclude=*","models/server-1u/{v}/","{scratch}/server1uv/{v}/"]) ["v2","v3"];
   # Models with no file of their own for each part.
   _ = List.map (fn build -> liftBuild scratch build) M.builds;
   # the one-wheel suspension's wheel (rim, tyre, washer) goes into the fork as one unit

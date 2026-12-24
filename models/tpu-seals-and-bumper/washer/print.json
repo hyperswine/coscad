@@ -1,0 +1,34 @@
+{
+ "name": "tpu-tap-washer",
+ "model": "../rig.coscad",
+ "filaments": [
+  {
+   "key": "tpu",
+   "material": "TPU",
+   "colour": "#161616",
+   "idx": "GFU01",
+   "preset": "../tpu-95a-x1c.json",
+   "note": "TPU 95A, X1C external spool; Generic TPU values at 230 C"
+  }
+ ],
+ "parts": [
+  {
+   "name": "washer",
+   "main": "washer",
+   "filament": "tpu"
+  }
+ ],
+ "process": {
+  "layer_height": "0.2",
+  "wall_generator": "arachne",
+  "enable_support": "0",
+  "brim_type": "no_brim",
+  "wall_loops": "3",
+  "sparse_infill_density": "100%",
+  "sparse_infill_pattern": "zig-zag"
+ },
+ "position": [
+  128,
+  128
+ ]
+}

@@ -1,0 +1,68 @@
+// Build plan for the two-cylinder engine (coscad plan), stood upright on its base, in the pose of
+// engine.coscad's assembled view (crank pin straight up). The order is the README's.
+//
+// The part files are not in this folder: scripts/build-manual.sol writes each one from
+// engine.coscad, drawn in its place (the table is in scripts/manual-parts.sol), as for
+// ../one-cylinder-engine. Three of them are stand-ins, because of what the planner can express:
+//
+// - The pistons are drawn without the ridges on their sides. A real piston is held just under its
+//   cylinder and slid up into the grooves, along the cylinder, which leans 45 degrees; `slide=`
+//   takes a world face only, so that move cannot be written. Without ridges the piston goes straight
+//   in from the open front. The crank's disc fills the space a real piston comes in through, so
+//   the crank waits for both pistons (after=).
+// - The base has plain bores where its two tapped holes are. Each cylinder hangs over a foot bolt,
+//   so the bolt comes in sideways under the cylinder and then goes down (slide=top:20); a screw
+//   joint has to arrive along its own axis, so the foot bolts are push joints, and a thread cannot
+//   be pushed through a thread. The real ones are turned in.
+// - The clip's mouth is 1.1 mm wider than it prints, because the real one springs open to pass the
+//   shaft's neck. It goes on from behind: under the shaft, then up onto the groove (slide=bot:17).
+//
+// A screw joint turns about its mate's frame, so the bolts are mated, not fixed. The bolts were
+// printed in PETG, everything else in PLA.
+plate 256 256 6 250
+base ← base.coscad ×1 ▽bot material=pla
+frame ← frame.coscad ×1 ▽bot material=pla
+piston_right ← piston_right.coscad ×1 ▽bot material=pla after=bolt_foot_left,bolt_foot_right
+piston_left ← piston_left.coscad ×1 ▽bot material=pla after=piston_right
+crank ← crank.coscad ×1 ▽bot material=pla after=piston_right,piston_left
+clip ← clip.coscad ×1 ▽bot material=pla slide=bot:17
+rod_right ← rod_right.coscad ×1 ▽bot material=pla after=clip
+rod_left ← rod_left.coscad ×1 ▽bot material=pla after=rod_right
+bolt_foot_left ← bolt.coscad ×1 ▽bot material=petg slide=top:20
+bolt_foot_right ← bolt.coscad ×1 ▽bot material=petg slide=top:20
+bolt_piston_right ← bolt.coscad ×1 ▽bot material=petg after=rod_left
+bolt_piston_left ← bolt.coscad ×1 ▽bot material=petg after=rod_left
+bolt_crank ← pin_bolt.coscad ×1 ▽bot material=petg after=bolt_piston_right,bolt_piston_left
+handle ← handle.coscad ×1 ▽bot material=pla after=bolt_crank
+
+fixed base 0 0 0 0 0 0
+fixed frame 0 0 0 0 0 0
+fixed piston_right 0 0 0 0 0 0
+fixed piston_left 0 0 0 0 0 0
+fixed crank 0 0 0 0 0 0
+fixed clip 0 0 0 0 0 0
+fixed rod_right 0 0 0 0 0 0
+fixed rod_left 0 0 0 0 0 0
+fixed handle 0 0 0 0 0 0
+mate bolt_foot_left @shoulder base @left_hole gap=0.3
+mate bolt_foot_right @shoulder base @right_hole gap=0.3
+mate bolt_piston_right @shoulder piston_right @pin
+mate bolt_piston_left @shoulder piston_left @pin
+mate bolt_crank @shoulder crank @pin
+
+joint drop frame base axis=top
+joint push bolt_foot_left base axis=top
+joint push bolt_foot_right base axis=top
+joint push piston_right frame axis=fwd
+joint push piston_left frame axis=fwd
+joint push crank frame axis=fwd
+joint push clip crank axis=bot
+joint push rod_right crank axis=fwd
+joint push rod_right piston_right axis=fwd
+joint push rod_left crank axis=fwd
+joint push rod_left piston_left axis=fwd
+joint screw bolt_piston_right piston_right pitch=3
+joint screw bolt_piston_left piston_left pitch=3
+joint screw bolt_crank crank pitch=3
+joint push handle crank axis=bak
+plan rest=bot

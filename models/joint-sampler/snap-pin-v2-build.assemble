@@ -1,0 +1,17 @@
+// Build plan: split snap pin, revision 2 (joint sampler; coscad plan and the manual's builds page).
+// Two test stacks side by side, 50 mm apart, as in snap-pin-v2.assemble: the 0.55 pin in the left
+// pair of plates, the 0.70 pin in the right pair. Each stack is the joint-snap-pin build.
+// Both pins are the rigid stand-in (no barb): the planner cannot squeeze the prongs.
+// Print snap_pin_055.coscad and snap_pin_070.coscad.
+plate 256 256 20 250
+lower_plate_055 ← snap_plate.coscad ×1 ▽bot material=petg
+upper_plate_055 ← snap_plate.coscad ×1 ▽bot material=petg
+pin_055 ← plan_snap_pin.coscad ×1 ▽bot material=petg
+lower_plate_070 ← snap_plate.coscad ×1 ▽bot material=petg
+upper_plate_070 ← snap_plate.coscad ×1 ▽bot material=petg
+pin_070 ← plan_snap_pin.coscad ×1 ▽bot material=petg
+asm = (lower_plate_055 |> z 2) ⊕ (upper_plate_055 |> z 6) ⊕ (pin_055 |> roty 90 |> z 8) ⊕ ((lower_plate_070 |> z 2) ⊕ (upper_plate_070 |> z 6) ⊕ (pin_070 |> roty 90 |> z 8) |> x 50)
+joint drop upper_plate_055 lower_plate_055 axis=top
+joint push pin_055 upper_plate_055 axis=top
+joint drop upper_plate_070 lower_plate_070 axis=top
+joint push pin_070 upper_plate_070 axis=top

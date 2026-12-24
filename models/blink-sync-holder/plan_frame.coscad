@@ -1,0 +1,24 @@
+// Build-plan copy of frame.coscad (the same solid; print frame.coscad). It adds the three mate
+// frames the planner turns the printed screws about: on the plate's front face (y = 8), at each
+// socket. Offsets are from the centre of the part's box, which is at 0 17.2 2.
+// Cradle for a Blink Sync Module Core (81 x 45 x 21.6 mm) on the 2020 track of the
+// general-purpose rail clamp. Printed parts only.
+// X is the width, +Y points away from the clamp, Z is up. The back face (y = 0) sits on
+// the clamp's track pad; the module stands on the seat against the front face (y = 8).
+// Print standing on the x = -38 end, so the tongue and the seat are plain extrusions.
+plate = box 76 8 56 |> move 0 4 2
+seat = box 76 30 5 |> move 0 23 2.5
+// The cable drops through the seat. In the print this is a 16 mm bridge.
+cableHole = box 16 16 9 |> move 0 19 2.5
+// T tongue for the clamp's loose-fit sliding-nut slot (mouth 7.4, pocket 11.2 x 2.2,
+// lip 1.5). It runs to the x = -38 end so the print starts on the bed.
+tz = -14.85
+neck = box 68 1.7 7 |> move -4 -0.85 tz
+head = box 68 1.9 10.6 |> move -4 -2.65 tz
+// Printed thread, size 8: pitch 3, root r3.05, crest r4.0, socket +0.35 radial, +0.18 a flank.
+socket = thread_female 3.05 4 3 10 2.2 0.2 24 0.35 0.18 |> rotx 90 |> y -1
+mouth = ycyl 4.7 1.2 |> y 8
+tap = socket ⊕ mouth
+// Two depth screws beside the module, one lock screw over the pad's upper land.
+part = (plate ⊕ seat ⊕ neck ⊕ head) ⊖ cableHole ⊖ (tap |> move -30 0 20) ⊖ (tap |> move 30 0 20) ⊖ (tap |> move 20 0 -8)
+main = part |> frame hole_l ctr bak top -30 -9.2 18 |> frame hole_r ctr bak top 30 -9.2 18 |> frame hole_lock ctr bak top 20 -9.2 -10

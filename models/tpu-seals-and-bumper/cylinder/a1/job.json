@@ -1,0 +1,80 @@
+{
+  "name": "bumper-test-cylinder",
+  "printer": "a1",
+  "job": "a1",
+  "cooldown_min": 0,
+  "package": "slice/bumper-test-cylinder-a1.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#FFFFFF",
+      "idx": "GFSNL04",
+      "preset": "sunlu-pla-plus"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "sparse_infill_density": "15%",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "21f8bbcce0814cb5ac0c754048f1dfabd2d5a6d4a3d1bc9713803145f03a989a",
+    "../bumper.coscad": "de94ba69d6190529d1d5b03b430a0579cb7d173e73418380e79073179ae91751"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 6,
+      "counted_short_below_s": 4.8,
+      "layers": 200,
+      "short_layers": 0,
+      "shortest_s": 5.96,
+      "shortest_layer": 41,
+      "shortest_z_mm": 8.2,
+      "ratio": 0.99,
+      "moves_hours": 0.35
+    },
+    "geometry": [
+      {
+        "mesh": "cylinder.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 263.85,
+          "height_mm": 40,
+          "contact_mm2": 705,
+          "footprint_min_width_mm": 29.94,
+          "hold_index_mm2": 263.85
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.1.0",
+  "sliced_at": "2026-12-24T12:59:27+1100",
+  "result": {
+    "hours": 0.6,
+    "grams": [
+      10.6
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

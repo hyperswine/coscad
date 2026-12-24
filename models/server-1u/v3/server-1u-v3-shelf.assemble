@@ -1,0 +1,46 @@
+// Build plan for the screwless three-tier shelf (v3): L-section ties, each two halves spliced by a
+// dovetail that slides together front to back (plan_tie_top.assemble, plan_tie_bot.assemble: one unit
+// each here); each tie end is a tenon through a side panel, locked by a wedge tapped down outside it.
+// Build, as the README has it: splice the four ties; push one panel onto the four tenon ends, then
+// the other; tap the eight wedges down.
+plate 256 256 6 250
+side_l ← parts/shelf_side_left.coscad ×1 ▽lft material=petg
+side_r ← parts/shelf_side_right.coscad ×1 ▽rt material=petg
+tie_top ← plan_tie_top.assemble ×2
+tie_bot ← plan_tie_bot.assemble ×2
+// The eight wedges are one part. The bottom four sit right under the top ties' tenon ends, so they
+// cannot come straight down: slide=top:30 brings each in from the side above its slot, then down.
+peg_bot ← ../v2/parts/shelf_wedge.coscad ×4 ▽bot material=petg slide=top:30
+peg_top ← ../v2/parts/shelf_wedge.coscad ×4 ▽bot material=petg
+clearance 0
+asm = (side_l |> x -4) ⊕ (side_r |> x 434)
+  ⊕ (tie_top |> move 8 0 175) ⊕ (tie_top |> rotz 180 |> move 434 200 175)
+  ⊕ (tie_bot |> move 8 0 10) ⊕ (tie_bot |> rotz 180 |> move 434 200 10)
+  ⊕ (peg_bot |> rotx 90 |> mirror 1 0 0 |> move -4 12.7 2) ⊕ (peg_bot |> rotx 90 |> move 446 12.7 2)
+  ⊕ (peg_bot |> rotx 90 |> mirror 1 0 0 |> move -4 192.7 2) ⊕ (peg_bot |> rotx 90 |> move 446 192.7 2)
+  ⊕ (peg_top |> rotx 90 |> mirror 1 0 0 |> move -4 12.7 167) ⊕ (peg_top |> rotx 90 |> move 446 12.7 167)
+  ⊕ (peg_top |> rotx 90 |> mirror 1 0 0 |> move -4 192.7 167) ⊕ (peg_top |> rotx 90 |> move 446 192.7 167)
+// Each tie's tenon is pushed through the left panel's mortise until its shoulder meets the boss
+// (#1 the front tie, #2 the back one); then the right panel is pushed onto the four free tenons.
+joint push tie_top#1 side_l axis=rt
+joint push tie_top#2 side_l axis=rt
+joint push tie_bot#1 side_l axis=rt
+joint push tie_bot#2 side_l axis=rt
+joint push side_r tie_top#1 axis=rt
+joint push side_r tie_top#2 axis=rt
+joint push side_r tie_bot#1 axis=rt
+joint push side_r tie_bot#2 axis=rt
+// A wedge goes down through the slot in each tenon end, outside the panel (odd numbers on the left
+// panel, even on the right; #1 and #2 front, #3 and #4 back), and is tapped until the shoulder is tight.
+joint push peg_bot#1 tie_bot#1 axis=top
+joint push peg_bot#2 tie_bot#1 axis=top
+joint push peg_bot#3 tie_bot#2 axis=top
+joint push peg_bot#4 tie_bot#2 axis=top
+joint push peg_top#1 tie_top#1 axis=top
+joint push peg_top#2 tie_top#1 axis=top
+joint push peg_top#3 tie_top#2 axis=top
+joint push peg_top#4 tie_top#2 axis=top
+// finger_size=8: a wedge's head lies against the panel, so a whole fingertip does not fit over it
+// (it is tapped with a mallet). rest=bot: the shelf is built standing, so the wedges go down.
+// steady=hand: one panel with ties hanging from it does not stand; hold it until the second panel is on.
+plan finger_size=8 rest=bot steady=hand

@@ -1,0 +1,9 @@
+// Build plan: magnet coil bobbin, revision 2 (coscad plan and the manual's builds page).
+// The nut is the loose flange: it screws onto the tube's end until the tube meets its roof.
+// Poses are those of coil.assemble (105 degrees is the turn at which the nut seats).
+plate 256 256 6 250
+bobbin ← bobbin.coscad ×1 ▽bot material=petg
+nut ← nut.coscad ×1 ▽bot material=petg
+asm = bobbin ⊕ (nut |> rotx 180 |> rotz 105 |> z 42)
+joint screw nut bobbin pitch=3 axis=top
+plan step_parts=1

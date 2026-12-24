@@ -1,0 +1,17 @@
+// Build plan for the screwless 1U box (v2): the two tray halves join by four vertical dovetails at
+// the seam and each lid half snaps onto its tray. No hardware (the fan's four screws are not drawn).
+// plan_lid_left and plan_lid_right are rigid stand-ins for parts/lid_left and parts/lid_right
+// without the snap ridges: the planner cannot bend a tab. Print the files in parts/ (box.assemble does).
+plate 256 256 6 250
+tray_l ← parts/tray_left.coscad ×1 ▽bot material=petg
+tray_r ← parts/tray_right.coscad ×1 ▽bot material=petg
+// after=tray_r: join the tray halves first, so the box is one piece before either lid goes on.
+lid_l ← plan_lid_left.coscad ×1 ▽bot material=petg after=tray_r
+lid_r ← plan_lid_right.coscad ×1 ▽bot material=petg
+clearance 0
+asm = tray_l ⊕ (tray_r |> x 220) ⊕ (lid_l |> rotx 180 |> move 0 200 43.6) ⊕ (lid_r |> rotx 180 |> move 220 200 43.6)
+// The right half slides straight down onto the left half's four tongues and lands on their tops.
+joint drop tray_r tray_l axis=top
+// Each lid is pressed down until its four tabs click into the grooves inside the walls.
+joint push lid_l tray_l axis=top
+joint push lid_r tray_r axis=top

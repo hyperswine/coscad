@@ -1,0 +1,25 @@
+// rig.coscad: a PETG rig that puts tap water behind the TPU gasket or O-ring of seals.coscad
+// (2026-12-24). It screws onto a garden tap with a 3/4 inch BSP thread (G 3/4: 26.44 mm across,
+// 1.814 mm pitch), the usual outdoor tap thread in Australia, the UK and Europe. Not US hose thread.
+//
+// body: a 50 x 50 x 6 flange (four 4.4 mm holes on a 40 mm square, as the gasket) under a 34 mm
+//   neck. Printed flange down. A 15 mm hole runs through; 9 mm up it opens to the thread bore, and
+//   that step is the seat for the tap washer. Above the seat: 2.5 mm for the washer, then 9.5 mm
+//   of female thread, cut 0.25 mm oversize on the radius and 0.1 mm on each flank.
+// cap: a 50 x 50 x 6 blank with the same holes. One face is flat: bolt it on over the gasket. The
+//   other has a groove 29.4..36.8 mm across and 1.9 mm deep: turn it over and it holds the O-ring
+//   (2.5 mm tall, so squeezed 0.6 mm) with the two faces meeting.
+// washer: TPU, 24.2 mm across, 15 mm hole, 2.5 mm thick; sits on the seat and seals to the end of
+//   the tap. A bought 3/4 inch tap washer does the same.
+// Hardware: four M4 x 20 screws with nuts and washers.
+// z up from the bed; bed = body and cap side by side.
+holes  = zcyl 2.2 20 |> move 20 20 0 |> add (zcyl 2.2 20 |> move -20 20 0) |> add (zcyl 2.2 20 |> move 20 -20 0) |> add (zcyl 2.2 20 |> move -20 -20 0)
+flange = (box 50 50 6 |> z 3) |> cut holes
+thread = thread_female 12.06 13.22 1.814 9.5 1.4 0.3 72 0.25 0.1
+leadIn = frustum 12.31 13.6 1.3 |> z 19.8
+solid  = flange |> add (pillar 17 15 |> z 6)
+body   = solid |> cut (pillar 7.5 12 |> z -1) |> cut (pillar 12.31 13 |> z 9) |> cut (thread |> z 21) |> cut leadIn
+cap    = flange |> cut (tube 18.4 14.7 4 |> z 6.1)
+washer = tube 12.1 7.5 2.5 |> z 1.25
+bed    = body |> add (cap |> x 56)
+main = bed

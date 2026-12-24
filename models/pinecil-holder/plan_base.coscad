@@ -1,0 +1,23 @@
+// Stand-in for base.coscad in pinecil-holder.assemble (build plan only; print base.coscad).
+// Same base with the two clip mouths opened from 4.0 to 5.2, wider than the r2.5 hinge pins:
+// the planner cannot spring the clip lips apart, so the real snap is drawn as a plain way in.
+hf = 87.26
+rails = (block 154 6 6 |> move -12 19 0) ⊕ (block 154 6 6 |> move -12 -25 0)
+rear_bar = block 10 38 2.6 |> move -12 -19 0
+mid_bar = block 15.26 38 2.6 |> move 70 -19 0
+front_bar = block 6 38 2.6 |> move 136 -19 0
+slab_l = block 24 6.7 12 |> move -12 12.3 2.5 |> roty -110
+slab_r = block 24 6.7 12 |> move -12 -19 2.5 |> roty -110
+bound = block 10 38 8 |> move -10 -19 -3.8
+stops = (slab_l ⊕ slab_r) |> isect bound
+swing = ycyl 2.9 38
+ring = ycyl 4.2 23.4
+pad = block 4.6 23.4 0.9 |> move -2 -11.7 -3.8
+bore = ycyl 2.65 30
+mouth = block 5.2 30 6 |> move -2.6 -15 0
+clip = (ring ⊕ pad) |> z 3.8
+holes = bore ⊕ mouth
+skel = rails ⊕ rear_bar ⊕ mid_bar ⊕ front_bar ⊕ (stops |> z 3.8) ⊕ (stops |> move hf 0 3.8)
+cleared = skel |> cut (swing |> z 3.8) |> cut (swing |> move hf 0 3.8)
+clipped = cleared |> add clip |> add (clip |> x hf)
+main = clipped |> cut (holes |> z 3.8) |> cut (holes |> move hf 0 3.8) |> cut (block 200 80 4 |> move -20 -40 -4)

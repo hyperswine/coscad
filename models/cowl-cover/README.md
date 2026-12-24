@@ -43,3 +43,9 @@ This is a bench result: the fit on the car is not reported yet.
 
 Not drawn yet: end panels for the tapering corners, anything round the wiper arms or washer jets, and a
 hook under the bonnet's edge against wind.
+
+Found while trying to write a build plan (2026-12-24): a foot can only enter a channel from the
+glass end. The cross rib `rib_b` crosses both channels' lines 28 mm past their bonnet ends and the
+foot is 30 mm long, so the bonnet end is blocked. "Anywhere along it" above holds once it is in.
+There is no build plan in the manual: the planner treats the hinged row as rigid, so its steps
+carry false "would tip over" warnings and it cannot add the feet.

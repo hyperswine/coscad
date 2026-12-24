@@ -1,0 +1,18 @@
+// seals.coscad: three sealing parts to try in TPU 95A (2026-12-24). All lie flat, no supports.
+//
+// gasket: a flat flange gasket, 50 x 50 x 2 mm, 30 mm bore, four M4 clearance holes (4.4 mm) on a
+//   40 mm square. Clamp it between two flat faces.
+// oring: 30 mm inside diameter, 3 mm cord, with 0.25 mm flats top and bottom (2.5 mm tall) so it
+//   starts on a 1.7 mm wide ring on the bed, not on a line. For a groove about 2 mm deep.
+// strip: a 120 mm sealing strip. A 12 mm wide, 1.2 mm base carries a hollow tent 8.4 mm wide and
+//   4.2 mm high with 0.9 mm walls at 45 degrees, so it prints unsupported and crushes flat when a
+//   lid closes on it. Glue or tape the base down; the tent is the seal.
+// x and y on the bed, z up. bed = the three laid out 6 mm apart for one print.
+holes  = zcyl 2.2 10 |> move 20 20 0 |> add (zcyl 2.2 10 |> move -20 20 0) |> add (zcyl 2.2 10 |> move 20 -20 0) |> add (zcyl 2.2 10 |> move -20 -20 0)
+gasket = (box 50 50 2 |> z 1) |> cut (zcyl 15 10) |> cut holes
+oring  = (torus 16.5 1.5 |> isect (tube 20 10 2.5)) |> z 1.25
+tentOuter = poly -6 0 6 0 6 1.2 4.2 1.2 0 5.4 -4.2 1.2 -6 1.2 |> extrude 120
+tentInner = poly -2.9 1.2 2.9 1.2 0 4.1 |> extrude 130 |> z -5
+strip  = (tentOuter |> cut tentInner) |> rotx 90 |> y 60
+bed    = gasket |> add (oring |> x 49) |> add (strip |> x -37)
+main = bed

@@ -1,0 +1,10 @@
+// One bottom tie of the v3 shelf as one unit for the build plan: the slot half slid sideways (front to
+// back) onto the tongue half's elevation dovetail. Placed as the front bottom tie, its origin at the
+// tongue half's own origin.
+plate 256 256 6 250
+bot_a ← parts/tie_bot_a.coscad ×1 ▽fwd material=petg
+bot_b ← parts/tie_bot_b.coscad ×1 ▽bak material=petg
+clearance 0
+asm = bot_a ⊕ (bot_b |> rotz 180 |> move 426 20 0)
+joint push bot_b bot_a axis=fwd
+plan steady=hand
