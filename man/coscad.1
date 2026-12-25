@@ -240,6 +240,24 @@ The exported OpenSCAD source stays plain
 .Pq translate , rotate , union , difference , BOSL2 primitives .
 .Sh COMMANDS
 .Bl -tag -width Ds
+.It Nm Cm export Fl -dxf Ar plate.coscad Op Fl o Ar out.dxf Op Fl -tool Ar mm Op Fl -stock Ar mm Op Fl -no-arcs
+Export a flat plate as a DXF for a CNC router: the part seen from above, in
+millimetres, DXF release 12.
+Layer
+.Li THROUGH
+holds the outline and the holes that go through; a layer
+.Li POCKET_<depth>
+holds each floor that far below the top.
+The kernel's inscribed polygons are written as circles and arcs unless
+.Fl -no-arcs
+is given.
+Every face of the part must be horizontal or vertical, with nothing undercut
+from above; otherwise the exit status is 2 and no file is written.
+.Fl -tool
+lists the inside corners, inside arcs and holes a bit of that diameter cannot
+cut as drawn, and
+.Fl -stock
+says when the part is not that thick; both only print notes.
 .It Nm Cm export Fl -openscad Ar part.coscad Op Fl o Ar out.scad
 Export one part as OpenSCAD source, for use in OpenSCAD.
 Nothing in
@@ -247,9 +265,11 @@ Nothing in
 reads it, and OpenSCAD does not need to be installed to write it; install
 OpenSCAD separately only to open the file.
 .Cm export
-takes exactly one format option;
-.Fl -openscad
-is the only format in 2.0.
+takes exactly one format option:
+.Fl -openscad ,
+.Fl -3mf
+or
+.Fl -dxf .
 Writes
 .Pa part.scad
 next to the input unless

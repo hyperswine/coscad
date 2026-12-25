@@ -51,6 +51,7 @@ import Tier.Analysis
 import Tier.Instances
 import Tier.Stress
 import Tier.Stdlib
+import Tier.Dxf
 import Tier.ThreeMF
 import Tier.Validate
 import Tier.Words
@@ -135,6 +136,7 @@ coreTiers t update = do
   planEaseTier t
   cliTier t
   threeMFTier t
+  dxfTier t
   silenceTier t
   validateTier t
   exportListTier t

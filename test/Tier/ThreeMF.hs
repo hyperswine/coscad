@@ -216,7 +216,7 @@ cliThreeMFTests t = do
       -- 4. CLI error handling and capabilities
       (ce1, _, ee1) <- run ["export", "--openscad", "--3mf", dir </> "cube.coscad"]
       assertT t "export refuses --openscad and --3mf together"
-        (ce1 == ExitFailure 1 && "not both" `isInfixOf` ee1) ee1
+        (ce1 == ExitFailure 1 && "choose one of" `isInfixOf` ee1) ee1
       (ce2, _, ee2) <- run ["export", "--3mf", dir </> "notes.txt"]
       assertT t "export --3mf refuses unsupported extension"
         (ce2 == ExitFailure 1 && ".coscad or .assemble" `isInfixOf` ee2) ee2

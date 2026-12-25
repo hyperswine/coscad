@@ -113,3 +113,4 @@ at the first three.
 | 2026-12-22 | [COUPON-CALIBRATION-INTENT](2026-12-22-COUPON-CALIBRATION-INTENT.md) | Fitting a solid coupon modulus with measurement bounds |
 | 2026-12-23 | [POCKET-ORIENTATION-INTENT](2026-12-23-POCKET-ORIENTATION-INTENT.md) | Sloped roofs, slot measurements, automatic orientation score and manifest fields |
 | 2026-12-25 | [Parametric subassemblies and repeated mates](2026-12-25-SUBASSEMBLY-PATTERNS-INTENT.md) | Reuse a constrained corner while retaining part identities and loop checks. |
+| 2026-12-26 | [DXF-EXPORT](2026-12-26-DXF-EXPORT.md) | `export --dxf`: flat plates for a CNC router, layers by depth, circles and arcs recovered from the mesh |
