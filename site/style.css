@@ -7,6 +7,11 @@ a{color:var(--accent)}
 .top{border-bottom:1px solid var(--line);background:#fff}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:12px;padding-bottom:12px}
 .brand{font-weight:700;text-decoration:none;color:var(--fg);font-size:18px}
+/* Intent: the header wraps, but nav is one flex item whose automatic minimum width is the
+   whole link row, so below about 430px it stayed on one line and widened every page.
+   min-width:0 lets nav shrink to the header, and wrapping the links keeps them reachable
+   instead of clipping GitHub off the right edge. Desktop is unchanged because the row fits. */
+nav{display:flex;flex-wrap:wrap;justify-content:flex-end;min-width:0;max-width:100%;row-gap:4px}
 nav a{margin-left:16px;text-decoration:none;color:var(--muted)}
 nav a[aria-current]{color:var(--fg);font-weight:600}
 main{padding-top:24px;padding-bottom:40px}
@@ -34,4 +39,17 @@ th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertic
 th{background:#f3f3ee}
 details summary{cursor:pointer;color:var(--accent)}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding-top:12px;padding-bottom:32px}
+/* Intent: a grid item's automatic minimum width is its min-content size, and a <pre> or a
+   long inline <code> reports the unwrapped line, so the examples columns grew past the
+   viewport (even at 1280px, from the 2096-character line in the phone-stand source) although
+   pre already scrolls. min-width:0 lets the tracks follow the container; the pre keeps
+   overflow:auto, so the long line scrolls inside the block. */
+.hero>*,.grid3>*,.split>*,.example>*{min-width:0}
 @media (max-width:720px){.hero,.grid3,.split,.example{grid-template-columns:1fr}nav a{margin-left:10px}h1{font-size:26px}}
+/* Intent: inline code such as examples/aerofold_phone_stand.coscad is one unbreakable token
+   about 311px wide, which pushed the examples page to 331px at a 320px viewport. break-word
+   lets such a token break only when it would otherwise overflow. The rule applies only up to
+   340px, where that token no longer fits, because overflow-wrap on code also changed how the
+   language tables sized their columns on wider screens. pre code keeps white-space:pre, so
+   code blocks still scroll sideways instead of wrapping. */
+@media (max-width:340px){code{overflow-wrap:break-word}}
