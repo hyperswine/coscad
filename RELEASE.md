@@ -2,38 +2,75 @@
 
 [Downloads](https://github.com/hyperswine/coscad/releases) · [Full changelog](CHANGELOG.md) · [Maintainer guide](#changing-and-releasing-coscad)
 
-## Unreleased
+## [2.0.2.0](https://github.com/hyperswine/coscad/releases/tag/v2.0.2.0) · 26 December 2026
 
-[Changes since 2.0.1.0](https://github.com/hyperswine/coscad/compare/v2.0.1.0...main)
+First release on Hackage: `cabal install coscad` (or add it as a
+dependency) now works alongside the GitHub release archives.
 
-- **Native 3MF export.** Use `coscad export --3mf part.coscad -o part.3mf`.
-  An `.assemble` input keeps objects separate and carries filament and colour
-  hints into the package. The [export tests](test/Tier/ThreeMF.hs) cover both input formats.
-- **Print orientation.** The planner now considers hard-to-reach support
-  under sloped roofs. Inspect `support_pocket_mm2` and `support_pocket_penalty`
-  in the [manufacturing manifest](docs/REFERENCE.md) to see how that affected its choice.
-- **Assembly stress.** The tests check sampled stiffness, cell size and reactions
-  under gravity. In VS Code, use **COSCAD: Open Stress View** to inspect results.
-- **Replaying geometry tests.** The default v2 corpus checks the direction
-  of twist partway along a sweep. Use `--corpus v1` to reproduce older seeds.
-  The repository's Sol scripts now use FP-RISC 0.24.0.
+- **Native 3MF export.** Exporting multi-part builds through STL flattened every
+  part into one colourless mesh and dropped filament assignments, forcing manual
+  re-splitting in the slicer. `coscad export --3mf` writes native 3MF packages
+  directly; an `.assemble` input keeps objects separate and carries filament and
+  colour hints. The [export tests](test/Tier/ThreeMF.hs) cover both input formats.
+  ```sh
+  # Single part or multi-object assembly with filament/colour metadata intact
+  coscad export --3mf part.coscad -o part.3mf
+  coscad export --3mf build.assemble -o build.3mf
+  ```
+- **Print orientation and sloped-roof pockets.** Print orientation previously
+  only caught pockets under flat overhangs and could flag spurious pockets
+  inside solid material, while section searches did redundant mesh queries when
+  ranking candidate print faces. It now uses a shared mesh index, prunes
+  section searches, detects narrow openings under sloped roofs, and records
+  `support_pocket_mm2` and `support_pocket_penalty` in the
+  [manufacturing manifest](docs/REFERENCE.md).
+  ```json
+  // Inspect how trapped support influenced orientation choice in next's manifest
+  { "support_pocket_mm2": 42.5, "support_pocket_penalty": 12.8 }
+  ```
+- **Assembly stress.** Multi-part stress regressions were hard to catch without
+  checking load transfer across joints and viewing results alongside the source.
+  The tests now verify sampled stiffness, cell size and reactions under gravity,
+  and VS Code adds **COSCAD: Open Stress View**.
+- **Replaying geometry tests.** A twist bug could cancel out by the end of a
+  sweep while still twisting the wrong way partway along. The default `v2`
+  corpus now checks twist direction at an intermediate section; use
+  `--corpus v1` to reproduce older seeds against 2.0.0.0. The repository's Sol
+  scripts also moved to FP-RISC 0.24.0.
+  ```sh
+  # Compare against 2.0.0.0 using the original corpus, or run v2 (default)
+  cabal run coscad-gen -- --corpus v1 100 42 /path/to/coscad-2.0.0.0
+  ```
 
 ## [2.0.1.0](https://github.com/hyperswine/coscad/releases/tag/v2.0.1.0) · 22 December 2026
 
 Existing 2.0 commands and Haskell calls keep their signatures. The main
 changes affect how you model a part and inspect it before printing.
 
-- Sweeps support closed paths, hollow sections, taper and twist. The same
-  face split works for either direction of twist.
-- `coscad analyze printcheck` flags narrow pockets under flat overhangs
-  and suggests directions for removing support. These warnings are advisory.
-- `coscad plan --png` adds a second view when the usual angle hides more
-  than half the new parts and screw heads. Allow **2406 px** for these
-  two-view images if you embed them in a fixed-width layout.
-- `coscad site` can illustrate how to use a finished build. Add an optional
-  `NAME.use.json` next to `NAME.assemble` to supply the views.
-- Coupon calibration estimates effective stiffness from measured probe
-  motion and reports measurement bounds.
+- **Sweep controls (closed, hollow, taper, twist).** Previously, twisted sweeps
+  could produce asymmetric face splits depending on twist direction and lacked
+  closed-loop or hollow-section support. Sweeps now support optional
+  `{ closed taper k twist degrees }` clauses with a symmetric face split for
+  either twist direction:
+  ```coscad
+  # Hollow tapered, twisted sweep along a 3D path
+  profile |> sweep { closed taper 0.8 twist 90 } 0 0 0  0 0 40  20 0 60
+  ```
+- **Support-removal warnings.** Parts that looked printable on screen could
+  still trap supports inside narrow cavities that pliers could not reach.
+  `coscad analyze printcheck` now flags narrow pockets under flat overhangs
+  and suggests escape directions (advisory).
+- **Two-view assembly steps.** Single-angle step pictures often hid fasteners
+  inserted on the back or side of an assembly, making build instructions hard
+  to follow. `coscad plan --png` now adds a second view (chosen from 16
+  candidates, never from below, with light following the camera) when the usual
+  angle hides more than half the new parts and screw heads. Allow **2406 px**
+  for these two-view images if you embed them in a fixed-width layout.
+- **Build-in-use snapshots.** `coscad site` can illustrate how to use a
+  finished build by reading an optional `NAME.use.json` next to `NAME.assemble`.
+- **Coupon calibration.** Nominal datasheet moduli often disagreed with real
+  printed parts; coupon calibration fits effective stiffness from measured
+  probe motion and reports measurement bounds.
 
 ## [2.0.0.0](https://github.com/hyperswine/coscad/releases/tag/v2.0.0.0) · 14 December 2026
 

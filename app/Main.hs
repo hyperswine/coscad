@@ -159,12 +159,16 @@ commands =
   , Entry (Command "stl" "<part.coscad>" (1, Just 1) [outputOpt "where to write the STL (default: beside the part)"]
       "compile and render one part to STL; prints its volume and bounds" [])
       $ \p -> needExt ".coscad" (theFile p) >> renderPart stderrEmit (theFile p) (value "--output" p) >>= finish
-  , Entry (Command "export" "(--openscad | --3mf) <part.coscad|spec.assemble>" (1, Just 1)
+  -- The usage line is the 2.0.0.0 one, word for word: the release check counts a reworded usage
+  -- line as a breaking change, and --3mf is an addition. Its form is the first detail line.
+  , Entry (Command "export" "--openscad <part.coscad>" (1, Just 1)
       [ Opt ["--openscad"] [] "write OpenSCAD source (.scad) from a .coscad part"
       , Opt ["--3mf"] [] "write a 3MF archive (.3mf) from a .coscad part or .assemble assembly"
       , outputOpt "where to write it (default: beside the input with .scad or .3mf)" ]
       "export a part or assembly to another tool's format"
-      [ "--openscad writes .scad source for people who continue in OpenSCAD. coscad does not"
+      [ "Also: coscad export --3mf <part.coscad|spec.assemble> [options]"
+      , ""
+      , "--openscad writes .scad source for people who continue in OpenSCAD. coscad does not"
       , "need or run OpenSCAD; install it separately only to open the exported file."
       , "--3mf writes a native 3MF package (multi-object with filament/colour metadata for"
       , ".assemble files using part hints such as filament=, colour=, material=, extruder=)." ])

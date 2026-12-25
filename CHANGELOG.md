@@ -6,7 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to the
 [Haskell Package Versioning Policy](https://pvp.haskell.org/).
 
-## Unreleased
+## 2.0.2.0 - 2026-12-26
+
+First release on Hackage. Packaging only since the changes below were
+written: synopsis, category, dependency bounds and doc files in
+`coscad.cabal`; `cabal check` is clean and the test suites pass from the
+source tarball.
 
 - Detect narrow openings under sloped roofs and reject spurious pockets
   inside solid material. Prune section searches when choosing a print face.
