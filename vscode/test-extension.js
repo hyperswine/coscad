@@ -172,8 +172,7 @@ assert.deepEqual(splitCommand('cabal run coscad --'), ['cabal', 'run', 'coscad',
 assert.deepEqual(splitCommand('"/Applications/My Tools/coscad"'), ['/Applications/My Tools/coscad'])
 assert.deepEqual(stressHtmlCandidates('/tmp/x/bracket.coscad'), [
   '/tmp/x/bracket_stress.html',
-  '/tmp/x/bracket-stress.html',
-  '/tmp/x/bracket_bonded_stress.html'
+  '/tmp/x/bracket-stress.html'
 ])
 
 console.log('All extension tests passed')

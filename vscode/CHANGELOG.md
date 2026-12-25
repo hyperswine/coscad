@@ -1,5 +1,16 @@
 # Changelog for the CoScad VS Code extension
 
+## 2.0.2 - 2026-12-24
+
+- **Run Stress Analysis** asks the compiler for the viewer page, so it now needs a
+  compiler that advertises `stress-view` (CoScad 2.0.1). An older one that has stress
+  analysis is told to update; before, the command ran and stopped in the terminal on
+  flags it did not know.
+- **Open Stress View** is for parts only. Assembly stress writes JSON and no viewer
+  page, so the command no longer looks for one beside a `.assemble` file, where it
+  could only report that nothing was found; it says why instead, and the explorer
+  menu offers it on `.coscad` files alone.
+
 ## 2.0.1 - 2026-12-22
 
 - Support closed, hollow, tapered and twisted sweeps ([#64](https://github.com/hyperswine/coscad/issues/64)).

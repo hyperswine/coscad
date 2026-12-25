@@ -104,6 +104,11 @@ function registerFileCommand(context, id, allowedExtensions, makeArgs) {
     if (id === 'coscad.stress' && !info.capabilities?.features?.includes('stress')) {
       vscode.window.showErrorMessage('This compiler does not advertise stress analysis. Update the compiler.'); return
     }
+    // The stress command asks for the viewer page (--full --view). A compiler that has stress analysis
+    // but no viewer would stop on the flags it does not know, so say what is missing instead.
+    if (id === 'coscad.stress' && args.includes('--view') && !info.capabilities?.features?.includes('stress-view')) {
+      vscode.window.showErrorMessage(`Run Stress Analysis writes the stress viewer page, which needs CoScad 2.0.1 or newer (this compiler is ${info.version || 'older'}). Update the compiler, or set coscad.executableCommand to a newer one.`); return
+    }
     // CoScad 2.0 named the 1.x bare-file modes (`design`, `export --openscad`),
     // grouped the analyses under `analyze` and removed --backend, so no backend
     // is passed. A 1.x compiler would read these command words as file names,
@@ -383,13 +388,14 @@ async function compileForDiagnostics(document, project, signal, current) {
   compilerDiagnostics.set(document.uri,found)
 }
 
+// Only a part has a viewer page: `coscad stress part.coscad --view` writes it. Assembly stress
+// (`--bonded`) writes JSON alone, so there is no page to look for beside a .assemble file.
 function stressHtmlCandidates(filePath) {
   const dir = path.dirname(filePath)
   const base = path.basename(filePath, path.extname(filePath))
   return [
     path.join(dir, `${base}_stress.html`),
-    path.join(dir, `${base}-stress.html`),
-    path.join(dir, `${base}_bonded_stress.html`)
+    path.join(dir, `${base}-stress.html`)
   ]
 }
 
@@ -476,8 +482,12 @@ function activate(context) {
   registerFileCommand(context, 'coscad.validate', ['.coscad', '.assemble'], file => ['validate', file])
   registerFileCommand(context, 'coscad.stress', ['.coscad'], file => ['stress', file, '--full', '--view'])
   context.subscriptions.push(vscode.commands.registerCommand('coscad.openStressView', () => {
-    const document = activeCoscadDocument(['.coscad', '.assemble'])
+    const document = activeCoscadDocument()
     if (!document) return
+    if (path.extname(document.fileName).toLowerCase() !== '.coscad') {
+      vscode.window.showInformationMessage('The stress view shows one part. Assembly stress writes its results as JSON only, with no viewer page: open a .coscad part to see its stress view.')
+      return
+    }
     openStressView(document.fileName)
   }))
   registerFileCommand(context, 'coscad.stl', ['.coscad'], file => ['stl', file])
