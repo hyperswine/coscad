@@ -85,8 +85,8 @@ does not establish a repaired fan connector. The A1 confirmed tray_now=0 (physic
 slot 1), and the dashboard showed AMS 1 / slot 1. Both jobs remained RUNNING.
 
 printer-context.py reads the explicitly authorized existing .env credentials
-only in-process. A1 identity comes from the live dashboard config; the P1S's
-corrected address is .27. Status, camera and FTPS use verified printer-serial
+only in-process. A1 identity comes from the live dashboard config, and the P1S's
+corrected address from discovery. Status, camera and FTPS use verified printer-serial
 names and the dashboard's public CA at /private/tmp/boat-printer-ca.pem. Retrieve
 that public certificate again if rebuilding on another host; it is not a login
 private key or printer access code.

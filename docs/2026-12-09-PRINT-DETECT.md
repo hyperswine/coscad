@@ -19,7 +19,7 @@ the printer.
 
 The detector is Obico's open failure-detection model (AGPL-3.0, one class, "failure") behind a
 small wrapper, `~/obico-ml/serve.py` on the mini, launchd agent `cloud.cswine.print-detect`,
-`http://100.107.153.43:6740` (tailnet only). Another address goes in `PRINT_DETECT_URL` in
+port 6740 (tailnet only). Its address goes in `PRINT_DETECT_URL` in
 `~/.config/bambu/dashboard.env`. The same service answers the DETECT SPAGHETTI button on
 3dprint.cswine.cloud (fprisc `docs/2026-12-09-PRINTER-SPAGHETTI-CHECK.md`).
 

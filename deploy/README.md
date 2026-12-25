@@ -53,7 +53,7 @@ included, so a job left on the wrong side cannot fetch its own fix.
 5. Load the job.
 
 **Public host** (Linode): nginx terminates TLS for manual.cswine.cloud and
-proxies to the mini over Tailscale (`proxy_pass http://100.107.153.43:6210`).
+proxies to the mini over Tailscale (`proxy_pass http://<the mini's tailnet address>:6210`).
 
 Pushing to `main` updates https://manual.cswine.cloud within about five minutes plus
 build time. With the build cache, a push that leaves the compiler and plan inputs
