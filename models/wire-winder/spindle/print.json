@@ -1,0 +1,20 @@
+{
+ "name": "wire-winder-spindle",
+ "model": "../winder.coscad",
+ "filaments": [
+  {"key": "pla", "material": "PLA", "colour": "#A4DBE8", "idx": "GFA19", "preset": "pla-pure.json", "note": "Bambu PLA Pure on the X2D external spool (nozzle 2)"}
+ ],
+ "parts": [
+  {"name": "winder-spindle", "main": "plate_spindle", "filament": "pla"}
+ ],
+ "process": {
+  "layer_height": "0.2",
+  "wall_loops": "4",
+  "sparse_infill_density": "100%",
+  "sparse_infill_pattern": "zig-zag",
+  "top_shell_layers": "5",
+  "bottom_shell_layers": "4",
+  "enable_support": "0",
+  "brim_type": "no_brim"
+ }
+}

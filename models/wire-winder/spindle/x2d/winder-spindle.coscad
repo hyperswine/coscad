@@ -1,0 +1,157 @@
+// Enamel wire winder: a spindle that turns in a headstock, driven by a TT gear motor or a hand
+// crank through the same hex end, and a post 75 mm away for the supply spool to turn on.
+//
+// The spindle lies along x at height `h` above the base. Its left end is a 14 mm hex: the crank's
+// socket or the motor coupler pushes onto it, so either drive (or anything else with a 14 mm hex
+// socket, a spanner included) fits. Its right end is an 8 mm arbor, threaded for most of its
+// length, with a keyed flange (the wire's start hooks into the flange's slot and hole) and a
+// screw-on nut flange. A former 12 to 56 mm long clamps between the two; the magnet-coil-bobbin
+// (8.4 bore) is one. A pin dropped through the headstock runs in a groove in the journal and
+// keeps the spindle from sliding out. The motor block stands on the table and slides along x into
+// a slot in the base's left end, which pushes the coupler onto the hex; a second pin locks it.
+//
+// Fits reused from prints that worked (turbine core, GT2 belt crank, joint coupon, bolt test):
+// size 8 thread (pitch 3, root r3.05, crest r4.0; nut +0.35 radial, +0.18 flank), hex socket 0.2 a
+// flat, turning bore 0.15 radial (0.2 here: this bore prints lying down), tongue 0.25 a side.
+// TT motor sizes are the usual ones, NOT measured here: body 22.5 x 18.8, shaft 5.4 with 3.7 flats,
+// 9 long each side, 11.25 above the body's long edge. Measure yours before printing motor_block.
+//
+// Printed parts: base, spindle, flange, nut, crank, coupler, motor_block, pin (two).
+// Nothing here has been printed yet.
+
+// ---------------------------------------------------------------- sizes
+h = 35                 // spindle axis above the base's top face
+bt = 5                 // base thickness
+hs_l = 30              // headstock length = bearing length
+jr = 6                 // journal radius (12 mm)
+play = 0.3             // journal is this much longer than the headstock at each end
+hexr = 14 / 1.7320508  // drive hex, 14 across flats: corner radius 8.08
+hex_l = 12
+keyr = 5               // key hex for the flange: corner radius 5, 8.66 across flats
+key_l = 3.2
+ar_l = 12              // plain arbor before the thread
+th_l = 44              // threaded arbor
+fl_r = 16              // flange radius
+fl_t = 3
+post_y = 75            // supply post, centre to spindle axis
+post_x = 55
+post_r = 5
+post_h = 70
+tg_top = 17.5          // top of the motor block's tongue
+pin_y = 6.1            // retaining pin, off the spindle axis: its edge reaches r 4.2, the groove is r 4
+
+// ---------------------------------------------------------------- pin (prints lying on its flat; two needed)
+// 3.8 mm: an M4 bolt or a nail does the same job in either hole. The flat along one side is only
+// there so that it prints lying down: standing, it is 30 mm on a 7 mm foot.
+pin = (pillar 3.5 2 |> add (pillar 1.9 30)) |> isect (block 8 5 31 |> move -4 -1.5 -0.5)
+pin_print = pin |> rotx 90 |> z 1.5
+pin_hole = zcyl 2.1 29
+
+// ---------------------------------------------------------------- base with headstock and post
+plate = block 100 125 bt |> move 0 -25 (0 - bt)
+headstock = block hs_l 26 (h + 12) |> y -13
+bore = xcyl (jr + 0.2) (hs_l + 2) |> move (hs_l / 2) 0 h
+oil = zcyl 1.2 14 |> move 24 0 (h + 8)                           // a drop of oil on the journal
+post = pillar post_r post_h |> add (pillar 14 3) |> move post_x post_y 0   // the spool sits on the 28 mm seat
+// slot for the motor block's tongue: open to the table and to the left end, under the bore
+slot_cut = block 15 15.9 (tg_top + bt + 1.5) |> move -0.01 -7.95 (0 - bt - 1)
+spindle_pin_hole = pin_hole |> move (hs_l / 2) pin_y (h + 12 - 14)   // from the top, 28.5 deep
+lock_pin_hole = pin_hole |> rotx 90 |> move 7.5 0 8                  // across the tongue
+screw_hole = zcyl 2.3 (bt + 2) |> z (0 - bt / 2)                 // four screws to a board, or use a clamp
+screws = (screw_hole |> move 8 -17 0) |> add (screw_hole |> move 92 -17 0) |> add (screw_hole |> move 8 92 0) |> add (screw_hole |> move 92 92 0)
+base = plate |> add headstock |> add post |> cut bore |> cut oil |> cut slot_cut
+  |> cut spindle_pin_hole |> cut lock_pin_hole |> cut screws
+
+// ---------------------------------------------------------------- spindle, drawn upright (prints so, hex down)
+// The groove sits at the headstock's middle: 1.6 flat at r 4 with 45 degree sides, so it prints
+// upright without support and gives the pin about 0.25 each way.
+j0 = hex_l                                   // journal start
+g0 = j0 + play + hs_l / 2 - 2.8              // groove start
+j1 = j0 + hs_l + 2 * play                    // journal end, key start
+a0 = j1 + key_l                              // arbor start
+t1 = a0 + ar_l + th_l                        // thread end = spindle length, 101.8
+spindle = prism 6 hexr hex_l
+  |> add (pillar jr (g0 - j0) |> z j0)
+  |> add (frustum jr 4 2 |> z g0)
+  |> add (pillar 4 1.6 |> z (g0 + 2))
+  |> add (frustum 4 jr 2 |> z (g0 + 3.6))
+  |> add (pillar jr (j1 - g0 - 5.6) |> z (g0 + 5.6))
+  |> add (prism 6 keyr key_l |> z j1)
+  |> add (pillar 4 ar_l |> z a0)
+  |> add (pillar 3 3 |> z (a0 + ar_l - 1))                       // ties the arbor into the thread's core: face to face they stay two bodies
+  |> add (thread_male 3.05 4 3 th_l 2.2 0.2 32 |> z t1)
+// a 16 mm foot under a 102 mm print: a one-layer disc to hold it down, trimmed off afterwards
+spindle_print = spindle |> add (pillar 14 0.3)
+
+// ---------------------------------------------------------------- flange with the start notch
+// The hex hole is 0.1 a flat over the key: snug, so it turns with the spindle. It seats on the
+// journal's end and is held there by the former and the nut.
+flange = pillar fl_r fl_t
+  |> cut (prism 6 (keyr + 0.12) (fl_t + 2) |> z -1)
+  |> cut (box 11 1.4 (fl_t + 2) |> move 11.5 0 1)              // slot from r 6 to the rim for the start lead
+  |> cut (zcyl 1 (fl_t + 2) |> move 10 6 1)                    // and a hole to hook or knot it in
+
+// ---------------------------------------------------------------- nut flange (prints flange down)
+nut_cut = thread_female 3.05 4 3 13 2.2 0.2 32 0.35 0.18
+nut = pillar fl_r 2 |> add (prism 6 11 9 |> z 2) |> cut (nut_cut |> z 12)
+
+// ---------------------------------------------------------------- hand crank (prints socket down)
+socket = prism 6 (hexr + 0.23) 10.4 |> z -0.01                 // 0.2 a flat
+crank = pillar 12 13
+  |> add (block 30 10 5 |> move 0 -5 8)
+  |> add (pillar 6 13 |> x 30)
+  |> add (pillar 5 30 |> move 30 0 13)
+  |> cut socket
+
+// ---------------------------------------------------------------- motor coupler (prints hex socket down)
+tt_hole = zcyl 2.85 17 ∩ box 4 10 17                           // the TT socket that fitted on the one-cylinder engine
+coupler = pillar 11 18 |> cut socket |> cut (tt_hole |> z 18)
+
+// ---------------------------------------------------------------- motor block (prints as it stands)
+// x 0 is the base's left end face. The motor stands on its long edge in the channel, shaft along x
+// at the spindle's height, with the coupler already on its shaft; a zip tie through the slot under
+// the channel holds it down. The walls start 16 mm behind the shaft, clear of the gearbox's nubs.
+m_face = -23.3          // the motor body's face towards the spindle
+m_t = 19.2              // channel width: 18.8 body + 0.2 a side
+floor_z = h - 11.25
+tongue = block 15 15.4 (tg_top + bt) |> move -0.5 -7.7 (0 - bt)
+neck = block 20 20 (tg_top + bt + 4) |> move -20.3 -10 (0 - bt)
+body = block (m_t + 6) 54 (floor_z + bt) |> move (m_face - m_t - 3) -13 (0 - bt)
+wall_a = block 3 25 16 |> move m_face 16 floor_z
+wall_b = block 3 25 16 |> move (m_face - m_t - 3) 16 floor_z
+tie = block (m_t + 8) 6 3 |> move (m_face - m_t - 4) 20 (floor_z - 6)
+motor_block = body |> add neck |> add tongue |> add wall_a |> add wall_b |> cut tie
+  |> cut (pin_hole |> rotx 90 |> move 7.5 0 8)
+
+// ---------------------------------------------------------------- stand-ins, for the pictures only
+motor_shaft = (zcyl 2.7 36.8 ∩ box 3.7 10 36.8) |> roty -90 |> move (m_face - 9.4) 0 h
+motor = block 18.8 64 22.5 |> move (m_face - 19) -11.5 floor_z |> add motor_shaft
+spool = tube 22 (post_r + 0.6) 40 |> move post_x post_y 23
+
+// ---------------------------------------------------------------- in place
+turns = 4                                                         // how far the nut is screwed on
+spindle_in = spindle |> roty 90 |> move (0 - hex_l - play) 0 h
+flange_in = flange |> roty 90 |> move (hs_l + play) 0 h
+nut_in = nut |> roty 90 |> move (t1 - hex_l - play - 12 - 3 * turns) 0 h
+crank_in = crank |> roty -90 |> move (0 - play - hex_l + 10) 0 h
+coupler_in = coupler |> roty -90 |> move (0 - play - 4) 0 h
+spindle_pin = pin |> rotx 180 |> move (hs_l / 2) pin_y (h + 14)
+lock_pin = pin |> rotx 90 |> move 7.5 15 8
+common = base |> add spindle_in |> add flange_in |> add nut_in |> add spindle_pin |> add spool
+with_crank = common |> add crank_in
+with_motor = common |> add coupler_in |> add motor_block |> add motor |> add lock_pin
+
+// ---------------------------------------------------------------- print beds
+// The spindle stands on a thread end's worth of foot, so it is a job of its own (plate_spindle);
+// everything else is plate_rest, each part as it prints.
+plate_rest = (base |> z bt)
+  |> add (motor_block |> move 170 60 bt)
+  |> add (flange |> move 128 -8 0)
+  |> add (nut |> move 166 -8 0)
+  |> add (crank |> move 125 25 0)
+  |> add (coupler |> move 185 25 0)
+  |> add (pin_print |> move 200 22 0)
+  |> add (pin_print |> move 208 22 0)
+plate_spindle = spindle_print
+
+main = plate_spindle
