@@ -24,10 +24,10 @@ report, as `stress` does.
 
 ## Composing simulations
 
-Keep each analysis useful on its own. Let a model name a result and connect
-it to another analysis explicitly. The first example to build is a piston
-pump. With prescribed crank speed, the chain looks like this (illustrative
-wiring, no new syntax agreed yet):
+Keep each analysis useful on its own. Build two concrete, typed couplings
+first—`stress` consuming a `thermal` report, and a piston-pump `mechanism`
+coupled to a `flow-network`—before generalizing into a declarative wiring
+syntax. The piston pump chain at prescribed crank speed looks like this:
 
 | Producer | Quantity | Consumer |
 |---|---|---|
@@ -40,17 +40,21 @@ wiring, no new syntax agreed yet):
 Declare units, positive direction, frame and time or crank angle on each
 connection. Resolve names and check dimensions before solving. Record the
 connections, conversions and assumptions in the report so a result can be
-reproduced. A field also needs its geometry and sampling locations. Reject
-a mismatched mesh unless a transfer rule is provided.
+reproduced. A field also needs its voxel grid metadata (origin, cell size,
+dimensions and geometry hash). Reject a mismatched mesh unless a transfer
+rule is provided.
 
 Start with one-way evaluation. At prescribed speed the pressure changes the
 **required torque**, while the crank trajectory stays fixed. Prescribing
 motor torque instead makes speed an unknown. Then advance the mechanical
 and fluid states together, checking the pressure and speed residuals at
-each time step. Reject undeclared cycles and report the last converged
-step if feedback fails. Check the pump against the work balance between
-shaft torque integrated over angle and pressure difference integrated over
-swept volume, allowing for declared losses and changes in stored energy.
+each time step. Reject undeclared cycles. On convergence failure, write the
+report up to the last converged step plus a `failed_step` record
+(`time`, `crank_angle`, `residual_pressure`, `residual_speed`, `last_state`)
+and exit 1 (distinct from exit 2 for a design limit or collision). Check the
+pump against the work balance between shaft torque integrated over angle and
+pressure difference integrated over swept volume, allowing for declared
+losses and changes in stored energy.
 
 ## What exists to build on
 
@@ -61,7 +65,7 @@ swept volume, allowing for declared losses and changes in stored energy.
 | Faces chosen by an anchor or a datum | `Coscad.Stress.Region` (new, lifted out of the stress driver) | temperature, flow |
 | Analysis lines beside the geometry | `Coscad.Directive` | temperature |
 | Surface field viewer and pictures | `Coscad.Stress.Field`, `.View` | temperature, flow |
-| Mates, frames, `joint` lines, loop closure | `Coscad.Assemble`, `Coscad.Constraint` | motion |
+| Mates, frames, `joint` lines, fixed-mate loop checks | `Coscad.Assemble`, `Coscad.Constraint` | motion (frame & diagnostic conventions) |
 | Mesh intersection | `coscad check` | motion |
 | A moving-part sweep with a verdict | `coscad analyze gears` | motion |
 
@@ -88,12 +92,17 @@ Proposed thermal work, in order within this area:
    takes a stress report today and needs a neutral scalar-field input.
    Use the corner temperatures already available with `thermal --full`.
    Check the colour scale and probe values against the slab solution.
-2. **Thermal stress.** Feed the temperature field into `stress` as an
-   expansion strain (`stress thermal=REPORT`, or a `heat` line read by both).
-   This needs expansion coefficients in the material table and a
-   body-strain term in the Hex20 load vector. Require an explicit
-   stress-free reference temperature. Test a uniformly heated free bar
-   for expansion with zero stress and an axially restrained bar for the
+2. **Thermal stress.** Feed a saved thermal report into `stress` as an
+   expansion strain (`stress thermal=REPORT --ref-temp=T`). `Coscad.Thermal.Solve`
+   produces trilinear (Hex8) corner temperatures while `Coscad.Stress.Hex20`
+   uses 20-node serendipity elements; evaluate the trilinear temperature
+   directly at Hex20 Gauss points (or average corner values to mid-edge
+   nodes). Record voxel grid identity (origin, cell size, dimensions and
+   geometry hash) in `coscad.thermal/1` so `stress` verifies an exact grid
+   match up front and rejects drift. Add expansion coefficients to the
+   material table and a body-strain term to the Hex20 load vector. Require an
+   explicit stress-free reference temperature. Test a uniformly heated free
+   bar for expansion with zero stress and an axially restrained bar for the
    expected compressive stress.
 3. **Printed conductivity.** An effective conductivity for infill and across
    layers, measured on a coupon, as the stress side is doing for modulus
@@ -108,55 +117,75 @@ Proposed thermal work, in order within this area:
 Mates today fix parts rigidly. A mechanism needs joints that leave one
 freedom open, a driver, and a solver for closed loops.
 
-Illustrative `.assemble` syntax. Prefer `hinge` and `slide` so the existing
-`joint` instructions for putting parts together keep their meaning:
+Proposed `.assemble` syntax mirrors `mate`'s two-frame convention and uses
+`hinge` and `slide` so the existing `joint` assembly instructions keep their
+meaning:
 
 ```
-hinge crank frame @axle
-hinge rod crank @pin
-hinge rod piston @wrist
-slide piston barrel @bore
+hinge crank @axle frame @axle
+hinge rod @bigend crank @pin
+hinge rod @wrist piston @wrist
+slide piston @bore barrel @bore min=0 max=25
 drive crank 0 360 steps=72
 resist piston 0 0 -30        // optional: a load, for the torque
+allow-contact cam follower   // optional: pairs allowed to touch
 ```
 
-- **Solver.** One driven coordinate; at each step, Newton iteration on the
-  loop-closure equations of the remaining joints. `Coscad.Constraint` already
-  closes loops for fixed mates; this adds free coordinates to it. Loops of
-  this size are tens of unknowns.
+- **Solver.** `Coscad.Constraint` only propagates rigid fixed mates and
+  checks loop residuals; mechanism motion needs a dedicated `Coscad.Mechanism`
+  solver. Planar mechanisms embedded in 3D are overconstrained in 6-DOF
+  rigid-body coordinates (the slider-crank above has 18 DOF and 20 scalar
+  constraints, giving a rectangular, rank-deficient Jacobian). Solve in
+  minimal joint coordinates with damped least-squares (Levenberg-Marquardt /
+  SVD pseudoinverse) on the loop-closure equations, verifying the converged
+  residual norm against `tolerance`. This handles both 3D-embedded planar
+  loops and near-singular dead-center positions. Loops of this size are tens
+  of unknowns.
 - **Outputs.** Position and velocity ratio of every part against the driven
   coordinate, the travel of each joint, collisions at each step from the
-  existing mesh intersection, the smallest clearance, and an animation in the
-  site viewer.
+  existing mesh intersection (ignoring pairs directly connected by a declared
+  `hinge`, `slide` or `mate`, plus any `allow-contact` pair), the smallest
+  **sampled** clearance with its sample spacing, and an animation in the site
+  viewer.
 - **Quasi-static forces.** With a `resist` line, the driving torque at each
-  step by virtual work (velocity ratio times load), and the peak. Friction
-  comes in the next stage.
+  step by virtual work (velocity ratio times load), and the peak.
 - **Verdict.** Exit 2 on a collision, a joint driven past a declared limit,
-  or a sweep that cannot be completed. Distinguish numerical failure from
-  a confirmed lock-up.
-- **First-stage limits.** No inertia, impact, compliance or backlash. The gear and belt
-  analyses stay as they are and can be linked in as ratio joints.
+  or a confirmed lock-up; exit 1 on numerical solver failure. Distinguish
+  numerical failure from a confirmed lock-up.
+- **First-stage limits.** No inertia, impact, compliance, backlash or
+  friction. The gear and belt analyses stay as they are and can be linked in
+  as ratio joints.
 - **Check cases.** A four-bar linkage against its closed form, a slider-crank
   against `x = r cos a + sqrt(l^2 - r^2 sin^2 a)`, and the piston vacuum
   pump's hand-worked torque (0.16 N m at full vacuum).
 
-Size of the first stage: medium. The syntax and the Newton solve are small; the work is in
-making diagnostics as good as the fixed-mate ones and in the animation.
+Size of the first stage: medium. The syntax and minimal-coordinate damped
+least-squares solve are modest; the bulk of the work is diagnostics on par
+with `Coscad.Constraint` and animation in the viewer.
 
 ### From prescribed motion to dynamics
 
-Add a spring with a rest length or angle, viscous damping and joint
-friction before adding inertia. A speed-dependent force needs an explicit
-time law for the drive. Report the assumed friction law and what happens
-at zero speed. Then allow a torque-driven mechanism with masses, moments
-of inertia and initial positions and velocities. Keep the first dynamic
-solver to a single independent coordinate. Stop at contact or a hard
-limit and report the event. Impact response remains out of scope.
+Stage the additions in order of solver complexity:
+
+1. **Springs and viscous damping.** Add a spring with a rest length or angle
+   and viscous damping. Both remain pure virtual work; a speed-dependent
+   force needs an explicit time law for the drive.
+2. **Joint reactions and Coulomb friction.** Coulomb friction depends on
+   normal joint reaction forces (such as piston side-load and pin radial
+   loads), which cannot be obtained from virtual work alone and require
+   solving static force/moment equilibrium (Lagrange multipliers / constraint
+   reactions) on every body. Report the assumed friction law and what happens
+   at zero speed.
+3. **Single-DOF torque-driven dynamics.** Allow a torque-driven mechanism
+   with masses, moments of inertia and initial positions and velocities,
+   keeping the first dynamic solver to one independent coordinate. Stop at
+   contact or a hard limit and report the event. Impact response remains out
+   of scope.
 
 Check static spring deflection, the period and decay of a damped oscillator,
 and the angular acceleration of a flywheel under constant torque. For a
 crank sweep, refine the step near small gaps and singular positions. Report
-the smallest **sampled** clearance and the sample spacing. A failed Newton
+the smallest **sampled** clearance and the sample spacing. A failed
 iteration alone does not prove a mechanism has locked.
 
 ## Flow
@@ -164,11 +193,12 @@ iteration alone does not prove a mechanism has locked.
 Two tools at two prices.
 
 **A network model first.** Volumes, pipes, orifices, check valves and a
-source, written as lines in a small spec and solved as a system of ordinary
-differential equations in time:
+source, kept in its own JSON spec (`coscad.flow-network/1`, like `gears` and
+`float`) so it works standalone for plumbing and tank sizing, with an
+optional binding to an `.assemble` joint when coupled:
 
 ```json
-{"schema": "coscad.flow-network/1", "fluid": "air",
+{"schema": "coscad.flow-network/1", "fluid": "air", "gas_model": "isothermal",
  "nodes": [{"name": "tank", "volume_cm3": 500, "pressure_kpa": 101.3},
            {"name": "ambient", "pressure_kpa": 101.3}],
  "elements": [{"kind": "piston", "from": "tank", "to": "ambient",
@@ -176,11 +206,18 @@ differential equations in time:
               {"kind": "orifice", "from": "ambient", "to": "tank", "diameter_mm": 0.2}]}
 ```
 
-It reports pressure against time, the limit pressure and the flow through
-each element. Its accuracy is that of the loss coefficients it is given. It
-answers the pump, tank and plumbing questions and is a few hundred lines.
-Check cases: Hagen-Poiseuille in a pipe, the isothermal pump-down of a volume,
-choked flow through an orifice.
+- **Integrator and stability.** Small dead volumes near vacuum and check
+  valves switching at $\Delta P = 0$ make explicit RK integrators stiff and
+  prone to chattering or negative pressures. Use an adaptive implicit-capable
+  integrator (backward Euler or BDF2 with step halving), a small smooth
+  cracking band on check valves, and enforce $P > 0$.
+- **Gas model.** Require an explicit `gas_model` (`"isothermal"` or
+  `"adiabatic"`) so chamber energy accounting and the pump work-balance check
+  are unambiguous.
+- **Outputs and checks.** Reports pressure against time, the limit pressure
+  and the flow through each element. Accuracy is bounded by the supplied loss
+  coefficients. Check cases: Hagen-Poiseuille in a pipe, the isothermal
+  pump-down of a volume, choked flow through an orifice.
 
 **A field solver second, and only if the network proves too coarse.** Lattice
 Boltzmann (D3Q19, single relaxation time) on the voxel grid of the fluid
@@ -221,13 +258,15 @@ it. Report the calibration range and leave unsupported cases unresolved.
 
 Steady and transient temperature are available in 2.1.0.0. Next:
 
-1. Show temperature in the field viewer and PNG output.
-2. Sweep mechanisms, check collisions and compute quasi-static torque.
-3. Add springs, damping, friction and inertia in stages.
-4. Build the flow network and couple it to the piston pump. Validate
-   prescribed speed before closing the motor torque feedback loop.
-5. Couple thermal expansion to structural stress, then use displacements
-   to update clearances where the small-deformation assumption holds.
+1. Show temperature in the field viewer and PNG output (`thermal --view`).
+2. Couple thermal expansion to structural stress (`stress thermal=REPORT --ref-temp=T`),
+   closing the thermal-structural loop while both solvers share `Coscad.Stress.Voxel`.
+3. Sweep mechanisms, check collisions and compute quasi-static torque.
+4. Add springs and viscous damping, then joint reactions, Coulomb friction
+   and single-DOF inertia.
+5. Build the flow network and couple it to the piston pump (prescribed speed
+   first, then motor torque feedback), and use structural displacements to
+   update clearances where the small-deformation assumption holds.
 6. Add 3D flow only for questions the network cannot answer. Evaluate
    specialized models such as grease leakage against bench measurements
    before committing to a more general fluid solver.
@@ -240,14 +279,20 @@ in several ways until it was compared with beam theory
 ([STRESS-CORRECTIONS](2026-11-10-STRESS-CORRECTIONS.md)); the same will be
 true of each of these.
 
-## Open decisions
+## Settled decisions
 
-- Should an explicit thermal connection read a saved report or run the
-  thermal solve in the same invocation? Coexisting directives alone should
-  leave the analyses independent.
-- How should a hinge or slide name the two frames, its limits and the
-  pairs allowed to touch during a sweep?
-- Should a flow network live in JSON like `gears` and `float`, or in the
-  assembly? Either representation needs stable names for connections.
-- Which time-step and convergence controls should a coupled run expose,
-  and how should a user inspect a failed step?
+- **Thermal-to-stress invocation.** `stress thermal=REPORT --ref-temp=T`
+  reads a saved thermal report; coexisting thermal and stress directives stay
+  independent. A `--run-thermal` convenience flag can be added later without
+  making coupling implicit.
+- **Mechanism joints and allowed contacts.** `hinge` and `slide` mirror
+  `mate`'s two-frame syntax with optional `min=`/`max=` limits. Collision
+  checks ignore pairs directly connected by a declared `hinge`, `slide` or
+  `mate` by default, with `allow-contact <partA> <partB>` for other
+  intentional contacts.
+- **Flow network location.** Standalone JSON (`coscad.flow-network/1`) like
+  `gears` and `float`, with an optional `"drive": {"assembly": ..., "joint": ...}`
+  binding when coupled to a mechanism.
+- **Coupled solver controls.** Expose only `dt_max`, `tol` and `max_iter`
+  with sensible defaults; on failure, write the partial report plus a
+  `failed_step` diagnostics object and exit 1.
