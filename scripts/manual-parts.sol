@@ -71,6 +71,22 @@ engineParts = List.map (fn pm -> (part, main) = pm; (part, main + upright)) [
   ("bolt","bolt |> frame shoulder bot top bak 0 0 (head_h + bolt_sh)"),
   ("handle","handle_in")].
 
+# ---- piston vacuum pump, stood upright like the engine. The piston carries a stand-in seal that
+# just fits the bore (the real one is 0.35 over it and squeezes). Hand crank shown; see pump.assemble.
+pumpParts = List.map (fn pm -> (part, main) = pm; (part, main + upright)) [
+  ("base","base_in" + mark "left_hole" "bak" "top" "-foot_x" "foot_y - foot_t" "foot_z" + mark "right_hole" "bak" "top" "foot_x" "foot_y - foot_t" "foot_z"),
+  ("frame","frame" + mark "wing_left" "top" "bak" "-wing_x" "cy_hi - wing_z" "boss_z" + mark "wing_right" "top" "bak" "wing_x" "cy_hi - wing_z" "boss_z"),
+  ("crank","crank_up" + mark "pin" "top" "bak" "0" "throw" "z_rod"),
+  ("clip","clip |> cut (block 13.4 20 10 |> move -6.7 -20 -1) |> z (disc_t + jl + 0.2) |> rotx 180 |> z z_rod"),
+  ("rod","rod_in"),
+  ("piston","piston_in |> add seal_plan_in"),
+  ("wrist_pin","pin_in"),
+  ("barrel","cyl_in" + mark "head_left" "bak" "top" "-20.5" "cy_hi" "z_c" + mark "head_right" "bak" "top" "20.5" "cy_hi" "z_c"),
+  ("gasket","sheet_in"),
+  ("head","head_in"),
+  ("bolt","bolt |> frame shoulder bot top bak 0 0 (head_h + bolt_sh)"),
+  ("handle","handle_in")].
+
 # ---- belt crank
 beltCrankParts = [
   ("base","base" + mark "post" "top" "bak" "0" "0" "seat + hd + play + 0.4"),
@@ -207,11 +223,12 @@ twinEngineParts = List.map (fn pm -> (part, main) = pm; (part, main + upright)) 
 
 # The tap test rig: body, cap and tap washer from rig.coscad, the gasket from seals.coscad, each in
 # its place with the body's neck up (see tap-test-rig.assemble). The cap is turned over, flat face to
-# the gasket; the marks are the four M4 screws' holes, head seats and nut places on the 40 mm square.
-rigHoles = [("1","20","20"),("2","-20","20"),("3","20","-20"),("4","-20","-20")].
+# the gasket. No hardware: the yoke and its thumb screw are drawn where they clamp the cap.
 tapRigParts = [
-  ("body","rig.coscad","body" + String.join "" (List.map (fn s -> (n, x, y) = s; mark "hole_{n}" "bot" "bak" x y "0" + mark "nut_{n}" "top" "bak" x y "6") rigHoles)),
-  ("cap","rig.coscad","(cap |> rotx 180 |> z -2)" + String.join "" (List.map (fn s -> (n, x, y) = s; mark "seat_{n}" "bot" "bak" x y "-8") rigHoles)),
+  ("body","rig.coscad","body"),
+  ("cap","rig.coscad","cap |> rotx 180 |> z -2"),
+  ("yoke","rig.coscad","yokeOn"),
+  ("screw","rig.coscad","screwOn"),
   ("washer","rig.coscad","washer |> z 9"),
   ("gasket","seals.coscad","gasket |> z -2")].
 
@@ -242,6 +259,7 @@ builds =
    ("launcher","models/pla-bow-launcher","bow-launcher",launcherParts),
    ("onewheel","models/one-wheel-suspension","one-wheel-suspension",from "suspension.coscad" oneWheelParts),
    ("engine2","models/two-cylinder-engine","two-cylinder-engine",from "engine.coscad" twinEngineParts),
+   ("pump","models/piston-vacuum-pump","piston-vacuum-pump",from "pump.coscad" pumpParts),
    ("taprig","models/tpu-seals-and-bumper","tap-test-rig",tapRigParts),
    ("bumper","models/tpu-seals-and-bumper","bumper-on-cylinder",bumperParts)].
 
@@ -253,6 +271,9 @@ notes = [
   ("belt-drive-crank","<p>The belt propeller drive with the hand crank. The belt has its own picture but is put on by hand: round the pulleys and idlers as drawn, teeth inwards on the pulleys. It goes on <b>before</b> the two bars, because a bar with its pillars and shaft is a closed ring the belt cannot pass. Leave the tensioner's screw finger tight at the inner end of its slot, then slide it out until the belt is taut and tighten it.</p><p>The legs are held only by their nuts' fit in the pockets, so one can drop off when the base is lifted. The propeller, its spacers and its split collar are not shown: they go on the output shaft last.</p>"),
   ("belt-drive-motor","<p>The belt propeller drive with the motor plate in place of the crank and its bar. The belt has its own picture but is put on by hand: round the pulleys and idlers as drawn, teeth inwards on the pulleys. It goes on <b>before</b> the output bar and the motor plate. Slide the tensioner out until the belt is taut, then tighten its screw.</p><p>Not shown: the TT motor lies on the plate with its shaft down in the drive pulley's socket, held by the motor bridge, and the propeller, spacers and split collar go on the output shaft. The legs are held only by their nuts' fit in the pockets.</p>"),
   ("one-cylinder-engine","<p>A hand-cranked model of a one-cylinder engine: turning the crank moves the piston. <b>It has not been assembled yet, so the fits are untried.</b></p><p>Nothing holds the piston up until its bolt is in (step 9): hold it, or lay the engine on its back for steps 4 to 9. Keep both rod bolts finger tight so the rod can turn. The clip snaps over the shaft's groove behind the frame. A motor sleeve fits the same hexagon as the hand crank.</p>"),
+  ("piston-vacuum-pump","<p>A hand-cranked piston vacuum pump: one cylinder, two flap valves cut in one TPU sheet, which is also the head gasket. <b>It has not been printed yet, so the fits and the seals are untried.</b></p><p>Before step 4, stretch the TPU seal over the piston's crown into its groove, thin lip towards the skirt (the picture shows it already on). Nothing holds the piston up until the barrel is over it: hold it, or lay the pump on its back. Keep the crank bolt finger tight so the rod can turn. The gasket goes on with each flap's free end over its port: it only fits one way up if the two slits match the two pockets. The hose to be emptied goes on the barb with the collar. A TT motor on its stand drives the same hexagon through a coupling in place of the hand crank; that is not planned here.</p>"),
+  ("crank-slider","<p>The crank and slider of <code>examples/motion/pump</code>: an 8 mm crank and a 30 mm rod push a piston along a slide against a constant 20 N. <b>Play mechanism</b> below shows one turn in 5 degree steps, with the driving torque at each pose (0.166 N m at most). It is an example of <code>coscad motion</code>, drawn as plain blocks, not a model to print.</p>"),
+  ("four-bar-linkage","<p>The parallelogram four-bar of <code>examples/motion/pump</code>: two equal cranks joined by a rod, swept from 30 to 150 degrees. <b>Play mechanism</b> below shows the sweep; the second crank follows the first turn for turn. It is an example of <code>coscad motion</code>, drawn as plain blocks, not a model to print.</p>"),
   ("belt-crank-build","<p>The first GT2 belt crank: two equal pulleys on a closed belt, with a screw tensioner. The belt has its own picture (step 5) but goes on with the pulleys: put it round both, teeth inwards, and lower the two onto their posts together. Tighten it last, with the tension screw.</p>"),
   ("screw-lift","<p>The first GT2 screw lift, driven by a servo. For the taller ones, see <a href=\"../lift-tall-crank/index.html\">lift-tall-crank</a> and <a href=\"../lift-tall-bevel/index.html\">lift-tall-bevel</a>.</p><p>What the pictures do not show. <b>Before step 1</b>, fit the tensioner: slide the carriage into its rails from inside the frame, drop the nut in, and turn the tension screw a few turns into it. <b>The drive pulley</b> has a horn screw down its tube, into the servo. <b>The belt</b> goes on with the three screws, then is pulled out past the idler post. <b>The platform</b> is stood on the three screw tips and wound down by turning the drive pulley, so all three threads pick up together; the pictures show it wound down. Then tighten the belt lightly with the knob.</p>"),
   ("sg90-lift","<p>A platform on one lead screw, turned by an SG90 servo. The picture of the platform shows it in place: the real one is threaded onto the screw, and goes over the guide rod with it.</p>"),

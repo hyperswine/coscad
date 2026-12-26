@@ -1,0 +1,36 @@
+{
+ "name": "seal-test-rig-screw-a1",
+ "model": "../rig.coscad",
+ "filaments": [
+  {
+   "key": "pla",
+   "material": "PLA",
+   "colour": "#000000",
+   "idx": "GFSNL04",
+   "preset": "sunlu-pla-plus",
+   "note": "SUNLU PLA+ 2.0 black, A1 external spool"
+  }
+ ],
+ "parts": [
+  {
+   "name": "screw",
+   "main": "screw",
+   "filament": "pla"
+  }
+ ],
+ "process": {
+  "layer_height": "0.2",
+  "wall_loops": "5",
+  "sparse_infill_density": "100%",
+  "top_shell_layers": "6",
+  "bottom_shell_layers": "6",
+  "enable_support": "0",
+  "brim_type": "no_brim",
+  "sparse_infill_pattern": "zig-zag",
+  "seam_position": "aligned"
+ },
+ "position": [
+  128,
+  128
+ ]
+}

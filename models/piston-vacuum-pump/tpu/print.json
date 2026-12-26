@@ -1,0 +1,30 @@
+{
+ "name": "piston-vacuum-pump-tpu",
+ "model": "../pump.coscad",
+ "filaments": [
+  {
+   "key": "tpu",
+   "material": "TPU",
+   "colour": "#161616",
+   "idx": "GFU01",
+   "preset": "../../tpu-seals-and-bumper/tpu-95a-x1c.json",
+   "note": "TPU 95A, X1C external spool; Generic TPU values at 230 C"
+  }
+ ],
+ "parts": [
+  {
+   "name": "tpu",
+   "main": "plate_tpu",
+   "filament": "tpu"
+  }
+ ],
+ "process": {
+  "layer_height": "0.2",
+  "enable_support": "0",
+  "brim_type": "no_brim",
+  "wall_generator": "arachne",
+  "wall_loops": "3",
+  "sparse_infill_density": "100%",
+  "sparse_infill_pattern": "zig-zag"
+ }
+}

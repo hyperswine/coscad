@@ -1,0 +1,29 @@
+{
+ "name": "piston-vacuum-pump",
+ "model": "../pump.coscad",
+ "filaments": [
+  {
+   "key": "petg",
+   "material": "PETG",
+   "colour": "",
+   "idx": "",
+   "preset": "petg"
+  }
+ ],
+ "parts": [
+  {
+   "name": "main",
+   "main": "plate_main",
+   "filament": "petg"
+  }
+ ],
+ "process": {
+  "layer_height": "0.2",
+  "enable_support": "0",
+  "brim_type": "no_brim",
+  "wall_loops": "4",
+  "sparse_infill_density": "25%",
+  "sparse_infill_pattern": "gyroid",
+  "seam_position": "aligned"
+ }
+}

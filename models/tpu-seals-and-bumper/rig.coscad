@@ -2,24 +2,54 @@
 // (2026-12-24). It screws onto a garden tap with a 3/4 inch BSP thread (G 3/4: 26.44 mm across,
 // 1.814 mm pitch), the usual outdoor tap thread in Australia, the UK and Europe. Not US hose thread.
 //
-// body: a 50 x 50 x 6 flange (four 4.4 mm holes on a 40 mm square, as the gasket) under a 34 mm
-//   neck. Printed flange down. A 15 mm hole runs through; 9 mm up it opens to the thread bore, and
+// Rev 2 (2026-12-26): nothing bought and no tools. The four M4 screws, nuts and washers are gone;
+// a printed yoke and one printed thumb screw clamp the cap. The gasket, O-ring and tap washer
+// printed on 2026-12-24 still fit (the gasket's four holes are now just empty).
+//
+// body: a 50 x 50 x 6 flange, the gasket's outline, under a 34 mm neck. Printed flange down. The
+//   flange's top edges are chamfered 2 mm, which makes room for the gussets in the yoke's corners. A 15 mm hole runs through; 9 mm up it opens to the thread bore, and
 //   that step is the seat for the tap washer. Above the seat: 2.5 mm for the washer, then 9.5 mm
 //   of female thread, cut 0.25 mm oversize on the radius and 0.1 mm on each flank.
-// cap: a 50 x 50 x 6 blank with the same holes. One face is flat: bolt it on over the gasket. The
-//   other has a groove 29.4..36.8 mm across and 1.9 mm deep: turn it over and it holds the O-ring
-//   (2.5 mm tall, so squeezed 0.6 mm) with the two faces meeting.
+// cap: a 50 x 50 x 8 blank. One face is flat: it goes on the gasket. The other has a groove
+//   29.4..36.8 mm across and 1.9 mm deep: turn it over and it holds the O-ring (2.5 mm tall, so
+//   squeezed 0.6 mm) with the two faces meeting. Each face has a 12 mm recess, 1.2 mm deep, in the
+//   middle for the screw's nose; it lies inside the gasket's bore, so it is not on a sealing face.
+// yoke: a C that slides over the flange, gasket and cap from the side. Its two hooks sit on the
+//   back of the flange beside the neck, its legs keep the three square parts in line, and its 14 mm
+//   bridge under the cap carries the screw's thread. The opening is 18.5 mm for a 16 mm stack.
+//   Printed on its side (the C on the bed), so no layer line crosses the load; the thread then
+//   prints lying down, which is the untried part.
+// screw: a 44 mm fluted knob, 20 mm of thread (16 mm across, 3 mm pitch: the Tesseract thread's
+//   proportions; the yoke's is cut 0.4 mm oversize on the radius and 0.2 mm on each flank) and a
+//   10 mm plain nose that sits in the cap's recess. Printed knob down. It only ever pushes.
 // washer: TPU, 24.2 mm across, 15 mm hole, 2.5 mm thick; sits on the seat and seals to the end of
 //   the tap. A bought 3/4 inch tap washer does the same.
-// Hardware: four M4 x 20 screws with nuts and washers.
-// z up from the bed; bed = body and cap side by side.
-holes  = zcyl 2.2 20 |> move 20 20 0 |> add (zcyl 2.2 20 |> move -20 20 0) |> add (zcyl 2.2 20 |> move 20 -20 0) |> add (zcyl 2.2 20 |> move -20 -20 0)
-flange = (box 50 50 6 |> z 3) |> cut holes
+// Hardware: none.
+// yokeOn and screwOn are the yoke and screw where they sit with the gasket in (flange at z 0..6,
+// gasket z -2..0, cap z -10..-2); the build plan and the checks use them.
+// z up from the bed; bed = body, cap and yoke for one print; the screw is its own job.
+flange = (box 50 50 4 |> z 2) |> hull (box 46 46 6 |> z 3)
 thread = thread_female 12.06 13.22 1.814 9.5 1.4 0.3 72 0.25 0.1
 leadIn = frustum 12.31 13.6 1.3 |> z 19.8
 solid  = flange |> add (pillar 17 15 |> z 6)
 body   = solid |> cut (pillar 7.5 12 |> z -1) |> cut (pillar 12.31 13 |> z 9) |> cut (thread |> z 21) |> cut leadIn
-cap    = flange |> cut (tube 18.4 14.7 4 |> z 6.1)
+cap    = (box 50 50 8 |> z 4) |> cut (tube 18.4 14.7 4 |> z 8.1) |> cut (pillar 6 2 |> z 6.8) |> cut (pillar 6 2 |> z -0.8)
 washer = tube 12.1 7.5 2.5 |> z 1.25
-bed    = body |> add (cap |> x 56)
+// The yoke, drawn in place: bridge z -26.2..-12.2, legs x 25.3..33.3, hooks z 6.3..14.3 reaching in to x 18
+// (the neck is 17), and a 1.7 mm gusset in each inside corner: the flange's chamfer clears the upper ones by
+// 0.6 mm, and the bridge sits 2.2 mm under the cap so the lower ones clear the cap's edge.
+bridge = box 66.6 30 14 |> z -19.2
+leg    = box 8 30 28.5 |> move 29.3 0 0.05
+hook   = box 9.3 30 8 |> move 22.65 0 10.3
+gusset = (box 2.2 30 0.5 |> move 24.7 0 6.55) |> hull (box 0.5 30 2.2 |> move 25.55 0 5.7)
+foot   = (box 2.2 30 0.5 |> move 24.7 0 -12.45) |> hull (box 0.5 30 2.2 |> move 25.55 0 -11.6)
+side   = leg |> add hook |> add gusset |> add foot
+nut    = thread_female 6.95 8 3 14 2.4 0.2 48 0.4 0.2 |> z -12.2
+yokeOn = bridge |> add side |> add (side |> mirror 1 0 0) |> cut nut
+yoke   = yokeOn |> rotx 90 |> z 15
+flutes = repeat i 8 (zcyl 4 30 |> x 24 |> rotz (i * 45))
+knob   = pillar 22 9 |> cut flutes
+screw  = knob |> add (thread_male 6.95 8 3 20 2.4 0.2 48 |> z 29) |> add (pillar 5 3 |> z 29)
+screwOn = screw |> rotz 65 |> z -40.8
+bed    = body |> add (cap |> x 56) |> add (yoke |> move 28 44 0)
 main = bed

@@ -1,0 +1,28 @@
+{
+ "name": "piston-vacuum-pump-motor-stand",
+ "model": "../pump.coscad",
+ "filaments": [
+  {
+   "key": "petg",
+   "material": "PETG",
+   "colour": "",
+   "idx": "",
+   "preset": "petg"
+  }
+ ],
+ "parts": [
+  {
+   "name": "stand",
+   "main": "plate_stand",
+   "filament": "petg"
+  }
+ ],
+ "process": {
+  "layer_height": "0.2",
+  "enable_support": "0",
+  "brim_type": "no_brim",
+  "wall_loops": "3",
+  "sparse_infill_density": "15%",
+  "sparse_infill_pattern": "gyroid"
+ }
+}

@@ -1,0 +1,68 @@
+// Build plan for the piston vacuum pump (coscad plan), stood upright, with the hand crank.
+//
+// The part files are not in this folder: scripts/build-manual.sol writes each one from
+// pump.coscad, drawn in its place (the table is in scripts/manual-parts.sol).
+// The piston carries its seal as a stand-in that just fits the bore: the real seal is stretched
+// over the crown into its groove first, lip towards the skirt, and is squeezed by the bore.
+// The barrel goes down over the piston, so the seal's lip trails and is not caught.
+// The clip goes on from behind: under the shaft, then up onto its groove (slide=bot:17); its mouth
+// is drawn 1.1 mm wider than it prints, because the real one has to spring open to pass the neck.
+// A screw joint turns about its mate's frame, so the seven bolts are mated, not fixed.
+// The motor drive (coupling, stand, two more bolts) is not planned here: see the README.
+plate 256 256 6 250
+base ← base.coscad ×1 ▽bot material=petg
+frame ← frame.coscad ×1 ▽bot material=petg
+crank ← crank.coscad ×1 ▽bot material=petg
+clip ← clip.coscad ×1 ▽bot material=petg slide=bot:17
+rod ← rod.coscad ×1 ▽bot material=petg after=clip
+piston ← piston.coscad ×1 ▽bot material=petg after=bolt_crank
+wrist_pin ← wrist_pin.coscad ×1 ▽bot material=petg
+barrel ← barrel.coscad ×1 ▽bot material=petg after=wrist_pin
+gasket ← gasket.coscad ×1 ▽bot material=tpu
+head ← head.coscad ×1 ▽bot material=petg
+bolt_foot_left ← bolt.coscad ×1 ▽bot material=petg
+bolt_foot_right ← bolt.coscad ×1 ▽bot material=petg
+bolt_crank ← bolt.coscad ×1 ▽bot material=petg
+bolt_wing_left ← bolt.coscad ×1 ▽bot material=petg
+bolt_wing_right ← bolt.coscad ×1 ▽bot material=petg
+bolt_head_left ← bolt.coscad ×1 ▽bot material=petg
+bolt_head_right ← bolt.coscad ×1 ▽bot material=petg
+handle ← handle.coscad ×1 ▽bot material=petg after=bolt_head_left,bolt_head_right
+
+fixed base 0 0 0 0 0 0
+fixed frame 0 0 0 0 0 0
+fixed crank 0 0 0 0 0 0
+fixed clip 0 0 0 0 0 0
+fixed rod 0 0 0 0 0 0
+fixed piston 0 0 0 0 0 0
+fixed wrist_pin 0 0 0 0 0 0
+fixed barrel 0 0 0 0 0 0
+fixed gasket 0 0 0 0 0 0
+fixed head 0 0 0 0 0 0
+fixed handle 0 0 0 0 0 0
+mate bolt_foot_left @shoulder base @left_hole gap=0.3
+mate bolt_foot_right @shoulder base @right_hole gap=0.3
+mate bolt_crank @shoulder crank @pin
+mate bolt_wing_left @shoulder frame @wing_left gap=0.4
+mate bolt_wing_right @shoulder frame @wing_right gap=0.4
+mate bolt_head_left @shoulder barrel @head_left gap=0.2
+mate bolt_head_right @shoulder barrel @head_right gap=0.2
+
+joint drop frame base axis=top
+joint screw bolt_foot_left base pitch=3
+joint screw bolt_foot_right base pitch=3
+joint push crank frame axis=fwd
+joint push clip crank axis=bot
+joint push rod crank axis=fwd
+joint screw bolt_crank crank pitch=3
+joint push piston rod axis=fwd
+joint push wrist_pin piston axis=fwd
+joint drop barrel frame axis=top
+joint screw bolt_wing_left frame pitch=3
+joint screw bolt_wing_right frame pitch=3
+joint drop gasket barrel axis=top
+joint drop head barrel axis=top
+joint screw bolt_head_left barrel pitch=3
+joint screw bolt_head_right barrel pitch=3
+joint push handle crank axis=bak
+plan rest=bot

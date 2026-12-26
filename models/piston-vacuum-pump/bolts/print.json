@@ -1,0 +1,28 @@
+{
+ "name": "piston-vacuum-pump-bolts",
+ "model": "../pump.coscad",
+ "filaments": [
+  {
+   "key": "petg",
+   "material": "PETG",
+   "colour": "",
+   "idx": "",
+   "preset": "petg"
+  }
+ ],
+ "parts": [
+  {
+   "name": "bolts",
+   "main": "plate_bolts",
+   "filament": "petg"
+  }
+ ],
+ "process": {
+  "layer_height": "0.2",
+  "enable_support": "0",
+  "brim_type": "no_brim",
+  "wall_loops": "4",
+  "sparse_infill_density": "100%",
+  "sparse_infill_pattern": "zig-zag"
+ }
+}

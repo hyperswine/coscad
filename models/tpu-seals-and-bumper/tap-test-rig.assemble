@@ -1,29 +1,35 @@
 // Build plan for the tap test rig with the flat gasket (coscad plan and the manual's builds page).
 //
 // The part files are not in this folder: rig.coscad and seals.coscad each hold several named parts
-// under one `main`, so scripts/build-manual.sol has to write body, cap, washer and gasket from them,
-// each drawn in its place (neck up, flange at z 0..6, as rig.coscad draws the body) and with the
-// screw frames below. The cap is turned over so its flat face meets the gasket.
-// The four M4 x 20 screws go in through the cap; each nut is held by hand on the flange beside the
-// neck (nut=loose). The README also asks for washers under the screws: the planner has no word for them.
+// under one `main`, so scripts/manual-parts.sol writes body, cap, washer, gasket, yoke and screw
+// from them, each drawn in its place (neck up, flange at z 0..6, as rig.coscad draws the body).
+// The cap is turned over so its flat face meets the gasket.
+// Rev 2 (2026-12-26): no hardware. The yoke slides over the flange, gasket and cap from the side
+// (along y) and the thumb screw in its bridge presses the cap up. The plan has no word for a
+// sideways slide that only the screw then holds, so the yoke is a push joint from the front.
 // For the O-ring test, leave the gasket out and turn the cap over (groove to the flange): not planned here.
-// Nothing here has been test-fitted: the body, cap and washer are not printed yet.
+// Nothing here has been test-fitted: the body, cap, yoke and screw are not printed yet.
 plate 256 256 6 250
 body ← body.coscad ×1 ▽bot material=petg
 cap ← cap.coscad ×1 ▽bot material=petg
 gasket ← gasket.coscad ×1 ▽bot material=tpu
 washer ← washer.coscad ×1 ▽bot material=tpu
+yoke ← yoke.coscad ×1 ▽fwd material=petg
+screw ← screw.coscad ×1 ▽bot material=petg
 
 fixed body 0 0 0 0 0 0
 fixed cap 0 0 0 0 0 0
 fixed gasket 0 0 0 0 0 0
 fixed washer 0 0 0 0 0 0
+fixed yoke 0 0 0 0 0 0
+fixed screw 0 0 0 0 0 0
 
 // The tap washer lies on the step inside the neck; the tap's end holds it there.
 joint drop washer body axis=top
-// The gasket lies on the flange face; the cap and the four screws through its holes keep it.
+// The gasket lies on the flange face and the cap on the gasket; the yoke keeps both.
 joint drop gasket body axis=bot
-fastener M4x20 cap body @hole_1 seat=@seat_1 nut=loose pocket=@nut_1
-fastener M4x20 cap body @hole_2 seat=@seat_2 nut=loose pocket=@nut_2
-fastener M4x20 cap body @hole_3 seat=@seat_3 nut=loose pocket=@nut_3
-fastener M4x20 cap body @hole_4 seat=@seat_4 nut=loose pocket=@nut_4
+joint drop cap body axis=bot
+// The yoke slides on from the side: hooks over the back of the flange, bridge under the cap.
+joint push yoke body axis=fwd
+// The thumb screw turns up through the bridge until its nose is in the cap's recess, then hand tight.
+joint screw screw yoke pitch=3 axis=bot

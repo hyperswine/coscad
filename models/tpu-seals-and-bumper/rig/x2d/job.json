@@ -28,7 +28,7 @@
   },
   "sources": {
     "print.json": "119efa85ec2b5df2dab5352bd31da646e7913b0354c91d05d28cdd9d9aeba59c",
-    "../rig.coscad": "9a6360f0e74ff42a5ebfce1e7a77d76c36e80e7f077fc5e586876fb7e3b3cbb1"
+    "../rig.coscad": "3631dc7b1d426d5efb172b3998f8ca38300a3e77cbf8609c780d872abbdf2299"
   },
   "analysis": {
     "checked": false,
@@ -38,45 +38,47 @@
     "layer_time": {
       "limit_s": 12,
       "counted_short_below_s": 9.6,
-      "layers": 105,
+      "layers": 150,
       "short_layers": 0,
-      "shortest_s": 11.96,
-      "shortest_layer": 57,
-      "shortest_z_mm": 11.4,
-      "ratio": 1,
-      "moves_hours": 0.8
+      "shortest_s": 19.08,
+      "shortest_layer": 106,
+      "shortest_z_mm": 21.2,
+      "ratio": 1.59,
+      "moves_hours": 1.6
     },
     "geometry": [
       {
         "mesh": "rig.stl",
-        "bodies": 2,
+        "bodies": 3,
         "off_bed": 0,
         "weakest": {
-          "tip_index_mm2": 2694.15,
-          "height_mm": 21,
-          "contact_mm2": 2263.09,
-          "footprint_min_width_mm": 50,
-          "hold_index_mm2": 2694.15
+          "tip_index_mm2": 998.31,
+          "height_mm": 30,
+          "contact_mm2": 1478.98,
+          "footprint_min_width_mm": 40.5,
+          "hold_index_mm2": 998.31
         },
         "shallow_start_ratio": 0,
         "gcode_used": true,
-        "overhang_mm2": 534.34,
+        "overhang_mm2": 742.73,
         "overhang_supported_mm2": 0,
         "flags": [
-          "body 1 near (-12.6, -2.79, 14.59): possible trapped support in a pocket, width 7.79 mm, downward opening 0 mm; no sampled straight exit"
+          "body 1 near (28.26, 66.98, 15.54): possible trapped support in a pocket, width 15.83 mm, downward opening 0 mm; no sampled straight exit",
+          "body 2 near (-12.6, -2.79, 14.59): possible trapped support in a pocket, width 7.79 mm, downward opening 0 mm; no sampled straight exit"
         ],
         "suggestions": [
-          "body 1: turn the opening upwards, split the part or use a breakaway or soluble interface"
+          "body 1: turn the opening upwards, split the part or use a breakaway or soluble interface",
+          "body 2: turn the opening upwards, split the part or use a breakaway or soluble interface"
         ]
       }
     ]
   },
-  "coscad": "coscad 2.0.1.0",
-  "sliced_at": "2026-12-24T13:02:15+1100",
+  "coscad": "coscad 2.0.2.0",
+  "sliced_at": "2026-12-26T02:36:49+1100",
   "result": {
-    "hours": 1.21,
+    "hours": 2.45,
     "grams": [
-      40.7
+      96.3
     ],
     "warning": "",
     "filament_map": "1",

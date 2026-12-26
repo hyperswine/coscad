@@ -1,0 +1,82 @@
+{
+  "name": "piston-vacuum-pump-tpu",
+  "printer": "x1c",
+  "job": "x1c",
+  "cooldown_min": 10,
+  "package": "slice/piston-vacuum-pump-tpu-x1c.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "tpu",
+      "material": "TPU",
+      "colour": "#161616",
+      "idx": "GFU01",
+      "preset": "../../tpu-seals-and-bumper/tpu-95a-x1c.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "wall_generator": "arachne",
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag"
+  },
+  "sources": {
+    "print.json": "192a233c04ecbbcda267a66004c8278571edcdf70004cf648abe336d7ea05921",
+    "../pump.coscad": "ca4711f4f1001c9e0aad556f343b53fc45626f956769ee7942b2fc9331f92fba"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 8,
+      "counted_short_below_s": 6.4,
+      "layers": 14,
+      "short_layers": 0,
+      "shortest_s": 7.69,
+      "shortest_layer": 5,
+      "shortest_z_mm": 1,
+      "ratio": 0.96,
+      "moves_hours": 0.09
+    },
+    "geometry": [
+      {
+        "mesh": "tpu.stl",
+        "bodies": 2,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 393.39,
+          "height_mm": 2.8,
+          "contact_mm2": 106.95,
+          "footprint_min_width_mm": 20.6,
+          "hold_index_mm2": 393.39
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 10.67,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.2.0",
+  "sliced_at": "2026-12-26T11:14:15+1100",
+  "result": {
+    "hours": 0.42,
+    "grams": [
+      1.5
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

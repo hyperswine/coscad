@@ -26,7 +26,8 @@ plans = ["plan/corner_pair","corner/corner","plan/cube","bow3/bow3","ball/ball",
   "clutch/clutch-gearbox","pip/spiral-launcher-pip","onewheel/one-wheel-suspension",
   "bobbin/magnet-coil-bobbin","joints/snap-pin-v2-build","pinecil/pinecil-holder","phonemount/monitor-phone-mount",
   "blink-sync-holder/blink-sync-holder-build","server1uv/v2/server-1u-v2-box","server1uv/v3/server-1u-v3-shelf",
-  "taprig/tap-test-rig","bumper/bumper-on-cylinder","engine2/two-cylinder-engine"].
+  "taprig/tap-test-rig","bumper/bumper-on-cylinder","engine2/two-cylinder-engine","pump/piston-vacuum-pump",
+  "motion/crank-slider","motion/four-bar-linkage"].
 
 output argv = unwrap (P.output (Proc.query (P.spec argv))).
 
@@ -155,6 +156,9 @@ stage scratch sol =
   _ = List.map (fn build -> liftBuild scratch build) M.builds;
   # the one-wheel suspension's wheel (rim, tyre, washer) goes into the fork as one unit
   _ = command ["cp","models/one-wheel-suspension/wheel.assemble","{scratch}/onewheel/"];
+  # the two motion examples share their parts; each page links the playback `coscad site` writes
+  _ = copyBuild "examples/motion/pump" "{scratch}/motion" "pump" "crank-slider";
+  _ = copyBuild "examples/motion/pump" "{scratch}/motion" "four-bar" "four-bar-linkage";
   # the coupon example clamps in ../general-purpose-clamp/rail-body.coscad
   _ = copyBuild "models/coupon-bending-test" "{scratch}/coupon" "rail-example" "coupon-rail-example";
   _ = command ["mkdir","-p","{scratch}/general-purpose-clamp"];

@@ -1,0 +1,84 @@
+{
+  "name": "seal-test-rig-screw-a1",
+  "printer": "a1",
+  "job": "a1-retry",
+  "cooldown_min": 0,
+  "package": "slice/seal-test-rig-screw-a1-a1-retry.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#000000",
+      "idx": "GFSNL04",
+      "preset": "sunlu-pla-plus"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "5",
+    "sparse_infill_density": "100%",
+    "top_shell_layers": "6",
+    "bottom_shell_layers": "6",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "sparse_infill_pattern": "zig-zag",
+    "seam_position": "aligned"
+  },
+  "sources": {
+    "print.json": "81c743be251027f5efb5eb7c8b3cc57f890423a669045c6496f387fd753eb194",
+    "../rig.coscad": "3631dc7b1d426d5efb172b3998f8ca38300a3e77cbf8609c780d872abbdf2299"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 6,
+      "counted_short_below_s": 4.8,
+      "layers": 160,
+      "short_layers": 0,
+      "shortest_s": 5.76,
+      "shortest_layer": 160,
+      "shortest_z_mm": 32,
+      "ratio": 0.96,
+      "moves_hours": 0.4
+    },
+    "geometry": [
+      {
+        "mesh": "screw.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 980.33,
+          "height_mm": 32,
+          "contact_mm2": 1444.5,
+          "footprint_min_width_mm": 43.43,
+          "hold_index_mm2": 980.33
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 21.42,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.2.0",
+  "sliced_at": "2026-12-26T03:11:46+1100",
+  "result": {
+    "hours": 0.71,
+    "grams": [
+      20.2
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

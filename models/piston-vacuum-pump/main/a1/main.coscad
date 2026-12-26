@@ -1,0 +1,286 @@
+// Piston vacuum pump (2026-12-26): one cylinder, a crank, two flap valves. Turned by a hand crank
+// or a TT hobby gear motor. No supports, no glue, no tools, no bought fasteners: seven identical
+// printed bolts (nine with the motor stand), one clip, one loose pin, and two TPU parts (the piston's lip seal, and one sheet
+// that is the head gasket and both valves).
+//
+// Intent: easy to put together before it is good at pulling a vacuum. The crank, bolt, clip,
+// bearing and shaft hexagon are the one-cylinder engine's, which printed and fitted. What is new and
+// untried is everything that has to be airtight: the lip seal in a printed bore, and the flaps.
+//
+// Drawn as the frame lies on the bed: x across, y up the cylinder, z from the back of the pump
+// (z 0) to the front. The crank axis is x 0, y 0. `main` is the assembled view with the hand
+// crank; `motor_view` shows the motor drive; `plate_main`, `plate_bolts` and `plate_tpu` are printed.
+//
+// How it pumps: going down, the piston opens the inlet flap (it bends into a pocket in the
+// cylinder's end wall) and draws air from the inlet barb; going up, it shuts that flap against the
+// head and pushes the air out past the outlet flap (which bends into a pocket in the head).
+// The inlet barb is the one with a collar round its foot. Put the hose to be evacuated on it.
+
+// --- the mechanism ---
+throw  = 5           // crank radius; the stroke is 10
+rod_l  = 40          // the rod swings 7 degrees each way
+bore_r = 10          // 3.14 cm3 a turn
+disc_r = 16
+disc_t = 9.5         // the length of thread the crank's bolt gets
+rod_t  = 7
+
+// --- stations along the crank axis (z) ---
+plate_t = 5
+boss_z  = 13.5       // front of the bearing boss, and of the block the cylinder bolts to
+z_disc  = 13.8       // back of the disc: 0.3 off the boss
+z_rod   = z_disc + disc_t        // 23.3: the face the crank bolt's shoulder seats on
+z_c     = z_rod + 0.2 + rod_t / 2   // 27: the middle of the rod, so the cylinder's axis
+bolt_sh = rod_t + 0.4            // shoulder: 0.4 of end play for the rod
+
+// --- fits (belt crank, turbine core and one-cylinder engine, printed) ---
+r_pin  = 5
+r_eye  = 5.15
+r_sh   = 8
+r_brg  = 8.15
+slide  = 0.3         // piston skirt to bore, radial
+
+// --- shaft end ---
+hex_r   = 7.5        // 13 mm across flats, inside the journal's circle so it passes the bearing
+hex_l   = 15
+core_r  = 6.5        // clip groove
+clip_t  = 2.8
+jl      = z_disc + 0.1           // 13.9: disc to groove, 0.1 past the back of the plate
+
+// ---------------------------------------------------------------- bolt (7 off, 9 with the motor), printed head down
+// Thread: pitch 3, root r3.05, crest r4.0; cutter +0.35 radial, +0.18 per flank.
+head_h = 7
+bolt = prism 6 9.5 head_h
+  |> add (pillar r_pin bolt_sh |> z head_h)
+  |> add (thread_male 3.05 4 3 8.5 2.2 0.2 24 |> z (head_h + bolt_sh + 8.5))
+tap = thread_female 3.05 4 3 9.9 2.2 0.2 24 0.35 0.18      // mouth at z 0, going down
+hole = 5.4           // a bolt's shoulder passes with 0.4 to spare
+
+// ---------------------------------------------------------------- crank, printed disc down
+// The front of the disc is on the bed, so the bolt's hole is cut with its mouth at z 0.
+hex_z = disc_t + jl + clip_t + 0.4 + 2
+crank = pillar disc_r disc_t
+  |> cut (tap |> rotx 180 |> x throw)
+  |> add (pillar r_sh jl |> z disc_t)
+  |> add (pillar core_r (clip_t + 0.4) |> z (disc_t + jl))
+  |> add (pillar r_sh 2 |> z (disc_t + jl + clip_t + 0.4))
+  |> add (prism 6 hex_r hex_l |> z hex_z)
+
+// ---------------------------------------------------------------- clip, snaps into the groove
+clip = pillar 10.5 clip_t
+  |> add (block 8 7 clip_t |> move -4 8 0)
+  |> cut (pillar 6.65 10 |> z -1)
+  |> cut (block 12.3 20 10 |> move -6.15 -20 -1)
+
+// ---------------------------------------------------------------- rod, printed flat
+// Big eye on the crank bolt's shoulder, small eye on the piston's pin.
+pin_r  = 3
+eye_s  = 3.15
+rod = pillar 9 rod_t |> add (pillar 5.5 rod_t |> y rod_l)
+  |> add ((pillar 6 rod_t) |> hull (pillar 4 rod_t |> y rod_l))
+  |> cut (pillar r_eye 20 |> z -1) |> cut (pillar eye_s 20 |> move 0 rod_l -1)
+
+// ---------------------------------------------------------------- piston, printed crown down
+// z 0 is the crown's face. From the crown: a flange with 0.8 of air round it (it does not guide),
+// the seal's groove, a 0.5 step and a 45 degree cone (it prints without support, and leaves the
+// lip room to bend), then the skirt that guides. The pin crosses the skirt; once the piston is in the bore the pin cannot
+// come out, so nothing else holds it.
+crown_h  = 2
+groove_h = 2.9       // the seal is 2.8 high
+land_h   = 1.7
+skirt_z  = crown_h + groove_h + land_h     // 6.6: the skirt and the hollow start here
+p_len    = 22
+pin_z    = 13        // the pin, below the crown's face
+pin_l    = 18        // its corners are 0.5 inside the bore
+piston = pillar (bore_r - 0.8) crown_h
+  |> add (pillar 7.5 (groove_h + 0.02) |> z (crown_h - 0.01))
+  |> add (frustum 8 (bore_r - slide) land_h |> z (crown_h + groove_h))
+  |> add (pillar (bore_r - slide) (p_len - skirt_z + 0.01) |> z (skirt_z - 0.01))
+  |> cut (pillar 7.7 p_len |> z skirt_z)
+  |> cut (ycyl 3.1 30 |> z pin_z)
+// printed lying on a 3.6 mm flat, so its layers run along it and it cannot fall over
+pin = (ycyl pin_r pin_l ∩ (box 10 30 5.4 |> z 0.3)) |> z 2.4
+
+// ---------------------------------------------------------------- piston seal (TPU), printed lip down
+// A foot that grips the groove (0.2 under its floor) and a thin lip that leans out to 0.35 over the
+// bore. On the piston the lip points away from the crown, towards the crank: when the piston pulls
+// a vacuum the air outside pushes the lip onto the wall.
+seal = poly 7.3 0  8.4 0  8.4 2  8.6 2  9.5 0  10.35 0  9.45 2  9.45 2.8  7.3 2.8 |> revolve 360 96
+// the planner cannot stretch or squeeze it: a stand-in that just fits the groove and the bore
+seal_plan = poly 7.55 0  8.4 0  8.4 2  8.6 2  9.3 0  9.95 0  9.3 2  9.3 2.8  7.55 2.8 |> revolve 360 96
+
+// ---------------------------------------------------------------- valves
+// Seen from the head's side of the cylinder (the cylinder's print frame, head face on the bed):
+// the inlet is at y -5.5, the outlet at y +5.5. Each flap is a tongue 6 wide and 8.6 long, cut
+// free on three sides by a 0.8 slit; its port is under the free end and its pocket is on the far
+// side of the sheet. The inlet's free end points to -x, the outlet's to +x, so the barbs are apart.
+va_y   = 5.5
+port_x = 1.6
+port_r = 1.6
+slit   = box 9.4 7.6 6 |> cut (box 8.6 6 8 |> x 0.4)       // hinge at +x
+pocket = box 10 8.2 2.8                                     // 1.4 deep once centred on a face; 0.3 wider than the slit all round
+// A flap lying open on its pocket's floor must not plug the way on, so that way is a slot wider
+// than the flap.
+vent = box 3 8.2 8
+// TPU sheet, 0.6 thick (three layers): gasket and both flaps
+sheet_t = 0.6
+sheet = pillar 12.8 sheet_t |> add (box 55.6 23.6 sheet_t |> z (sheet_t / 2))     // 0.2 inside the flanges
+  |> cut (slit |> move 0 (0 - va_y) 0)
+  |> cut (slit |> rotz 180 |> move 0 va_y 0)
+  |> cut (pillar hole 6 |> move 20.5 0 -1) |> cut (pillar hole 6 |> move -20.5 0 -1)
+
+// ---------------------------------------------------------------- cylinder, printed head end down
+// The end wall is on the bed, so the face the outlet flap seats on is as smooth as the plate.
+// The bore is 28 deep: 0.6 over the crown at the top of the stroke, and the pin never leaves it.
+wall    = 3
+cyl_len = 31
+wing_t  = 7.8        // 0.4 over a bolt's shoulder, so the heads clamp the wings
+wing_y  = boss_z - z_c            // -13.5: the wings' back face, against the frame
+wing_x  = 23
+wing_z  = 23         // the wing bolts, below the head face
+ear_h   = 12
+barrel = pillar (bore_r + wall) cyl_len
+  |> add (box 56 24 ear_h |> z (ear_h / 2))
+  |> add (block 62 wing_t cyl_len |> move -31 wing_y 0)
+  |> cut (pillar bore_r cyl_len |> z wall)
+  |> cut (frustum bore_r (bore_r + 0.8) 1.6 |> z (cyl_len - 1.5))        // lead-in for the seal's lip
+  |> cut (tap |> rotx 180 |> x 20.5) |> cut (tap |> rotx 180 |> x -20.5)
+  |> cut (ycyl hole 30 |> move wing_x wing_y wing_z) |> cut (ycyl hole 30 |> move (0 - wing_x) wing_y wing_z)
+  |> cut (pocket |> move 0 (0 - va_y) 0)                                   // the inlet flap opens into this
+  |> cut (vent |> move -2.5 (0 - va_y) 0)                                  // and the air goes on into the bore
+  |> cut (pillar port_r 10 |> move port_x va_y -1)                         // outlet port, under its flap
+
+// ---------------------------------------------------------------- head, printed sealing face down
+// It faces the cylinder, so its y is the cylinder's turned over: inlet at y +5.5 here.
+head_t = 7           // with the sheet 7.6: the bolts' shoulders stop the squeeze at 0.2 of its 0.6
+barb = pillar 3.3 13 |> add (frustum 3.9 3.3 3 |> z 5) |> add (frustum 3.9 3.3 3 |> z 9)     // for 6 mm bore hose
+head = pillar 13 head_t |> add (box 56 24 head_t |> z (head_t / 2))
+  |> add (barb |> move (0 - port_x) va_y head_t)
+  |> add (pillar 5 2 |> move (0 - port_x) va_y head_t)                     // the collar that marks the inlet
+  |> add (barb |> move port_x (0 - va_y) head_t)
+  |> cut (pillar port_r 40 |> move (0 - port_x) va_y -1)                   // inlet port, over its flap
+  |> cut (pocket |> move 0 (0 - va_y) 0)                                   // the outlet flap opens into this
+  |> cut (vent |> move 2.5 (0 - va_y) 0)                                   // a slot 4 deep, up to the barb's bore
+  |> cut (pillar port_r 40 |> move port_x (0 - va_y) -1)
+  |> cut (pillar hole 20 |> move 20.5 0 -1) |> cut (pillar hole 20 |> move -20.5 0 -1)
+
+// ---------------------------------------------------------------- frame, printed on its back
+top    = throw + rod_l + pin_z        // 58: the crown's face at the top of the stroke
+cy_hi  = top + 0.6 + wall             // 61.6: the cylinder's head face
+cy_lo  = cy_hi - cyl_len              // 30.6: its open end
+foot_y = -30                           // top of the foot: the hand crank's 35 mm sweep clears the base
+foot_t = 7.7                           // 0.3 over the bolts' shoulder, so their heads clamp it
+foot_x = 30                            // its two bolts
+foot_z = 25
+foot = block 80 foot_t 42 |> move -40 (foot_y - foot_t) 0
+back = (pillar 20 plate_t)
+  |> hull (block 80 4 plate_t |> move -40 (foot_y - 2) 0)
+  |> hull (block 62 4 plate_t |> move -31 (cy_hi - 4) 0)
+frame = back
+  |> add (block 62 cyl_len boss_z |> move -31 cy_lo 0)
+  |> add (pillar 13 boss_z)
+  |> add foot
+  |> cut (pillar r_brg 60 |> z -1)
+  |> cut (tap |> move wing_x (cy_hi - wing_z) boss_z) |> cut (tap |> move (0 - wing_x) (cy_hi - wing_z) boss_z)
+  |> cut (ycyl hole 30 |> move foot_x foot_y foot_z) |> cut (ycyl hole 30 |> move (0 - foot_x) foot_y foot_z)
+
+// ---------------------------------------------------------------- base, drawn flat: y is the depth
+// y here is the frame's z, and x is the pump's x turned round (base_in turns it back). It reaches
+// 58 mm behind the frame: that keeps cranking from tipping it, and carries the motor stand. The
+// rear is wider on the side where the motor's body lies.
+base_t = 10
+base = block 80 102 base_t |> move -40 -58 0
+  |> add (block 22 54 base_t |> move -62 -58 0)
+  |> cut (block 40 26 30 |> move -20 6 -1)
+  |> cut (tap |> move foot_x foot_z base_t) |> cut (tap |> move (0 - foot_x) foot_z base_t)
+  |> cut (tap |> move (0 - st_x1) st_y base_t) |> cut (tap |> move (0 - st_x2) st_y base_t)
+  |> cut (pillar 2.2 30 |> move -34 -52 -1) |> cut (pillar 2.2 30 |> move 34 38 -1)   // M4 or a nail, to fix it down
+
+// ---------------------------------------------------------------- hand crank
+// Slides over the shaft's hexagon, 0.12 off each flat.
+sock = prism 6 (hex_r + 0.14) 60 |> z -1
+crank_r = 30
+handle = pillar 12 14
+  |> add (pillar 12 7 |> hull (pillar 7 7 |> x crank_r))
+  |> add (pillar 5 30 |> x crank_r)
+  |> cut sock
+
+// ---------------------------------------------------------------- motor drive
+// TT gear motor sizes are the usual ones, NOT measured here: body 64 x 22.5 x 18.8, shaft 5.4 with
+// flats 3.7 apart, 9 long, 11.25 from the gearbox end. Measure yours before printing the stand.
+// The shaft's slot is looser than on the engine and the wire winder, whose 0.15 a side was tight:
+// 0.25 on the round, 0.3 on each flat.
+tt_hole = zcyl 2.95 20 ∩ box 4.3 10 20
+coupling = pillar 12 26 |> cut (prism 6 (hex_r + 0.14) 16.5 |> z -1) |> cut (tt_hole |> z 27.5)   // 8.5 deep
+// The stand, drawn as it stands on the base and in the base's frame: x is the pump's x turned
+// round, y the pump's z, z up from the base's top. The motor lies along x on its long edge, shaft
+// forward, between a back wall and a front wall; a zip tie through the slot under it holds it down.
+ax_h   = 0 - foot_y + foot_t - 11.25   // 26.45: the motor's underside above the base
+m_face = -32.3                          // the motor body's front face (the pump's z): 0.5 behind the coupling
+st_x1  = 5
+st_x2  = 40
+st_y   = -16
+seat = block 70 19.8 30 |> move -58.25 (m_face - 19.3) ax_h      // the motor, 0.5 to spare; open at the can's end
+stand = block 68 25.3 (ax_h + 8) |> move -53.25 (m_face - 22.3) 0
+  |> add (block 61 30 foot_t |> move -53 -32 0)
+  |> cut seat
+  |> cut (ycyl 13.5 12 |> move 0 m_face (ax_h + 11.25))          // the front wall, clear of the coupling
+  |> cut (block 6 40 3 |> move -32 (m_face - 30) (ax_h - 7))      // zip tie
+  |> cut (pillar hole 30 |> move (0 - st_x1) st_y -1) |> cut (pillar hole 30 |> move (0 - st_x2) st_y -1)
+motor_shaft = (zcyl 2.7 9 ∩ box 10 3.7 9) |> move 0 0 (m_face + 4.5)
+motor = block 64 22.5 18.8 |> move -11.25 -11.25 (m_face - 18.8) |> add motor_shaft
+
+// ---------------------------------------------------------------- assembled
+// Pose: crank straight up (top of the stroke).
+bolt_in = bolt |> rotx 180 |> z (z_rod + bolt_sh + head_h)       // seated on a face at z_rod
+base_in = base |> rotz 180 |> rotx -90 |> y (foot_y - foot_t - base_t)
+crank_up = crank |> rotz -90 |> rotx 180 |> z z_rod
+foot_bolt = bolt |> rotx 90 |> move foot_x (foot_y + head_h) foot_z
+clip_in = clip |> z (disc_t + jl + 0.2) |> rotx 180 |> z z_rod
+handle_in = handle |> z hex_z |> rotz -90 |> rotx 180 |> z z_rod
+coupling_in = coupling |> z hex_z |> rotz -90 |> rotx 180 |> z z_rod
+stand_in = stand |> rotz 180 |> rotx -90 |> y (foot_y - foot_t)
+rod_in = rod |> move 0 throw (z_rod + 0.2)
+piston_in = piston |> rotx 90 |> move 0 top z_c
+seal_on = seal |> rotx 180 |> z (crown_h + 2.85)                // on the piston as it prints
+seal_in = seal_on |> rotx 90 |> move 0 top z_c
+seal_plan_in = seal_plan |> rotx 180 |> z (crown_h + 2.85) |> rotx 90 |> move 0 top z_c
+pin_in = pin |> z -2.4 |> rotx 90 |> move 0 (throw + rod_l) z_c
+// the head stack, in the cylinder's print frame, then stood up with it (rotx 90, to cy_hi and z_c)
+cyl_in = barrel |> rotx 90 |> move 0 cy_hi z_c
+sheet_in = sheet |> z (0 - sheet_t) |> rotx 90 |> move 0 cy_hi z_c
+head_in = head |> rotx 180 |> z (0 - sheet_t) |> rotx 90 |> move 0 cy_hi z_c
+head_bolt = bolt |> z (0 - sheet_t - head_t - head_h)
+head_bolt_a = head_bolt |> x 20.5 |> rotx 90 |> move 0 cy_hi z_c
+head_bolt_b = head_bolt |> x -20.5 |> rotx 90 |> move 0 cy_hi z_c
+wing_bolt = bolt |> rotx 90 |> move 0 (wing_y + wing_t + head_h) wing_z
+wing_bolt_a = wing_bolt |> x wing_x |> rotx 90 |> move 0 cy_hi z_c
+wing_bolt_b = wing_bolt |> x (0 - wing_x) |> rotx 90 |> move 0 cy_hi z_c
+
+pump = frame |> add crank_up |> add rod_in |> add piston_in |> add seal_in |> add pin_in
+  |> add (bolt_in |> y throw) |> add base_in
+  |> add foot_bolt |> add (foot_bolt |> x (-2 * foot_x)) |> add clip_in
+  |> add cyl_in |> add sheet_in |> add head_in
+  |> add head_bolt_a |> add head_bolt_b |> add wing_bolt_a |> add wing_bolt_b
+stand_bolt = bolt |> rotx 90 |> move 0 (foot_y + head_h) st_y
+motor_view = pump |> add coupling_in |> add stand_in |> add motor
+  |> add (stand_bolt |> x st_x1) |> add (stand_bolt |> x st_x2)
+
+// ---------------------------------------------------------------- what is printed
+// Laid out clear of the X1C's and P1S's cutter corner (x 18, y 28). The bolts are tall and thin,
+// so they print on their own. The TPU parts are a third job.
+plate_main = frame |> move 62 62 0
+  |> add (base |> move 190 70 0)
+  |> add (barrel |> move 60 150 0)
+  |> add (head |> move 60 190 0)
+  |> add (crank |> move 125 150 0)
+  |> add (handle |> move 150 190 0)
+  |> add (piston |> move 165 150 0)
+  |> add (rod |> rotz -90 |> move 120 222 0)
+  |> add (clip |> move 195 150 0)
+  |> add (pin |> move 215 150 0)
+  |> add (coupling |> rotx 180 |> move 225 190 26)
+plate_stand = stand |> move 100 110 0
+plate_bolts = bolt |> grid 3 3 30 30 |> move 98 98 0            // seven, and two for the motor stand
+plate_tpu = (sheet |> move 110 110 0) |> add (seal |> move 110 150 0)
+
+main = plate_main
