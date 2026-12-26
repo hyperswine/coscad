@@ -431,6 +431,8 @@ tagging a release. In short:
   carry the bump the change needs, so bump it with the change.
 - Each change starts as an issue and lands as its own commit naming that issue; fixes found
   along the way are separate commits.
+- Create the issues before making a release: one for each change that goes into it and one
+  for the release itself. Do not tag a version while a change in it has no issue.
 - A release commit sets the version and the CHANGELOG date and records the new API snapshot;
   pushing the `v<version>` tag builds, tests and publishes the archives.
 
