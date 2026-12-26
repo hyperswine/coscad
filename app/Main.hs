@@ -16,6 +16,7 @@ import Coscad.Doctor (runDoctor)
 import Coscad.Next (NextOptions (..), processNext)
 import Coscad.Variants (Layout, layoutNames, parseLayout)
 import Coscad.Part (compilePart, renderPart)
+import Coscad.Dxf (DxfOptions (..), exportDxf)
 import Coscad.ThreeMF (exportThreeMF)
 import Coscad.Plan (processPlan)
 import Coscad.Plan.Calibrate (runCalibrate)
@@ -160,26 +161,51 @@ commands =
       "compile and render one part to STL; prints its volume and bounds" [])
       $ \p -> needExt ".coscad" (theFile p) >> renderPart stderrEmit (theFile p) (value "--output" p) >>= finish
   -- The usage line is the 2.0.0.0 one, word for word: the release check counts a reworded usage
-  -- line as a breaking change, and --3mf is an addition. Its form is the first detail line.
+  -- line as a breaking change, and --3mf and --dxf are additions. Their forms are the first detail lines.
   , Entry (Command "export" "--openscad <part.coscad>" (1, Just 1)
       [ Opt ["--openscad"] [] "write OpenSCAD source (.scad) from a .coscad part"
       , Opt ["--3mf"] [] "write a 3MF archive (.3mf) from a .coscad part or .assemble assembly"
-      , outputOpt "where to write it (default: beside the input with .scad or .3mf)" ]
+      , Opt ["--dxf"] [] "write a DXF (.dxf) of a flat plate for a CNC router, from a .coscad part"
+      , Opt ["--tool"] ["MM"] "(--dxf) bit diameter: list the corners, arcs and holes it cannot cut as drawn"
+      , Opt ["--stock"] ["MM"] "(--dxf) sheet thickness: say when the part is not that thick"
+      , Opt ["--no-arcs"] [] "(--dxf) keep every curve as the straight facets of the mesh"
+      , outputOpt "where to write it (default: beside the input with .scad, .3mf or .dxf)" ]
       "export a part or assembly to another tool's format"
       [ "Also: coscad export --3mf <part.coscad|spec.assemble> [options]"
+      , "      coscad export --dxf <plate.coscad> [options]"
       , ""
       , "--openscad writes .scad source for people who continue in OpenSCAD. coscad does not"
       , "need or run OpenSCAD; install it separately only to open the exported file."
       , "--3mf writes a native 3MF package (multi-object with filament/colour metadata for"
-      , ".assemble files using part hints such as filament=, colour=, material=, extruder=)." ])
+      , ".assemble files using part hints such as filament=, colour=, material=, extruder=)."
+      , "--dxf writes the plate seen from above, in mm, for a CAM program: layer THROUGH holds"
+      , "the outline and through holes, a layer POCKET_<depth> each floor that far below the top."
+      , "Inscribed polygons are written as circles and arcs. Every face of the part must be"
+      , "horizontal or vertical, with nothing undercut from above; otherwise exit 2." ])
       $ \p -> do
         let scad = switch "--openscad" p
             threemf = switch "--3mf" p
-        when (scad && threemf) (bad "export: choose --openscad or --3mf, not both")
-        unless (scad || threemf) (bad "export needs a format: --openscad or --3mf (see coscad export --help)")
+            dxf = switch "--dxf" p
+            -- a length in mm given to a --dxf option
+            mm name = case value name p of
+              Nothing -> pure Nothing
+              Just v -> case readFinite v of
+                Just d | d > 0 -> pure (Just d)
+                _ -> bad ("export: " ++ name ++ " must be a positive number of mm") >> pure Nothing
+        when (length (filter id [scad, threemf, dxf]) > 1) (bad "export: choose one of --openscad, --3mf and --dxf")
+        unless (scad || threemf || dxf) (bad "export needs a format: --openscad, --3mf or --dxf (see coscad export --help)")
+        unless dxf $ case filter (`switch` p) ["--tool", "--stock", "--no-arcs"] of
+          name : _ -> bad ("export: " ++ name ++ " goes with --dxf")
+          [] -> pure ()
         if scad
           then needExt ".coscad" (theFile p) >> compilePart stderrEmit (theFile p) (value "--output" p) >>= finish
-          else exportThreeMF stderrEmit (theFile p) (value "--output" p) >>= finish
+          else if threemf
+            then exportThreeMF stderrEmit (theFile p) (value "--output" p) >>= finish
+            else do
+              needExt ".coscad" (theFile p)
+              tool <- mm "--tool"
+              stock <- mm "--stock"
+              exportDxf stderrEmit (DxfOptions tool stock (not (switch "--no-arcs" p))) (theFile p) (value "--output" p) >>= finish
   , Entry (Command "words" "<part.coscad>" (1, Just 1) [outputOpt "where to write the result (default: stdout)"]
       "print the part in the word (!simple) spelling; the glyph spelling stays equally valid" [])
       $ \p -> do
@@ -368,7 +394,7 @@ capabilitiesJson = encode (jobj
   [("schema",JString "coscad.capabilities/1"), ("version",JString (showVersion version))
   ,("default_backend",JString backendName)
   ,("backends",JArray [JString backendName])
-  ,("features",JArray (map JString ["validate-json", "project-buffers", "stress", "stress-view", "assembly-bonded-stress", "instances", "mass", "printcheck", "gears", "belt", "float", "flight", "stl", "check", "next", "plan", "image-backends", "native-images", "openscad-retired", "plan-geometry", "plan-joints", "calibrate", "functions", "repeat", "let", "shape-defs", "sweep", "sections", "in-frame", "edge-chamfer", "design-command", "export-openscad", "export-3mf", "analyze-group", "command-help"]))
+  ,("features",JArray (map JString ["validate-json", "project-buffers", "stress", "stress-view", "assembly-bonded-stress", "instances", "mass", "printcheck", "gears", "belt", "float", "flight", "stl", "check", "next", "plan", "image-backends", "native-images", "openscad-retired", "plan-geometry", "plan-joints", "calibrate", "functions", "repeat", "let", "shape-defs", "sweep", "sections", "in-frame", "edge-chamfer", "design-command", "export-openscad", "export-3mf", "export-dxf", "analyze-group", "command-help"]))
   ,("materials",JArray [jobj [("name",JString (matName m)),("young_mpa",JNumber (matYoungMPa m))]
       | m <- materialTable])])
 

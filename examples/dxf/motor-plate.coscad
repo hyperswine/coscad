@@ -1,0 +1,18 @@
+// A motor plate for a CNC router: `coscad export --dxf motor-plate.coscad --tool 3.175`.
+// Everything is cut from above in one sheet 6 mm thick: the outline, a centre bore, four
+// clearance holes and two adjustment slots go through; a 3 mm pocket seats the motor's boss.
+w = 90
+d = 70
+t = 6
+m4 = 2.25                // M4 clearance radius
+pitch = 31               // NEMA 17 hole spacing
+
+plate = box w d t
+slot = (zcyl m4 20 |> y -6) |> hull (zcyl m4 20 |> y 6)
+
+main = plate
+  |> cut (zcyl 11.5 20)
+  |> cut (zcyl 1.75 20 |> grid 2 2 pitch pitch |> move -15.5 -15.5 0)
+  |> cut (slot |> x -36)
+  |> cut (slot |> x 36)
+  |> cutat top 0 0 -1.5 (zcyl 14 3)

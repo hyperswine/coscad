@@ -161,6 +161,7 @@ coscad analyze belt models/gt2-screw-lift/belt-crank.json # belt drive: path, te
 coscad analyze float models/beach-outrigger/float.json # hydrostatics: draft, trim, righting-arm curve, downflooding
 coscad analyze flight models/bolted-glider-balanced/flight.json # vortex lattice: neutral point, trim speed, glide ratio, stall check
 coscad analyze mass part.coscad --density 1.24 # uniform-solid mass and centre (or explicit components from JSON)
+coscad export --dxf plate.coscad --tool 3.175  # a flat plate for a CNC router: DXF with a layer per depth, true circles and arcs
 coscad analyze printcheck part.stl # a mesh in print position: what each body stands on (contact, tip index, shallow starts); no verdict
 coscad plan frame.assemble   # numbered build steps, preload sheet, BOM, step scenes
 coscad calibrate times.json  # fit the plan's cost weights to timed builds (seconds per term)
@@ -311,6 +312,7 @@ src/Coscad/Directive.hs support/load/stress analysis directives (shared leaf)
 src/Coscad/Geometry.hs  bboxes, anchors, attachment resolve (re-exports Linalg)
 src/Coscad/Codegen.hs   .scad export (OpenSCAD source for people who continue in OpenSCAD)
 src/Coscad/ThreeMF.hs   native 3MF export for parts and assemblies with filament assignments
+src/Coscad/Dxf.hs       DXF export of a flat plate for a CNC router: layers by depth, circles and arcs recovered
 src/Coscad/Words.hs     `coscad words`: render a shape or part file as word syntax
 src/Coscad/Dsl.hs       Haskell-embedded glyph DSL
 src/Coscad/Parser.hs    .coscad parser facade (glyphs, words, pipelines), over:

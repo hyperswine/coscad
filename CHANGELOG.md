@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to the
 [Haskell Package Versioning Policy](https://pvp.haskell.org/).
 
+## 2.0.3.0 - unreleased
+
+Additions only.
+
+- `coscad export --dxf plate.coscad` writes a flat plate as a DXF for a CNC
+  router: the outline and through holes on layer `THROUGH`, each pocket floor
+  on a layer named by its depth. The kernel's inscribed polygons are written
+  as circles and arcs, corners cut by a boolean are carried to the true
+  circle, and hulled slots take their tangent lines. `--tool` and `--stock`
+  print what a bit cannot cut and a thickness that differs; `--no-arcs` keeps
+  the facets. A part with a sloped face or an undercut is refused with exit 2
+  ([DXF-EXPORT](docs/2026-12-26-DXF-EXPORT.md)).
+
 ## 2.0.2.0 - 2026-12-26
 
 First release on Hackage. Packaging only since the changes below were
