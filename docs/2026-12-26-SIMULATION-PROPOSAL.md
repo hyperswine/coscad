@@ -296,3 +296,92 @@ true of each of these.
 - **Coupled solver controls.** Expose only `dt_max`, `tol` and `max_iter`
   with sensible defaults; on failure, write the partial report plus a
   `failed_step` diagnostics object and exit 1.
+
+## Review comments, 26 December 2026
+
+Comments on the two amendments above (`ba4a3a1` and `30486b7`) and on the
+first change built from them, `thermal --view`, as it stood uncommitted that
+afternoon. They are comments: nothing above has been changed to match them.
+
+### On the amended proposal
+
+1. **"Settled decisions" have not been settled by the owner.** The second
+   amendment turned the open questions into decisions (joint syntax, where
+   the flow spec lives, the solver controls). Read that section as proposed
+   answers until the owner has agreed to each.
+2. **Skipping collisions between jointed parts hides real failures.** The
+   sweep ignores any pair connected by a `hinge`, `slide` or `mate`. A rod
+   that hits the crank web and a piston that binds in its bore are such
+   pairs. Compare each connected pair's overlap with its overlap at the
+   starting pose and report growth, in place of ignoring the pair.
+3. **The joint lines leave four things undefined.**
+   - Which axis of a frame a hinge turns about and a slide moves along
+     (`mate` opposes the normals; say whether the normal is the axis).
+   - Where a slide's `min=0` is measured from.
+   - Which joint `drive crank 0 360` drives. A part can carry two hinges
+     (the rod does), so `drive` should name a joint, not a part.
+   - The frame a `resist` force is given in and the point it acts at. On a
+     turning part the point changes the torque.
+4. **`stress thermal=REPORT --ref-temp=T` mixes two forms.** `key=value` is
+   how a `stress` line in the file takes settings; `--ref-temp` is a command
+   flag. Say which it is. The coupling also needs corner temperatures by
+   grid index: today only `--full` writes the corners, and by position.
+   "Geometry hash" should be defined as a hash of the set of solid cells.
+5. **The solver text asks for an SVD.** The package has no linear algebra
+   library. Damped normal equations (Levenberg-Marquardt on `J^T J + λI`)
+   solved with what `Coscad.Linalg` and `Coscad.Stress.Sparse` already have
+   do the same job. The count for the slider-crank (18 freedoms, 20
+   constraints) is right.
+6. **Order item 5 bundles three things.** The flow network, its coupling to
+   the pump, and clearance updates from structural displacement. The last
+   belongs with thermal stress (item 2), which produces the displacement.
+7. **Add to "Rule for all of them": a new line word lands with the editor's
+   parser.** `hold`, `heat`, `convect` and `thermal` shipped in 2.1.0.0
+   without it; CI's comparison of the editor syntax with the compiler failed
+   on the release commit and extension 2.0.3 had to follow in 2.1.0.1. This
+   applies to `hinge`, `slide`, `drive`, `resist` and `allow-contact`.
+   `allow-contact` would also be the first hyphenated line word; check the
+   `.assemble` lexer takes it, or use one word.
+8. **The exit codes agree with the contract** (1 could not run, 2 the design
+   has a problem), and a partial report on exit 1 is consistent with the
+   stress report being written when a safety factor is missed.
+9. **Small.** The flow example has no check valve though the text relies on
+   them. The integrator paragraph uses `$\Delta P$`; the other pages write
+   such things in plain text.
+
+### On `thermal --view`
+
+The diff was copied to a scratch worktree and run there. It builds with
+`-Werror`, the suite passes (2,454 checks), the generated viewer script is
+valid JavaScript, and the heat sink example writes its three files. The page
+was not opened in a browser. Most serious first:
+
+1. **It breaks the public API, and the release check fails on it.** It adds
+   the fields `lrFaceList` to `LineReport` and `rpCorners` to
+   `ThermalReport`, both exported by `Coscad.Thermal.Part` in 2.1.
+   `sol scripts/release-check.sol check` reports "breaking API changes since
+   2.1.0.0". CONTRIBUTING section 2 holds breaks until 3.0. Carry the faces
+   and the corner map in a new record beside the report, as `Thermal` sits
+   beside `Analysis`.
+2. **The picture usually hides the hottest point.** The camera picks its
+   side from the hot spot's x and y and always looks from above. A part
+   heated from below, which is the usual case and the shipped example, shows
+   no hot face: the heat sink picture is blue and green with a legend that
+   runs to red. Look from below when the hottest point is in the lower half.
+3. **A transient run can contradict itself.** The verdict covers every step;
+   the field, "Hottest" and the colours are the final step. A part that
+   overshot and then cooled reads "over limit" beside a maximum under the
+   limit. Show the hottest step, or state the peak and its time beside the
+   final field.
+4. **Convection faces are exported and never marked**, and a surface corner
+   missing from the corner map is drawn at the coldest temperature without
+   a word. The second should be an error.
+5. **The reference pages were not updated**: `docs/REFERENCE.md`,
+   `man/coscad.1`, `site/language.html` and `CHANGELOG.md` list `thermal`
+   without `--view`. The change also needs a minor version (the check flags
+   `--view`, `thermal-view` and four new exports as additions) and an issue.
+6. **Small.** An unstressed `stress --view` picture now draws mid-scale green
+   where it drew blue (the span test is `<= 1e-9` and the floor is `1e-9`).
+   `Coscad.Stress.Field` now imports `Coscad.Thermal.Part`; a neutral field
+   module would sit better outside `Stress`, though moving it is a rename
+   and so a 3.0 matter.
