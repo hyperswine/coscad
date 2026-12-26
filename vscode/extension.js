@@ -263,7 +263,7 @@ function analysisLines(text) {
   const lines = new Set()
   text.replace(/\r/g, '').split('\n').forEach((line, index) => {
     const code = line.split('//')[0].trim()
-    if (/^(?:support|load|stress|case)(?:\s|$)/u.test(code) && !/^(?:support|load|stress|case)\s*=/u.test(code)) lines.add(index)
+    if (/^(?:support|load|stress|case|hold|heat|convect|thermal)(?:\s|$)/u.test(code) && !/^(?:support|load|stress|case|hold|heat|convect|thermal)\s*=/u.test(code)) lines.add(index)
   })
   return lines
 }

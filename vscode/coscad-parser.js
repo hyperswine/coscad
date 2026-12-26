@@ -963,7 +963,7 @@ class COSCADParser {
   parseStatement(tokens, mode, numericNames = new Set()) {
     const first = tokens[0]
     const identifierLike = ['identifier', 'anchor', 'pipeline_stage'].includes(first.type)
-    if (identifierLike && ['support', 'load', 'stress', 'case'].includes(first.value) && tokens[1]?.type !== 'assignment') return this.parseAnalysis(tokens)
+    if (identifierLike && ['support', 'load', 'stress', 'case', 'hold', 'heat', 'convect', 'thermal'].includes(first.value) && tokens[1]?.type !== 'assignment') return this.parseAnalysis(tokens)
     if (identifierLike && first.value === 'plate' && tokens[1]?.type !== 'assignment') return this.parsePlate(tokens)
     if (identifierLike && first.value === 'clearance' && tokens[1]?.type !== 'assignment') return this.parseClearance(tokens)
     if (identifierLike && first.value === 'tolerance' && tokens[1]?.type !== 'assignment') return this.parseTolerance(tokens)
@@ -1011,6 +1011,46 @@ class COSCADParser {
       if (!name || !/^[\p{L}][\p{L}\p{N}_]*$/u.test(name.value)) fail('Expected a load case name after case')
       node.caseName = name.value; p.index++
       if (!p.atEnd()) fail('A case line holds only the case name; its loads go on the lines after it')
+    } else if (first.value === 'thermal') {
+      // `thermal key=value ...`: the settings of `coscad thermal`.
+      node.options = []
+      while (!p.atEnd()) {
+        const key = p.current(); p.index++
+        if (!['material','cell','limit','start','time','steps'].includes(key.value)) fail('Unknown thermal option; use material, cell, limit, start, time or steps')
+        p.expect('=')
+        const value = []
+        while (!p.atEnd() && p.peek()?.value !== '=') { value.push(p.current()); p.index++ }
+        if (!value.length) fail('Thermal option needs a value')
+        node.options.push({ key: key.value, value: value.map(t => t.raw ?? t.value).join('') })
+      }
+      if (!node.options.length) fail('thermal needs material=, cell=, limit=, start=, time= or steps=')
+    } else if (['hold', 'heat', 'convect'].includes(first.value)) {
+      // `hold WHERE t`, `heat WHERE w`, `convect WHERE film ambient`. WHERE is a
+      // face, @datum [face], or `everywhere` (not for hold; convect needs a face).
+      const signed = message => { const sign = p.match('-') ? -1 : (p.match('+'), 1); return sign * p.number(message) }
+      if (p.current()?.value === 'everywhere') {
+        if (first.value === 'hold') fail('hold needs a face or a datum: hold bot 60, hold @d lft 60 or hold @d 60')
+        node.everywhere = true; p.index++
+      } else if (p.match('@')) {
+        const ref = p.current()
+        if (!ref || !/^[\p{L}_][\p{L}\p{N}_]*$/u.test(ref.value)) fail('Expected a datum name after @')
+        node.datum = ref.value; p.index++
+        if (faces.has(p.current()?.value)) { node.face = p.current().value; p.index++ }
+        else if (first.value === 'convect') fail('convect acts on a face; name one, optionally through a datum, or write everywhere')
+      } else {
+        if (!faces.has(p.current()?.value)) fail('Use a face (top, bot, lft, rt, fwd, bak), @datum or everywhere')
+        node.face = p.current().value; p.index++
+      }
+      if (first.value === 'hold') node.temperature = signed('Expected a temperature in C')
+      else if (first.value === 'heat') {
+        node.power = signed('Expected heat in W')
+        if (node.power === 0) fail('heat needs a nonzero power (W)')
+      } else {
+        node.film = signed('Expected a film coefficient in W/m2K')
+        if (!(node.film > 0)) fail('The film coefficient must be positive (W/m2K)')
+        node.ambient = signed('Expected the surrounding temperature in C')
+      }
+      if (!p.atEnd()) fail('Unexpected value in thermal directive')
     } else if (first.value === 'stress') {
       node.options = []
       while (!p.atEnd()) {
@@ -1121,7 +1161,7 @@ class COSCADParser {
 
   framePartAt(text, offset) {
     const line = text.slice(text.lastIndexOf('\n', offset - 1) + 1, offset)
-    if (/^\s*(support|load)\s+@/u.test(line)) return null
+    if (/^\s*(support|load|hold|heat|convect)\s+@/u.test(line)) return null
     const fast = line.match(/^\s*fastener\s+\S+\s+(\S+)\s+(\S+)\s+(.*)$/u)
     if (fast) {
       const option = fast[3].match(/(seat|pocket)=(clamped\.|host\.)?@[\p{L}\p{N}_]*$/u)

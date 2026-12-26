@@ -1,5 +1,11 @@
 # Changelog for the CoScad VS Code extension
 
+## 2.0.3 - 2026-12-26
+
+- Parse the thermal lines of CoScad 2.1 (`hold`, `heat`, `convect`, `thermal`),
+  which 2.0.2 marked as errors, and offer them as completions
+  ([#72](https://github.com/hyperswine/coscad/issues/72)).
+
 ## 2.0.2 - 2026-12-24
 
 - **Run Stress Analysis** asks the compiler for the viewer page, so it now needs a
