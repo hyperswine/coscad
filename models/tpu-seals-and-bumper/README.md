@@ -58,7 +58,8 @@ Jobs: `rig` (X2D, PETG, 5 walls, solid; 2.45 h, 96 g: body, cap and yoke on one 
 (X2D, PETG, the same settings; 0.83 h, 20 g, on its own as a standing threaded part) and `washer`
 (X1C, TPU; 1.2 g, printed). As of 2026-12-26 the screw has been printed, on the A1 in black PLA
 (job `screw-a1`) rather than in PETG, and printed well; `rig` has been sent to the X2D and its
-outcome is not recorded here yet.
+outcome is not recorded here yet. The body was also printed on its own on the A1 in green PETG
+(job `body-a1`, 0.88 h, 24 g) and printed well.
 
 Checked in the model:
 

@@ -1,0 +1,88 @@
+{
+  "name": "seal-test-rig-body-a1",
+  "printer": "a1",
+  "job": "a1",
+  "cooldown_min": 0,
+  "package": "slice/seal-test-rig-body-a1-a1.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "",
+      "idx": "",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "5",
+    "sparse_infill_density": "100%",
+    "top_shell_layers": "6",
+    "bottom_shell_layers": "6",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "sparse_infill_pattern": "zig-zag",
+    "seam_position": "aligned"
+  },
+  "sources": {
+    "print.json": "43468d203fe857cd7bde21040df1ceba803b99239043ae2b61e9c053f17a38f7",
+    "../rig.coscad": "3631dc7b1d426d5efb172b3998f8ca38300a3e77cbf8609c780d872abbdf2299"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 105,
+      "short_layers": 0,
+      "shortest_s": 11.58,
+      "shortest_layer": 105,
+      "shortest_z_mm": 21,
+      "ratio": 0.96,
+      "moves_hours": 0.57
+    },
+    "geometry": [
+      {
+        "mesh": "body.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 2766.37,
+          "height_mm": 21,
+          "contact_mm2": 2323.75,
+          "footprint_min_width_mm": 50,
+          "hold_index_mm2": 2766.37
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 534.34,
+        "overhang_supported_mm2": 0,
+        "flags": [
+          "body 1 near (-12.6, -2.79, 14.59): possible trapped support in a pocket, width 7.79 mm, downward opening 0 mm; no sampled straight exit"
+        ],
+        "suggestions": [
+          "body 1: turn the opening upwards, split the part or use a breakaway or soluble interface"
+        ]
+      }
+    ]
+  },
+  "coscad": "coscad 2.1.1.0",
+  "sliced_at": "2026-12-26T19:13:48+1100",
+  "result": {
+    "hours": 0.88,
+    "grams": [
+      23.9
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

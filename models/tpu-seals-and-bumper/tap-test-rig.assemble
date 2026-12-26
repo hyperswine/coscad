@@ -8,7 +8,7 @@
 // (along y) and the thumb screw in its bridge presses the cap up. The plan has no word for a
 // sideways slide that only the screw then holds, so the yoke is a push joint from the front.
 // For the O-ring test, leave the gasket out and turn the cap over (groove to the flange): not planned here.
-// Nothing here has been test-fitted: the body, cap, yoke and screw are not printed yet.
+// Nothing here has been test-fitted. The body (A1, PETG) and the thumb screw (A1, PLA) are printed.
 plate 256 256 6 250
 body ← body.coscad ×1 ▽bot material=petg
 cap ← cap.coscad ×1 ▽bot material=petg
