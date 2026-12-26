@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to the
 [Haskell Package Versioning Policy](https://pvp.haskell.org/).
 
+## 2.1.0.1 - 2026-12-26
+
+No change to the compiler's behaviour or its Haskell API.
+
+- The VS Code extension is 2.0.3: it parses the thermal lines of 2.1 (`hold`,
+  `heat`, `convect`, `thermal`), which 2.0.2 marked as errors
+  ([#72](https://github.com/hyperswine/coscad/issues/72),
+  [#78](https://github.com/hyperswine/coscad/issues/78)).
+
 ## 2.1.0.0 - 2026-12-26
 
 Additions only: every 2.0 file, command and Haskell call behaves as before.

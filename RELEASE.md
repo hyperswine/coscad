@@ -2,6 +2,13 @@
 
 [Downloads](https://github.com/hyperswine/coscad/releases) · [Full changelog](CHANGELOG.md) · [Maintainer guide](#changing-and-releasing-coscad)
 
+## [2.1.0.1](https://github.com/hyperswine/coscad/releases/tag/v2.1.0.1) · 26 December 2026
+
+- **Thermal lines in the editor.** The extension shipped with 2.1.0.0 (2.0.2)
+  underlined `hold`, `heat`, `convect` and `thermal` lines as errors, though
+  the compiler accepted them. Extension 2.0.3 parses them, offers them as
+  completions and colours them. The compiler is unchanged.
+
 ## [2.1.0.0](https://github.com/hyperswine/coscad/releases/tag/v2.1.0.0) · 26 December 2026
 
 Additions only: every 2.0 file, command and Haskell call behaves as before.

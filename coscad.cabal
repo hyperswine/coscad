@@ -3,7 +3,7 @@ cabal-version: 2.4
 -- older spec versions silently skip dotted names such as clipper.core.h.
 
 name:           coscad
-version:        2.1.0.0
+version:        2.1.0.1
 synopsis:       A small CAD language for printed parts and assemblies
 description:
     CoScad describes one solid part per @.coscad@ file and places separate

@@ -1,0 +1,1191 @@
+# coscad API snapshot for 2.1.0.1
+# Written by scripts/release-check.sol snapshot; do not edit by hand.
+capabilities	backend native	native
+capabilities	default_backend	native
+capabilities	feature analyze-group	analyze-group
+capabilities	feature assembly-bonded-stress	assembly-bonded-stress
+capabilities	feature belt	belt
+capabilities	feature calibrate	calibrate
+capabilities	feature check	check
+capabilities	feature command-help	command-help
+capabilities	feature design-command	design-command
+capabilities	feature edge-chamfer	edge-chamfer
+capabilities	feature export-3mf	export-3mf
+capabilities	feature export-dxf	export-dxf
+capabilities	feature export-openscad	export-openscad
+capabilities	feature flight	flight
+capabilities	feature float	float
+capabilities	feature functions	functions
+capabilities	feature gears	gears
+capabilities	feature image-backends	image-backends
+capabilities	feature in-frame	in-frame
+capabilities	feature instances	instances
+capabilities	feature let	let
+capabilities	feature mass	mass
+capabilities	feature native-images	native-images
+capabilities	feature next	next
+capabilities	feature openscad-retired	openscad-retired
+capabilities	feature plan	plan
+capabilities	feature plan-geometry	plan-geometry
+capabilities	feature plan-joints	plan-joints
+capabilities	feature printcheck	printcheck
+capabilities	feature project-buffers	project-buffers
+capabilities	feature repeat	repeat
+capabilities	feature sections	sections
+capabilities	feature shape-defs	shape-defs
+capabilities	feature stl	stl
+capabilities	feature stress	stress
+capabilities	feature stress-view	stress-view
+capabilities	feature sweep	sweep
+capabilities	feature thermal	thermal
+capabilities	feature validate-json	validate-json
+capabilities	material abs	abs
+capabilities	material aluminium	aluminium
+capabilities	material asa	asa
+capabilities	material pa	pa
+capabilities	material petg	petg
+capabilities	material pla	pla
+capabilities	material steel	steel
+capabilities	material tpu	tpu
+capabilities	schema	coscad.capabilities/1
+cli	analyze	analyze
+cli	analyze belt	analyze belt
+cli	analyze flight	analyze flight
+cli	analyze float	analyze float
+cli	analyze gears	analyze gears
+cli	analyze mass	analyze mass
+cli	analyze printcheck	analyze printcheck
+cli	calibrate	calibrate
+cli	capabilities	capabilities
+cli	check	check
+cli	design	design
+cli	doctor	doctor
+cli	export	export
+cli	instances	instances
+cli	next	next
+cli	plan	plan
+cli	site	site
+cli	stl	stl
+cli	stress	stress
+cli	thermal	thermal
+cli	validate	validate
+cli	words	words
+cli-exit	Diagnostics go to stderr as `Error: file:line:col: reason`, optionally followed by an excerpt.	Diagnostics go to stderr as `Error: file:line:col: reason`, optionally followed by an excerpt.
+cli-exit	Exit status: 0 ok; 1 could not run (usage, missing file, syntax/geometry error, kernel	Exit status: 0 ok; 1 could not run (usage, missing file, syntax/geometry error, kernel
+cli-exit	and for every command that loads an assembly: constraint loops that do not	and for every command that loads an assembly: constraint loops that do not
+cli-exit	check overlaps, next --strict printability warnings, a part that does not fit the plate (design, next),	check overlaps, next --strict printability warnings, a part that does not fit the plate (design, next),
+cli-exit	close, parts no fixed root reaches, an instance fixed twice).	close, parts no fixed root reaches, an instance fixed twice).
+cli-exit	failure, unknown instance or frame); 2 the design has a problem (plan/validate design errors,	failure, unknown instance or frame); 2 the design has a problem (plan/validate design errors,
+cli-option	analyze belt --help	-h, --help
+cli-option	analyze belt --output	-o, --output FILE
+cli-option	analyze flight --help	-h, --help
+cli-option	analyze flight --output	-o, --output FILE
+cli-option	analyze float --help	-h, --help
+cli-option	analyze float --output	-o, --output FILE
+cli-option	analyze gears --help	-h, --help
+cli-option	analyze gears --output	-o, --output FILE
+cli-option	analyze mass --density	--density G_PER_CM3
+cli-option	analyze mass --help	-h, --help
+cli-option	analyze mass --output	-o, --output FILE
+cli-option	analyze printcheck --at	--at X Y
+cli-option	analyze printcheck --gcode	--gcode FILE
+cli-option	analyze printcheck --help	-h, --help
+cli-option	analyze printcheck --output	-o, --output FILE
+cli-option	calibrate --help	-h, --help
+cli-option	capabilities --help	-h, --help
+cli-option	capabilities --json	--json
+cli-option	check --help	-h, --help
+cli-option	check --keep-temp	--keep-temp
+cli-option	design --help	-h, --help
+cli-option	design --layout	--layout NAME
+cli-option	doctor --help	-h, --help
+cli-option	export --3mf	--3mf
+cli-option	export --dxf	--dxf
+cli-option	export --help	-h, --help
+cli-option	export --no-arcs	--no-arcs
+cli-option	export --openscad	--openscad
+cli-option	export --output	-o, --output FILE
+cli-option	export --stock	--stock MM
+cli-option	export --tool	--tool MM
+cli-option	instances --help	-h, --help
+cli-option	instances --output	-o, --output FILE
+cli-option	next --help	-h, --help
+cli-option	next --layout	--layout NAME
+cli-option	next --output	-o, --output BASE
+cli-option	next --strict	--strict
+cli-option	plan --help	-h, --help
+cli-option	plan --png	--png
+cli-option	site --help	-h, --help
+cli-option	site --index	--index
+cli-option	stl --help	-h, --help
+cli-option	stl --output	-o, --output FILE
+cli-option	stress --bonded	--bonded FILE
+cli-option	stress --full	--full
+cli-option	stress --help	-h, --help
+cli-option	stress --output	-o, --output FILE
+cli-option	stress --preview	--preview
+cli-option	stress --view	--view
+cli-option	thermal --full	--full
+cli-option	thermal --help	-h, --help
+cli-option	thermal --output	-o, --output FILE
+cli-option	validate --help	-h, --help
+cli-option	validate --json	--json
+cli-option	validate --project-stdin	--project-stdin
+cli-option	validate --stdin	--stdin
+cli-option	words --help	-h, --help
+cli-option	words --output	-o, --output FILE
+cli-status	--help	0
+cli-status	--version	0
+cli-status	-V	0
+cli-status	analyze without analysis	1
+cli-status	bare file is an error	1
+cli-status	check ok	0
+cli-status	check overlap (exit 2)	2
+cli-status	command --help	0
+cli-status	export --openscad ok	0
+cli-status	export without --openscad	1
+cli-status	help	0
+cli-status	help command	0
+cli-status	missing argument	1
+cli-status	missing input file	1
+cli-status	no command	1
+cli-status	stl ok	0
+cli-status	unknown analysis	1
+cli-status	unknown command	1
+cli-status	unknown option	1
+cli-status	unknown option to doctor	1
+cli-status	validate ok	0
+cli-status	validate syntax error	1
+cli-status	version	0
+cli-usage	analyze	Usage: coscad analyze <analysis> <input> [options]
+cli-usage	analyze belt	Usage: coscad analyze belt <drive.json> [options]
+cli-usage	analyze flight	Usage: coscad analyze flight <flight.json> [options]
+cli-usage	analyze float	Usage: coscad analyze float <part.coscad|float.json> [options]
+cli-usage	analyze gears	Usage: coscad analyze gears <mesh.json> [options]
+cli-usage	analyze mass	Usage: coscad analyze mass <part.coscad|components.json> [options]
+cli-usage	analyze printcheck	Usage: coscad analyze printcheck <part.coscad|mesh.stl> [options]
+cli-usage	calibrate	Usage: coscad calibrate <times.json>
+cli-usage	capabilities	Usage: coscad capabilities  [options]
+cli-usage	check	Usage: coscad check <spec.assemble> [options]
+cli-usage	design	Usage: coscad design <spec.assemble> [options]
+cli-usage	doctor	Usage: coscad doctor
+cli-usage	export	Usage: coscad export --openscad <part.coscad> [options]
+cli-usage	instances	Usage: coscad instances <model.assemble> [options]
+cli-usage	next	Usage: coscad next <spec.assemble> [options]
+cli-usage	plan	Usage: coscad plan <spec.assemble> [options]
+cli-usage	site	Usage: coscad site <dir> <spec.assemble>... [options]
+cli-usage	stl	Usage: coscad stl <part.coscad> [options]
+cli-usage	stress	Usage: coscad stress <part.coscad|model.assemble> [options]
+cli-usage	thermal	Usage: coscad thermal <part.coscad> [options]
+cli-usage	validate	Usage: coscad validate <part.coscad|spec.assemble> [options]
+cli-usage	words	Usage: coscad words <part.coscad> [options]
+hs-decl	Coscad.Assemble.Coscad.Assemble.asmFailure	Coscad.Assemble.asmFailure :: Coscad.Constraint.AsmError -> Coscad.Report.Failure
+hs-decl	Coscad.Assemble.Coscad.Assemble.defaultMaxZ	Coscad.Assemble.defaultMaxZ :: Double
+hs-decl	Coscad.Assemble.Coscad.Assemble.loadAssembleFile	Coscad.Assemble.loadAssembleFile :: [FilePath] -> FilePath -> IO (Either String Coscad.Assemble.AsmResult)
+hs-decl	Coscad.Assemble.Coscad.Assemble.loadAssembly	Coscad.Assemble.loadAssembly :: Coscad.Report.Emit -> [FilePath] -> FilePath -> IO (Either Coscad.Constraint.AsmError Coscad.Assemble.AsmResult)
+hs-decl	Coscad.Assemble.Coscad.Assemble.loadAssemblyText	Coscad.Assemble.loadAssemblyText :: Coscad.Report.Emit -> FilePath -> String -> IO (Either Coscad.Constraint.AsmError Coscad.Assemble.AsmResult)
+hs-decl	Coscad.Assemble.Coscad.Assemble.loadAssemblyWith	Coscad.Assemble.loadAssemblyWith :: (FilePath -> IO (Maybe String)) -> Coscad.Report.Emit -> [FilePath] -> FilePath -> IO (Either Coscad.Constraint.AsmError Coscad.Assemble.AsmResult)
+hs-decl	Coscad.Assemble.Coscad.Assemble.nextManifestPath	Coscad.Assemble.nextManifestPath :: FilePath -> FilePath
+hs-decl	Coscad.Assemble.Coscad.Assemble.nextSchema	Coscad.Assemble.nextSchema :: String
+hs-decl	Coscad.Assemble.Coscad.Assemble.processAssemble	Coscad.Assemble.processAssemble :: Coscad.Report.Emit -> Maybe Coscad.Variants.Layout -> FilePath -> IO (Either Coscad.Report.Failure ())
+hs-decl	Coscad.Assemble.Coscad.Assemble.resolveAssembly	Coscad.Assemble.resolveAssembly :: Coscad.Assemble.AsmResult -> Coscad.Parser.Core.VarTable -> Either String Coscad.Parser.Core.VarTable
+hs-decl	Coscad.Assembly.Instances.Coscad.Assembly.Instances.instancesJson	Coscad.Assembly.Instances.instancesJson :: Coscad.Assembly.Instances.InstanceSnapshot -> Coscad.Json.JValue
+hs-decl	Coscad.Assembly.Instances.Coscad.Assembly.Instances.loadInstances	Coscad.Assembly.Instances.loadInstances :: Coscad.Report.Emit -> FilePath -> IO (Either Coscad.Report.Failure Coscad.Assembly.Instances.InstanceSnapshot)
+hs-decl	Coscad.Assembly.Instances.Coscad.Assembly.Instances.printToAssembly	Coscad.Assembly.Instances.printToAssembly :: Coscad.Assembly.Instances.ResolvedInstance -> Maybe Coscad.Instance.Aff
+hs-decl	Coscad.Assembly.Instances.Coscad.Assembly.Instances.protectInputs	Coscad.Assembly.Instances.protectInputs :: [FilePath] -> FilePath -> IO ()
+hs-decl	Coscad.Backend.Coscad.Backend.backendName	Coscad.Backend.backendName :: String
+hs-decl	Coscad.Backend.Coscad.Backend.nativeCSGMesh	Coscad.Backend.nativeCSGMesh :: Coscad.Shape.Shape -> IO (Either String [Coscad.Mesh.Tri])
+hs-decl	Coscad.Backend.Coscad.Backend.nativeCSGMeshAllowEmpty	Coscad.Backend.nativeCSGMeshAllowEmpty :: Coscad.Shape.Shape -> IO (Either String [Coscad.Mesh.Tri])
+hs-decl	Coscad.Backend.Coscad.Backend.nativeIndexedCSGMesh	Coscad.Backend.nativeIndexedCSGMesh :: Coscad.Shape.Shape -> IO (Either String Coscad.Mesh.Indexed.IndexedMesh)
+hs-decl	Coscad.Backend.Coscad.Backend.nativeMesh	Coscad.Backend.nativeMesh :: Coscad.Shape.Shape -> Either String [Coscad.Mesh.Tri]
+hs-decl	Coscad.Backend.Coscad.Backend.renderShape	Coscad.Backend.renderShape :: FilePath -> FilePath -> Coscad.Shape.Shape -> IO (Either String [Coscad.Mesh.Tri])
+hs-decl	Coscad.Belt.Coscad.Belt.beltGeometry	Coscad.Belt.beltGeometry :: [(Coscad.Belt.V2, Double, Double)] -> Either String Coscad.Belt.BeltGeometry
+hs-decl	Coscad.Belt.Coscad.Belt.beltGeometryNamed	Coscad.Belt.beltGeometryNamed :: [String] -> [(Coscad.Belt.V2, Double, Double)] -> Either String Coscad.Belt.BeltGeometry
+hs-decl	Coscad.Belt.Coscad.Belt.processBelt	Coscad.Belt.processBelt :: FilePath -> IO (Either Coscad.Report.Failure Coscad.Json.JValue)
+hs-decl	Coscad.Belt.Coscad.Belt.screwTorques	Coscad.Belt.screwTorques :: Double -> Double -> Double -> Double -> Double -> (Maybe Double, Double)
+hs-decl	Coscad.Check.Coscad.Check.defaultCheckOptions	Coscad.Check.defaultCheckOptions :: Coscad.Check.CheckOptions
+hs-decl	Coscad.Check.Coscad.Check.processCheck	Coscad.Check.processCheck :: Coscad.Report.Emit -> Coscad.Check.CheckOptions -> FilePath -> IO (Either Coscad.Report.Failure ())
+hs-decl	Coscad.Check.Coscad.Check.splitBodies	Coscad.Check.splitBodies :: [Coscad.Mesh.Tri] -> [[Coscad.Mesh.Tri]]
+hs-decl	Coscad.Check.Coscad.Check.splitIndexedSolids	Coscad.Check.splitIndexedSolids :: Coscad.Mesh.Indexed.IndexedMesh -> Either String [Coscad.Mesh.Indexed.IndexedMesh]
+hs-decl	Coscad.Check.Coscad.Check.splitSolidBodies	Coscad.Check.splitSolidBodies :: [Coscad.Mesh.Tri] -> Either String [[Coscad.Mesh.Tri]]
+hs-decl	Coscad.Codegen.Coscad.Codegen.boslMod	Coscad.Codegen.boslMod :: Double -> Double -> String
+hs-decl	Coscad.Codegen.Coscad.Codegen.fn50	Coscad.Codegen.fn50 :: String -> String
+hs-decl	Coscad.Codegen.Coscad.Codegen.gen	Coscad.Codegen.gen :: Coscad.Shape.Shape -> String
+hs-decl	Coscad.Codegen.Coscad.Codegen.indent	Coscad.Codegen.indent :: String -> String
+hs-decl	Coscad.Codegen.Coscad.Codegen.pathOf	Coscad.Codegen.pathOf :: Coscad.Shape.Shape -> Either String String
+hs-decl	Coscad.Codegen.Coscad.Codegen.renderScad	Coscad.Codegen.renderScad :: Coscad.Shape.Shape -> String
+hs-decl	Coscad.Codegen.Coscad.Codegen.showPaths	Coscad.Codegen.showPaths :: [[Double]] -> String
+hs-decl	Coscad.Codegen.Coscad.Codegen.showPoints	Coscad.Codegen.showPoints :: [(Double, Double)] -> String
+hs-decl	Coscad.Codegen.Coscad.Codegen.usesBosl2	Coscad.Codegen.usesBosl2 :: Coscad.Shape.Shape -> Bool
+hs-decl	Coscad.Codegen.Coscad.Codegen.writeScad	Coscad.Codegen.writeScad :: Coscad.Shape.Shape -> FilePath -> IO ()
+hs-decl	Coscad.Constraint.Coscad.Constraint.defaultTolerance	Coscad.Constraint.defaultTolerance :: Coscad.Constraint.Tolerance
+hs-decl	Coscad.Constraint.Coscad.Constraint.errorText	Coscad.Constraint.errorText :: Coscad.Constraint.AsmError -> String
+hs-decl	Coscad.Constraint.Coscad.Constraint.solveConstraints	Coscad.Constraint.solveConstraints :: Coscad.Constraint.Tolerance -> [(String, String, Coscad.Shape.Shape)] -> [Coscad.Constraint.Constraint] -> Either Coscad.Constraint.AsmError Coscad.Shape.Shape
+hs-decl	Coscad.Diagnose.Coscad.Diagnose.diagDiagnostic	Coscad.Diagnose.diagDiagnostic :: Coscad.Report.Diag -> Coscad.Diagnose.Diagnostic
+hs-decl	Coscad.Diagnose.Coscad.Diagnose.failureDiagnostics	Coscad.Diagnose.failureDiagnostics :: Coscad.Report.Failure -> [Coscad.Diagnose.Diagnostic]
+hs-decl	Coscad.Diagnose.Coscad.Diagnose.projectSources	Coscad.Diagnose.projectSources :: String -> Either String [(FilePath, String)]
+hs-decl	Coscad.Diagnose.Coscad.Diagnose.validateJson	Coscad.Diagnose.validateJson :: FilePath -> Either Coscad.Report.Failure String -> [Coscad.Report.Diag] -> String
+hs-decl	Coscad.Diagnose.Coscad.Diagnose.validateProject	Coscad.Diagnose.validateProject :: Coscad.Report.Emit -> FilePath -> [(FilePath, String)] -> IO (Either Coscad.Report.Failure String, [FilePath])
+hs-decl	Coscad.Diagnose.Coscad.Diagnose.validateProjectJson	Coscad.Diagnose.validateProjectJson :: FilePath -> Either Coscad.Report.Failure String -> [Coscad.Report.Diag] -> [FilePath] -> String
+hs-decl	Coscad.Diagnose.Coscad.Diagnose.validateSource	Coscad.Diagnose.validateSource :: Coscad.Report.Emit -> FilePath -> Maybe String -> IO (Either Coscad.Report.Failure String)
+hs-decl	Coscad.Dim.Coscad.Dim.dimOf	Coscad.Dim.dimOf :: Coscad.Shape.Shape -> Either String Coscad.Dim.Dim
+hs-decl	Coscad.Directive.Coscad.Directive.describeHeat	Coscad.Directive.describeHeat :: (Double -> String) -> (Coscad.Directive.Where, Coscad.Directive.Heat) -> String
+hs-decl	Coscad.Directive.Coscad.Directive.describeLoad	Coscad.Directive.describeLoad :: (Double -> String) -> (Coscad.Directive.Where, Coscad.Directive.Load) -> String
+hs-decl	Coscad.Directive.Coscad.Directive.describeWhere	Coscad.Directive.describeWhere :: Coscad.Directive.Where -> String
+hs-decl	Coscad.Directive.Coscad.Directive.emptyAnalysis	Coscad.Directive.emptyAnalysis :: Coscad.Directive.Analysis
+hs-decl	Coscad.Directive.Coscad.Directive.emptyThermal	Coscad.Directive.emptyThermal :: Coscad.Directive.Thermal
+hs-decl	Coscad.Directive.Coscad.Directive.faceAnchor	Coscad.Directive.faceAnchor :: String -> Maybe Coscad.Linalg.V3
+hs-decl	Coscad.Directive.Coscad.Directive.faceAnchorName	Coscad.Directive.faceAnchorName :: Coscad.Linalg.V3 -> String
+hs-decl	Coscad.Dsl.(Coscad.Dsl.|>)	(Coscad.Dsl.|>) :: forall t1 t2. t1 -> (t1 -> t2) -> t2
+hs-decl	Coscad.Dsl.(Coscad.Dsl.↯)	(Coscad.Dsl.↯) :: Coscad.Shape.D -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.⇋)	(Coscad.Dsl.⇋) :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.⇓)	(Coscad.Dsl.⇓) :: [Coscad.Shape.Shape] -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.∩)	(Coscad.Dsl.∩) :: Coscad.Shape.Shape -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.⊕)	(Coscad.Dsl.⊕) :: Coscad.Shape.Shape -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.⊖)	(Coscad.Dsl.⊖) :: Coscad.Shape.Shape -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.⊚)	(Coscad.Dsl.⊚) :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.⊛)	(Coscad.Dsl.⊛) :: Coscad.Shape.Shape -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.⊝)	(Coscad.Dsl.⊝) :: Coscad.Shape.Shape -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.⊞)	(Coscad.Dsl.⊞) :: [Coscad.Shape.Shape] -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.⊿)	(Coscad.Dsl.⊿) :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.⌭)	(Coscad.Dsl.⌭) :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.⌽)	(Coscad.Dsl.⌽) :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.⎏)	(Coscad.Dsl.⎏) :: Coscad.Shape.I -> Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.⏢)	(Coscad.Dsl.⏢) :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.■)	(Coscad.Dsl.■) :: Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.▣)	(Coscad.Dsl.▣) :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.▬)	(Coscad.Dsl.▬) :: Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.△)	(Coscad.Dsl.△) :: Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.▷)	(Coscad.Dsl.▷) :: forall t1 t2. t1 -> (t1 -> t2) -> t2
+hs-decl	Coscad.Dsl.(Coscad.Dsl.▻)	(Coscad.Dsl.▻) :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.◉)	(Coscad.Dsl.◉) :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.◎)	(Coscad.Dsl.◎) :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.●)	(Coscad.Dsl.●) :: Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.◙)	(Coscad.Dsl.◙) :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.✎)	(Coscad.Dsl.✎) :: [(Coscad.Shape.D, Coscad.Shape.D)] -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.⟁)	(Coscad.Dsl.⟁) :: [(Coscad.Shape.D, Coscad.Shape.D)] -> [[Coscad.Shape.D]] -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.⟲)	(Coscad.Dsl.⟲) :: Coscad.Shape.D -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.⬈)	(Coscad.Dsl.⬈) :: (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D) -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.⬠)	(Coscad.Dsl.⬠) :: Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.⭘)	(Coscad.Dsl.⭘) :: Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.(Coscad.Dsl.⮕)	(Coscad.Dsl.⮕) :: Coscad.Shape.D -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.anchorAt	Coscad.Dsl.anchorAt :: (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D) -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.attachAt	Coscad.Dsl.attachAt :: (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D) -> Coscad.Shape.Shape -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.bak	Coscad.Dsl.bak :: Coscad.Linalg.V3
+hs-decl	Coscad.Dsl.Coscad.Dsl.block	Coscad.Dsl.block :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.bot	Coscad.Dsl.bot :: Coscad.Linalg.V3
+hs-decl	Coscad.Dsl.Coscad.Dsl.cone	Coscad.Dsl.cone :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.ctr	Coscad.Dsl.ctr :: Coscad.Linalg.V3
+hs-decl	Coscad.Dsl.Coscad.Dsl.cube	Coscad.Dsl.cube :: Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.cuboid	Coscad.Dsl.cuboid :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.cutAt	Coscad.Dsl.cutAt :: (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D) -> Coscad.Shape.Shape -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.cyl	Coscad.Dsl.cyl :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.frustum	Coscad.Dsl.frustum :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.fwd	Coscad.Dsl.fwd :: Coscad.Linalg.V3
+hs-decl	Coscad.Dsl.Coscad.Dsl.lft	Coscad.Dsl.lft :: Coscad.Linalg.V3
+hs-decl	Coscad.Dsl.Coscad.Dsl.loft	Coscad.Dsl.loft :: [(Coscad.Shape.D, Coscad.Shape.Shape)] -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.pillar	Coscad.Dsl.pillar :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.poly	Coscad.Dsl.poly :: [(Coscad.Shape.D, Coscad.Shape.D)] -> [[Coscad.Shape.D]] -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.posAt	Coscad.Dsl.posAt :: (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D) -> Coscad.Shape.Shape -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.prism	Coscad.Dsl.prism :: Coscad.Shape.I -> Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.rect	Coscad.Dsl.rect :: Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.revolve	Coscad.Dsl.revolve :: Coscad.Shape.D -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.revolveSeg	Coscad.Dsl.revolveSeg :: Coscad.Shape.D -> Coscad.Shape.I -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.rt	Coscad.Dsl.rt :: Coscad.Linalg.V3
+hs-decl	Coscad.Dsl.Coscad.Dsl.sph	Coscad.Dsl.sph :: Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.spike	Coscad.Dsl.spike :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.top	Coscad.Dsl.top :: Coscad.Linalg.V3
+hs-decl	Coscad.Dsl.Coscad.Dsl.torus	Coscad.Dsl.torus :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.tube	Coscad.Dsl.tube :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.wedge	Coscad.Dsl.wedge :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.xcyl	Coscad.Dsl.xcyl :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.ycyl	Coscad.Dsl.ycyl :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.zcyl	Coscad.Dsl.zcyl :: Coscad.Shape.D -> Coscad.Shape.D -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.ζ	Coscad.Dsl.ζ :: Coscad.Shape.D -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.θ	Coscad.Dsl.θ :: Coscad.Shape.D -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.χ	Coscad.Dsl.χ :: Coscad.Shape.D -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.ψ	Coscad.Dsl.ψ :: Coscad.Shape.D -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.ω	Coscad.Dsl.ω :: Coscad.Shape.D -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Dsl.Coscad.Dsl.ϕ	Coscad.Dsl.ϕ :: Coscad.Shape.D -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Dxf.Coscad.Dxf.P2	type Coscad.Dxf.P2 = (Double, Double)
+hs-decl	Coscad.Dxf.Coscad.Dxf.defaultDxfOptions	Coscad.Dxf.defaultDxfOptions :: Coscad.Dxf.DxfOptions
+hs-decl	Coscad.Dxf.Coscad.Dxf.dxfPathFor	Coscad.Dxf.dxfPathFor :: FilePath -> Maybe FilePath -> FilePath
+hs-decl	Coscad.Dxf.Coscad.Dxf.exportDxf	Coscad.Dxf.exportDxf :: Coscad.Report.Emit -> Coscad.Dxf.DxfOptions -> FilePath -> Maybe FilePath -> IO (Either Coscad.Report.Failure ())
+hs-decl	Coscad.Dxf.Coscad.Dxf.layerArea	Coscad.Dxf.layerArea :: Coscad.Dxf.Layer -> Double
+hs-decl	Coscad.Dxf.Coscad.Dxf.loopArea	Coscad.Dxf.loopArea :: Coscad.Dxf.Loop -> Double
+hs-decl	Coscad.Dxf.Coscad.Dxf.loopCounts	Coscad.Dxf.loopCounts :: Coscad.Dxf.Loop -> (Int, Int, Int)
+hs-decl	Coscad.Dxf.Coscad.Dxf.parseDxf	Coscad.Dxf.parseDxf :: String -> Either String [(String, Coscad.Dxf.Loop)]
+hs-decl	Coscad.Dxf.Coscad.Dxf.plateOf	Coscad.Dxf.plateOf :: Coscad.Mesh.Indexed.IndexedMesh -> Either [String] Coscad.Dxf.Plate
+hs-decl	Coscad.Dxf.Coscad.Dxf.polygonLoop	Coscad.Dxf.polygonLoop :: [Coscad.Dxf.P2] -> Coscad.Dxf.Loop
+hs-decl	Coscad.Dxf.Coscad.Dxf.recoverArcs	Coscad.Dxf.recoverArcs :: [Coscad.Dxf.P2] -> Coscad.Dxf.Loop
+hs-decl	Coscad.Dxf.Coscad.Dxf.renderDxf	Coscad.Dxf.renderDxf :: Coscad.Dxf.Plate -> String
+hs-decl	Coscad.Dxf.Coscad.Dxf.routerNotes	Coscad.Dxf.routerNotes :: Double -> Coscad.Dxf.Layer -> [String]
+hs-decl	Coscad.Flight.Coscad.Flight.flightSpec	Coscad.Flight.flightSpec :: Coscad.Json.JValue -> Maybe String -> Either String Coscad.Flight.FlightSpec
+hs-decl	Coscad.Flight.Coscad.Flight.lattice	Coscad.Flight.lattice :: Int -> Double -> [Coscad.Flight.Surface] -> Coscad.Flight.Lattice
+hs-decl	Coscad.Flight.Coscad.Flight.luSolve	Coscad.Flight.luSolve :: Int -> [Double] -> [[Double]] -> Either String [[Double]]
+hs-decl	Coscad.Flight.Coscad.Flight.processFlight	Coscad.Flight.processFlight :: FilePath -> IO (Either Coscad.Report.Failure Coscad.Json.JValue)
+hs-decl	Coscad.Flight.Coscad.Flight.solveLattice	Coscad.Flight.solveLattice :: Coscad.Flight.Lattice -> Either String ([Double], [Double])
+hs-decl	Coscad.Format.Coscad.Format.roundTo3	Coscad.Format.roundTo3 :: Double -> Double
+hs-decl	Coscad.Format.Coscad.Format.showD	Coscad.Format.showD :: Double -> String
+hs-decl	Coscad.Gear.Coscad.Gear.freePlaySearch	Coscad.Gear.freePlaySearch :: forall (m :: * -> *). Monad m => Double -> (Double -> m Bool) -> m (Maybe Double)
+hs-decl	Coscad.Gear.Coscad.Gear.lewisFormFactor	Coscad.Gear.lewisFormFactor :: Int -> Double
+hs-decl	Coscad.Gear.Coscad.Gear.lewisFormFactorAt	Coscad.Gear.lewisFormFactorAt :: Double -> Int -> Either String Double
+hs-decl	Coscad.Gear.Coscad.Gear.moveMesh	Coscad.Gear.moveMesh :: Coscad.Gear.Motion -> Double -> Coscad.Mesh.Indexed.IndexedMesh -> Either String Coscad.Mesh.Indexed.IndexedMesh
+hs-decl	Coscad.Gear.Coscad.Gear.processGears	Coscad.Gear.processGears :: FilePath -> IO (Either Coscad.Report.Failure Coscad.Json.JValue)
+hs-decl	Coscad.Geometry.Coscad.Geometry.BBox	type Coscad.Geometry.BBox = (Coscad.Linalg.V3, Coscad.Linalg.V3)
+hs-decl	Coscad.Geometry.Coscad.Geometry.anchorName	Coscad.Geometry.anchorName :: Coscad.Linalg.V3 -> String
+hs-decl	Coscad.Geometry.Coscad.Geometry.anchorPt	Coscad.Geometry.anchorPt :: Coscad.Geometry.BBox -> Coscad.Linalg.V3 -> Coscad.Linalg.V3
+hs-decl	Coscad.Geometry.Coscad.Geometry.anchorWarnings	Coscad.Geometry.anchorWarnings :: Coscad.Shape.Shape -> [(Coscad.Shape.SrcPos, String)]
+hs-decl	Coscad.Geometry.Coscad.Geometry.bbox	Coscad.Geometry.bbox :: Coscad.Shape.Shape -> Coscad.Geometry.BBox
+hs-decl	Coscad.Geometry.Coscad.Geometry.bcenter	Coscad.Geometry.bcenter :: Coscad.Geometry.BBox -> Coscad.Linalg.V3
+hs-decl	Coscad.Geometry.Coscad.Geometry.bcorners	Coscad.Geometry.bcorners :: Coscad.Geometry.BBox -> [Coscad.Linalg.V3]
+hs-decl	Coscad.Geometry.Coscad.Geometry.bhalf	Coscad.Geometry.bhalf :: Coscad.Geometry.BBox -> Coscad.Linalg.V3
+hs-decl	Coscad.Geometry.Coscad.Geometry.bmerge	Coscad.Geometry.bmerge :: Coscad.Geometry.BBox -> Coscad.Geometry.BBox -> Coscad.Geometry.BBox
+hs-decl	Coscad.Geometry.Coscad.Geometry.boverlap	Coscad.Geometry.boverlap :: Coscad.Geometry.BBox -> Coscad.Geometry.BBox -> Coscad.Geometry.BBox
+hs-decl	Coscad.Geometry.Coscad.Geometry.datumPoints	Coscad.Geometry.datumPoints :: Coscad.Shape.Shape -> Data.Map.Internal.Map String [Coscad.Linalg.V3]
+hs-decl	Coscad.Geometry.Coscad.Geometry.formatAnchorWarning	Coscad.Geometry.formatAnchorWarning :: FilePath -> (Coscad.Shape.SrcPos, String) -> String
+hs-decl	Coscad.Geometry.Coscad.Geometry.frameOf	Coscad.Geometry.frameOf :: String -> Coscad.Shape.Shape -> Either String Coscad.Geometry.MatingFrame
+hs-decl	Coscad.Geometry.Coscad.Geometry.framePoints	Coscad.Geometry.framePoints :: Coscad.Shape.Shape -> Data.Map.Internal.Map String [Coscad.Geometry.MatingFrame]
+hs-decl	Coscad.Geometry.Coscad.Geometry.fromCorners	Coscad.Geometry.fromCorners :: [Coscad.Linalg.V3] -> Coscad.Geometry.BBox
+hs-decl	Coscad.Geometry.Coscad.Geometry.makeFrame	Coscad.Geometry.makeFrame :: Coscad.Linalg.V3 -> Coscad.Linalg.V3 -> Coscad.Linalg.V3 -> Either String Coscad.Geometry.MatingFrame
+hs-decl	Coscad.Geometry.Coscad.Geometry.matingPose	Coscad.Geometry.matingPose :: Coscad.Geometry.MatingFrame -> Coscad.Geometry.MatingFrame -> Coscad.Shape.D -> Coscad.Shape.D -> (Coscad.Linalg.M3, Coscad.Linalg.V3)
+hs-decl	Coscad.Geometry.Coscad.Geometry.pointOf	Coscad.Geometry.pointOf :: Coscad.Geometry.PointRef -> Coscad.Shape.Shape -> Either String Coscad.Linalg.V3
+hs-decl	Coscad.Geometry.Coscad.Geometry.resolve	Coscad.Geometry.resolve :: Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Geometry.Coscad.Geometry.rigidFrameBasis	Coscad.Geometry.rigidFrameBasis :: Coscad.Linalg.M3 -> Either String Coscad.Linalg.M3
+hs-decl	Coscad.Geometry.Coscad.Geometry.xformBBox	Coscad.Geometry.xformBBox :: Coscad.Linalg.M3 -> Coscad.Geometry.BBox -> Coscad.Geometry.BBox
+hs-decl	Coscad.Geometry.Coscad.Linalg.M3	type Coscad.Linalg.M3 = (Coscad.Linalg.V3, Coscad.Linalg.V3, Coscad.Linalg.V3)
+hs-decl	Coscad.Geometry.Coscad.Linalg.V3	type Coscad.Linalg.V3 = (Double, Double, Double)
+hs-decl	Coscad.Geometry.Coscad.Linalg.cross	Coscad.Linalg.cross :: Coscad.Linalg.V3 -> Coscad.Linalg.V3 -> Coscad.Linalg.V3
+hs-decl	Coscad.Geometry.Coscad.Linalg.dot3	Coscad.Linalg.dot3 :: Coscad.Linalg.V3 -> Coscad.Linalg.V3 -> Double
+hs-decl	Coscad.Geometry.Coscad.Linalg.downMat	Coscad.Linalg.downMat :: Coscad.Linalg.V3 -> Coscad.Linalg.M3
+hs-decl	Coscad.Geometry.Coscad.Linalg.downRot	Coscad.Linalg.downRot :: Coscad.Linalg.V3 -> Maybe (Double, Coscad.Linalg.V3)
+hs-decl	Coscad.Geometry.Coscad.Linalg.mApply	Coscad.Linalg.mApply :: Coscad.Linalg.M3 -> Coscad.Linalg.V3 -> Coscad.Linalg.V3
+hs-decl	Coscad.Geometry.Coscad.Linalg.matIdentity	Coscad.Linalg.matIdentity :: Coscad.Linalg.M3
+hs-decl	Coscad.Geometry.Coscad.Linalg.matMul	Coscad.Linalg.matMul :: Coscad.Linalg.M3 -> Coscad.Linalg.M3 -> Coscad.Linalg.M3
+hs-decl	Coscad.Geometry.Coscad.Linalg.matTranspose	Coscad.Linalg.matTranspose :: Coscad.Linalg.M3 -> Coscad.Linalg.M3
+hs-decl	Coscad.Geometry.Coscad.Linalg.mirrorMat	Coscad.Linalg.mirrorMat :: Coscad.Linalg.V3 -> Coscad.Linalg.M3
+hs-decl	Coscad.Geometry.Coscad.Linalg.rodMat	Coscad.Linalg.rodMat :: Double -> Coscad.Linalg.V3 -> Coscad.Linalg.M3
+hs-decl	Coscad.Geometry.Coscad.Linalg.rotFromUp	Coscad.Linalg.rotFromUp :: Coscad.Linalg.V3 -> (Double, Coscad.Linalg.V3)
+hs-decl	Coscad.Geometry.Coscad.Linalg.scale3	Coscad.Linalg.scale3 :: Double -> Coscad.Linalg.V3 -> Coscad.Linalg.V3
+hs-decl	Coscad.Geometry.Coscad.Linalg.vadd	Coscad.Linalg.vadd :: Coscad.Linalg.V3 -> Coscad.Linalg.V3 -> Coscad.Linalg.V3
+hs-decl	Coscad.Geometry.Coscad.Linalg.vclamp	Coscad.Linalg.vclamp :: Coscad.Linalg.V3 -> Coscad.Linalg.V3
+hs-decl	Coscad.Geometry.Coscad.Linalg.vlen	Coscad.Linalg.vlen :: Coscad.Linalg.V3 -> Double
+hs-decl	Coscad.Geometry.Coscad.Linalg.vmul	Coscad.Linalg.vmul :: Coscad.Linalg.V3 -> Coscad.Linalg.V3 -> Coscad.Linalg.V3
+hs-decl	Coscad.Geometry.Coscad.Linalg.vneg	Coscad.Linalg.vneg :: Coscad.Linalg.V3 -> Coscad.Linalg.V3
+hs-decl	Coscad.Geometry.Coscad.Linalg.vnormed	Coscad.Linalg.vnormed :: Coscad.Linalg.V3 -> Coscad.Linalg.V3
+hs-decl	Coscad.Geometry.Coscad.Linalg.vsub	Coscad.Linalg.vsub :: Coscad.Linalg.V3 -> Coscad.Linalg.V3 -> Coscad.Linalg.V3
+hs-decl	Coscad.Hydro.Coscad.Hydro.defaultHeels	Coscad.Hydro.defaultHeels :: [Double]
+hs-decl	Coscad.Hydro.Coscad.Hydro.equilibrium	Coscad.Hydro.equilibrium :: Coscad.Hydro.Hydro -> Coscad.Linalg.M3 -> Maybe (Double, Coscad.Linalg.V3, Double)
+hs-decl	Coscad.Hydro.Coscad.Hydro.fillVoids	Coscad.Hydro.fillVoids :: Coscad.Mesh.Indexed.IndexedMesh -> [Coscad.Mesh.Tri]
+hs-decl	Coscad.Hydro.Coscad.Hydro.heelState	Coscad.Hydro.heelState :: Coscad.Hydro.Hydro -> Double -> Double -> Maybe Coscad.Hydro.HeelState
+hs-decl	Coscad.Hydro.Coscad.Hydro.processFloat	Coscad.Hydro.processFloat :: FilePath -> IO (Either Coscad.Report.Failure Coscad.Json.JValue)
+hs-decl	Coscad.Hydro.Coscad.Hydro.staticTrim	Coscad.Hydro.staticTrim :: Coscad.Hydro.Hydro -> Maybe Double
+hs-decl	Coscad.Hydro.Coscad.Hydro.submerged	Coscad.Hydro.submerged :: Double -> [Coscad.Mesh.Tri] -> (Double, Maybe Coscad.Linalg.V3)
+hs-decl	Coscad.Hydro.Coscad.Hydro.waterDensity	Coscad.Hydro.waterDensity :: String -> Maybe Double
+hs-decl	Coscad.IO.Coscad.IO.readFileLatin1	Coscad.IO.readFileLatin1 :: FilePath -> IO String
+hs-decl	Coscad.IO.Coscad.IO.readFileUtf8	Coscad.IO.readFileUtf8 :: FilePath -> IO String
+hs-decl	Coscad.IO.Coscad.IO.scratchDir	Coscad.IO.scratchDir :: String -> IO FilePath
+hs-decl	Coscad.IO.Coscad.IO.writeFileBytesAtomic	Coscad.IO.writeFileBytesAtomic :: FilePath -> Data.ByteString.Internal.Type.ByteString -> IO ()
+hs-decl	Coscad.IO.Coscad.IO.writeFileUtf8	Coscad.IO.writeFileUtf8 :: FilePath -> String -> IO ()
+hs-decl	Coscad.IO.Coscad.IO.writeFileUtf8Atomic	Coscad.IO.writeFileUtf8Atomic :: FilePath -> String -> IO ()
+hs-decl	Coscad.Image.Coscad.Image.RGB	type Coscad.Image.RGB = (GHC.Word.Word8, GHC.Word.Word8, GHC.Word.Word8)
+hs-decl	Coscad.Image.Coscad.Image.bestView	Coscad.Image.bestView :: Coscad.Linalg.V3 -> [(Coscad.Image.MeshObject, Bool)] -> Maybe Coscad.Linalg.V3
+hs-decl	Coscad.Image.Coscad.Image.defaultView	Coscad.Image.defaultView :: Coscad.Linalg.V3
+hs-decl	Coscad.Image.Coscad.Image.renderFocusedScenes	Coscad.Image.renderFocusedScenes :: [(FilePath, Coscad.Image.Scene, [Bool])] -> IO (Either String ())
+hs-decl	Coscad.Image.Coscad.Image.renderImage	Coscad.Image.renderImage :: Int -> Int -> Coscad.Linalg.V3 -> [Coscad.Image.MeshObject] -> Either String (Codec.Picture.Types.Image Codec.Picture.Types.PixelRGB8)
+hs-decl	Coscad.Image.Coscad.Image.renderScenes	Coscad.Image.renderScenes :: [(FilePath, Coscad.Image.Scene)] -> IO (Either String ())
+hs-decl	Coscad.Image.Coscad.Image.viewCandidates	Coscad.Image.viewCandidates :: Coscad.Linalg.V3 -> [Coscad.Linalg.V3]
+hs-decl	Coscad.Instance.Coscad.Instance.Aff	type Coscad.Instance.Aff = (Coscad.Linalg.M3, Coscad.Linalg.V3)
+hs-decl	Coscad.Instance.Coscad.Instance.affApply	Coscad.Instance.affApply :: Coscad.Instance.Aff -> Coscad.Linalg.V3 -> Coscad.Linalg.V3
+hs-decl	Coscad.Instance.Coscad.Instance.affCompose	Coscad.Instance.affCompose :: Coscad.Instance.Aff -> Coscad.Instance.Aff -> Coscad.Instance.Aff
+hs-decl	Coscad.Instance.Coscad.Instance.instancesOf	Coscad.Instance.instancesOf :: Coscad.Shape.Shape -> [(String, Coscad.Instance.Aff, Coscad.Shape.Shape)]
+hs-decl	Coscad.Instance.Coscad.Instance.numberedInstances	Coscad.Instance.numberedInstances :: [(String, Coscad.Instance.Aff, Coscad.Shape.Shape)] -> [(String, String, Coscad.Instance.Aff, Coscad.Shape.Shape)]
+hs-decl	Coscad.Instance.Coscad.Instance.physicalInstances	Coscad.Instance.physicalInstances :: Coscad.Shape.Shape -> Either String [(String, Coscad.Instance.Aff, Coscad.Shape.Shape)]
+hs-decl	Coscad.Instance.Coscad.Instance.rigid	Coscad.Instance.rigid :: Coscad.Instance.Aff -> Bool
+hs-decl	Coscad.Json.Coscad.Json.asArray	Coscad.Json.asArray :: Coscad.Json.JValue -> Maybe [Coscad.Json.JValue]
+hs-decl	Coscad.Json.Coscad.Json.asNumber	Coscad.Json.asNumber :: Coscad.Json.JValue -> Maybe Double
+hs-decl	Coscad.Json.Coscad.Json.asString	Coscad.Json.asString :: Coscad.Json.JValue -> Maybe String
+hs-decl	Coscad.Json.Coscad.Json.decode	Coscad.Json.decode :: String -> Either String Coscad.Json.JValue
+hs-decl	Coscad.Json.Coscad.Json.encode	Coscad.Json.encode :: Coscad.Json.JValue -> String
+hs-decl	Coscad.Json.Coscad.Json.encodePretty	Coscad.Json.encodePretty :: Coscad.Json.JValue -> String
+hs-decl	Coscad.Json.Coscad.Json.jlist	Coscad.Json.jlist :: [Coscad.Json.JValue] -> Coscad.Json.JValue
+hs-decl	Coscad.Json.Coscad.Json.jnum3	Coscad.Json.jnum3 :: Double -> Coscad.Json.JValue
+hs-decl	Coscad.Json.Coscad.Json.jobj	Coscad.Json.jobj :: [(String, Coscad.Json.JValue)] -> Coscad.Json.JValue
+hs-decl	Coscad.Json.Coscad.Json.lookupKey	Coscad.Json.lookupKey :: String -> Coscad.Json.JValue -> Maybe Coscad.Json.JValue
+hs-decl	Coscad.Linalg.Coscad.Linalg.M3	type Coscad.Linalg.M3 = (Coscad.Linalg.V3, Coscad.Linalg.V3, Coscad.Linalg.V3)
+hs-decl	Coscad.Linalg.Coscad.Linalg.V3	type Coscad.Linalg.V3 = (Double, Double, Double)
+hs-decl	Coscad.Linalg.Coscad.Linalg.cross	Coscad.Linalg.cross :: Coscad.Linalg.V3 -> Coscad.Linalg.V3 -> Coscad.Linalg.V3
+hs-decl	Coscad.Linalg.Coscad.Linalg.dot3	Coscad.Linalg.dot3 :: Coscad.Linalg.V3 -> Coscad.Linalg.V3 -> Double
+hs-decl	Coscad.Linalg.Coscad.Linalg.downMat	Coscad.Linalg.downMat :: Coscad.Linalg.V3 -> Coscad.Linalg.M3
+hs-decl	Coscad.Linalg.Coscad.Linalg.downRot	Coscad.Linalg.downRot :: Coscad.Linalg.V3 -> Maybe (Double, Coscad.Linalg.V3)
+hs-decl	Coscad.Linalg.Coscad.Linalg.mApply	Coscad.Linalg.mApply :: Coscad.Linalg.M3 -> Coscad.Linalg.V3 -> Coscad.Linalg.V3
+hs-decl	Coscad.Linalg.Coscad.Linalg.matIdentity	Coscad.Linalg.matIdentity :: Coscad.Linalg.M3
+hs-decl	Coscad.Linalg.Coscad.Linalg.matMul	Coscad.Linalg.matMul :: Coscad.Linalg.M3 -> Coscad.Linalg.M3 -> Coscad.Linalg.M3
+hs-decl	Coscad.Linalg.Coscad.Linalg.matTranspose	Coscad.Linalg.matTranspose :: Coscad.Linalg.M3 -> Coscad.Linalg.M3
+hs-decl	Coscad.Linalg.Coscad.Linalg.mirrorMat	Coscad.Linalg.mirrorMat :: Coscad.Linalg.V3 -> Coscad.Linalg.M3
+hs-decl	Coscad.Linalg.Coscad.Linalg.rodMat	Coscad.Linalg.rodMat :: Double -> Coscad.Linalg.V3 -> Coscad.Linalg.M3
+hs-decl	Coscad.Linalg.Coscad.Linalg.rotFromUp	Coscad.Linalg.rotFromUp :: Coscad.Linalg.V3 -> (Double, Coscad.Linalg.V3)
+hs-decl	Coscad.Linalg.Coscad.Linalg.scale3	Coscad.Linalg.scale3 :: Double -> Coscad.Linalg.V3 -> Coscad.Linalg.V3
+hs-decl	Coscad.Linalg.Coscad.Linalg.vadd	Coscad.Linalg.vadd :: Coscad.Linalg.V3 -> Coscad.Linalg.V3 -> Coscad.Linalg.V3
+hs-decl	Coscad.Linalg.Coscad.Linalg.vclamp	Coscad.Linalg.vclamp :: Coscad.Linalg.V3 -> Coscad.Linalg.V3
+hs-decl	Coscad.Linalg.Coscad.Linalg.vlen	Coscad.Linalg.vlen :: Coscad.Linalg.V3 -> Double
+hs-decl	Coscad.Linalg.Coscad.Linalg.vmul	Coscad.Linalg.vmul :: Coscad.Linalg.V3 -> Coscad.Linalg.V3 -> Coscad.Linalg.V3
+hs-decl	Coscad.Linalg.Coscad.Linalg.vneg	Coscad.Linalg.vneg :: Coscad.Linalg.V3 -> Coscad.Linalg.V3
+hs-decl	Coscad.Linalg.Coscad.Linalg.vnormed	Coscad.Linalg.vnormed :: Coscad.Linalg.V3 -> Coscad.Linalg.V3
+hs-decl	Coscad.Linalg.Coscad.Linalg.vsub	Coscad.Linalg.vsub :: Coscad.Linalg.V3 -> Coscad.Linalg.V3 -> Coscad.Linalg.V3
+hs-decl	Coscad.Loft.Coscad.Loft.ccwPolygon	Coscad.Loft.ccwPolygon :: Coscad.Profile.Path2 -> Coscad.Profile.Path2
+hs-decl	Coscad.Loft.Coscad.Loft.distanceMatch	Coscad.Loft.distanceMatch :: [Coscad.Linalg.V3] -> [Coscad.Linalg.V3] -> Either String ([Coscad.Linalg.V3], [Coscad.Linalg.V3])
+hs-decl	Coscad.Loft.Coscad.Loft.loftErrors	Coscad.Loft.loftErrors :: Coscad.Shape.Shape -> Either String ()
+hs-decl	Coscad.Loft.Coscad.Loft.loftMethod	Coscad.Loft.loftMethod :: [Coscad.Shape.Shape] -> String
+hs-decl	Coscad.Loft.Coscad.Loft.loftTriangles	Coscad.Loft.loftTriangles :: String -> [(Double, Coscad.Profile.Path2)] -> Either String [Coscad.Mesh.Tri]
+hs-decl	Coscad.Loft.Coscad.Loft.profilePath	Coscad.Loft.profilePath :: Coscad.Shape.Shape -> Either String Coscad.Profile.Path2
+hs-decl	Coscad.Loft.Coscad.Loft.profileVerts	Coscad.Loft.profileVerts :: Coscad.Shape.Shape -> Maybe Int
+hs-decl	Coscad.Loft.Coscad.Loft.reindexPolygon	Coscad.Loft.reindexPolygon :: [Coscad.Linalg.V3] -> [Coscad.Linalg.V3] -> [Coscad.Linalg.V3]
+hs-decl	Coscad.Loft.Coscad.Loft.sweepTriangles	Coscad.Loft.sweepTriangles :: Coscad.Profile.Path2 -> [Coscad.Linalg.V3] -> Either String [Coscad.Mesh.Tri]
+hs-decl	Coscad.Loft.Coscad.Loft.sweepTrianglesWith	Coscad.Loft.sweepTrianglesWith :: Coscad.Sweep.SweepOptions -> Coscad.Profile.Path2 -> [Coscad.Linalg.V3] -> Either String [Coscad.Mesh.Tri]
+hs-decl	Coscad.Loft.Coscad.Loft.triangulatePolygon	Coscad.Loft.triangulatePolygon :: Coscad.Profile.Path2 -> Either String [((Double, Double), (Double, Double), (Double, Double))]
+hs-decl	Coscad.Loft.Coscad.Profile.Path2	type Coscad.Profile.Path2 = [(Double, Double)]
+hs-decl	Coscad.Manifold.Coscad.Manifold.extrudeOffsetPolygon	Coscad.Manifold.extrudeOffsetPolygon :: Double -> Int -> Double -> [(Double, Double)] -> IO (Either String [Coscad.Mesh.Tri])
+hs-decl	Coscad.Manifold.Coscad.Manifold.extrudePolygon	Coscad.Manifold.extrudePolygon :: Double -> [(Double, Double)] -> IO (Either String [Coscad.Mesh.Tri])
+hs-decl	Coscad.Manifold.Coscad.Manifold.indexedOperation	Coscad.Manifold.indexedOperation :: Coscad.Manifold.MeshOp -> Coscad.Mesh.Indexed.IndexedMesh -> Coscad.Mesh.Indexed.IndexedMesh -> IO (Either String Coscad.Mesh.Indexed.IndexedMesh)
+hs-decl	Coscad.Manifold.Coscad.Manifold.indexedOperationWithLimit	Coscad.Manifold.indexedOperationWithLimit :: Int -> Coscad.Manifold.MeshOp -> Coscad.Mesh.Indexed.IndexedMesh -> Coscad.Mesh.Indexed.IndexedMesh -> IO (Either String Coscad.Mesh.Indexed.IndexedMesh)
+hs-decl	Coscad.Manifold.Coscad.Manifold.manifoldAvailable	Coscad.Manifold.manifoldAvailable :: Bool
+hs-decl	Coscad.Manifold.Coscad.Manifold.manifoldKernelVersion	Coscad.Manifold.manifoldKernelVersion :: Maybe String
+hs-decl	Coscad.Manifold.Coscad.Manifold.meshOperation	Coscad.Manifold.meshOperation :: Coscad.Manifold.MeshOp -> [Coscad.Mesh.Tri] -> [Coscad.Mesh.Tri] -> IO (Either String [Coscad.Mesh.Tri])
+hs-decl	Coscad.Manifold.Coscad.Manifold.revolveOffsetPolygon	Coscad.Manifold.revolveOffsetPolygon :: Double -> Int -> Double -> [(Double, Double)] -> IO (Either String [Coscad.Mesh.Tri])
+hs-decl	Coscad.Manifold.Coscad.Manifold.revolvePolygon	Coscad.Manifold.revolvePolygon :: Double -> Int -> [(Double, Double)] -> IO (Either String [Coscad.Mesh.Tri])
+hs-decl	Coscad.Manifold.Coscad.Manifold.sectionExtrude	Coscad.Manifold.sectionExtrude :: Double -> [Coscad.Manifold.SectionOp] -> IO (Either String [Coscad.Mesh.Tri])
+hs-decl	Coscad.Manifold.Coscad.Manifold.sectionPolygons	Coscad.Manifold.sectionPolygons :: [Coscad.Manifold.SectionOp] -> IO (Either String [[(Double, Double)]])
+hs-decl	Coscad.Manifold.Coscad.Manifold.sectionRevolve	Coscad.Manifold.sectionRevolve :: Double -> Int -> [Coscad.Manifold.SectionOp] -> IO (Either String [Coscad.Mesh.Tri])
+hs-decl	Coscad.Mass.Coscad.Mass.combineMass	Coscad.Mass.combineMass :: [Coscad.Mass.Component] -> Either String (Double, Coscad.Linalg.V3)
+hs-decl	Coscad.Mass.Coscad.Mass.componentManifest	Coscad.Mass.componentManifest :: Coscad.Json.JValue -> Either String [Coscad.Mass.Component]
+hs-decl	Coscad.Mass.Coscad.Mass.massReport	Coscad.Mass.massReport :: [Coscad.Mass.Component] -> Either String Coscad.Json.JValue
+hs-decl	Coscad.Mesh.Coscad.Mesh.Tri	type Coscad.Mesh.Tri = ((Double, Double, Double), (Double, Double, Double), (Double, Double, Double))
+hs-decl	Coscad.Mesh.Coscad.Mesh.doubledSheetWarnings	Coscad.Mesh.doubledSheetWarnings :: [Coscad.Mesh.Tri] -> [String]
+hs-decl	Coscad.Mesh.Coscad.Mesh.doubledSheets	Coscad.Mesh.doubledSheets :: [Coscad.Mesh.Tri] -> [(Double, (Double, Double, Double))]
+hs-decl	Coscad.Mesh.Coscad.Mesh.meshBounds	Coscad.Mesh.meshBounds :: [Coscad.Mesh.Tri] -> Coscad.Geometry.BBox
+hs-decl	Coscad.Mesh.Coscad.Mesh.meshMap	Coscad.Mesh.meshMap :: ((Double, Double, Double) -> (Double, Double, Double)) -> [Coscad.Mesh.Tri] -> [Coscad.Mesh.Tri]
+hs-decl	Coscad.Mesh.Coscad.Mesh.meshVolume	Coscad.Mesh.meshVolume :: [Coscad.Mesh.Tri] -> Double
+hs-decl	Coscad.Mesh.Coscad.Mesh.meshVolumeCentre	Coscad.Mesh.meshVolumeCentre :: [Coscad.Mesh.Tri] -> (Double, Maybe (Double, Double, Double))
+hs-decl	Coscad.Mesh.Coscad.Mesh.parseStlAscii	Coscad.Mesh.parseStlAscii :: String -> Either String [Coscad.Mesh.Tri]
+hs-decl	Coscad.Mesh.Coscad.Mesh.stlAscii	Coscad.Mesh.stlAscii :: String -> [Coscad.Mesh.Tri] -> String
+hs-decl	Coscad.Mesh.Coscad.Mesh.triArea	Coscad.Mesh.triArea :: Coscad.Mesh.Tri -> Double
+hs-decl	Coscad.Mesh.Coscad.Mesh.triNormal	Coscad.Mesh.triNormal :: Coscad.Mesh.Tri -> (Double, Double, Double)
+hs-decl	Coscad.Mesh.Distance.Coscad.Mesh.Distance.meshDistance	Coscad.Mesh.Distance.meshDistance :: [Coscad.Mesh.Tri] -> [Coscad.Mesh.Tri] -> Maybe Double
+hs-decl	Coscad.Mesh.Distance.Coscad.Mesh.Distance.segmentDistance	Coscad.Mesh.Distance.segmentDistance :: (Coscad.Linalg.V3, Coscad.Linalg.V3) -> (Coscad.Linalg.V3, Coscad.Linalg.V3) -> Double
+hs-decl	Coscad.Mesh.Distance.Coscad.Mesh.Distance.triangleDistance	Coscad.Mesh.Distance.triangleDistance :: Coscad.Mesh.Tri -> Coscad.Mesh.Tri -> Double
+hs-decl	Coscad.Mesh.Indexed.Coscad.Mesh.Indexed.concatenateIndexed	Coscad.Mesh.Indexed.concatenateIndexed :: [Coscad.Mesh.Indexed.IndexedMesh] -> Either String Coscad.Mesh.Indexed.IndexedMesh
+hs-decl	Coscad.Mesh.Indexed.Coscad.Mesh.Indexed.emptyIndexed	Coscad.Mesh.Indexed.emptyIndexed :: Coscad.Mesh.Indexed.IndexedMesh
+hs-decl	Coscad.Mesh.Indexed.Coscad.Mesh.Indexed.indexedComponents	Coscad.Mesh.Indexed.indexedComponents :: Coscad.Mesh.Indexed.IndexedMesh -> [Coscad.Mesh.Indexed.IndexedMesh]
+hs-decl	Coscad.Mesh.Indexed.Coscad.Mesh.Indexed.indexedFaces	Coscad.Mesh.Indexed.indexedFaces :: Coscad.Mesh.Indexed.IndexedMesh -> [(Int, Int, Int)]
+hs-decl	Coscad.Mesh.Indexed.Coscad.Mesh.Indexed.indexedMesh	Coscad.Mesh.Indexed.indexedMesh :: [Coscad.Linalg.V3] -> [(Int, Int, Int)] -> Either String Coscad.Mesh.Indexed.IndexedMesh
+hs-decl	Coscad.Mesh.Indexed.Coscad.Mesh.Indexed.indexedTriangles	Coscad.Mesh.Indexed.indexedTriangles :: Coscad.Mesh.Indexed.IndexedMesh -> [Coscad.Mesh.Tri]
+hs-decl	Coscad.Mesh.Indexed.Coscad.Mesh.Indexed.indexedVertices	Coscad.Mesh.Indexed.indexedVertices :: Coscad.Mesh.Indexed.IndexedMesh -> [Coscad.Linalg.V3]
+hs-decl	Coscad.Mesh.Indexed.Coscad.Mesh.Indexed.mapIndexed	Coscad.Mesh.Indexed.mapIndexed :: (Coscad.Linalg.V3 -> Coscad.Linalg.V3) -> Coscad.Mesh.Indexed.IndexedMesh -> Either String Coscad.Mesh.Indexed.IndexedMesh
+hs-decl	Coscad.Mesh.Indexed.Coscad.Mesh.Indexed.reverseIndexed	Coscad.Mesh.Indexed.reverseIndexed :: Coscad.Mesh.Indexed.IndexedMesh -> Coscad.Mesh.Indexed.IndexedMesh
+hs-decl	Coscad.Mesh.Indexed.Coscad.Mesh.Indexed.weldTriangles	Coscad.Mesh.Indexed.weldTriangles :: [Coscad.Mesh.Tri] -> Either String Coscad.Mesh.Indexed.IndexedMesh
+hs-decl	Coscad.Next.Coscad.Next.defaultNextOptions	Coscad.Next.defaultNextOptions :: Coscad.Next.NextOptions
+hs-decl	Coscad.Next.Coscad.Next.fffTerms	Coscad.Next.fffTerms :: [Coscad.Mesh.Tri] -> Coscad.Next.FffTerms
+hs-decl	Coscad.Next.Coscad.Next.instanceBrim	Coscad.Next.instanceBrim :: Maybe Double -> Coscad.Variants.FlatPart -> Coscad.Printability.Printability -> Double
+hs-decl	Coscad.Next.Coscad.Next.processNext	Coscad.Next.processNext :: Coscad.Report.Emit -> Coscad.Next.NextOptions -> FilePath -> IO (Either Coscad.Report.Failure ())
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.NumTable	type Coscad.Parser.Core.NumTable = Data.Map.Internal.Map Coscad.Parser.Core.VarName Double
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.Parser	type Coscad.Parser.Core.Parser = Text.Megaparsec.Parsec GHC.Base.Void String :: * -> *
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.VarName	type Coscad.Parser.Core.VarName = String
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.VarTable	type Coscad.Parser.Core.VarTable = Data.Map.Internal.Map Coscad.Parser.Core.VarName Coscad.Shape.Shape
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.anchorVec	Coscad.Parser.Core.anchorVec :: Coscad.Parser.Core.Parser (Double, Double, Double)
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.arg	Coscad.Parser.Core.arg :: Coscad.Parser.Core.Ctx -> String -> String -> Coscad.Parser.Core.Parser Double
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.double	Coscad.Parser.Core.double :: Coscad.Parser.Core.Parser Double
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.frameRef	Coscad.Parser.Core.frameRef :: Coscad.Parser.Core.Parser String
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.glyphOK	Coscad.Parser.Core.glyphOK :: Coscad.Parser.Core.Ctx -> Bool
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.identifier	Coscad.Parser.Core.identifier :: Coscad.Parser.Core.Parser String
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.indexed	Coscad.Parser.Core.indexed :: forall a. Coscad.Parser.Core.Ctx -> String -> (Coscad.Parser.Core.Ctx -> Coscad.Parser.Core.Parser a) -> Coscad.Parser.Core.Parser [a]
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.keyword	Coscad.Parser.Core.keyword :: String -> Coscad.Parser.Core.Parser String
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.letBinding	Coscad.Parser.Core.letBinding :: Coscad.Parser.Core.Ctx -> Coscad.Parser.Core.Parser Coscad.Parser.Core.Ctx
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.letValue	Coscad.Parser.Core.letValue :: Coscad.Parser.Core.Ctx -> Coscad.Parser.Core.Parser Coscad.Shape.Shape -> Coscad.Parser.Core.Parser Coscad.Parser.Core.Ctx
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.lexeme	Coscad.Parser.Core.lexeme :: forall a. Coscad.Parser.Core.Parser a -> Coscad.Parser.Core.Parser a
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.mathErrPfx	Coscad.Parser.Core.mathErrPfx :: String
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.mathFunctions	Coscad.Parser.Core.mathFunctions :: [(String, (Int, [Double] -> Double))]
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.maxShapeDepth	Coscad.Parser.Core.maxShapeDepth :: Int
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.num	Coscad.Parser.Core.num :: Coscad.Parser.Core.Ctx -> Coscad.Parser.Core.Parser Double
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.numExpr	Coscad.Parser.Core.numExpr :: Coscad.Parser.Core.Ctx -> Coscad.Parser.Core.Parser Double
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.numName	Coscad.Parser.Core.numName :: Coscad.Parser.Core.Ctx -> Coscad.Parser.Core.Parser Double
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.pointRef	Coscad.Parser.Core.pointRef :: Coscad.Parser.Core.Parser Coscad.Geometry.PointRef
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.prettyBundle	Coscad.Parser.Core.prettyBundle :: Text.Megaparsec.Error.ParseErrorBundle String GHC.Base.Void -> String
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.reservedNames	Coscad.Parser.Core.reservedNames :: Coscad.Parser.Core.SynMode -> [String]
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.revolveSegs	Coscad.Parser.Core.revolveSegs :: Coscad.Parser.Core.Ctx -> Coscad.Parser.Core.Parser Int
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.runAt	Coscad.Parser.Core.runAt :: forall a. Text.Megaparsec.Pos.SourcePos -> String -> String -> Coscad.Parser.Core.Parser a -> Either (Text.Megaparsec.Error.ParseErrorBundle String GHC.Base.Void) a
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.sc	Coscad.Parser.Core.sc :: Coscad.Parser.Core.Parser ()
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.simpleOK	Coscad.Parser.Core.simpleOK :: Coscad.Parser.Core.Ctx -> Bool
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.srcPos	Coscad.Parser.Core.srcPos :: Coscad.Parser.Core.Parser Coscad.Shape.SrcPos
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.symbol	Coscad.Parser.Core.symbol :: String -> Coscad.Parser.Core.Parser String
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.topCtx	Coscad.Parser.Core.topCtx :: Coscad.Parser.Core.SynMode -> Coscad.Parser.Core.VarTable -> Coscad.Parser.Core.NumTable -> Data.Set.Internal.Set Coscad.Parser.Core.VarName -> Data.Map.Internal.Map Coscad.Parser.Core.VarName Coscad.Parser.Core.ShapeFun -> Coscad.Parser.Core.Ctx
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.trim	Coscad.Parser.Core.trim :: String -> String
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.tuple3	Coscad.Parser.Core.tuple3 :: Coscad.Parser.Core.Ctx -> Coscad.Parser.Core.Parser (Double, Double, Double)
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.undefPfx	Coscad.Parser.Core.undefPfx :: String
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.undefinedVarIn	Coscad.Parser.Core.undefinedVarIn :: Text.Megaparsec.Error.ParseErrorBundle String GHC.Base.Void -> Maybe Coscad.Parser.Core.VarName
+hs-decl	Coscad.Parser.Core.Coscad.Parser.Core.unsupportedOpPfx	Coscad.Parser.Core.unsupportedOpPfx :: String
+hs-decl	Coscad.Parser.Coscad.Parser.Core.Parser	type Coscad.Parser.Core.Parser = Text.Megaparsec.Parsec GHC.Base.Void String :: * -> *
+hs-decl	Coscad.Parser.Coscad.Parser.Core.VarTable	type Coscad.Parser.Core.VarTable = Data.Map.Internal.Map Coscad.Parser.Core.VarName Coscad.Shape.Shape
+hs-decl	Coscad.Parser.Coscad.Parser.Core.anchorVec	Coscad.Parser.Core.anchorVec :: Coscad.Parser.Core.Parser (Double, Double, Double)
+hs-decl	Coscad.Parser.Coscad.Parser.Core.double	Coscad.Parser.Core.double :: Coscad.Parser.Core.Parser Double
+hs-decl	Coscad.Parser.Coscad.Parser.Core.frameRef	Coscad.Parser.Core.frameRef :: Coscad.Parser.Core.Parser String
+hs-decl	Coscad.Parser.Coscad.Parser.Core.identifier	Coscad.Parser.Core.identifier :: Coscad.Parser.Core.Parser String
+hs-decl	Coscad.Parser.Coscad.Parser.Core.lexeme	Coscad.Parser.Core.lexeme :: forall a. Coscad.Parser.Core.Parser a -> Coscad.Parser.Core.Parser a
+hs-decl	Coscad.Parser.Coscad.Parser.Core.num	Coscad.Parser.Core.num :: Coscad.Parser.Core.Ctx -> Coscad.Parser.Core.Parser Double
+hs-decl	Coscad.Parser.Coscad.Parser.Core.prettyBundle	Coscad.Parser.Core.prettyBundle :: Text.Megaparsec.Error.ParseErrorBundle String GHC.Base.Void -> String
+hs-decl	Coscad.Parser.Coscad.Parser.Core.reservedNames	Coscad.Parser.Core.reservedNames :: Coscad.Parser.Core.SynMode -> [String]
+hs-decl	Coscad.Parser.Coscad.Parser.Core.sc	Coscad.Parser.Core.sc :: Coscad.Parser.Core.Parser ()
+hs-decl	Coscad.Parser.Coscad.Parser.Core.symbol	Coscad.Parser.Core.symbol :: String -> Coscad.Parser.Core.Parser String
+hs-decl	Coscad.Parser.Coscad.Parser.Core.topCtx	Coscad.Parser.Core.topCtx :: Coscad.Parser.Core.SynMode -> Coscad.Parser.Core.VarTable -> Coscad.Parser.Core.NumTable -> Data.Set.Internal.Set Coscad.Parser.Core.VarName -> Data.Map.Internal.Map Coscad.Parser.Core.VarName Coscad.Parser.Core.ShapeFun -> Coscad.Parser.Core.Ctx
+hs-decl	Coscad.Parser.Coscad.Parser.Core.trim	Coscad.Parser.Core.trim :: String -> String
+hs-decl	Coscad.Parser.Coscad.Parser.Program.checkedPragma	Coscad.Parser.Program.checkedPragma :: FilePath -> String -> Either String (Coscad.Parser.Core.SynMode, String)
+hs-decl	Coscad.Parser.Coscad.Parser.Program.expressionString	Coscad.Parser.Program.expressionString :: Coscad.Parser.Core.Parser String
+hs-decl	Coscad.Parser.Coscad.Parser.Program.numericPhase	Coscad.Parser.Program.numericPhase :: Coscad.Parser.Core.SynMode -> [Coscad.Parser.Program.Def] -> Coscad.Parser.Core.VarTable -> Either String (Coscad.Parser.Core.NumTable, [Coscad.Parser.Program.Def])
+hs-decl	Coscad.Parser.Coscad.Parser.Program.parseExpression	Coscad.Parser.Program.parseExpression :: Coscad.Parser.Core.Ctx -> String -> Either String Coscad.Shape.Shape
+hs-decl	Coscad.Parser.Coscad.Parser.Program.parseProgram	Coscad.Parser.Program.parseProgram :: String -> Either String (Coscad.Parser.Core.VarTable, Coscad.Shape.Shape)
+hs-decl	Coscad.Parser.Coscad.Parser.Program.parseProgramFull	Coscad.Parser.Program.parseProgramFull :: FilePath -> String -> Either String (Coscad.Parser.Core.VarTable, Coscad.Shape.Shape, Coscad.Directive.Analysis, [(Coscad.Parser.Core.VarName, Either Double Coscad.Shape.Shape)])
+hs-decl	Coscad.Parser.Coscad.Parser.Program.parseProgramNamed	Coscad.Parser.Program.parseProgramNamed :: FilePath -> String -> Either String (Coscad.Parser.Core.VarTable, Coscad.Shape.Shape)
+hs-decl	Coscad.Parser.Coscad.Parser.Program.parseProgramThermal	Coscad.Parser.Program.parseProgramThermal :: FilePath -> String -> Either String (Coscad.Parser.Core.VarTable, Coscad.Shape.Shape, Coscad.Directive.Analysis, Coscad.Directive.Thermal, [(Coscad.Parser.Core.VarName, Either Double Coscad.Shape.Shape)])
+hs-decl	Coscad.Parser.Coscad.Parser.Program.resolveVariables	Coscad.Parser.Program.resolveVariables :: Coscad.Parser.Core.SynMode -> [Coscad.Parser.Program.Def] -> Coscad.Parser.Core.VarTable -> Either String (Coscad.Parser.Core.VarTable, Coscad.Parser.Core.NumTable)
+hs-decl	Coscad.Parser.Coscad.Parser.Program.variableDefinition	Coscad.Parser.Program.variableDefinition :: Coscad.Parser.Core.Parser Coscad.Parser.Program.Def
+hs-decl	Coscad.Parser.Grammar.Coscad.Parser.Grammar.expression	Coscad.Parser.Grammar.expression :: Coscad.Parser.Core.Ctx -> Coscad.Parser.Core.Parser Coscad.Shape.Shape
+hs-decl	Coscad.Parser.Program.Coscad.Parser.Core.prettyBundle	Coscad.Parser.Core.prettyBundle :: Text.Megaparsec.Error.ParseErrorBundle String GHC.Base.Void -> String
+hs-decl	Coscad.Parser.Program.Coscad.Parser.Program.checkedPragma	Coscad.Parser.Program.checkedPragma :: FilePath -> String -> Either String (Coscad.Parser.Core.SynMode, String)
+hs-decl	Coscad.Parser.Program.Coscad.Parser.Program.expressionString	Coscad.Parser.Program.expressionString :: Coscad.Parser.Core.Parser String
+hs-decl	Coscad.Parser.Program.Coscad.Parser.Program.numericPhase	Coscad.Parser.Program.numericPhase :: Coscad.Parser.Core.SynMode -> [Coscad.Parser.Program.Def] -> Coscad.Parser.Core.VarTable -> Either String (Coscad.Parser.Core.NumTable, [Coscad.Parser.Program.Def])
+hs-decl	Coscad.Parser.Program.Coscad.Parser.Program.parseExpression	Coscad.Parser.Program.parseExpression :: Coscad.Parser.Core.Ctx -> String -> Either String Coscad.Shape.Shape
+hs-decl	Coscad.Parser.Program.Coscad.Parser.Program.parseProgram	Coscad.Parser.Program.parseProgram :: String -> Either String (Coscad.Parser.Core.VarTable, Coscad.Shape.Shape)
+hs-decl	Coscad.Parser.Program.Coscad.Parser.Program.parseProgramFull	Coscad.Parser.Program.parseProgramFull :: FilePath -> String -> Either String (Coscad.Parser.Core.VarTable, Coscad.Shape.Shape, Coscad.Directive.Analysis, [(Coscad.Parser.Core.VarName, Either Double Coscad.Shape.Shape)])
+hs-decl	Coscad.Parser.Program.Coscad.Parser.Program.parseProgramNamed	Coscad.Parser.Program.parseProgramNamed :: FilePath -> String -> Either String (Coscad.Parser.Core.VarTable, Coscad.Shape.Shape)
+hs-decl	Coscad.Parser.Program.Coscad.Parser.Program.parseProgramThermal	Coscad.Parser.Program.parseProgramThermal :: FilePath -> String -> Either String (Coscad.Parser.Core.VarTable, Coscad.Shape.Shape, Coscad.Directive.Analysis, Coscad.Directive.Thermal, [(Coscad.Parser.Core.VarName, Either Double Coscad.Shape.Shape)])
+hs-decl	Coscad.Parser.Program.Coscad.Parser.Program.resolveVariables	Coscad.Parser.Program.resolveVariables :: Coscad.Parser.Core.SynMode -> [Coscad.Parser.Program.Def] -> Coscad.Parser.Core.VarTable -> Either String (Coscad.Parser.Core.VarTable, Coscad.Parser.Core.NumTable)
+hs-decl	Coscad.Parser.Program.Coscad.Parser.Program.variableDefinition	Coscad.Parser.Program.variableDefinition :: Coscad.Parser.Core.Parser Coscad.Parser.Program.Def
+hs-decl	Coscad.Part.Coscad.Part.compilePart	Coscad.Part.compilePart :: Coscad.Report.Emit -> FilePath -> Maybe FilePath -> IO (Either Coscad.Report.Failure ())
+hs-decl	Coscad.Part.Coscad.Part.renderPart	Coscad.Part.renderPart :: Coscad.Report.Emit -> FilePath -> Maybe FilePath -> IO (Either Coscad.Report.Failure ())
+hs-decl	Coscad.Part.Coscad.Part.scadPathFor	Coscad.Part.scadPathFor :: FilePath -> Maybe FilePath -> FilePath
+hs-decl	Coscad.Plan.Coscad.Plan.planSummary	Coscad.Plan.planSummary :: FilePath -> IO (Either String Coscad.Plan.PlanSummary)
+hs-decl	Coscad.Plan.Coscad.Plan.processPlan	Coscad.Plan.processPlan :: Coscad.Report.Emit -> Bool -> FilePath -> IO (Either Coscad.Report.Failure ())
+hs-decl	Coscad.Plan.Coscad.Plan.processPlanSummary	Coscad.Plan.processPlanSummary :: Coscad.Report.Emit -> Bool -> FilePath -> IO (Either Coscad.Report.Failure Coscad.Plan.PlanSummary)
+hs-decl	Coscad.Plan.Coscad.Plan.validateHardware	Coscad.Plan.validateHardware :: Coscad.Assemble.AsmResult -> Either String ()
+hs-decl	Coscad.Plan.Geometry.Coscad.Plan.Geometry.prepareGeometry	Coscad.Plan.Geometry.prepareGeometry :: Coscad.Plan.Model.Model -> IO (Either String Coscad.Plan.Model.Model)
+hs-decl	Coscad.Plan.Model.Coscad.Instance.affApply	Coscad.Instance.affApply :: Coscad.Instance.Aff -> Coscad.Linalg.V3 -> Coscad.Linalg.V3
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.Terms	type Coscad.Plan.Model.Terms = Data.Map.Internal.Map String Double
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.Weights	type Coscad.Plan.Model.Weights = Data.Map.Internal.Map String Double
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.axes6	Coscad.Plan.Model.axes6 :: [Coscad.Linalg.V3]
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.axisIndex	Coscad.Plan.Model.axisIndex :: Coscad.Plan.Model.Model -> Coscad.Linalg.V3 -> Maybe Int
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.bExpand	Coscad.Plan.Model.bExpand :: Double -> Coscad.Geometry.BBox -> Coscad.Geometry.BBox
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.bIntersects	Coscad.Plan.Model.bIntersects :: Coscad.Geometry.BBox -> Coscad.Geometry.BBox -> Bool
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.basis	Coscad.Plan.Model.basis :: Coscad.Linalg.V3 -> (Coscad.Linalg.V3, Coscad.Linalg.V3)
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.buildModel	Coscad.Plan.Model.buildModel :: Coscad.Assemble.AsmResult -> Either String (Coscad.Plan.Model.Model, [String])
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.convexHull	Coscad.Plan.Model.convexHull :: [(Double, Double)] -> [(Double, Double)]
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.defaultWeights	Coscad.Plan.Model.defaultWeights :: Coscad.Plan.Model.Weights
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.dirName	Coscad.Plan.Model.dirName :: Coscad.Linalg.V3 -> String
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.emptyGeo	Coscad.Plan.Model.emptyGeo :: Coscad.Plan.Model.Geo
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.endCaps	Coscad.Plan.Model.endCaps :: Coscad.Plan.Model.Inst -> [Coscad.Geometry.BBox]
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.eps	Coscad.Plan.Model.eps :: Double
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.extentAlong	Coscad.Plan.Model.extentAlong :: Coscad.Linalg.V3 -> Coscad.Geometry.BBox -> (Double, Double)
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.fmtMm	Coscad.Plan.Model.fmtMm :: Double -> String
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.headRadius	Coscad.Plan.Model.headRadius :: String -> Double -> Double
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.isJoint	Coscad.Plan.Model.isJoint :: Coscad.Plan.Model.Fast -> Bool
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.isPegF	Coscad.Plan.Model.isPegF :: Coscad.Plan.Model.Fast -> Bool
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.jointPartners	Coscad.Plan.Model.jointPartners :: Coscad.Plan.Model.Model -> String -> [(String, Coscad.Plan.Model.Fast)]
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.nutHolder	Coscad.Plan.Model.nutHolder :: Coscad.Plan.Model.Fast -> String
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.nutName	Coscad.Plan.Model.nutName :: Coscad.Plan.Model.NutKind -> String
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.preloads	Coscad.Plan.Model.preloads :: Coscad.Plan.Model.Fast -> Bool
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.price	Coscad.Plan.Model.price :: Coscad.Plan.Model.Weights -> Coscad.Plan.Model.Terms -> Double
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.project	Coscad.Plan.Model.project :: Coscad.Linalg.V3 -> Coscad.Linalg.V3 -> (Double, Double)
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.readD	Coscad.Plan.Model.readD :: String -> Maybe Double
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.restName	Coscad.Plan.Model.restName :: Coscad.Plan.Model.Model -> Coscad.Linalg.V3 -> String
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.retains	Coscad.Plan.Model.retains :: Coscad.Plan.Model.Fast -> Bool
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.slender	Coscad.Plan.Model.slender :: Double -> Coscad.Plan.Model.Inst -> Bool
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.torqueWords	Coscad.Plan.Model.torqueWords :: Coscad.Plan.Model.Material -> Double -> String
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.weight	Coscad.Plan.Model.weight :: Coscad.Plan.Model.Weights -> String -> Double
+hs-decl	Coscad.Plan.Model.Coscad.Plan.Model.workTerms	Coscad.Plan.Model.workTerms :: [String]
+hs-decl	Coscad.Plan.Options.Coscad.Plan.Options.planSettingRanges	Coscad.Plan.Options.planSettingRanges :: [(String, (Double, Double))]
+hs-decl	Coscad.Plan.Options.Coscad.Plan.Options.planWeightNames	Coscad.Plan.Options.planWeightNames :: [String]
+hs-decl	Coscad.Plan.Options.Coscad.Plan.Options.validFrameOption	Coscad.Plan.Options.validFrameOption :: String -> Either String ()
+hs-decl	Coscad.Plan.Options.Coscad.Plan.Options.validateFastenerHint	Coscad.Plan.Options.validateFastenerHint :: (String, String) -> Either String ()
+hs-decl	Coscad.Plan.Options.Coscad.Plan.Options.validateJointHint	Coscad.Plan.Options.validateJointHint :: (String, String) -> Either String ()
+hs-decl	Coscad.Plan.Options.Coscad.Plan.Options.validatePartHint	Coscad.Plan.Options.validatePartHint :: (String, String) -> Either String ()
+hs-decl	Coscad.Plan.Options.Coscad.Plan.Options.validatePlanOpt	Coscad.Plan.Options.validatePlanOpt :: (String, String) -> Either String ()
+hs-decl	Coscad.Plan.Render.Coscad.Plan.Render.finalScene	Coscad.Plan.Render.finalScene :: Coscad.Plan.Model.Model -> Coscad.Image.Scene
+hs-decl	Coscad.Plan.Render.Coscad.Plan.Render.planJson	Coscad.Plan.Render.planJson :: String -> Coscad.Plan.Model.Model -> [Coscad.Plan.Search.Step] -> [String] -> String
+hs-decl	Coscad.Plan.Render.Coscad.Plan.Render.planMarkdown	Coscad.Plan.Render.planMarkdown :: String -> Coscad.Plan.Model.Model -> [Coscad.Plan.Search.Step] -> [String] -> String
+hs-decl	Coscad.Plan.Render.Coscad.Plan.Render.stepScad	Coscad.Plan.Render.stepScad :: Coscad.Plan.Model.Model -> [Coscad.Plan.Search.Step] -> Int -> String
+hs-decl	Coscad.Plan.Render.Coscad.Plan.Render.stepScene	Coscad.Plan.Render.stepScene :: Coscad.Plan.Model.Model -> [Coscad.Plan.Search.Step] -> Int -> Coscad.Image.Scene
+hs-decl	Coscad.Plan.Render.Coscad.Plan.Render.stepSceneFocused	Coscad.Plan.Render.stepSceneFocused :: Coscad.Plan.Model.Model -> [Coscad.Plan.Search.Step] -> Int -> (Coscad.Image.Scene, [Bool])
+hs-decl	Coscad.Plan.Search.Coscad.Plan.Search.runSearch	Coscad.Plan.Search.runSearch :: Coscad.Assemble.AsmResult -> Coscad.Plan.Model.Model -> Either [String] Coscad.Plan.Search.St
+hs-decl	Coscad.Plan.Search.Coscad.Plan.Search.toSteps	Coscad.Plan.Search.toSteps :: Coscad.Plan.Model.Model -> [Coscad.Plan.Model.Move] -> [Coscad.Plan.Search.Step]
+hs-decl	Coscad.PrintCheck.Coscad.PrintCheck.bodyFlags	Coscad.PrintCheck.bodyFlags :: [Coscad.PrintCheck.Body] -> [Coscad.PrintCheck.Flag]
+hs-decl	Coscad.PrintCheck.Coscad.PrintCheck.checkBodies	Coscad.PrintCheck.checkBodies :: [Coscad.Mesh.Tri] -> Either String [Coscad.PrintCheck.Body]
+hs-decl	Coscad.PrintCheck.Coscad.PrintCheck.checkBodiesWith	Coscad.PrintCheck.checkBodiesWith :: Maybe (Coscad.PrintCheck.Gcode.Sliced, Coscad.PrintCheck.P2) -> [Coscad.Mesh.Tri] -> Either String [Coscad.PrintCheck.Body]
+hs-decl	Coscad.PrintCheck.Coscad.PrintCheck.firstLayerZ	Coscad.PrintCheck.firstLayerZ :: Double
+hs-decl	Coscad.PrintCheck.Coscad.PrintCheck.printCheckLines	Coscad.PrintCheck.printCheckLines :: [Coscad.PrintCheck.Body] -> [String]
+hs-decl	Coscad.PrintCheck.Coscad.PrintCheck.printCheckReport	Coscad.PrintCheck.printCheckReport :: [Coscad.PrintCheck.Body] -> Coscad.Json.JValue
+hs-decl	Coscad.PrintCheck.Coscad.PrintCheck.processPrintCheck	Coscad.PrintCheck.processPrintCheck :: FilePath -> IO (Either Coscad.Report.Failure Coscad.Json.JValue)
+hs-decl	Coscad.PrintCheck.Coscad.PrintCheck.processPrintCheckWith	Coscad.PrintCheck.processPrintCheckWith :: Maybe (FilePath, (Double, Double)) -> FilePath -> IO (Either Coscad.Report.Failure Coscad.Json.JValue)
+hs-decl	Coscad.PrintCheck.Coscad.PrintCheck.sectionArea	Coscad.PrintCheck.sectionArea :: Double -> [Coscad.Mesh.Tri] -> Double
+hs-decl	Coscad.PrintCheck.Coscad.PrintCheck.sectionPoints	Coscad.PrintCheck.sectionPoints :: Double -> [Coscad.Mesh.Tri] -> [Coscad.PrintCheck.P2]
+hs-decl	Coscad.PrintCheck.Coscad.PrintCheck.shallowAngle	Coscad.PrintCheck.shallowAngle :: Double
+hs-decl	Coscad.PrintCheck.Coscad.PrintCheck.shallowLimit	Coscad.PrintCheck.shallowLimit :: Double
+hs-decl	Coscad.PrintCheck.Coscad.PrintCheck.slabGroups	Coscad.PrintCheck.slabGroups :: Double -> [Coscad.Mesh.Tri] -> [[Coscad.Mesh.Tri]]
+hs-decl	Coscad.PrintCheck.Coscad.PrintCheck.startHeight	Coscad.PrintCheck.startHeight :: Double
+hs-decl	Coscad.PrintCheck.Coscad.PrintCheck.startRatioLimit	Coscad.PrintCheck.startRatioLimit :: Double
+hs-decl	Coscad.PrintCheck.Coscad.PrintCheck.tipWatch	Coscad.PrintCheck.tipWatch :: Double
+hs-decl	Coscad.PrintCheck.Gcode.Coscad.PrintCheck.Gcode.firstLayerNear	Coscad.PrintCheck.Gcode.firstLayerNear :: Coscad.PrintCheck.Gcode.Sliced -> (Double, Double) -> Bool
+hs-decl	Coscad.PrintCheck.Gcode.Coscad.PrintCheck.Gcode.parseSliced	Coscad.PrintCheck.Gcode.parseSliced :: Data.ByteString.Internal.Type.ByteString -> Coscad.PrintCheck.Gcode.Sliced
+hs-decl	Coscad.PrintCheck.Gcode.Coscad.PrintCheck.Gcode.supportedAt	Coscad.PrintCheck.Gcode.supportedAt :: Coscad.PrintCheck.Gcode.Sliced -> (Double, Double, Double) -> Bool
+hs-decl	Coscad.Printability.Coscad.Printability.analysePrintability	Coscad.Printability.analysePrintability :: [Coscad.Mesh.Tri] -> Coscad.Printability.Printability
+hs-decl	Coscad.Printability.Coscad.Printability.analysePrintabilityWith	Coscad.Printability.analysePrintabilityWith :: Coscad.Printability.PrintabilityConfig -> [Coscad.Mesh.Tri] -> Coscad.Printability.Printability
+hs-decl	Coscad.Printability.Coscad.Printability.bedContact	Coscad.Printability.bedContact :: Double -> [Coscad.Mesh.Tri] -> Double
+hs-decl	Coscad.Printability.Coscad.Printability.defaultPrintabilityConfig	Coscad.Printability.defaultPrintabilityConfig :: Coscad.Printability.PrintabilityConfig
+hs-decl	Coscad.Printability.Coscad.Printability.downFacing	Coscad.Printability.downFacing :: Coscad.Mesh.Tri -> Bool
+hs-decl	Coscad.Printability.Coscad.Printability.firstLayerArea	Coscad.Printability.firstLayerArea :: [Coscad.Mesh.Tri] -> Double
+hs-decl	Coscad.Printability.Coscad.Printability.firstLayerBand	Coscad.Printability.firstLayerBand :: Double
+hs-decl	Coscad.Printability.Coscad.Printability.minFootprintWidth	Coscad.Printability.minFootprintWidth :: [Coscad.Mesh.Tri] -> Double
+hs-decl	Coscad.Printability.Coscad.Printability.overhangFaces	Coscad.Printability.overhangFaces :: [Coscad.Mesh.Tri] -> [Coscad.Mesh.Tri]
+hs-decl	Coscad.Printability.Coscad.Printability.planeTolerance	Coscad.Printability.planeTolerance :: [Coscad.Mesh.Tri] -> Double
+hs-decl	Coscad.Printability.Coscad.Printability.printabilityCodes	Coscad.Printability.printabilityCodes :: Coscad.Printability.Printability -> [String]
+hs-decl	Coscad.Printability.Coscad.Printability.printabilityWarnings	Coscad.Printability.printabilityWarnings :: Coscad.Printability.Printability -> [String]
+hs-decl	Coscad.Printability.Coscad.Printability.recommendsBrim	Coscad.Printability.recommendsBrim :: Coscad.Printability.Printability -> Bool
+hs-decl	Coscad.Printability.Coscad.Printability.unsupportedOverhang	Coscad.Printability.unsupportedOverhang :: Coscad.Printability.PrintabilityConfig -> [Coscad.Mesh.Tri] -> Double
+hs-decl	Coscad.Profile.Coscad.Profile.Path2	type Coscad.Profile.Path2 = [(Double, Double)]
+hs-decl	Coscad.Profile.Coscad.Profile.contour	Coscad.Profile.contour :: forall e. (Coscad.Profile.Primitive -> Either e Coscad.Profile.Path2) -> (Coscad.Profile.Refusal -> e) -> Coscad.Shape.Shape -> Either e Coscad.Profile.Path2
+hs-decl	Coscad.Profile.Coscad.Profile.cosD	Coscad.Profile.cosD :: Double -> Double
+hs-decl	Coscad.Profile.Coscad.Profile.refusalName	Coscad.Profile.refusalName :: Coscad.Profile.Refusal -> String
+hs-decl	Coscad.Profile.Coscad.Profile.sinD	Coscad.Profile.sinD :: Double -> Double
+hs-decl	Coscad.Report.Coscad.Report.Emit	type Coscad.Report.Emit = Coscad.Report.Diag -> IO ()
+hs-decl	Coscad.Report.Coscad.Report.abort	Coscad.Report.abort :: forall a. Coscad.Report.Failure -> IO a
+hs-decl	Coscad.Report.Coscad.Report.collecting	Coscad.Report.collecting :: IO (Coscad.Report.Emit, IO [Coscad.Report.Diag])
+hs-decl	Coscad.Report.Coscad.Report.designFailure	Coscad.Report.designFailure :: String -> Coscad.Report.Failure
+hs-decl	Coscad.Report.Coscad.Report.designFailures	Coscad.Report.designFailures :: [String] -> Coscad.Report.Failure
+hs-decl	Coscad.Report.Coscad.Report.inputFailure	Coscad.Report.inputFailure :: String -> Coscad.Report.Failure
+hs-decl	Coscad.Report.Coscad.Report.renderDiag	Coscad.Report.renderDiag :: Coscad.Report.Diag -> String
+hs-decl	Coscad.Report.Coscad.Report.runCommand	Coscad.Report.runCommand :: forall a. IO a -> IO (Either Coscad.Report.Failure a)
+hs-decl	Coscad.Report.Coscad.Report.silent	Coscad.Report.silent :: Coscad.Report.Emit
+hs-decl	Coscad.Report.Coscad.Report.stderrEmit	Coscad.Report.stderrEmit :: Coscad.Report.Emit
+hs-decl	Coscad.Section.Coscad.Section.circleOutline	Coscad.Section.circleOutline :: Int -> Double -> [(Double, Double)]
+hs-decl	Coscad.Section.Coscad.Section.sectionProgram	Coscad.Section.sectionProgram :: String -> Coscad.Shape.Shape -> Either String [Coscad.Manifold.SectionOp]
+hs-decl	Coscad.Shape.Coscad.Shape.D	type Coscad.Shape.D = Double
+hs-decl	Coscad.Shape.Coscad.Shape.I	type Coscad.Shape.I = Int
+hs-decl	Coscad.Shape.Coscad.Shape.Matrix3	type Coscad.Shape.Matrix3 = ((Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D), (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D), (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D))
+hs-decl	Coscad.Shape.Coscad.Shape.SrcPos	type Coscad.Shape.SrcPos = Maybe (Int, Int)
+hs-decl	Coscad.Shape.Coscad.Shape.bezPoly	Coscad.Shape.bezPoly :: Int -> [(Coscad.Shape.D, Coscad.Shape.D)] -> Coscad.Shape.Shape
+hs-decl	Coscad.Shape.Coscad.Shape.shapeChildren	Coscad.Shape.shapeChildren :: Coscad.Shape.Shape -> [Coscad.Shape.Shape]
+hs-decl	Coscad.Solid.Coscad.Solid.Pose	type Coscad.Solid.Pose = (Coscad.Linalg.M3, Coscad.Linalg.V3)
+hs-decl	Coscad.Solid.Coscad.Solid.solidFromMesh	Coscad.Solid.solidFromMesh :: Coscad.Mesh.Indexed.IndexedMesh -> IO (Either String Coscad.Solid.Solid)
+hs-decl	Coscad.Solid.Coscad.Solid.solidGap	Coscad.Solid.solidGap :: Coscad.Solid.Solid -> Coscad.Solid.Pose -> Coscad.Solid.Solid -> Coscad.Solid.Pose -> Double -> Double -> Double -> IO (Either String Double)
+hs-decl	Coscad.Solid.Coscad.Solid.solidOverlap	Coscad.Solid.solidOverlap :: Coscad.Solid.Solid -> Coscad.Solid.Pose -> Coscad.Solid.Solid -> Coscad.Solid.Pose -> Bool -> IO (Either String (Double, [Coscad.Linalg.V3]))
+hs-decl	Coscad.Solid.Coscad.Solid.solidPosed	Coscad.Solid.solidPosed :: Coscad.Solid.Solid -> Coscad.Solid.Pose -> IO (Either String Coscad.Solid.Solid)
+hs-decl	Coscad.Solid.Coscad.Solid.solidPrepare	Coscad.Solid.solidPrepare :: Coscad.Solid.Solid -> Double -> IO ()
+hs-decl	Coscad.Stdlib.Coscad.Stdlib.captiveBearing	Coscad.Stdlib.captiveBearing :: Double -> Double -> Double -> Double -> Double -> Double -> Double -> Either String Coscad.Shape.Shape
+hs-decl	Coscad.Stdlib.Coscad.Stdlib.clearanceBore	Coscad.Stdlib.clearanceBore :: Double -> Double -> Double -> Either String Coscad.Shape.Shape
+hs-decl	Coscad.Stdlib.Coscad.Stdlib.clearancePin	Coscad.Stdlib.clearancePin :: Double -> Double -> Double -> Double -> Either String Coscad.Shape.Shape
+hs-decl	Coscad.Stdlib.Coscad.Stdlib.globeSocket	Coscad.Stdlib.globeSocket :: Double -> Double -> Double -> Double -> Double -> Double -> Either String Coscad.Shape.Shape
+hs-decl	Coscad.Stdlib.Coscad.Stdlib.globeStud	Coscad.Stdlib.globeStud :: Double -> Double -> Double -> Double -> Either String Coscad.Shape.Shape
+hs-decl	Coscad.Stdlib.Coscad.Stdlib.standardNames	Coscad.Stdlib.standardNames :: [String]
+hs-decl	Coscad.Stdlib.Coscad.Stdlib.standardShape	Coscad.Stdlib.standardShape :: String -> [Double] -> Either String Coscad.Shape.Shape
+hs-decl	Coscad.Stdlib.Coscad.Stdlib.tesseractThread	Coscad.Stdlib.tesseractThread :: Coscad.Stdlib.ThreadSpec
+hs-decl	Coscad.Stdlib.Coscad.Stdlib.threadFemale	Coscad.Stdlib.threadFemale :: Coscad.Stdlib.ThreadSpec -> Double -> Double -> Either String Coscad.Shape.Shape
+hs-decl	Coscad.Stdlib.Coscad.Stdlib.threadMale	Coscad.Stdlib.threadMale :: Coscad.Stdlib.ThreadSpec -> Either String Coscad.Shape.Shape
+hs-decl	Coscad.Stress.Assembly.Coscad.Stress.Assembly.assemblyProblem	Coscad.Stress.Assembly.assemblyProblem :: Coscad.Assembly.Instances.InstanceSnapshot -> Coscad.Json.JValue -> IO (Either String Coscad.Stress.Bonded.BondedProblem)
+hs-decl	Coscad.Stress.Assembly.Coscad.Stress.Assembly.calibrate	Coscad.Stress.Assembly.calibrate :: Coscad.Stress.Bonded.AssemblyBudget -> Coscad.Stress.Bonded.BondedProblem -> Coscad.Json.JValue -> Either String (Coscad.Stress.Bonded.BondedProblem, Coscad.Stress.Bonded.BondedResult, Coscad.Json.JValue)
+hs-decl	Coscad.Stress.Assembly.Coscad.Stress.Assembly.processAssemblyRefinement	Coscad.Stress.Assembly.processAssemblyRefinement :: Coscad.Report.Emit -> FilePath -> FilePath -> Maybe FilePath -> IO (Either Coscad.Report.Failure ())
+hs-decl	Coscad.Stress.Assembly.Coscad.Stress.Assembly.processAssemblyRegions	Coscad.Stress.Assembly.processAssemblyRegions :: Coscad.Report.Emit -> FilePath -> FilePath -> Maybe FilePath -> IO (Either Coscad.Report.Failure ())
+hs-decl	Coscad.Stress.Assembly.Coscad.Stress.Assembly.processAssemblyStress	Coscad.Stress.Assembly.processAssemblyStress :: Coscad.Report.Emit -> FilePath -> FilePath -> Maybe FilePath -> IO (Either Coscad.Report.Failure ())
+hs-decl	Coscad.Stress.Bonded.Coscad.Stress.Bonded.Bond	pattern Coscad.Stress.Bonded.Bond :: String -> Coscad.Stress.Bonded.Patch -> Coscad.Stress.Bonded.Patch -> Coscad.Stress.Bonded.Bond
+hs-decl	Coscad.Stress.Bonded.Coscad.Stress.Bonded.Spring	pattern Coscad.Stress.Bonded.Spring :: String -> Coscad.Stress.Bonded.Patch -> Coscad.Stress.Bonded.Patch -> Coscad.Linalg.V3 -> Coscad.Stress.Bonded.Bond
+hs-decl	Coscad.Stress.Bonded.Coscad.Stress.Bonded.bondedJson	Coscad.Stress.Bonded.bondedJson :: Coscad.Stress.Bonded.BondedProblem -> Coscad.Stress.Bonded.BondedResult -> Coscad.Json.JValue
+hs-decl	Coscad.Stress.Bonded.Coscad.Stress.Bonded.maxOccupiedCells	Coscad.Stress.Bonded.maxOccupiedCells :: Coscad.Stress.Bonded.AssemblyBudget -> Int
+hs-decl	Coscad.Stress.Bonded.Coscad.Stress.Bonded.parseBondedProblem	Coscad.Stress.Bonded.parseBondedProblem :: String -> Either String Coscad.Stress.Bonded.BondedProblem
+hs-decl	Coscad.Stress.Bonded.Coscad.Stress.Bonded.parseSolver	Coscad.Stress.Bonded.parseSolver :: Maybe Coscad.Json.JValue -> Either String Coscad.Stress.Hex20.Preconditioner
+hs-decl	Coscad.Stress.Bonded.Coscad.Stress.Bonded.printedFractions	Coscad.Stress.Bonded.printedFractions :: Coscad.Stress.Bonded.Printed -> Coscad.Stress.Voxel.VoxelGrid -> Data.Map.Internal.Map Coscad.Stress.Hex20.Key Double
+hs-decl	Coscad.Stress.Bonded.Coscad.Stress.Bonded.solveBonded	Coscad.Stress.Bonded.solveBonded :: Coscad.Stress.Bonded.BondedProblem -> Either String Coscad.Stress.Bonded.BondedResult
+hs-decl	Coscad.Stress.Bonded.Coscad.Stress.Bonded.solveBondedWithBudget	Coscad.Stress.Bonded.solveBondedWithBudget :: Coscad.Stress.Bonded.AssemblyBudget -> Coscad.Stress.Bonded.BondedProblem -> Either String Coscad.Stress.Bonded.BondedResult
+hs-decl	Coscad.Stress.Field.Coscad.Stress.Field.casePicture	Coscad.Stress.Field.casePicture :: Coscad.Stress.Part.StressReport -> Either String (Codec.Picture.Types.Image Codec.Picture.Types.PixelRGB8, Double, Double)
+hs-decl	Coscad.Stress.Field.Coscad.Stress.Field.deformFactor	Coscad.Stress.Field.deformFactor :: Double -> Double -> Double
+hs-decl	Coscad.Stress.Field.Coscad.Stress.Field.fieldJson	Coscad.Stress.Field.fieldJson :: FilePath -> [(String, Coscad.Stress.Part.StressReport)] -> Coscad.Json.JValue
+hs-decl	Coscad.Stress.Field.Coscad.Stress.Field.heat	Coscad.Stress.Field.heat :: Double -> (GHC.Word.Word8, GHC.Word.Word8, GHC.Word.Word8)
+hs-decl	Coscad.Stress.Hex20.Coscad.Stress.Hex20.Key	type Coscad.Stress.Hex20.Key = (Int, Int, Int)
+hs-decl	Coscad.Stress.Hex20.Coscad.Stress.Hex20.allNodes	Coscad.Stress.Hex20.allNodes :: Coscad.Stress.Voxel.VoxelGrid -> Data.Set.Internal.Set Coscad.Stress.Hex20.Key
+hs-decl	Coscad.Stress.Hex20.Coscad.Stress.Hex20.assembleElements	Coscad.Stress.Hex20.assembleElements :: Int -> [([Int], Double, Data.Array.Base.UArray Int Double)] -> Coscad.Stress.Sparse.CSR
+hs-decl	Coscad.Stress.Hex20.Coscad.Stress.Hex20.cellNodes	Coscad.Stress.Hex20.cellNodes :: (Int, Int, Int) -> [Coscad.Stress.Hex20.Key]
+hs-decl	Coscad.Stress.Hex20.Coscad.Stress.Hex20.elementForces	Coscad.Stress.Hex20.elementForces :: Double -> Data.Array.Base.UArray Int Double -> [Coscad.Linalg.V3] -> [Coscad.Linalg.V3]
+hs-decl	Coscad.Stress.Hex20.Coscad.Stress.Hex20.elementSpectralBound	Coscad.Stress.Hex20.elementSpectralBound :: Data.Array.Base.UArray Int Double -> Either String Double
+hs-decl	Coscad.Stress.Hex20.Coscad.Stress.Hex20.elementStiffness	Coscad.Stress.Hex20.elementStiffness :: Double -> Double -> Double -> Data.Array.Base.UArray Int Double
+hs-decl	Coscad.Stress.Hex20.Coscad.Stress.Hex20.faceNodes	Coscad.Stress.Hex20.faceNodes :: Coscad.Stress.Voxel.Face -> [(Coscad.Stress.Hex20.Key, Double)]
+hs-decl	Coscad.Stress.Hex20.Coscad.Stress.Hex20.naturalOf	Coscad.Stress.Hex20.naturalOf :: Int -> (Int, Int, Int)
+hs-decl	Coscad.Stress.Hex20.Coscad.Stress.Hex20.nodePosition	Coscad.Stress.Hex20.nodePosition :: Coscad.Stress.Voxel.VoxelGrid -> Coscad.Stress.Hex20.Key -> Coscad.Linalg.V3
+hs-decl	Coscad.Stress.Hex20.Coscad.Stress.Hex20.recoverCellStress	Coscad.Stress.Hex20.recoverCellStress :: Double -> Double -> Double -> [Coscad.Linalg.V3] -> Coscad.Stress.Hex20.CellStress
+hs-decl	Coscad.Stress.Hex20.Coscad.Stress.Hex20.shapeGradients	Coscad.Stress.Hex20.shapeGradients :: Double -> (Double, Double, Double) -> [(Double, Double, Double)]
+hs-decl	Coscad.Stress.Hex20.Coscad.Stress.Hex20.solveHex20	Coscad.Stress.Hex20.solveHex20 :: Coscad.Stress.Hex20.Hex20Problem -> Either String Coscad.Stress.Hex20.Hex20Result
+hs-decl	Coscad.Stress.Hex20.Coscad.Stress.Hex20.solveHex20Cases	Coscad.Stress.Hex20.solveHex20Cases :: Coscad.Stress.Hex20.Hex20Problem -> [Data.Map.Internal.Map Coscad.Stress.Hex20.Key Coscad.Linalg.V3] -> Either String [Coscad.Stress.Hex20.Hex20Result]
+hs-decl	Coscad.Stress.Hex20.Coscad.Stress.Hex20.solveHex20With	Coscad.Stress.Hex20.solveHex20With :: Coscad.Stress.Hex20.Preconditioner -> Coscad.Stress.Hex20.Hex20Problem -> [Data.Map.Internal.Map Coscad.Stress.Hex20.Key Coscad.Linalg.V3] -> Either String [Coscad.Stress.Hex20.Hex20Result]
+hs-decl	Coscad.Stress.Hex20.Coscad.Stress.Hex20.stalledTolerance	Coscad.Stress.Hex20.stalledTolerance :: Double
+hs-decl	Coscad.Stress.Hex20.Coscad.Stress.Hex20.vonMises	Coscad.Stress.Hex20.vonMises :: [Double] -> Double
+hs-decl	Coscad.Stress.Material.Coscad.Stress.Material.materialNamed	Coscad.Stress.Material.materialNamed :: String -> Either String Coscad.Stress.Material.Material
+hs-decl	Coscad.Stress.Material.Coscad.Stress.Material.materialNames	Coscad.Stress.Material.materialNames :: [String]
+hs-decl	Coscad.Stress.Material.Coscad.Stress.Material.materialTable	Coscad.Stress.Material.materialTable :: [Coscad.Stress.Material.Material]
+hs-decl	Coscad.Stress.Multigrid.Coscad.Stress.Multigrid.buildHierarchy	Coscad.Stress.Multigrid.buildHierarchy :: Coscad.Stress.Multigrid.MultigridOptions -> Coscad.Stress.Sparse.Mat -> Coscad.Stress.Sparse.Vec -> Either String Coscad.Stress.Multigrid.Hierarchy
+hs-decl	Coscad.Stress.Multigrid.Coscad.Stress.Multigrid.defaultMultigrid	Coscad.Stress.Multigrid.defaultMultigrid :: Coscad.Stress.Multigrid.MultigridOptions
+hs-decl	Coscad.Stress.Multigrid.Coscad.Stress.Multigrid.hierarchyInfo	Coscad.Stress.Multigrid.hierarchyInfo :: Coscad.Stress.Multigrid.Hierarchy -> [Coscad.Stress.Multigrid.LevelInfo]
+hs-decl	Coscad.Stress.Multigrid.Coscad.Stress.Multigrid.matMultiply	Coscad.Stress.Multigrid.matMultiply :: Coscad.Stress.Sparse.Mat -> Coscad.Stress.Sparse.Mat -> Coscad.Stress.Sparse.Mat
+hs-decl	Coscad.Stress.Multigrid.Coscad.Stress.Multigrid.matTranspose	Coscad.Stress.Multigrid.matTranspose :: Coscad.Stress.Sparse.Mat -> Coscad.Stress.Sparse.Mat
+hs-decl	Coscad.Stress.Multigrid.Coscad.Stress.Multigrid.rigidBodyModes	Coscad.Stress.Multigrid.rigidBodyModes :: Coscad.Stress.Sparse.Vec -> Coscad.Stress.Sparse.Vec
+hs-decl	Coscad.Stress.Multigrid.Coscad.Stress.Multigrid.vcycle	Coscad.Stress.Multigrid.vcycle :: Coscad.Stress.Multigrid.Hierarchy -> Coscad.Stress.Sparse.Vec -> Coscad.Stress.Sparse.Vec
+hs-decl	Coscad.Stress.Part.Coscad.Stress.Part.analyseCases	Coscad.Stress.Part.analyseCases :: Coscad.Directive.Analysis -> Coscad.Stress.Part.StressSetup -> Coscad.Shape.Shape -> [Coscad.Mesh.Tri] -> Either String [(Maybe String, Coscad.Stress.Part.StressReport)]
+hs-decl	Coscad.Stress.Part.Coscad.Stress.Part.analysePart	Coscad.Stress.Part.analysePart :: Coscad.Directive.Analysis -> Coscad.Stress.Part.StressSetup -> Coscad.Shape.Shape -> [Coscad.Mesh.Tri] -> Either String Coscad.Stress.Part.StressReport
+hs-decl	Coscad.Stress.Part.Coscad.Stress.Part.casesJson	Coscad.Stress.Part.casesJson :: Bool -> FilePath -> String -> [(String, Coscad.Stress.Part.StressReport)] -> Coscad.Json.JValue
+hs-decl	Coscad.Stress.Part.Coscad.Stress.Part.defaultCell	Coscad.Stress.Part.defaultCell :: [Coscad.Mesh.Tri] -> Double
+hs-decl	Coscad.Stress.Part.Coscad.Stress.Part.passes	Coscad.Stress.Part.passes :: Coscad.Stress.Part.StressReport -> Bool
+hs-decl	Coscad.Stress.Part.Coscad.Stress.Part.reportJson	Coscad.Stress.Part.reportJson :: Bool -> FilePath -> String -> Coscad.Stress.Part.StressReport -> Coscad.Json.JValue
+hs-decl	Coscad.Stress.Part.Coscad.Stress.Part.reportSummary	Coscad.Stress.Part.reportSummary :: Coscad.Stress.Part.StressReport -> [String]
+hs-decl	Coscad.Stress.Part.Coscad.Stress.Part.setupFrom	Coscad.Stress.Part.setupFrom :: Coscad.Directive.Analysis -> Either String Coscad.Stress.Part.StressSetup
+hs-decl	Coscad.Stress.Region.Coscad.Stress.Region.datumPoint	Coscad.Stress.Region.datumPoint :: Coscad.Stress.Region.Regions -> String -> Either String Coscad.Linalg.V3
+hs-decl	Coscad.Stress.Region.Coscad.Stress.Region.facePlane	Coscad.Stress.Region.facePlane :: Coscad.Stress.Voxel.VoxelGrid -> Coscad.Stress.Voxel.Face -> Double
+hs-decl	Coscad.Stress.Region.Coscad.Stress.Region.regionsOf	Coscad.Stress.Region.regionsOf :: String -> Coscad.Shape.Shape -> Coscad.Stress.Voxel.VoxelGrid -> Coscad.Stress.Region.Regions
+hs-decl	Coscad.Stress.Region.Coscad.Stress.Region.selectFaces	Coscad.Stress.Region.selectFaces :: Coscad.Stress.Region.Regions -> Coscad.Directive.Where -> Either String [Coscad.Stress.Voxel.Face]
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.Vec	type Coscad.Stress.Sparse.Vec = Data.Array.Base.UArray Int Double
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.csrApply	Coscad.Stress.Sparse.csrApply :: Coscad.Stress.Sparse.CSR -> Coscad.Stress.Sparse.Vec -> Coscad.Stress.Sparse.Vec
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.csrDiagonal	Coscad.Stress.Sparse.csrDiagonal :: Coscad.Stress.Sparse.CSR -> Coscad.Stress.Sparse.Vec
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.csrFromRows	Coscad.Stress.Sparse.csrFromRows :: Int -> [[(Int, Double)]] -> Coscad.Stress.Sparse.CSR
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.csrLeading	Coscad.Stress.Sparse.csrLeading :: Int -> Coscad.Stress.Sparse.CSR -> Coscad.Stress.Sparse.Mat
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.csrNonzeros	Coscad.Stress.Sparse.csrNonzeros :: Coscad.Stress.Sparse.CSR -> Int
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.curvatureLost	Coscad.Stress.Sparse.curvatureLost :: String
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.matApply	Coscad.Stress.Sparse.matApply :: Coscad.Stress.Sparse.Mat -> Coscad.Stress.Sparse.Vec -> Coscad.Stress.Sparse.Vec
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.matDiagonal	Coscad.Stress.Sparse.matDiagonal :: Coscad.Stress.Sparse.Mat -> Coscad.Stress.Sparse.Vec
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.matNonzeros	Coscad.Stress.Sparse.matNonzeros :: Coscad.Stress.Sparse.Mat -> Int
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.pcgKernelProbe	Coscad.Stress.Sparse.pcgKernelProbe :: Coscad.Stress.Sparse.Mat -> Coscad.Stress.Sparse.Vec -> IO [(String, Double)]
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.pcgRun	Coscad.Stress.Sparse.pcgRun :: Int -> Double -> Double -> Int -> (Coscad.Stress.Sparse.Vec -> Coscad.Stress.Sparse.Vec) -> (Coscad.Stress.Sparse.Vec -> Coscad.Stress.Sparse.Vec) -> Coscad.Stress.Sparse.Vec -> Either String (Coscad.Stress.Sparse.Vec, Int, Double)
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.pcgSolve	Coscad.Stress.Sparse.pcgSolve :: Int -> Double -> Coscad.Stress.Sparse.CSR -> Data.Array.Base.UArray Int Bool -> Coscad.Stress.Sparse.Vec -> Either String (Coscad.Stress.Sparse.Vec, Int, Double)
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.ssorPreconditioner	Coscad.Stress.Sparse.ssorPreconditioner :: Coscad.Stress.Sparse.Mat -> Coscad.Stress.Sparse.Vec -> Coscad.Stress.Sparse.Vec
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.vecAt	Coscad.Stress.Sparse.vecAt :: Coscad.Stress.Sparse.Vec -> Int -> Double
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.vecDot	Coscad.Stress.Sparse.vecDot :: Coscad.Stress.Sparse.Vec -> Coscad.Stress.Sparse.Vec -> Double
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.vecFromList	Coscad.Stress.Sparse.vecFromList :: [Double] -> Coscad.Stress.Sparse.Vec
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.vecLin	Coscad.Stress.Sparse.vecLin :: Double -> Coscad.Stress.Sparse.Vec -> Double -> Coscad.Stress.Sparse.Vec -> Coscad.Stress.Sparse.Vec
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.vecMask	Coscad.Stress.Sparse.vecMask :: Data.Array.Base.UArray Int Bool -> Coscad.Stress.Sparse.Vec -> Coscad.Stress.Sparse.Vec
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.vecNorm	Coscad.Stress.Sparse.vecNorm :: Coscad.Stress.Sparse.Vec -> Double
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.vecPad	Coscad.Stress.Sparse.vecPad :: Int -> Coscad.Stress.Sparse.Vec -> Coscad.Stress.Sparse.Vec
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.vecSize	Coscad.Stress.Sparse.vecSize :: Coscad.Stress.Sparse.Vec -> Int
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.vecTake	Coscad.Stress.Sparse.vecTake :: Int -> Coscad.Stress.Sparse.Vec -> Coscad.Stress.Sparse.Vec
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.vecToList	Coscad.Stress.Sparse.vecToList :: Coscad.Stress.Sparse.Vec -> [Double]
+hs-decl	Coscad.Stress.Sparse.Coscad.Stress.Sparse.vecZero	Coscad.Stress.Sparse.vecZero :: Int -> Coscad.Stress.Sparse.Vec
+hs-decl	Coscad.Stress.Timing.Coscad.Stress.Timing.enableTimings	Coscad.Stress.Timing.enableTimings :: (String -> IO ()) -> IO ()
+hs-decl	Coscad.Stress.Timing.Coscad.Stress.Timing.stamp	Coscad.Stress.Timing.stamp :: forall a. String -> a -> a
+hs-decl	Coscad.Stress.Timing.Coscad.Stress.Timing.stampNote	Coscad.Stress.Timing.stampNote :: forall a. String -> a -> a
+hs-decl	Coscad.Stress.Timing.Coscad.Stress.Timing.timeAction	Coscad.Stress.Timing.timeAction :: forall a. Int -> (Int -> IO a) -> IO Double
+hs-decl	Coscad.Stress.Timing.Coscad.Stress.Timing.timingsEnabled	Coscad.Stress.Timing.timingsEnabled :: Bool
+hs-decl	Coscad.Stress.View.Coscad.Stress.View.viewHtml	Coscad.Stress.View.viewHtml :: String -> String
+hs-decl	Coscad.Stress.Voxel.Coscad.Stress.Voxel.cellCentre	Coscad.Stress.Voxel.cellCentre :: Coscad.Stress.Voxel.VoxelGrid -> (Int, Int, Int) -> Coscad.Linalg.V3
+hs-decl	Coscad.Stress.Voxel.Coscad.Stress.Voxel.cellCorner	Coscad.Stress.Voxel.cellCorner :: Coscad.Stress.Voxel.VoxelGrid -> (Int, Int, Int) -> Coscad.Linalg.V3
+hs-decl	Coscad.Stress.Voxel.Coscad.Stress.Voxel.connectedCells	Coscad.Stress.Voxel.connectedCells :: Coscad.Stress.Voxel.VoxelGrid -> [Data.Set.Internal.Set (Int, Int, Int)]
+hs-decl	Coscad.Stress.Voxel.Coscad.Stress.Voxel.exteriorFaces	Coscad.Stress.Voxel.exteriorFaces :: Coscad.Stress.Voxel.VoxelGrid -> [Coscad.Stress.Voxel.Face]
+hs-decl	Coscad.Stress.Voxel.Coscad.Stress.Voxel.fillThreshold	Coscad.Stress.Voxel.fillThreshold :: Double
+hs-decl	Coscad.Stress.Voxel.Coscad.Stress.Voxel.voxelCount	Coscad.Stress.Voxel.voxelCount :: Coscad.Stress.Voxel.VoxelGrid -> Int
+hs-decl	Coscad.Stress.Voxel.Coscad.Stress.Voxel.voxelVolume	Coscad.Stress.Voxel.voxelVolume :: Coscad.Stress.Voxel.VoxelGrid -> Double
+hs-decl	Coscad.Stress.Voxel.Coscad.Stress.Voxel.voxelize	Coscad.Stress.Voxel.voxelize :: Double -> [Coscad.Mesh.Tri] -> Either String Coscad.Stress.Voxel.VoxelGrid
+hs-decl	Coscad.Stress.Voxel.Coscad.Stress.Voxel.voxelizeAligned	Coscad.Stress.Voxel.voxelizeAligned :: Double -> [Coscad.Mesh.Tri] -> Either String Coscad.Stress.Voxel.VoxelGrid
+hs-decl	Coscad.Sweep.Coscad.Sweep.plainSweep	Coscad.Sweep.plainSweep :: Coscad.Sweep.SweepOptions
+hs-decl	Coscad.Sweep.Coscad.Sweep.sweepLayout	Coscad.Sweep.sweepLayout :: Coscad.Sweep.SweepOptions -> [Coscad.Linalg.V3] -> Either String [(Coscad.Linalg.V3, Coscad.Sweep.Station)]
+hs-decl	Coscad.Sweep.Coscad.Sweep.sweepPathErrors	Coscad.Sweep.sweepPathErrors :: [Coscad.Linalg.V3] -> Either String ()
+hs-decl	Coscad.Sweep.Coscad.Sweep.sweepProfile	Coscad.Sweep.sweepProfile :: Coscad.Shape.Shape -> (Coscad.Sweep.SweepOptions, Coscad.Shape.Shape)
+hs-decl	Coscad.Sweep.Coscad.Sweep.sweepStations	Coscad.Sweep.sweepStations :: [Coscad.Linalg.V3] -> [(Double, Double) -> Coscad.Linalg.V3]
+hs-decl	Coscad.Sweep.Coscad.Sweep.sweepWith	Coscad.Sweep.sweepWith :: Coscad.Sweep.SweepOptions -> Coscad.Shape.Shape -> [Coscad.Linalg.V3] -> Coscad.Shape.Shape
+hs-decl	Coscad.Thermal.Material.Coscad.Thermal.Material.thermalMaterialNamed	Coscad.Thermal.Material.thermalMaterialNamed :: String -> Either String Coscad.Thermal.Material.ThermalMaterial
+hs-decl	Coscad.Thermal.Material.Coscad.Thermal.Material.thermalTable	Coscad.Thermal.Material.thermalTable :: [(String, Double, Double, Maybe Double)]
+hs-decl	Coscad.Thermal.Part.Coscad.Thermal.Part.analyseThermal	Coscad.Thermal.Part.analyseThermal :: Coscad.Directive.Thermal -> Coscad.Thermal.Part.ThermalSetup -> Coscad.Shape.Shape -> [Coscad.Mesh.Tri] -> Either String Coscad.Thermal.Part.ThermalReport
+hs-decl	Coscad.Thermal.Part.Coscad.Thermal.Part.limitOf	Coscad.Thermal.Part.limitOf :: Coscad.Thermal.Part.ThermalSetup -> Maybe Double
+hs-decl	Coscad.Thermal.Part.Coscad.Thermal.Part.thermalJson	Coscad.Thermal.Part.thermalJson :: Bool -> FilePath -> String -> Coscad.Thermal.Part.ThermalReport -> Coscad.Json.JValue
+hs-decl	Coscad.Thermal.Part.Coscad.Thermal.Part.thermalPasses	Coscad.Thermal.Part.thermalPasses :: Coscad.Thermal.Part.ThermalReport -> Bool
+hs-decl	Coscad.Thermal.Part.Coscad.Thermal.Part.thermalSetupFrom	Coscad.Thermal.Part.thermalSetupFrom :: Coscad.Directive.Thermal -> Either String Coscad.Thermal.Part.ThermalSetup
+hs-decl	Coscad.Thermal.Part.Coscad.Thermal.Part.thermalSummary	Coscad.Thermal.Part.thermalSummary :: Coscad.Thermal.Part.ThermalReport -> [String]
+hs-decl	Coscad.Thermal.Solve.Coscad.Thermal.Solve.Corner	type Coscad.Thermal.Solve.Corner = (Int, Int, Int)
+hs-decl	Coscad.Thermal.Solve.Coscad.Thermal.Solve.allCorners	Coscad.Thermal.Solve.allCorners :: Coscad.Stress.Voxel.VoxelGrid -> Data.Set.Internal.Set Coscad.Thermal.Solve.Corner
+hs-decl	Coscad.Thermal.Solve.Coscad.Thermal.Solve.cellCorners	Coscad.Thermal.Solve.cellCorners :: (Int, Int, Int) -> [Coscad.Thermal.Solve.Corner]
+hs-decl	Coscad.Thermal.Solve.Coscad.Thermal.Solve.cornerPosition	Coscad.Thermal.Solve.cornerPosition :: Coscad.Stress.Voxel.VoxelGrid -> Coscad.Thermal.Solve.Corner -> Coscad.Linalg.V3
+hs-decl	Coscad.Thermal.Solve.Coscad.Thermal.Solve.elementConductance	Coscad.Thermal.Solve.elementConductance :: Data.Array.Base.UArray Int Double
+hs-decl	Coscad.Thermal.Solve.Coscad.Thermal.Solve.faceCorners	Coscad.Thermal.Solve.faceCorners :: Coscad.Stress.Voxel.Face -> [Coscad.Thermal.Solve.Corner]
+hs-decl	Coscad.Thermal.Solve.Coscad.Thermal.Solve.solveSteady	Coscad.Thermal.Solve.solveSteady :: Coscad.Thermal.Solve.ThermalProblem -> Either String Coscad.Thermal.Solve.ThermalResult
+hs-decl	Coscad.Thermal.Solve.Coscad.Thermal.Solve.solveTransient	Coscad.Thermal.Solve.solveTransient :: Coscad.Thermal.Solve.ThermalProblem -> Double -> Double -> Int -> Either String [Coscad.Thermal.Solve.Step]
+hs-decl	Coscad.ThreeMF.Coscad.ThreeMF.crc32	Coscad.ThreeMF.crc32 :: Data.ByteString.Internal.Type.ByteString -> GHC.Word.Word32
+hs-decl	Coscad.ThreeMF.Coscad.ThreeMF.encodeThreeMF	Coscad.ThreeMF.encodeThreeMF :: [Coscad.ThreeMF.ThreeMFObject] -> Data.ByteString.Internal.Type.ByteString
+hs-decl	Coscad.ThreeMF.Coscad.ThreeMF.exportAssembleThreeMF	Coscad.ThreeMF.exportAssembleThreeMF :: Coscad.Report.Emit -> FilePath -> Maybe FilePath -> IO (Either Coscad.Report.Failure ())
+hs-decl	Coscad.ThreeMF.Coscad.ThreeMF.exportPartThreeMF	Coscad.ThreeMF.exportPartThreeMF :: Coscad.Report.Emit -> FilePath -> Maybe FilePath -> IO (Either Coscad.Report.Failure ())
+hs-decl	Coscad.ThreeMF.Coscad.ThreeMF.exportThreeMF	Coscad.ThreeMF.exportThreeMF :: Coscad.Report.Emit -> FilePath -> Maybe FilePath -> IO (Either Coscad.Report.Failure ())
+hs-decl	Coscad.ThreeMF.Coscad.ThreeMF.filamentFromHints	Coscad.ThreeMF.filamentFromHints :: [(String, String)] -> Maybe Coscad.ThreeMF.FilamentSpec
+hs-decl	Coscad.ThreeMF.Coscad.ThreeMF.formatAffTransform	Coscad.ThreeMF.formatAffTransform :: Coscad.Instance.Aff -> String
+hs-decl	Coscad.ThreeMF.Coscad.ThreeMF.packZip	Coscad.ThreeMF.packZip :: [(FilePath, Data.ByteString.Internal.Type.ByteString)] -> Data.ByteString.Internal.Type.ByteString
+hs-decl	Coscad.ThreeMF.Coscad.ThreeMF.parseColourHint	Coscad.ThreeMF.parseColourHint :: String -> Maybe String
+hs-decl	Coscad.ThreeMF.Coscad.ThreeMF.renderModelSettingsXml	Coscad.ThreeMF.renderModelSettingsXml :: [Coscad.ThreeMF.ResolvedObj] -> String
+hs-decl	Coscad.ThreeMF.Coscad.ThreeMF.renderModelXml	Coscad.ThreeMF.renderModelXml :: [(String, String)] -> [Coscad.ThreeMF.ResolvedObj] -> String
+hs-decl	Coscad.ThreeMF.Coscad.ThreeMF.threeMFPathFor	Coscad.ThreeMF.threeMFPathFor :: FilePath -> Maybe FilePath -> FilePath
+hs-decl	Coscad.ThreeMF.Coscad.ThreeMF.unpackStoredZip	Coscad.ThreeMF.unpackStoredZip :: Data.ByteString.Internal.Type.ByteString -> Either String [(FilePath, Data.ByteString.Internal.Type.ByteString)]
+hs-decl	Coscad.Validate.Coscad.Validate.finite	Coscad.Validate.finite :: Double -> Bool
+hs-decl	Coscad.Validate.Coscad.Validate.maxQuantity	Coscad.Validate.maxQuantity :: Int
+hs-decl	Coscad.Validate.Coscad.Validate.maxSides	Coscad.Validate.maxSides :: Int
+hs-decl	Coscad.Validate.Coscad.Validate.readFinite	Coscad.Validate.readFinite :: String -> Maybe Double
+hs-decl	Coscad.Validate.Coscad.Validate.suggestion	Coscad.Validate.suggestion :: [String] -> String -> String
+hs-decl	Coscad.Validate.Coscad.Validate.validateShape	Coscad.Validate.validateShape :: Coscad.Shape.Shape -> Either String ()
+hs-decl	Coscad.Variants.Coscad.Variants.VKey	type Coscad.Variants.VKey = (FilePath, String)
+hs-decl	Coscad.Variants.Coscad.Variants.brimHint	Coscad.Variants.brimHint :: Coscad.Variants.FlatPart -> Maybe Double
+hs-decl	Coscad.Variants.Coscad.Variants.footprintFacts	Coscad.Variants.footprintFacts :: (Double, Double) -> Double -> Coscad.Variants.PartFacts
+hs-decl	Coscad.Variants.Coscad.Variants.instId	Coscad.Variants.instId :: Coscad.Variants.FlatPart -> Int -> String
+hs-decl	Coscad.Variants.Coscad.Variants.layoutName	Coscad.Variants.layoutName :: Coscad.Variants.Layout -> String
+hs-decl	Coscad.Variants.Coscad.Variants.layoutNames	Coscad.Variants.layoutNames :: [String]
+hs-decl	Coscad.Variants.Coscad.Variants.lookupVariant	Coscad.Variants.lookupVariant :: forall v. Data.Map.Internal.Map Coscad.Variants.VKey v -> Coscad.Variants.VKey -> Either String v
+hs-decl	Coscad.Variants.Coscad.Variants.orInternal	Coscad.Variants.orInternal :: forall a. Either String a -> IO a
+hs-decl	Coscad.Variants.Coscad.Variants.orientForBed	Coscad.Variants.orientForBed :: Maybe ((Double, Double, Double), String) -> Coscad.Shape.Shape -> Coscad.Shape.Shape
+hs-decl	Coscad.Variants.Coscad.Variants.packBeds	Coscad.Variants.packBeds :: (Double, Double, Double) -> [(String, Coscad.Variants.VKey, (Double, Double))] -> Either String [[Coscad.Variants.Placement]]
+hs-decl	Coscad.Variants.Coscad.Variants.packBedsBrim	Coscad.Variants.packBedsBrim :: (Double, Double, Double) -> [(String, Coscad.Variants.VKey, (Double, Double), Double)] -> Either String [[Coscad.Variants.Placement]]
+hs-decl	Coscad.Variants.Coscad.Variants.packLayout	Coscad.Variants.packLayout :: Coscad.Variants.Layout -> (Double, Double, Double) -> [Coscad.Variants.PackItem] -> Either String [[Coscad.Variants.Placement]]
+hs-decl	Coscad.Variants.Coscad.Variants.packLayoutFacts	Coscad.Variants.packLayoutFacts :: Coscad.Variants.Layout -> (Double, Double, Double) -> [(Coscad.Variants.PackItem, Coscad.Variants.PartFacts)] -> Either String [[Coscad.Variants.Placement]]
+hs-decl	Coscad.Variants.Coscad.Variants.parseLayout	Coscad.Variants.parseLayout :: String -> Either String Coscad.Variants.Layout
+hs-decl	Coscad.Variants.Coscad.Variants.placedVariants	Coscad.Variants.placedVariants :: forall v. Data.Map.Internal.Map Coscad.Variants.VKey v -> [[Coscad.Variants.Placement]] -> Either String [[(Coscad.Variants.Placement, v)]]
+hs-decl	Coscad.Variants.Coscad.Variants.printInstances	Coscad.Variants.printInstances :: [Coscad.Variants.FlatPart] -> [(String, Coscad.Variants.VKey, Coscad.Variants.FlatPart)]
+hs-decl	Coscad.Variants.Coscad.Variants.printVariants	Coscad.Variants.printVariants :: [Coscad.Variants.FlatPart] -> [(Coscad.Variants.VKey, String, Coscad.Variants.FlatPart)]
+hs-decl	Coscad.Variants.Coscad.Variants.removalClearance	Coscad.Variants.removalClearance :: Coscad.Variants.PartFacts -> (Double, String)
+hs-decl	Coscad.Variants.Coscad.Variants.sanitize	Coscad.Variants.sanitize :: String -> String
+hs-decl	Coscad.Variants.Coscad.Variants.turnZ	Coscad.Variants.turnZ :: Double -> (Double, Double, Double) -> (Double, Double, Double)
+hs-decl	Coscad.Variants.Coscad.Variants.variantMap	Coscad.Variants.variantMap :: forall v. (v -> Coscad.Variants.VKey) -> [v] -> Data.Map.Internal.Map Coscad.Variants.VKey v
+hs-decl	Coscad.Variants.Coscad.Variants.variantNames	Coscad.Variants.variantNames :: [Coscad.Variants.FlatPart] -> [(Coscad.Variants.VKey, String)]
+hs-decl	Coscad.Variants.Coscad.Variants.vkey	Coscad.Variants.vkey :: Coscad.Variants.FlatPart -> Coscad.Variants.VKey
+hs-decl	Coscad.Words.Coscad.Words.renderWords	Coscad.Words.renderWords :: FilePath -> String -> Either String String
+hs-decl	Coscad.Words.Coscad.Words.wordsShape	Coscad.Words.wordsShape :: Coscad.Shape.Shape -> Either String String
+hs-instance	instance Bounded Coscad.Variants.Layout	instance Bounded Coscad.Variants.Layout
+hs-instance	instance Enum Coscad.Manifold.MeshOp	instance Enum Coscad.Manifold.MeshOp
+hs-instance	instance Enum Coscad.Variants.Layout	instance Enum Coscad.Variants.Layout
+hs-instance	instance Eq Coscad.Constraint.AsmError	instance Eq Coscad.Constraint.AsmError
+hs-instance	instance Eq Coscad.Constraint.Tolerance	instance Eq Coscad.Constraint.Tolerance
+hs-instance	instance Eq Coscad.Diagnose.Diagnostic	instance Eq Coscad.Diagnose.Diagnostic
+hs-instance	instance Eq Coscad.Diagnose.Severity	instance Eq Coscad.Diagnose.Severity
+hs-instance	instance Eq Coscad.Dim.Dim	instance Eq Coscad.Dim.Dim
+hs-instance	instance Eq Coscad.Directive.Analysis	instance Eq Coscad.Directive.Analysis
+hs-instance	instance Eq Coscad.Directive.Heat	instance Eq Coscad.Directive.Heat
+hs-instance	instance Eq Coscad.Directive.Load	instance Eq Coscad.Directive.Load
+hs-instance	instance Eq Coscad.Directive.Thermal	instance Eq Coscad.Directive.Thermal
+hs-instance	instance Eq Coscad.Directive.Where	instance Eq Coscad.Directive.Where
+hs-instance	instance Eq Coscad.Dxf.Layer	instance Eq Coscad.Dxf.Layer
+hs-instance	instance Eq Coscad.Dxf.Loop	instance Eq Coscad.Dxf.Loop
+hs-instance	instance Eq Coscad.Dxf.Plate	instance Eq Coscad.Dxf.Plate
+hs-instance	instance Eq Coscad.Dxf.Vertex	instance Eq Coscad.Dxf.Vertex
+hs-instance	instance Eq Coscad.Flight.Section	instance Eq Coscad.Flight.Section
+hs-instance	instance Eq Coscad.Flight.Surface	instance Eq Coscad.Flight.Surface
+hs-instance	instance Eq Coscad.Gear.Motion	instance Eq Coscad.Gear.Motion
+hs-instance	instance Eq Coscad.Json.JValue	instance Eq Coscad.Json.JValue
+hs-instance	instance Eq Coscad.Manifold.MeshOp	instance Eq Coscad.Manifold.MeshOp
+hs-instance	instance Eq Coscad.Manifold.SectionOp	instance Eq Coscad.Manifold.SectionOp
+hs-instance	instance Eq Coscad.Mass.Component	instance Eq Coscad.Mass.Component
+hs-instance	instance Eq Coscad.Mesh.Indexed.IndexedMesh	instance Eq Coscad.Mesh.Indexed.IndexedMesh
+hs-instance	instance Eq Coscad.Parser.Core.SynMode	instance Eq Coscad.Parser.Core.SynMode
+hs-instance	instance Eq Coscad.Plan.Model.JointKind	instance Eq Coscad.Plan.Model.JointKind
+hs-instance	instance Eq Coscad.Plan.Model.Material	instance Eq Coscad.Plan.Model.Material
+hs-instance	instance Eq Coscad.Plan.Model.Node	instance Eq Coscad.Plan.Model.Node
+hs-instance	instance Eq Coscad.Plan.Model.NutKind	instance Eq Coscad.Plan.Model.NutKind
+hs-instance	instance Eq Coscad.Profile.Primitive	instance Eq Coscad.Profile.Primitive
+hs-instance	instance Eq Coscad.Profile.Refusal	instance Eq Coscad.Profile.Refusal
+hs-instance	instance Eq Coscad.Report.Diag	instance Eq Coscad.Report.Diag
+hs-instance	instance Eq Coscad.Report.Failure	instance Eq Coscad.Report.Failure
+hs-instance	instance Eq Coscad.Stress.Bonded.Body	instance Eq Coscad.Stress.Bonded.Body
+hs-instance	instance Eq Coscad.Stress.Bonded.Bond	instance Eq Coscad.Stress.Bonded.Bond
+hs-instance	instance Eq Coscad.Stress.Bonded.BondedProblem	instance Eq Coscad.Stress.Bonded.BondedProblem
+hs-instance	instance Eq Coscad.Stress.Bonded.InterfaceResult	instance Eq Coscad.Stress.Bonded.InterfaceResult
+hs-instance	instance Eq Coscad.Stress.Bonded.Patch	instance Eq Coscad.Stress.Bonded.Patch
+hs-instance	instance Eq Coscad.Stress.Bonded.Printed	instance Eq Coscad.Stress.Bonded.Printed
+hs-instance	instance Eq Coscad.Stress.Bonded.Wrench	instance Eq Coscad.Stress.Bonded.Wrench
+hs-instance	instance Eq Coscad.Stress.Hex20.CellStress	instance Eq Coscad.Stress.Hex20.CellStress
+hs-instance	instance Eq Coscad.Stress.Hex20.Preconditioner	instance Eq Coscad.Stress.Hex20.Preconditioner
+hs-instance	instance Eq Coscad.Stress.Material.Material	instance Eq Coscad.Stress.Material.Material
+hs-instance	instance Eq Coscad.Stress.Multigrid.LevelInfo	instance Eq Coscad.Stress.Multigrid.LevelInfo
+hs-instance	instance Eq Coscad.Stress.Part.RegionReport	instance Eq Coscad.Stress.Part.RegionReport
+hs-instance	instance Eq Coscad.Stress.Part.StressSetup	instance Eq Coscad.Stress.Part.StressSetup
+hs-instance	instance Eq Coscad.Stress.Voxel.Face	instance Eq Coscad.Stress.Voxel.Face
+hs-instance	instance Eq Coscad.Stress.Voxel.VoxelGrid	instance Eq Coscad.Stress.Voxel.VoxelGrid
+hs-instance	instance Eq Coscad.Sweep.SweepOptions	instance Eq Coscad.Sweep.SweepOptions
+hs-instance	instance Eq Coscad.Thermal.Material.ThermalMaterial	instance Eq Coscad.Thermal.Material.ThermalMaterial
+hs-instance	instance Eq Coscad.Thermal.Part.Instant	instance Eq Coscad.Thermal.Part.Instant
+hs-instance	instance Eq Coscad.Thermal.Part.Limit	instance Eq Coscad.Thermal.Part.Limit
+hs-instance	instance Eq Coscad.Thermal.Part.LineReport	instance Eq Coscad.Thermal.Part.LineReport
+hs-instance	instance Eq Coscad.Thermal.Part.ThermalSetup	instance Eq Coscad.Thermal.Part.ThermalSetup
+hs-instance	instance Eq Coscad.ThreeMF.FilamentSpec	instance Eq Coscad.ThreeMF.FilamentSpec
+hs-instance	instance Eq Coscad.Variants.Layout	instance Eq Coscad.Variants.Layout
+hs-instance	instance Eq Coscad.Variants.PartFacts	instance Eq Coscad.Variants.PartFacts
+hs-instance	instance Eq Coscad.Variants.Placement	instance Eq Coscad.Variants.Placement
+hs-instance	instance Ord Coscad.Plan.Model.Node	instance Ord Coscad.Plan.Model.Node
+hs-instance	instance Ord Coscad.Stress.Voxel.Face	instance Ord Coscad.Stress.Voxel.Face
+hs-instance	instance Read Coscad.Sweep.SweepOptions	instance Read Coscad.Sweep.SweepOptions
+hs-instance	instance Show Coscad.Assemble.FastDecl	instance Show Coscad.Assemble.FastDecl
+hs-instance	instance Show Coscad.Constraint.AsmError	instance Show Coscad.Constraint.AsmError
+hs-instance	instance Show Coscad.Constraint.Constraint	instance Show Coscad.Constraint.Constraint
+hs-instance	instance Show Coscad.Constraint.Tolerance	instance Show Coscad.Constraint.Tolerance
+hs-instance	instance Show Coscad.Diagnose.Diagnostic	instance Show Coscad.Diagnose.Diagnostic
+hs-instance	instance Show Coscad.Diagnose.Severity	instance Show Coscad.Diagnose.Severity
+hs-instance	instance Show Coscad.Dim.Dim	instance Show Coscad.Dim.Dim
+hs-instance	instance Show Coscad.Directive.Analysis	instance Show Coscad.Directive.Analysis
+hs-instance	instance Show Coscad.Directive.Heat	instance Show Coscad.Directive.Heat
+hs-instance	instance Show Coscad.Directive.Load	instance Show Coscad.Directive.Load
+hs-instance	instance Show Coscad.Directive.Thermal	instance Show Coscad.Directive.Thermal
+hs-instance	instance Show Coscad.Directive.Where	instance Show Coscad.Directive.Where
+hs-instance	instance Show Coscad.Dxf.Layer	instance Show Coscad.Dxf.Layer
+hs-instance	instance Show Coscad.Dxf.Loop	instance Show Coscad.Dxf.Loop
+hs-instance	instance Show Coscad.Dxf.Plate	instance Show Coscad.Dxf.Plate
+hs-instance	instance Show Coscad.Dxf.Vertex	instance Show Coscad.Dxf.Vertex
+hs-instance	instance Show Coscad.Flight.Section	instance Show Coscad.Flight.Section
+hs-instance	instance Show Coscad.Flight.Surface	instance Show Coscad.Flight.Surface
+hs-instance	instance Show Coscad.Gear.Motion	instance Show Coscad.Gear.Motion
+hs-instance	instance Show Coscad.Geometry.MatingFrame	instance Show Coscad.Geometry.MatingFrame
+hs-instance	instance Show Coscad.Geometry.PointRef	instance Show Coscad.Geometry.PointRef
+hs-instance	instance Show Coscad.Hydro.HeelState	instance Show Coscad.Hydro.HeelState
+hs-instance	instance Show Coscad.Image.MeshObject	instance Show Coscad.Image.MeshObject
+hs-instance	instance Show Coscad.Image.Scene	instance Show Coscad.Image.Scene
+hs-instance	instance Show Coscad.Image.SceneObject	instance Show Coscad.Image.SceneObject
+hs-instance	instance Show Coscad.Json.JValue	instance Show Coscad.Json.JValue
+hs-instance	instance Show Coscad.Manifold.MeshOp	instance Show Coscad.Manifold.MeshOp
+hs-instance	instance Show Coscad.Manifold.SectionOp	instance Show Coscad.Manifold.SectionOp
+hs-instance	instance Show Coscad.Mass.Component	instance Show Coscad.Mass.Component
+hs-instance	instance Show Coscad.Mesh.Indexed.IndexedMesh	instance Show Coscad.Mesh.Indexed.IndexedMesh
+hs-instance	instance Show Coscad.Next.FffTerms	instance Show Coscad.Next.FffTerms
+hs-instance	instance Show Coscad.Parser.Core.SynMode	instance Show Coscad.Parser.Core.SynMode
+hs-instance	instance Show Coscad.Parser.Program.Def	instance Show Coscad.Parser.Program.Def
+hs-instance	instance Show Coscad.Plan.FastenerSummary	instance Show Coscad.Plan.FastenerSummary
+hs-instance	instance Show Coscad.Plan.Model.JointKind	instance Show Coscad.Plan.Model.JointKind
+hs-instance	instance Show Coscad.Plan.Model.Material	instance Show Coscad.Plan.Model.Material
+hs-instance	instance Show Coscad.Plan.Model.Node	instance Show Coscad.Plan.Model.Node
+hs-instance	instance Show Coscad.Plan.Model.NutKind	instance Show Coscad.Plan.Model.NutKind
+hs-instance	instance Show Coscad.Plan.PlanSummary	instance Show Coscad.Plan.PlanSummary
+hs-instance	instance Show Coscad.Plan.StepSummary	instance Show Coscad.Plan.StepSummary
+hs-instance	instance Show Coscad.PrintCheck.Body	instance Show Coscad.PrintCheck.Body
+hs-instance	instance Show Coscad.PrintCheck.Flag	instance Show Coscad.PrintCheck.Flag
+hs-instance	instance Show Coscad.PrintCheck.Foot	instance Show Coscad.PrintCheck.Foot
+hs-instance	instance Show Coscad.PrintCheck.SlicedBody	instance Show Coscad.PrintCheck.SlicedBody
+hs-instance	instance Show Coscad.Printability.Printability	instance Show Coscad.Printability.Printability
+hs-instance	instance Show Coscad.Printability.PrintabilityConfig	instance Show Coscad.Printability.PrintabilityConfig
+hs-instance	instance Show Coscad.Profile.Primitive	instance Show Coscad.Profile.Primitive
+hs-instance	instance Show Coscad.Profile.Refusal	instance Show Coscad.Profile.Refusal
+hs-instance	instance Show Coscad.Report.Diag	instance Show Coscad.Report.Diag
+hs-instance	instance Show Coscad.Report.Failure	instance Show Coscad.Report.Failure
+hs-instance	instance Show Coscad.Shape.PD	instance Show Coscad.Shape.PD
+hs-instance	instance Show Coscad.Shape.Shape	instance Show Coscad.Shape.Shape
+hs-instance	instance Show Coscad.Stdlib.ThreadSpec	instance Show Coscad.Stdlib.ThreadSpec
+hs-instance	instance Show Coscad.Stress.Bonded.Body	instance Show Coscad.Stress.Bonded.Body
+hs-instance	instance Show Coscad.Stress.Bonded.Bond	instance Show Coscad.Stress.Bonded.Bond
+hs-instance	instance Show Coscad.Stress.Bonded.BondedProblem	instance Show Coscad.Stress.Bonded.BondedProblem
+hs-instance	instance Show Coscad.Stress.Bonded.InterfaceResult	instance Show Coscad.Stress.Bonded.InterfaceResult
+hs-instance	instance Show Coscad.Stress.Bonded.Patch	instance Show Coscad.Stress.Bonded.Patch
+hs-instance	instance Show Coscad.Stress.Bonded.Printed	instance Show Coscad.Stress.Bonded.Printed
+hs-instance	instance Show Coscad.Stress.Bonded.Wrench	instance Show Coscad.Stress.Bonded.Wrench
+hs-instance	instance Show Coscad.Stress.Hex20.CellStress	instance Show Coscad.Stress.Hex20.CellStress
+hs-instance	instance Show Coscad.Stress.Hex20.Preconditioner	instance Show Coscad.Stress.Hex20.Preconditioner
+hs-instance	instance Show Coscad.Stress.Material.Material	instance Show Coscad.Stress.Material.Material
+hs-instance	instance Show Coscad.Stress.Multigrid.LevelInfo	instance Show Coscad.Stress.Multigrid.LevelInfo
+hs-instance	instance Show Coscad.Stress.Part.RegionReport	instance Show Coscad.Stress.Part.RegionReport
+hs-instance	instance Show Coscad.Stress.Part.StressSetup	instance Show Coscad.Stress.Part.StressSetup
+hs-instance	instance Show Coscad.Stress.Voxel.Face	instance Show Coscad.Stress.Voxel.Face
+hs-instance	instance Show Coscad.Stress.Voxel.VoxelGrid	instance Show Coscad.Stress.Voxel.VoxelGrid
+hs-instance	instance Show Coscad.Sweep.SweepOptions	instance Show Coscad.Sweep.SweepOptions
+hs-instance	instance Show Coscad.Thermal.Material.ThermalMaterial	instance Show Coscad.Thermal.Material.ThermalMaterial
+hs-instance	instance Show Coscad.Thermal.Part.Instant	instance Show Coscad.Thermal.Part.Instant
+hs-instance	instance Show Coscad.Thermal.Part.Limit	instance Show Coscad.Thermal.Part.Limit
+hs-instance	instance Show Coscad.Thermal.Part.LineReport	instance Show Coscad.Thermal.Part.LineReport
+hs-instance	instance Show Coscad.Thermal.Part.ThermalSetup	instance Show Coscad.Thermal.Part.ThermalSetup
+hs-instance	instance Show Coscad.ThreeMF.FilamentSpec	instance Show Coscad.ThreeMF.FilamentSpec
+hs-instance	instance Show Coscad.ThreeMF.ThreeMFObject	instance Show Coscad.ThreeMF.ThreeMFObject
+hs-instance	instance Show Coscad.Variants.Layout	instance Show Coscad.Variants.Layout
+hs-instance	instance Show Coscad.Variants.PartFacts	instance Show Coscad.Variants.PartFacts
+hs-instance	instance Show Coscad.Variants.Placement	instance Show Coscad.Variants.Placement
+hs-module	Coscad.Assemble	Coscad.Assemble
+hs-module	Coscad.Assembly.Instances	Coscad.Assembly.Instances
+hs-module	Coscad.Backend	Coscad.Backend
+hs-module	Coscad.Belt	Coscad.Belt
+hs-module	Coscad.Check	Coscad.Check
+hs-module	Coscad.Codegen	Coscad.Codegen
+hs-module	Coscad.Constraint	Coscad.Constraint
+hs-module	Coscad.Diagnose	Coscad.Diagnose
+hs-module	Coscad.Dim	Coscad.Dim
+hs-module	Coscad.Directive	Coscad.Directive
+hs-module	Coscad.Dsl	Coscad.Dsl
+hs-module	Coscad.Dxf	Coscad.Dxf
+hs-module	Coscad.Flight	Coscad.Flight
+hs-module	Coscad.Format	Coscad.Format
+hs-module	Coscad.Gear	Coscad.Gear
+hs-module	Coscad.Geometry	Coscad.Geometry
+hs-module	Coscad.Hydro	Coscad.Hydro
+hs-module	Coscad.IO	Coscad.IO
+hs-module	Coscad.Image	Coscad.Image
+hs-module	Coscad.Instance	Coscad.Instance
+hs-module	Coscad.Json	Coscad.Json
+hs-module	Coscad.Linalg	Coscad.Linalg
+hs-module	Coscad.Loft	Coscad.Loft
+hs-module	Coscad.Manifold	Coscad.Manifold
+hs-module	Coscad.Mass	Coscad.Mass
+hs-module	Coscad.Mesh	Coscad.Mesh
+hs-module	Coscad.Mesh.Distance	Coscad.Mesh.Distance
+hs-module	Coscad.Mesh.Indexed	Coscad.Mesh.Indexed
+hs-module	Coscad.Next	Coscad.Next
+hs-module	Coscad.Parser	Coscad.Parser
+hs-module	Coscad.Parser.Core	Coscad.Parser.Core
+hs-module	Coscad.Parser.Grammar	Coscad.Parser.Grammar
+hs-module	Coscad.Parser.Program	Coscad.Parser.Program
+hs-module	Coscad.Part	Coscad.Part
+hs-module	Coscad.Plan	Coscad.Plan
+hs-module	Coscad.Plan.Geometry	Coscad.Plan.Geometry
+hs-module	Coscad.Plan.Model	Coscad.Plan.Model
+hs-module	Coscad.Plan.Options	Coscad.Plan.Options
+hs-module	Coscad.Plan.Render	Coscad.Plan.Render
+hs-module	Coscad.Plan.Search	Coscad.Plan.Search
+hs-module	Coscad.PrintCheck	Coscad.PrintCheck
+hs-module	Coscad.PrintCheck.Gcode	Coscad.PrintCheck.Gcode
+hs-module	Coscad.Printability	Coscad.Printability
+hs-module	Coscad.Profile	Coscad.Profile
+hs-module	Coscad.Report	Coscad.Report
+hs-module	Coscad.Section	Coscad.Section
+hs-module	Coscad.Shape	Coscad.Shape
+hs-module	Coscad.Solid	Coscad.Solid
+hs-module	Coscad.Stdlib	Coscad.Stdlib
+hs-module	Coscad.Stress.Assembly	Coscad.Stress.Assembly
+hs-module	Coscad.Stress.Bonded	Coscad.Stress.Bonded
+hs-module	Coscad.Stress.Field	Coscad.Stress.Field
+hs-module	Coscad.Stress.Hex20	Coscad.Stress.Hex20
+hs-module	Coscad.Stress.Material	Coscad.Stress.Material
+hs-module	Coscad.Stress.Multigrid	Coscad.Stress.Multigrid
+hs-module	Coscad.Stress.Part	Coscad.Stress.Part
+hs-module	Coscad.Stress.Region	Coscad.Stress.Region
+hs-module	Coscad.Stress.Sparse	Coscad.Stress.Sparse
+hs-module	Coscad.Stress.Timing	Coscad.Stress.Timing
+hs-module	Coscad.Stress.View	Coscad.Stress.View
+hs-module	Coscad.Stress.Voxel	Coscad.Stress.Voxel
+hs-module	Coscad.Sweep	Coscad.Sweep
+hs-module	Coscad.Thermal.Material	Coscad.Thermal.Material
+hs-module	Coscad.Thermal.Part	Coscad.Thermal.Part
+hs-module	Coscad.Thermal.Solve	Coscad.Thermal.Solve
+hs-module	Coscad.ThreeMF	Coscad.ThreeMF
+hs-module	Coscad.Validate	Coscad.Validate
+hs-module	Coscad.Variants	Coscad.Variants
+hs-module	Coscad.Words	Coscad.Words
+hs-type	Coscad.Assemble.Coscad.Assemble.AsmResult	data Coscad.Assemble.AsmResult = Coscad.Assemble.AsmResult {Coscad.Assemble.arSource :: FilePath, Coscad.Assemble.arPlate :: (Double, Double, Double), Coscad.Assemble.arPlateBrim :: Maybe Double, Coscad.Assemble.arPlateLayout :: Coscad.Variants.Layout, Coscad.Assemble.arPlateMaxZ :: Double, Coscad.Assemble.arAsm :: Maybe Coscad.Shape.Shape, Coscad.Assemble.arFlat :: [Coscad.Variants.FlatPart], Coscad.Assemble.arMode :: Coscad.Parser.Core.SynMode, Coscad.Assemble.arClearance :: Double, Coscad.Assemble.arDefs :: [Coscad.Parser.Program.Def], Coscad.Assemble.arParts :: [(String, Coscad.Shape.Shape)], Coscad.Assemble.arPartMeta :: [(String, (Int, [(String, String)]))], Coscad.Assemble.arFasteners :: [Coscad.Assemble.FastDecl], Coscad.Assemble.arPlanOpts :: [(String, String)], Coscad.Assemble.arConstraints :: [Coscad.Constraint.Constraint], Coscad.Assemble.arTolerance :: Coscad.Constraint.Tolerance, Coscad.Assemble.arChildren :: [(String, Coscad.Assemble.AsmResult)], Coscad.Assemble.arReferences :: [(String, FilePath, Maybe ((Double, Double, Double), String))], Coscad.Assemble.arPartPos :: [(String, String)]}
+hs-type	Coscad.Assemble.Coscad.Assemble.FastDecl	data Coscad.Assemble.FastDecl = Coscad.Assemble.FastDecl {Coscad.Assemble.fdSpec :: String, Coscad.Assemble.fdClamped :: String, Coscad.Assemble.fdHost :: String, Coscad.Assemble.fdFace :: String, Coscad.Assemble.fdCount :: Int, Coscad.Assemble.fdOpts :: [(String, String)], Coscad.Assemble.fdLine :: Int}
+hs-type	Coscad.Assembly.Instances.Coscad.Assembly.Instances.InstanceSnapshot	data Coscad.Assembly.Instances.InstanceSnapshot = Coscad.Assembly.Instances.InstanceSnapshot {Coscad.Assembly.Instances.isSource :: FilePath, Coscad.Assembly.Instances.isInstances :: [Coscad.Assembly.Instances.ResolvedInstance], Coscad.Assembly.Instances.isSources :: [(FilePath, String)]}
+hs-type	Coscad.Assembly.Instances.Coscad.Assembly.Instances.ResolvedInstance	data Coscad.Assembly.Instances.ResolvedInstance = Coscad.Assembly.Instances.ResolvedInstance {Coscad.Assembly.Instances.riId :: String, Coscad.Assembly.Instances.riSource :: FilePath, Coscad.Assembly.Instances.riShape :: Coscad.Shape.Shape, Coscad.Assembly.Instances.riTransform :: Coscad.Instance.Aff, Coscad.Assembly.Instances.riHints :: [(String, String)], Coscad.Assembly.Instances.riCount :: Int, Coscad.Assembly.Instances.riAssemblyOnly :: Bool, Coscad.Assembly.Instances.riPrintTransform :: Maybe Coscad.Instance.Aff}
+hs-type	Coscad.Belt.Coscad.Belt.BeltGeometry	data Coscad.Belt.BeltGeometry = Coscad.Belt.BeltGeometry {Coscad.Belt.bgHeadings :: [Coscad.Belt.V2], Coscad.Belt.bgSpans :: [Double], Coscad.Belt.bgWraps :: [Double], Coscad.Belt.bgLength :: Double}
+hs-type	Coscad.Belt.Coscad.Belt.BeltPulley	data Coscad.Belt.BeltPulley = Coscad.Belt.BeltPulley {Coscad.Belt.bpName :: String, Coscad.Belt.bpAt :: Coscad.Belt.V2, Coscad.Belt.bpTeeth :: Maybe Int, Coscad.Belt.bpRadius :: Double, Coscad.Belt.bpSign :: Double, Coscad.Belt.bpDrive :: Maybe (Maybe Double), Coscad.Belt.bpTensioner :: Maybe (Coscad.Belt.V2, Double, Double), Coscad.Belt.bpBearing :: Maybe Coscad.Belt.Bearing, Coscad.Belt.bpScrew :: Maybe Coscad.Belt.Screw, Coscad.Belt.bpDrag :: Double}
+hs-type	Coscad.Check.Coscad.Check.CheckOptions	data Coscad.Check.CheckOptions = Coscad.Check.CheckOptions {Coscad.Check.checkKeepTemp :: Bool, Coscad.Check.checkScratch :: Maybe FilePath}
+hs-type	Coscad.Constraint.Coscad.Constraint.AsmError	data Coscad.Constraint.AsmError = Coscad.Constraint.InputError String | Coscad.Constraint.DesignError String
+hs-type	Coscad.Constraint.Coscad.Constraint.Constraint	data Coscad.Constraint.Constraint = Coscad.Constraint.Fixed String String Coscad.Linalg.V3 Coscad.Linalg.V3 | Coscad.Constraint.Mate String String String String String Coscad.Shape.D Coscad.Shape.D
+hs-type	Coscad.Constraint.Coscad.Constraint.Tolerance	data Coscad.Constraint.Tolerance = Coscad.Constraint.Tolerance {Coscad.Constraint.tolPosition :: Double, Coscad.Constraint.tolRotation :: Double}
+hs-type	Coscad.Diagnose.Coscad.Diagnose.Diagnostic	data Coscad.Diagnose.Diagnostic = Coscad.Diagnose.Diagnostic {Coscad.Diagnose.dgSeverity :: Coscad.Diagnose.Severity, Coscad.Diagnose.dgFile :: Maybe FilePath, Coscad.Diagnose.dgLine :: Maybe Int, Coscad.Diagnose.dgColumn :: Maybe Int, Coscad.Diagnose.dgMessage :: String, Coscad.Diagnose.dgExcerpt :: [String]}
+hs-type	Coscad.Diagnose.Coscad.Diagnose.Severity	data Coscad.Diagnose.Severity = Coscad.Diagnose.SevError | Coscad.Diagnose.SevWarning | Coscad.Diagnose.SevNote
+hs-type	Coscad.Dim.Coscad.Dim.Dim	data Coscad.Dim.Dim = Coscad.Dim.D2 | Coscad.Dim.D3 | Coscad.Dim.DAny
+hs-type	Coscad.Directive.Coscad.Directive.Analysis	data Coscad.Directive.Analysis = Coscad.Directive.Analysis {Coscad.Directive.aSupports :: [Coscad.Directive.Where], Coscad.Directive.aLoads :: [(Coscad.Directive.Where, Coscad.Directive.Load)], Coscad.Directive.aSettings :: [(String, String)], Coscad.Directive.aCases :: [(String, [(Coscad.Directive.Where, Coscad.Directive.Load)])]}
+hs-type	Coscad.Directive.Coscad.Directive.Heat	data Coscad.Directive.Heat = Coscad.Directive.Hold Double | Coscad.Directive.Power Double | Coscad.Directive.Convect Double Double
+hs-type	Coscad.Directive.Coscad.Directive.Load	data Coscad.Directive.Load = Coscad.Directive.Force Coscad.Linalg.V3 | Coscad.Directive.Water Double Double | Coscad.Directive.Gravity Coscad.Linalg.V3
+hs-type	Coscad.Directive.Coscad.Directive.Thermal	data Coscad.Directive.Thermal = Coscad.Directive.Thermal {Coscad.Directive.thLines :: [(Coscad.Directive.Where, Coscad.Directive.Heat)], Coscad.Directive.thSettings :: [(String, String)]}
+hs-type	Coscad.Directive.Coscad.Directive.Where	data Coscad.Directive.Where = Coscad.Directive.AtBox Coscad.Linalg.V3 | Coscad.Directive.AtDatumFace String Coscad.Linalg.V3 | Coscad.Directive.AtDatum String | Coscad.Directive.Everywhere
+hs-type	Coscad.Dxf.Coscad.Dxf.DxfOptions	data Coscad.Dxf.DxfOptions = Coscad.Dxf.DxfOptions {Coscad.Dxf.dxfTool :: Maybe Double, Coscad.Dxf.dxfStock :: Maybe Double, Coscad.Dxf.dxfArcs :: Bool}
+hs-type	Coscad.Dxf.Coscad.Dxf.Layer	data Coscad.Dxf.Layer = Coscad.Dxf.Layer {Coscad.Dxf.layerName :: String, Coscad.Dxf.layerDepth :: Double, Coscad.Dxf.layerThrough :: Bool, Coscad.Dxf.layerLoops :: [Coscad.Dxf.Loop]}
+hs-type	Coscad.Dxf.Coscad.Dxf.Loop	data Coscad.Dxf.Loop = Coscad.Dxf.Circle Coscad.Dxf.P2 Double Bool | Coscad.Dxf.Path [Coscad.Dxf.Vertex]
+hs-type	Coscad.Dxf.Coscad.Dxf.Plate	data Coscad.Dxf.Plate = Coscad.Dxf.Plate {Coscad.Dxf.plateBottom :: Double, Coscad.Dxf.plateTop :: Double, Coscad.Dxf.plateMin :: Coscad.Dxf.P2, Coscad.Dxf.plateMax :: Coscad.Dxf.P2, Coscad.Dxf.plateLayers :: [Coscad.Dxf.Layer]}
+hs-type	Coscad.Dxf.Coscad.Dxf.Vertex	data Coscad.Dxf.Vertex = Coscad.Dxf.Vertex {Coscad.Dxf.vAt :: Coscad.Dxf.P2, Coscad.Dxf.vBulge :: Double}
+hs-type	Coscad.Flight.Coscad.Flight.FlightSpec	data Coscad.Flight.FlightSpec = Coscad.Flight.FlightSpec {Coscad.Flight.flSurfaces :: [Coscad.Flight.Surface], Coscad.Flight.flMass :: Double, Coscad.Flight.flCg :: Coscad.Linalg.V3, Coscad.Flight.flRho :: Double, Coscad.Flight.flParasite :: Double, Coscad.Flight.flChordwise :: Int, Coscad.Flight.flPanel :: Double}
+hs-type	Coscad.Flight.Coscad.Flight.Lattice	data Coscad.Flight.Lattice = Coscad.Flight.Lattice {Coscad.Flight.latPanels :: [Coscad.Flight.Panel], Coscad.Flight.latLegLength :: Double}
+hs-type	Coscad.Flight.Coscad.Flight.Panel	data Coscad.Flight.Panel = Coscad.Flight.Panel {Coscad.Flight.pSurface :: Int, Coscad.Flight.pStrip :: Int, Coscad.Flight.pA :: Coscad.Linalg.V3, Coscad.Flight.pB :: Coscad.Linalg.V3, Coscad.Flight.pControl :: Coscad.Linalg.V3, Coscad.Flight.pNormal :: Coscad.Linalg.V3, Coscad.Flight.pArea :: Double, Coscad.Flight.pChord :: Double, Coscad.Flight.pWidth :: Double, Coscad.Flight.pLeadX :: Double, Coscad.Flight.pHorizontal :: Bool}
+hs-type	Coscad.Flight.Coscad.Flight.Section	data Coscad.Flight.Section = Coscad.Flight.Section {Coscad.Flight.secLe :: Coscad.Linalg.V3, Coscad.Flight.secChord :: Double, Coscad.Flight.secIncidence :: Double}
+hs-type	Coscad.Flight.Coscad.Flight.Surface	data Coscad.Flight.Surface = Coscad.Flight.Surface {Coscad.Flight.surfName :: String, Coscad.Flight.surfSections :: [Coscad.Flight.Section], Coscad.Flight.surfMirror :: Bool, Coscad.Flight.surfZeroLift :: Double, Coscad.Flight.surfCm0 :: Double, Coscad.Flight.surfCd0 :: Double, Coscad.Flight.surfClMax :: Double}
+hs-type	Coscad.Gear.Coscad.Gear.GearSpec	data Coscad.Gear.GearSpec = Coscad.Gear.GearSpec {Coscad.Gear.gsDriver :: (FilePath, Coscad.Gear.Motion), Coscad.Gear.gsDriven :: (FilePath, Coscad.Gear.Motion), Coscad.Gear.gsRatio :: Double, Coscad.Gear.gsStart :: Double, Coscad.Gear.gsSweep :: Double, Coscad.Gear.gsSteps :: Int, Coscad.Gear.gsTeeth :: Maybe Int, Coscad.Gear.gsDrivenTeeth :: Maybe Int, Coscad.Gear.gsModule :: Maybe Double, Coscad.Gear.gsFace :: Maybe Double, Coscad.Gear.gsPressure :: Double, Coscad.Gear.gsTorque :: Maybe Double, Coscad.Gear.gsMaterial :: String, Coscad.Gear.gsMaxBacklash :: Maybe Double, Coscad.Gear.gsBacklash :: Bool, Coscad.Gear.gsPush :: Maybe Double, Coscad.Gear.gsOverlapEps :: Double}
+hs-type	Coscad.Gear.Coscad.Gear.Motion	data Coscad.Gear.Motion = Coscad.Gear.Rotate Coscad.Linalg.V3 Coscad.Linalg.V3 | Coscad.Gear.Translate Coscad.Linalg.V3
+hs-type	Coscad.Geometry.Coscad.Geometry.MatingFrame	data Coscad.Geometry.MatingFrame = Coscad.Geometry.MatingFrame {Coscad.Geometry.frameOrigin :: Coscad.Linalg.V3, Coscad.Geometry.frameBasis :: Coscad.Linalg.M3}
+hs-type	Coscad.Geometry.Coscad.Geometry.PointRef	data Coscad.Geometry.PointRef = Coscad.Geometry.BoxPoint Coscad.Linalg.V3 | Coscad.Geometry.NamedPoint String
+hs-type	Coscad.Hydro.Coscad.Hydro.FloatSpec	data Coscad.Hydro.FloatSpec = Coscad.Hydro.FloatSpec {Coscad.Hydro.fsBody :: FilePath, Coscad.Hydro.fsDisplacer :: Maybe FilePath, Coscad.Hydro.fsOpening :: Maybe FilePath, Coscad.Hydro.fsOpeningPoints :: [Coscad.Linalg.V3], Coscad.Hydro.fsMaterial :: String, Coscad.Hydro.fsDensity :: Maybe Double, Coscad.Hydro.fsMass :: Maybe (Double, Coscad.Linalg.V3), Coscad.Hydro.fsPayload :: [Coscad.Hydro.Payload], Coscad.Hydro.fsWater :: (String, Double), Coscad.Hydro.fsHeels :: [Double]}
+hs-type	Coscad.Hydro.Coscad.Hydro.HeelState	data Coscad.Hydro.HeelState = Coscad.Hydro.HeelState {Coscad.Hydro.hsHeel :: Double, Coscad.Hydro.hsWaterline :: Double, Coscad.Hydro.hsDisplacedG :: Double, Coscad.Hydro.hsBuoyancy :: Coscad.Linalg.V3, Coscad.Hydro.hsGravity :: Coscad.Linalg.V3, Coscad.Hydro.hsRighting :: Double, Coscad.Hydro.hsOpeningClearance :: Maybe Double}
+hs-type	Coscad.Hydro.Coscad.Hydro.Hydro	data Coscad.Hydro.Hydro = Coscad.Hydro.Hydro {Coscad.Hydro.hyDisplacer :: [Coscad.Mesh.Tri], Coscad.Hydro.hyMass :: Double, Coscad.Hydro.hyGravity :: Coscad.Linalg.V3, Coscad.Hydro.hyWater :: Double, Coscad.Hydro.hyOpening :: [Coscad.Linalg.V3]}
+hs-type	Coscad.Hydro.Coscad.Hydro.Payload	data Coscad.Hydro.Payload = Coscad.Hydro.Payload {Coscad.Hydro.plName :: String, Coscad.Hydro.plMass :: Double, Coscad.Hydro.plCentre :: Coscad.Linalg.V3}
+hs-type	Coscad.Image.Coscad.Image.MeshObject	data Coscad.Image.MeshObject = Coscad.Image.MeshObject {Coscad.Image.moTriangles :: [Coscad.Mesh.Tri], Coscad.Image.moColor :: Coscad.Image.RGB}
+hs-type	Coscad.Image.Coscad.Image.Scene	data Coscad.Image.Scene = Coscad.Image.Scene {Coscad.Image.sceneObjects :: [Coscad.Image.SceneObject], Coscad.Image.sceneView :: Coscad.Linalg.V3}
+hs-type	Coscad.Image.Coscad.Image.SceneObject	data Coscad.Image.SceneObject = Coscad.Image.SceneObject {Coscad.Image.soName :: String, Coscad.Image.soShape :: Coscad.Shape.Shape, Coscad.Image.soPose :: (Coscad.Linalg.M3, Coscad.Linalg.V3), Coscad.Image.soColor :: Coscad.Image.RGB}
+hs-type	Coscad.Json.Coscad.Json.JValue	data Coscad.Json.JValue = Coscad.Json.JNull | Coscad.Json.JBool Bool | Coscad.Json.JNumber Double | Coscad.Json.JString String | Coscad.Json.JArray [Coscad.Json.JValue] | Coscad.Json.JObject [(String, Coscad.Json.JValue)]
+hs-type	Coscad.Manifold.Coscad.Manifold.MeshOp	data Coscad.Manifold.MeshOp = Coscad.Manifold.MeshUnion | Coscad.Manifold.MeshDifference | Coscad.Manifold.MeshIntersection | Coscad.Manifold.MeshHull | Coscad.Manifold.MeshMinkowski
+hs-type	Coscad.Manifold.Coscad.Manifold.SectionOp	data Coscad.Manifold.SectionOp = Coscad.Manifold.SPush [[(Double, Double)]] | Coscad.Manifold.SUnion Int | Coscad.Manifold.SDifference | Coscad.Manifold.SIntersection Int | Coscad.Manifold.SHull Int | Coscad.Manifold.SOffset Double Int | Coscad.Manifold.STransform (Double, Double, Double, Double, Double, Double)
+hs-type	Coscad.Mass.Coscad.Mass.Component	data Coscad.Mass.Component = Coscad.Mass.Component {Coscad.Mass.componentName :: String, Coscad.Mass.componentKind :: String, Coscad.Mass.componentMass :: Double, Coscad.Mass.componentCentre :: Coscad.Linalg.V3}
+hs-type	Coscad.Mesh.Indexed.Coscad.Mesh.Indexed.IndexedMesh	data Coscad.Mesh.Indexed.IndexedMesh = Coscad.Mesh.Indexed.IndexedMesh [Coscad.Linalg.V3] [(Int, Int, Int)]
+hs-type	Coscad.Next.Coscad.Next.FffTerms	data Coscad.Next.FffTerms = Coscad.Next.FffTerms {Coscad.Next.fffContact :: Double, Coscad.Next.fffOverhang :: Double, Coscad.Next.fffTotal :: Double, Coscad.Next.fffHeight :: Double, Coscad.Next.fffMaxDim :: Double, Coscad.Next.fffSlender :: Double}
+hs-type	Coscad.Next.Coscad.Next.NextOptions	data Coscad.Next.NextOptions = Coscad.Next.NextOptions {Coscad.Next.nextLayout :: Maybe Coscad.Variants.Layout, Coscad.Next.nextStrict :: Bool, Coscad.Next.nextOutput :: Maybe FilePath}
+hs-type	Coscad.Parser.Core.Coscad.Parser.Core.Ctx	data Coscad.Parser.Core.Ctx = Coscad.Parser.Core.Ctx {Coscad.Parser.Core.cMode :: Coscad.Parser.Core.SynMode, Coscad.Parser.Core.cVars :: Coscad.Parser.Core.VarTable, Coscad.Parser.Core.cNums :: Coscad.Parser.Core.NumTable, Coscad.Parser.Core.cOwn :: Data.Set.Internal.Set Coscad.Parser.Core.VarName, Coscad.Parser.Core.cFile :: Coscad.Parser.Core.NumTable, Coscad.Parser.Core.cFileVars :: Coscad.Parser.Core.VarTable, Coscad.Parser.Core.cFuns :: Data.Map.Internal.Map Coscad.Parser.Core.VarName Coscad.Parser.Core.ShapeFun, Coscad.Parser.Core.cDepth :: Int}
+hs-type	Coscad.Parser.Core.Coscad.Parser.Core.ShapeFun	data Coscad.Parser.Core.ShapeFun = Coscad.Parser.Core.ShapeFun {Coscad.Parser.Core.sfParams :: [Coscad.Parser.Core.VarName], Coscad.Parser.Core.sfBody :: String, Coscad.Parser.Core.sfPos :: Text.Megaparsec.Pos.SourcePos, Coscad.Parser.Core.sfPrefix :: String}
+hs-type	Coscad.Parser.Core.Coscad.Parser.Core.SynMode	data Coscad.Parser.Core.SynMode = Coscad.Parser.Core.ModeLegacy | Coscad.Parser.Core.ModeGlyph | Coscad.Parser.Core.ModeSimple
+hs-type	Coscad.Parser.Coscad.Parser.Core.Ctx	data Coscad.Parser.Core.Ctx = Coscad.Parser.Core.Ctx {Coscad.Parser.Core.cMode :: Coscad.Parser.Core.SynMode, Coscad.Parser.Core.cVars :: Coscad.Parser.Core.VarTable, Coscad.Parser.Core.cNums :: Coscad.Parser.Core.NumTable, Coscad.Parser.Core.cOwn :: Data.Set.Internal.Set Coscad.Parser.Core.VarName, Coscad.Parser.Core.cFile :: Coscad.Parser.Core.NumTable, Coscad.Parser.Core.cFileVars :: Coscad.Parser.Core.VarTable, Coscad.Parser.Core.cFuns :: Data.Map.Internal.Map Coscad.Parser.Core.VarName Coscad.Parser.Core.ShapeFun, Coscad.Parser.Core.cDepth :: Int}
+hs-type	Coscad.Parser.Coscad.Parser.Core.SynMode	data Coscad.Parser.Core.SynMode = Coscad.Parser.Core.ModeLegacy | Coscad.Parser.Core.ModeGlyph | Coscad.Parser.Core.ModeSimple
+hs-type	Coscad.Parser.Coscad.Parser.Program.Def	data Coscad.Parser.Program.Def = Coscad.Parser.Program.Def {Coscad.Parser.Program.defName :: Coscad.Parser.Core.VarName, Coscad.Parser.Program.defExpr :: String, Coscad.Parser.Program.defPos :: Text.Megaparsec.Pos.SourcePos, Coscad.Parser.Program.defPrefix :: String}
+hs-type	Coscad.Parser.Program.Coscad.Parser.Program.Def	data Coscad.Parser.Program.Def = Coscad.Parser.Program.Def {Coscad.Parser.Program.defName :: Coscad.Parser.Core.VarName, Coscad.Parser.Program.defExpr :: String, Coscad.Parser.Program.defPos :: Text.Megaparsec.Pos.SourcePos, Coscad.Parser.Program.defPrefix :: String}
+hs-type	Coscad.Plan.Coscad.Plan.FastenerSummary	data Coscad.Plan.FastenerSummary = Coscad.Plan.FastenerSummary {Coscad.Plan.fsPosition :: Coscad.Linalg.V3, Coscad.Plan.fsAxis :: Coscad.Linalg.V3, Coscad.Plan.fsHeadPosition :: Coscad.Linalg.V3, Coscad.Plan.fsNutSeat :: Maybe Coscad.Linalg.V3, Coscad.Plan.fsNutEntry :: Maybe Coscad.Linalg.V3, Coscad.Plan.fsThreadReach :: Double}
+hs-type	Coscad.Plan.Coscad.Plan.PlanSummary	data Coscad.Plan.PlanSummary = Coscad.Plan.PlanSummary {Coscad.Plan.psParts :: [String], Coscad.Plan.psFastenerCount :: Int, Coscad.Plan.psDesignErrors :: [String], Coscad.Plan.psSteps :: [Coscad.Plan.StepSummary], Coscad.Plan.psCost :: Double, Coscad.Plan.psFasteners :: [Coscad.Plan.FastenerSummary]}
+hs-type	Coscad.Plan.Coscad.Plan.StepSummary	data Coscad.Plan.StepSummary = Coscad.Plan.StepSummary {Coscad.Plan.ssRest :: String, Coscad.Plan.ssFlip :: Bool, Coscad.Plan.ssParts :: [String], Coscad.Plan.ssPreload :: [String], Coscad.Plan.ssFasteners :: [(String, String, String, String)], Coscad.Plan.ssWarnings :: [String], Coscad.Plan.ssTerms :: [(String, Double)], Coscad.Plan.ssEntry :: [(String, Coscad.Linalg.V3)]}
+hs-type	Coscad.Plan.Model.Coscad.Plan.Model.Approach	data Coscad.Plan.Model.Approach = Coscad.Plan.Model.Approach {Coscad.Plan.Model.apDir :: Coscad.Linalg.V3, Coscad.Plan.Model.apObstacles :: Data.Map.Internal.Map String Coscad.Plan.Model.Sweep, Coscad.Plan.Model.apZoneVol :: Double, Coscad.Plan.Model.apZoneNeed :: Double, Coscad.Plan.Model.apZone :: Data.Map.Internal.Map String Double, Coscad.Plan.Model.apBlockers :: [String]}
+hs-type	Coscad.Plan.Model.Coscad.Plan.Model.Fast	data Coscad.Plan.Model.Fast = Coscad.Plan.Model.Fast {Coscad.Plan.Model.fId :: Int, Coscad.Plan.Model.fKind :: Coscad.Plan.Model.JointKind, Coscad.Plan.Model.fSpec :: String, Coscad.Plan.Model.fDiam :: Double, Coscad.Plan.Model.fLen :: Double, Coscad.Plan.Model.fHead :: String, Coscad.Plan.Model.fClamped :: String, Coscad.Plan.Model.fHost :: String, Coscad.Plan.Model.fFaceName :: String, Coscad.Plan.Model.fInset :: Double, Coscad.Plan.Model.fFace :: Coscad.Linalg.V3, Coscad.Plan.Model.fNut :: Coscad.Plan.Model.NutKind, Coscad.Plan.Model.fPocket :: Maybe (String, Coscad.Linalg.V3), Coscad.Plan.Model.fPocketInClamped :: Bool, Coscad.Plan.Model.fPos :: Coscad.Linalg.V3, Coscad.Plan.Model.fHeadPos :: Coscad.Linalg.V3, Coscad.Plan.Model.fPocketSeat :: Maybe Coscad.Linalg.V3, Coscad.Plan.Model.fPocketEntry :: Maybe Coscad.Linalg.V3, Coscad.Plan.Model.fSeatName :: Maybe String, Coscad.Plan.Model.fAlong :: Double, Coscad.Plan.Model.fTorque :: Double, Coscad.Plan.Model.fDriverLen :: Double, Coscad.Plan.Model.fDriverRad :: Double, Coscad.Plan.Model.fReach :: Double}
+hs-type	Coscad.Plan.Model.Coscad.Plan.Model.Geo	data Coscad.Plan.Model.Geo = Coscad.Plan.Model.Geo {Coscad.Plan.Model.gReady :: Bool, Coscad.Plan.Model.gExt :: Data.Map.Internal.Map (String, Int) (Double, Double), Coscad.Plan.Model.gFoot :: Data.Map.Internal.Map (String, Int) [(Double, Double)], Coscad.Plan.Model.gContact :: Data.Map.Internal.Map (String, String, Int) [(Double, Double)], Coscad.Plan.Model.gApproach :: Data.Map.Internal.Map String [Coscad.Plan.Model.Approach], Coscad.Plan.Model.gTwist :: Data.Map.Internal.Map (Int, String) Coscad.Plan.Model.Twist, Coscad.Plan.Model.gNutCover :: Data.Map.Internal.Map Int [String], Coscad.Plan.Model.gJointBits :: Data.Map.Internal.Map Int Double}
+hs-type	Coscad.Plan.Model.Coscad.Plan.Model.Inst	data Coscad.Plan.Model.Inst = Coscad.Plan.Model.Inst {Coscad.Plan.Model.iName :: String, Coscad.Plan.Model.iPart :: String, Coscad.Plan.Model.iAff :: Coscad.Instance.Aff, Coscad.Plan.Model.iShape :: Coscad.Shape.Shape, Coscad.Plan.Model.iBox :: Coscad.Geometry.BBox, Coscad.Plan.Model.iMat :: Coscad.Plan.Model.Material, Coscad.Plan.Model.iRail :: Bool, Coscad.Plan.Model.iAxis :: Coscad.Linalg.V3, Coscad.Plan.Model.iEnds :: (Bool, Bool), Coscad.Plan.Model.iTorque :: Maybe Double, Coscad.Plan.Model.iMass :: Double, Coscad.Plan.Model.iMassHint :: Maybe Double, Coscad.Plan.Model.iCom :: Coscad.Linalg.V3, Coscad.Plan.Model.iPreloadInHand :: Bool, Coscad.Plan.Model.iFlexible :: Bool, Coscad.Plan.Model.iSlide :: Maybe (Coscad.Linalg.V3, Double)}
+hs-type	Coscad.Plan.Model.Coscad.Plan.Model.JointKind	data Coscad.Plan.Model.JointKind = Coscad.Plan.Model.Bolt | Coscad.Plan.Model.Peg | Coscad.Plan.Model.Push | Coscad.Plan.Model.Drop | Coscad.Plan.Model.Screw Double
+hs-type	Coscad.Plan.Model.Coscad.Plan.Model.Material	data Coscad.Plan.Model.Material = Coscad.Plan.Model.Aluminium | Coscad.Plan.Model.Printed | Coscad.Plan.Model.Steel
+hs-type	Coscad.Plan.Model.Coscad.Plan.Model.Model	data Coscad.Plan.Model.Model = Coscad.Plan.Model.Model {Coscad.Plan.Model.mInsts :: [Coscad.Plan.Model.Inst], Coscad.Plan.Model.mByName :: Data.Map.Internal.Map String Coscad.Plan.Model.Inst, Coscad.Plan.Model.mFasts :: [Coscad.Plan.Model.Fast], Coscad.Plan.Model.mFastById :: Data.Map.Internal.Map Int Coscad.Plan.Model.Fast, Coscad.Plan.Model.mPreds :: Coscad.Plan.Model.Preds, Coscad.Plan.Model.mNodes :: [Coscad.Plan.Model.Node], Coscad.Plan.Model.mRestDirs :: [Coscad.Linalg.V3], Coscad.Plan.Model.mWeights :: Coscad.Plan.Model.Weights, Coscad.Plan.Model.mSettings :: Coscad.Plan.Model.Settings, Coscad.Plan.Model.mGeo :: Coscad.Plan.Model.Geo, Coscad.Plan.Model.mMateAxes :: Data.Map.Internal.Map String [Coscad.Linalg.V3], Coscad.Plan.Model.mPartners :: Data.Map.Internal.Map String [(String, Coscad.Plan.Model.Fast)], Coscad.Plan.Model.mAxes :: [(Coscad.Linalg.V3, String)]}
+hs-type	Coscad.Plan.Model.Coscad.Plan.Model.Move	data Coscad.Plan.Model.Move = Coscad.Plan.Model.MPlace Coscad.Plan.Model.Node [String] Coscad.Plan.Model.Terms (Maybe Coscad.Linalg.V3) | Coscad.Plan.Model.MFlip Coscad.Linalg.V3 [String] Coscad.Plan.Model.Terms
+hs-type	Coscad.Plan.Model.Coscad.Plan.Model.Node	data Coscad.Plan.Model.Node = Coscad.Plan.Model.NPart String | Coscad.Plan.Model.NNuts String | Coscad.Plan.Model.NFast Int
+hs-type	Coscad.Plan.Model.Coscad.Plan.Model.NutKind	data Coscad.Plan.Model.NutKind = Coscad.Plan.Model.DropIn | Coscad.Plan.Model.SlideIn | Coscad.Plan.Model.Hex | Coscad.Plan.Model.Loose | Coscad.Plan.Model.NoNut
+hs-type	Coscad.Plan.Model.Coscad.Plan.Model.Settings	data Coscad.Plan.Model.Settings = Coscad.Plan.Model.Settings {Coscad.Plan.Model.setDriverAngle :: Double, Coscad.Plan.Model.setStandingAngle :: Double, Coscad.Plan.Model.setSlender :: Double, Coscad.Plan.Model.setDriverLength :: Double, Coscad.Plan.Model.setDriverMargin :: Double, Coscad.Plan.Model.setPhaseTau :: Double, Coscad.Plan.Model.setStepParts :: Int, Coscad.Plan.Model.setFinger :: Double, Coscad.Plan.Model.setContact :: Double, Coscad.Plan.Model.setSettle :: Double, Coscad.Plan.Model.setSweepStep :: Double, Coscad.Plan.Model.setShell :: Double, Coscad.Plan.Model.setInfill :: Double, Coscad.Plan.Model.setByHand :: Bool}
+hs-type	Coscad.Plan.Model.Coscad.Plan.Model.Sweep	data Coscad.Plan.Model.Sweep = Coscad.Plan.Model.Sweep {Coscad.Plan.Model.swBlocked :: Bool, Coscad.Plan.Model.swBits :: Double, Coscad.Plan.Model.swTravel :: Double}
+hs-type	Coscad.Plan.Model.Coscad.Plan.Model.Twist	data Coscad.Plan.Model.Twist = Coscad.Plan.Model.Twist {Coscad.Plan.Model.twTurns :: Double, Coscad.Plan.Model.twBlockers :: [String], Coscad.Plan.Model.twZoneVol :: Double, Coscad.Plan.Model.twZoneNeed :: Double, Coscad.Plan.Model.twZone :: Data.Map.Internal.Map String Double}
+hs-type	Coscad.Plan.Search.Coscad.Plan.Search.St	data Coscad.Plan.Search.St = Coscad.Plan.Search.St {Coscad.Plan.Search.sPlaced :: Data.Set.Internal.Set Coscad.Plan.Model.Node, Coscad.Plan.Search.sRest :: Maybe Coscad.Linalg.V3, Coscad.Plan.Search.sCost :: Double, Coscad.Plan.Search.sOrder :: Double, Coscad.Plan.Search.sMoves :: [Coscad.Plan.Model.Move], Coscad.Plan.Search.sLoose :: [[String]]}
+hs-type	Coscad.Plan.Search.Coscad.Plan.Search.Step	data Coscad.Plan.Search.Step = Coscad.Plan.Search.Step {Coscad.Plan.Search.stRest :: Coscad.Linalg.V3, Coscad.Plan.Search.stFlip :: Bool, Coscad.Plan.Search.stParts :: [String], Coscad.Plan.Search.stNuts :: [String], Coscad.Plan.Search.stFasts :: [Int], Coscad.Plan.Search.stWarn :: [String], Coscad.Plan.Search.stTerms :: Coscad.Plan.Model.Terms, Coscad.Plan.Search.stEntry :: [(String, Coscad.Linalg.V3)]}
+hs-type	Coscad.PrintCheck.Coscad.PrintCheck.Body	data Coscad.PrintCheck.Body = Coscad.PrintCheck.Body {Coscad.PrintCheck.bodyBounds :: ((Double, Double, Double), (Double, Double, Double)), Coscad.PrintCheck.bodyHeight :: Double, Coscad.PrintCheck.bodyStart :: Double, Coscad.PrintCheck.bodyFeet :: [Coscad.PrintCheck.Foot], Coscad.PrintCheck.bodyContact :: Double, Coscad.PrintCheck.bodyWidth :: Double, Coscad.PrintCheck.bodyOverhang :: [Double], Coscad.PrintCheck.bodyShallow :: Double, Coscad.PrintCheck.bodyShallowAt :: Coscad.PrintCheck.P2, Coscad.PrintCheck.bodySliced :: Maybe Coscad.PrintCheck.SlicedBody}
+hs-type	Coscad.PrintCheck.Coscad.PrintCheck.Flag	data Coscad.PrintCheck.Flag = Coscad.PrintCheck.Flag {Coscad.PrintCheck.flagBody :: Int, Coscad.PrintCheck.flagKind :: String, Coscad.PrintCheck.flagText :: String, Coscad.PrintCheck.flagSuggest :: String}
+hs-type	Coscad.PrintCheck.Coscad.PrintCheck.Foot	data Coscad.PrintCheck.Foot = Coscad.PrintCheck.Foot {Coscad.PrintCheck.footContact :: Double, Coscad.PrintCheck.footUp :: Maybe Double, Coscad.PrintCheck.footWidth :: Double, Coscad.PrintCheck.footCentre :: Coscad.PrintCheck.P2}
+hs-type	Coscad.PrintCheck.Coscad.PrintCheck.SlicedBody	data Coscad.PrintCheck.SlicedBody = Coscad.PrintCheck.SlicedBody {Coscad.PrintCheck.sbBrim :: Double, Coscad.PrintCheck.sbBrimWidth :: Double, Coscad.PrintCheck.sbOverhangSupported :: [Double], Coscad.PrintCheck.sbShallowSupported :: Double}
+hs-type	Coscad.PrintCheck.Gcode.Coscad.PrintCheck.Gcode.Sliced	data Coscad.PrintCheck.Gcode.Sliced = Coscad.PrintCheck.Gcode.Sliced {Coscad.PrintCheck.Gcode.slBrim :: [((Double, Double), Double)], Coscad.PrintCheck.Gcode.slSupport :: Data.Map.Internal.Map (Int, Int) Data.IntSet.Internal.IntSet, Coscad.PrintCheck.Gcode.slFirst :: Data.Set.Internal.Set (Int, Int), Coscad.PrintCheck.Gcode.slLayers :: Int}
+hs-type	Coscad.Printability.Coscad.Printability.Printability	data Coscad.Printability.Printability = Coscad.Printability.Printability {Coscad.Printability.bedContactMm2 :: Double, Coscad.Printability.elevatedStartsMm :: [Double], Coscad.Printability.printabilityIssues :: [(String, String)], Coscad.Printability.overhangMm2 :: Double, Coscad.Printability.firstLayerMm2 :: Double, Coscad.Printability.minWidthMm :: Double}
+hs-type	Coscad.Printability.Coscad.Printability.PrintabilityConfig	data Coscad.Printability.PrintabilityConfig = Coscad.Printability.PrintabilityConfig {Coscad.Printability.pcMinContact :: Double, Coscad.Printability.pcContactPerHeight2 :: Double, Coscad.Printability.pcSlenderBase :: Double, Coscad.Printability.pcSlenderShort :: Double, Coscad.Printability.pcBridgeMax :: Double, Coscad.Printability.pcReach :: Double, Coscad.Printability.pcOverhangMin :: Double, Coscad.Printability.pcOverhangFraction :: Double}
+hs-type	Coscad.Profile.Coscad.Profile.Primitive	data Coscad.Profile.Primitive = Coscad.Profile.PrimCircle Int Double | Coscad.Profile.PrimPolygon [(Double, Double)] [[Coscad.Shape.D]]
+hs-type	Coscad.Profile.Coscad.Profile.Refusal	data Coscad.Profile.Refusal = Coscad.Profile.MovedInZ String | Coscad.Profile.LeavesPlane String | Coscad.Profile.ZeroNormal | Coscad.Profile.NestedOffset | Coscad.Profile.Boolean String | Coscad.Profile.EmptyContour | Coscad.Profile.NotContour String
+hs-type	Coscad.Report.Coscad.Report.Diag	data Coscad.Report.Diag = Coscad.Report.Warning String | Coscad.Report.Note String
+hs-type	Coscad.Report.Coscad.Report.Failure	data Coscad.Report.Failure = Coscad.Report.Failure {Coscad.Report.failExit :: Int, Coscad.Report.failLines :: [String]}
+hs-type	Coscad.Shape.Coscad.Shape.PD	data Coscad.Shape.PD = Coscad.Shape.PD [(Coscad.Shape.D, Coscad.Shape.D)] [[Coscad.Shape.D]]
+hs-type	Coscad.Shape.Coscad.Shape.Shape	data Coscad.Shape.Shape = Coscad.Shape.Empty | Coscad.Shape.Hidden Coscad.Shape.Shape | Coscad.Shape.Rectangle Coscad.Shape.D Coscad.Shape.D Coscad.Shape.D | Coscad.Shape.Sphere Coscad.Shape.D | Coscad.Shape.Cylinder Coscad.Shape.D Coscad.Shape.D | Coscad.Shape.Cone Coscad.Shape.D Coscad.Shape.D | Coscad.Shape.Frustum Coscad.Shape.D Coscad.Shape.D Coscad.Shape.D | Coscad.Shape.Prism Coscad.Shape.I Coscad.Shape.D Coscad.Shape.D | Coscad.Shape.Poly Coscad.Shape.PD | Coscad.Shape.Shape2D Coscad.Shape.I Coscad.Shape.D | Coscad.Shape.Cuboid (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D) Coscad.Shape.D Coscad.Shape.D | Coscad.Shape.Cyl Coscad.Shape.D Coscad.Shape.D Coscad.Shape.D Coscad.Shape.D | Coscad.Shape.XCyl Coscad.Shape.D Coscad.Shape.D | Coscad.Shape.YCyl Coscad.Shape.D Coscad.Shape.D | Coscad.Shape.ZCyl Coscad.Shape.D Coscad.Shape.D | Coscad.Shape.Tube Coscad.Shape.D Coscad.Shape.D Coscad.Shape.D | Coscad.Shape.Prismoid (Coscad.Shape.D, Coscad.Shape.D) (Coscad.Shape.D, Coscad.Shape.D) Coscad.Shape.D | Coscad.Shape.Torus Coscad.Shape.D Coscad.Shape.D | Coscad.Shape.Wedge (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D) | Coscad.Shape.Tx Coscad.Shape.D Coscad.Shape.Shape | Coscad.Shape.Ty Coscad.Shape.D Coscad.Shape.Shape | Coscad.Shape.Tz Coscad.Shape.D Coscad.Shape.Shape | Coscad.Shape.Rx Coscad.Shape.D Coscad.Shape.Shape | Coscad.Shape.Ry Coscad.Shape.D Coscad.Shape.Shape | Coscad.Shape.Rz Coscad.Shape.D Coscad.Shape.Shape | Coscad.Shape.Scale (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D) Coscad.Shape.Shape | Coscad.Shape.Mirror (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D) Coscad.Shape.Shape | Coscad.Shape.Translate (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D) Coscad.Shape.Shape | Coscad.Shape.RotAxis Coscad.Shape.D (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D) Coscad.Shape.Shape | Coscad.Shape.Transform3 Coscad.Shape.Matrix3 (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D) Coscad.Shape.Shape | Coscad.Shape.Anchor Coscad.Shape.SrcPos (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D) Coscad.Shape.Shape | Coscad.Shape.Position Coscad.Shape.SrcPos (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D) (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D) Coscad.Shape.Shape Coscad.Shape.Shape | Coscad.Shape.AttachTo Coscad.Shape.SrcPos (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D) (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D) Coscad.Shape.Shape Coscad.Shape.Shape | Coscad.Shape.CutAt Coscad.Shape.SrcPos (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D) (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D) Coscad.Shape.Shape Coscad.Shape.Shape | Coscad.Shape.Diff Coscad.Shape.Shape Coscad.Shape.Shape | Coscad.Shape.Extrude Coscad.Shape.D Coscad.Shape.Shape | Coscad.Shape.Revolve Coscad.Shape.D Coscad.Shape.Shape | Coscad.Shape.RevolveSeg Coscad.Shape.D Coscad.Shape.I Coscad.Shape.Shape | Coscad.Shape.Loft [(Coscad.Shape.D, Coscad.Shape.Shape)] | Coscad.Shape.Sweep Coscad.Shape.Shape [(Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D)] | Coscad.Shape.Tag String Coscad.Shape.Shape | Coscad.Shape.Datum String (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D) Coscad.Shape.Shape | Coscad.Shape.Frame String (Coscad.Shape.D, Coscad.Shape.D, Coscad.Shape.D) Coscad.Shape.Matrix3 Coscad.Shape.Shape | Coscad.Shape.Union [Coscad.Shape.Shape] | Coscad.Shape.Intersection [Coscad.Shape.Shape] | Coscad.Shape.Hull [Coscad.Shape.Shape] | Coscad.Shape.Minkowski [Coscad.Shape.Shape] | Coscad.Shape.Offset Coscad.Shape.D Coscad.Shape.Shape
+hs-type	Coscad.Solid.Coscad.Solid.Solid	newtype Coscad.Solid.Solid = Coscad.Solid.Solid (GHC.ForeignPtr.ForeignPtr ())
+hs-type	Coscad.Stdlib.Coscad.Stdlib.ThreadSpec	data Coscad.Stdlib.ThreadSpec = Coscad.Stdlib.ThreadSpec {Coscad.Stdlib.rootRadius :: Double, Coscad.Stdlib.majorRadius :: Double, Coscad.Stdlib.threadPitch :: Double, Coscad.Stdlib.threadLength :: Double, Coscad.Stdlib.rootWidth :: Double, Coscad.Stdlib.crestWidth :: Double, Coscad.Stdlib.facetsPerTurn :: Int}
+hs-type	Coscad.Stress.Bonded.Coscad.Stress.Bonded.AssemblyBudget	data Coscad.Stress.Bonded.AssemblyBudget = Coscad.Stress.Bonded.StandardBudget | Coscad.Stress.Bonded.RefinementBudget
+hs-type	Coscad.Stress.Bonded.Coscad.Stress.Bonded.Body	data Coscad.Stress.Bonded.Body = Coscad.Stress.Bonded.Body {Coscad.Stress.Bonded.bodyName :: String, Coscad.Stress.Bonded.bodyGrid :: Coscad.Stress.Voxel.VoxelGrid, Coscad.Stress.Bonded.bodyYoung :: Double, Coscad.Stress.Bonded.bodyPoisson :: Double}
+hs-type	Coscad.Stress.Bonded.Coscad.Stress.Bonded.BodyResult	data Coscad.Stress.Bonded.BodyResult = Coscad.Stress.Bonded.BodyResult {Coscad.Stress.Bonded.brSpecification :: Coscad.Stress.Bonded.Body, Coscad.Stress.Bonded.brName :: String, Coscad.Stress.Bonded.brNodes :: [(Coscad.Stress.Hex20.Key, Coscad.Linalg.V3, Coscad.Linalg.V3)], Coscad.Stress.Bonded.brCells :: [(Coscad.Stress.Hex20.Key, Coscad.Linalg.V3, Coscad.Stress.Hex20.CellStress)], Coscad.Stress.Bonded.brSupport :: Coscad.Stress.Bonded.Wrench, Coscad.Stress.Bonded.brEnergy :: Double, Coscad.Stress.Bonded.brStiffness :: Data.Map.Internal.Map Coscad.Stress.Hex20.Key Double}
+hs-type	Coscad.Stress.Bonded.Coscad.Stress.Bonded.Bond	data Coscad.Stress.Bonded.Bond = Coscad.Stress.Bonded.Joint {Coscad.Stress.Bonded.bondName :: String, Coscad.Stress.Bonded.bondA :: Coscad.Stress.Bonded.Patch, Coscad.Stress.Bonded.bondB :: Coscad.Stress.Bonded.Patch, Coscad.Stress.Bonded.jointStiffness :: Maybe Coscad.Linalg.V3}
+hs-type	Coscad.Stress.Bonded.Coscad.Stress.Bonded.BondedProblem	data Coscad.Stress.Bonded.BondedProblem = Coscad.Stress.Bonded.BondedProblem {Coscad.Stress.Bonded.bpBodies :: [Coscad.Stress.Bonded.Body], Coscad.Stress.Bonded.bpBonds :: [Coscad.Stress.Bonded.Bond], Coscad.Stress.Bonded.bpSupports :: [Coscad.Stress.Bonded.Patch], Coscad.Stress.Bonded.bpLoads :: [(Coscad.Stress.Bonded.Patch, Coscad.Linalg.V3)], Coscad.Stress.Bonded.bpTolerance :: Double, Coscad.Stress.Bonded.bpIterations :: Int, Coscad.Stress.Bonded.bpSolver :: Coscad.Stress.Hex20.Preconditioner, Coscad.Stress.Bonded.bpBodyForces :: [(String, Coscad.Linalg.V3)], Coscad.Stress.Bonded.bpPrinted :: [(String, Coscad.Stress.Bonded.Printed)], Coscad.Stress.Bonded.bpProbes :: [(String, Coscad.Stress.Bonded.Patch)]}
+hs-type	Coscad.Stress.Bonded.Coscad.Stress.Bonded.BondedResult	data Coscad.Stress.Bonded.BondedResult = Coscad.Stress.Bonded.BondedResult {Coscad.Stress.Bonded.baBodies :: [Coscad.Stress.Bonded.BodyResult], Coscad.Stress.Bonded.baInterfaces :: [Coscad.Stress.Bonded.InterfaceResult], Coscad.Stress.Bonded.baSupport :: Coscad.Stress.Bonded.Wrench, Coscad.Stress.Bonded.baApplied :: Coscad.Stress.Bonded.Wrench, Coscad.Stress.Bonded.baEnergy :: Double, Coscad.Stress.Bonded.baIterations :: Int, Coscad.Stress.Bonded.baResidual :: Double, Coscad.Stress.Bonded.baDofs :: Int, Coscad.Stress.Bonded.baFallback :: Maybe String, Coscad.Stress.Bonded.baProbes :: [(String, Coscad.Linalg.V3)]}
+hs-type	Coscad.Stress.Bonded.Coscad.Stress.Bonded.InterfaceResult	data Coscad.Stress.Bonded.InterfaceResult = Coscad.Stress.Bonded.InterfaceResult {Coscad.Stress.Bonded.irName :: String, Coscad.Stress.Bonded.irBodyA :: String, Coscad.Stress.Bonded.irBodyB :: String, Coscad.Stress.Bonded.irArea :: Double, Coscad.Stress.Bonded.irNodes :: Int, Coscad.Stress.Bonded.irOnA :: Coscad.Stress.Bonded.Wrench, Coscad.Stress.Bonded.irOnB :: Coscad.Stress.Bonded.Wrench, Coscad.Stress.Bonded.irRelative :: Coscad.Linalg.V3, Coscad.Stress.Bonded.irLargest :: Double}
+hs-type	Coscad.Stress.Bonded.Coscad.Stress.Bonded.Patch	data Coscad.Stress.Bonded.Patch = Coscad.Stress.Bonded.Patch {Coscad.Stress.Bonded.patchBody :: String, Coscad.Stress.Bonded.patchFaces :: [Coscad.Stress.Voxel.Face]}
+hs-type	Coscad.Stress.Bonded.Coscad.Stress.Bonded.Printed	data Coscad.Stress.Bonded.Printed = Coscad.Stress.Bonded.Printed {Coscad.Stress.Bonded.prShell :: Double, Coscad.Stress.Bonded.prDensity :: Double, Coscad.Stress.Bonded.prStiffness :: Double}
+hs-type	Coscad.Stress.Bonded.Coscad.Stress.Bonded.Wrench	data Coscad.Stress.Bonded.Wrench = Coscad.Stress.Bonded.Wrench {Coscad.Stress.Bonded.wrenchForce :: Coscad.Linalg.V3, Coscad.Stress.Bonded.wrenchMoment :: Coscad.Linalg.V3}
+hs-type	Coscad.Stress.Hex20.Coscad.Stress.Hex20.CellStress	data Coscad.Stress.Hex20.CellStress = Coscad.Stress.Hex20.CellStress {Coscad.Stress.Hex20.csCentre :: [Double], Coscad.Stress.Hex20.csCentreVonMises :: Double, Coscad.Stress.Hex20.csPeakVonMises :: Double, Coscad.Stress.Hex20.csPeakTensionZ :: Double}
+hs-type	Coscad.Stress.Hex20.Coscad.Stress.Hex20.Hex20Problem	data Coscad.Stress.Hex20.Hex20Problem = Coscad.Stress.Hex20.Hex20Problem {Coscad.Stress.Hex20.hpGrid :: Coscad.Stress.Voxel.VoxelGrid, Coscad.Stress.Hex20.hpYoung :: Double, Coscad.Stress.Hex20.hpPoisson :: Double, Coscad.Stress.Hex20.hpClamped :: Data.Set.Internal.Set Coscad.Stress.Hex20.Key, Coscad.Stress.Hex20.hpLoads :: Data.Map.Internal.Map Coscad.Stress.Hex20.Key Coscad.Linalg.V3, Coscad.Stress.Hex20.hpTolerance :: Double, Coscad.Stress.Hex20.hpIterations :: Int}
+hs-type	Coscad.Stress.Hex20.Coscad.Stress.Hex20.Hex20Result	data Coscad.Stress.Hex20.Hex20Result = Coscad.Stress.Hex20.Hex20Result {Coscad.Stress.Hex20.hrNodes :: [(Coscad.Stress.Hex20.Key, Coscad.Linalg.V3, Coscad.Linalg.V3)], Coscad.Stress.Hex20.hrCells :: [((Int, Int, Int), Coscad.Linalg.V3, Coscad.Stress.Hex20.CellStress)], Coscad.Stress.Hex20.hrReaction :: Coscad.Linalg.V3, Coscad.Stress.Hex20.hrMoment :: Coscad.Linalg.V3, Coscad.Stress.Hex20.hrEnergy :: Double, Coscad.Stress.Hex20.hrIterations :: Int, Coscad.Stress.Hex20.hrResidual :: Double, Coscad.Stress.Hex20.hrFallback :: Maybe String, Coscad.Stress.Hex20.hrDofs :: Int}
+hs-type	Coscad.Stress.Hex20.Coscad.Stress.Hex20.Preconditioner	data Coscad.Stress.Hex20.Preconditioner = Coscad.Stress.Hex20.SymmetricGaussSeidel | Coscad.Stress.Hex20.Multigrid
+hs-type	Coscad.Stress.Material.Coscad.Stress.Material.Material	data Coscad.Stress.Material.Material = Coscad.Stress.Material.Material {Coscad.Stress.Material.matName :: String, Coscad.Stress.Material.matYoungMPa :: Double, Coscad.Stress.Material.matPoisson :: Double, Coscad.Stress.Material.matStrengthMPa :: Double, Coscad.Stress.Material.matAcrossLayersMPa :: Double, Coscad.Stress.Material.matDensity :: Double, Coscad.Stress.Material.matPrinted :: Bool}
+hs-type	Coscad.Stress.Multigrid.Coscad.Stress.Multigrid.Hierarchy	data Coscad.Stress.Multigrid.Hierarchy = Coscad.Stress.Multigrid.Hierarchy {Coscad.Stress.Multigrid.hyLevels :: [Coscad.Stress.Multigrid.Level], Coscad.Stress.Multigrid.hyCoarseN :: Int, Coscad.Stress.Multigrid.hyCoarseFactor :: Data.Array.Base.UArray Int Double, Coscad.Stress.Multigrid.hyDegree :: Int, Coscad.Stress.Multigrid.hyInfo :: [Coscad.Stress.Multigrid.LevelInfo]}
+hs-type	Coscad.Stress.Multigrid.Coscad.Stress.Multigrid.LevelInfo	data Coscad.Stress.Multigrid.LevelInfo = Coscad.Stress.Multigrid.LevelInfo {Coscad.Stress.Multigrid.liUnknowns :: Int, Coscad.Stress.Multigrid.liNonzeros :: Int, Coscad.Stress.Multigrid.liAggregates :: Int}
+hs-type	Coscad.Stress.Multigrid.Coscad.Stress.Multigrid.MultigridOptions	data Coscad.Stress.Multigrid.MultigridOptions = Coscad.Stress.Multigrid.MultigridOptions {Coscad.Stress.Multigrid.moTheta :: Double, Coscad.Stress.Multigrid.moDegree :: Int, Coscad.Stress.Multigrid.moEigRatio :: Double, Coscad.Stress.Multigrid.moCoarseMax :: Int, Coscad.Stress.Multigrid.moMaxLevels :: Int, Coscad.Stress.Multigrid.moFineBound :: Maybe Double}
+hs-type	Coscad.Stress.Part.Coscad.Stress.Part.RegionReport	data Coscad.Stress.Part.RegionReport = Coscad.Stress.Part.RegionReport {Coscad.Stress.Part.rrWhere :: Coscad.Directive.Where, Coscad.Stress.Part.rrFaces :: Int, Coscad.Stress.Part.rrFaceList :: [Coscad.Stress.Voxel.Face], Coscad.Stress.Part.rrNodes :: Int, Coscad.Stress.Part.rrForce :: Maybe Coscad.Linalg.V3}
+hs-type	Coscad.Stress.Part.Coscad.Stress.Part.StressReport	data Coscad.Stress.Part.StressReport = Coscad.Stress.Part.StressReport {Coscad.Stress.Part.srSetup :: Coscad.Stress.Part.StressSetup, Coscad.Stress.Part.srCell :: Double, Coscad.Stress.Part.srGrid :: Coscad.Stress.Voxel.VoxelGrid, Coscad.Stress.Part.srMeshVolume :: Double, Coscad.Stress.Part.srSupports :: [Coscad.Stress.Part.RegionReport], Coscad.Stress.Part.srLoads :: [Coscad.Stress.Part.RegionReport], Coscad.Stress.Part.srResult :: Coscad.Stress.Hex20.Hex20Result, Coscad.Stress.Part.srMaxDisplacement :: (Double, Coscad.Linalg.V3), Coscad.Stress.Part.srPeakVonMises :: (Double, Coscad.Linalg.V3), Coscad.Stress.Part.srCentreVonMises :: Double, Coscad.Stress.Part.srAcrossLayers :: (Double, Coscad.Linalg.V3), Coscad.Stress.Part.srSafetyInPlane :: Double, Coscad.Stress.Part.srSafetyAcross :: Double, Coscad.Stress.Part.srNotes :: [String]}
+hs-type	Coscad.Stress.Part.Coscad.Stress.Part.StressSetup	data Coscad.Stress.Part.StressSetup = Coscad.Stress.Part.StressSetup {Coscad.Stress.Part.suMaterial :: Coscad.Stress.Material.Material, Coscad.Stress.Part.suSafety :: Double, Coscad.Stress.Part.suCell :: Maybe Double, Coscad.Stress.Part.suSolver :: Coscad.Stress.Hex20.Preconditioner}
+hs-type	Coscad.Stress.Region.Coscad.Stress.Region.Regions	data Coscad.Stress.Region.Regions = Coscad.Stress.Region.Regions {Coscad.Stress.Region.rgLabel :: String, Coscad.Stress.Region.rgGrid :: Coscad.Stress.Voxel.VoxelGrid, Coscad.Stress.Region.rgFaces :: [Coscad.Stress.Voxel.Face], Coscad.Stress.Region.rgLo :: Coscad.Linalg.V3, Coscad.Stress.Region.rgHi :: Coscad.Linalg.V3, Coscad.Stress.Region.rgDatums :: Data.Map.Internal.Map String [Coscad.Linalg.V3]}
+hs-type	Coscad.Stress.Sparse.Coscad.Stress.Sparse.CSR	data Coscad.Stress.Sparse.CSR = Coscad.Stress.Sparse.CSR {Coscad.Stress.Sparse.csrN :: {-# UNPACK #-}Int, Coscad.Stress.Sparse.csrPtr :: !(Data.Array.Base.UArray Int Int), Coscad.Stress.Sparse.csrCol :: !(Data.Array.Base.UArray Int GHC.Int.Int32), Coscad.Stress.Sparse.csrVal :: !(Data.Array.Base.UArray Int Double)}
+hs-type	Coscad.Stress.Sparse.Coscad.Stress.Sparse.Mat	data Coscad.Stress.Sparse.Mat = Coscad.Stress.Sparse.Mat {Coscad.Stress.Sparse.matRows :: {-# UNPACK #-}Int, Coscad.Stress.Sparse.matCols :: {-# UNPACK #-}Int, Coscad.Stress.Sparse.matStart :: !(Data.Array.Base.UArray Int Int), Coscad.Stress.Sparse.matEnd :: !(Data.Array.Base.UArray Int Int), Coscad.Stress.Sparse.matCol :: !(Data.Array.Base.UArray Int GHC.Int.Int32), Coscad.Stress.Sparse.matVal :: !(Data.Array.Base.UArray Int Double)}
+hs-type	Coscad.Stress.Voxel.Coscad.Stress.Voxel.Face	data Coscad.Stress.Voxel.Face = Coscad.Stress.Voxel.Face {Coscad.Stress.Voxel.faceCell :: (Int, Int, Int), Coscad.Stress.Voxel.faceAxis :: Int, Coscad.Stress.Voxel.faceSign :: Int}
+hs-type	Coscad.Stress.Voxel.Coscad.Stress.Voxel.VoxelGrid	data Coscad.Stress.Voxel.VoxelGrid = Coscad.Stress.Voxel.VoxelGrid {Coscad.Stress.Voxel.vgOrigin :: Coscad.Linalg.V3, Coscad.Stress.Voxel.vgCell :: Double, Coscad.Stress.Voxel.vgCounts :: (Int, Int, Int), Coscad.Stress.Voxel.vgCells :: Data.Set.Internal.Set (Int, Int, Int), Coscad.Stress.Voxel.vgFill :: Data.Map.Internal.Map (Int, Int, Int) Double}
+hs-type	Coscad.Sweep.Coscad.Sweep.SweepOptions	data Coscad.Sweep.SweepOptions = Coscad.Sweep.SweepOptions Bool Double Double
+hs-type	Coscad.Thermal.Material.Coscad.Thermal.Material.ThermalMaterial	data Coscad.Thermal.Material.ThermalMaterial = Coscad.Thermal.Material.ThermalMaterial {Coscad.Thermal.Material.tmName :: String, Coscad.Thermal.Material.tmConductivity :: Double, Coscad.Thermal.Material.tmSpecificHeat :: Double, Coscad.Thermal.Material.tmDensity :: Double, Coscad.Thermal.Material.tmSoftensC :: Maybe Double}
+hs-type	Coscad.Thermal.Part.Coscad.Thermal.Part.Instant	data Coscad.Thermal.Part.Instant = Coscad.Thermal.Part.Instant {Coscad.Thermal.Part.inTime :: Double, Coscad.Thermal.Part.inMin :: (Double, Coscad.Linalg.V3), Coscad.Thermal.Part.inMax :: (Double, Coscad.Linalg.V3), Coscad.Thermal.Part.inProbes :: [(String, Double)], Coscad.Thermal.Part.inLines :: [Coscad.Thermal.Part.LineReport]}
+hs-type	Coscad.Thermal.Part.Coscad.Thermal.Part.Limit	data Coscad.Thermal.Part.Limit = Coscad.Thermal.Part.MaterialLimit | Coscad.Thermal.Part.NoLimit | Coscad.Thermal.Part.LimitAt Double
+hs-type	Coscad.Thermal.Part.Coscad.Thermal.Part.LineReport	data Coscad.Thermal.Part.LineReport = Coscad.Thermal.Part.LineReport {Coscad.Thermal.Part.lrWhere :: Coscad.Directive.Where, Coscad.Thermal.Part.lrHeat :: Coscad.Directive.Heat, Coscad.Thermal.Part.lrFaces :: Int, Coscad.Thermal.Part.lrCorners :: Int, Coscad.Thermal.Part.lrFlowW :: Double}
+hs-type	Coscad.Thermal.Part.Coscad.Thermal.Part.ThermalReport	data Coscad.Thermal.Part.ThermalReport = Coscad.Thermal.Part.ThermalReport {Coscad.Thermal.Part.rpSetup :: Coscad.Thermal.Part.ThermalSetup, Coscad.Thermal.Part.rpCell :: Double, Coscad.Thermal.Part.rpGrid :: Coscad.Stress.Voxel.VoxelGrid, Coscad.Thermal.Part.rpMeshVolume :: Double, Coscad.Thermal.Part.rpFinal :: Coscad.Thermal.Part.Instant, Coscad.Thermal.Part.rpHistory :: [Coscad.Thermal.Part.Instant], Coscad.Thermal.Part.rpField :: [(Coscad.Linalg.V3, Double)], Coscad.Thermal.Part.rpUnknowns :: Int, Coscad.Thermal.Part.rpIterations :: Int, Coscad.Thermal.Part.rpResidual :: Double, Coscad.Thermal.Part.rpNotes :: [String]}
+hs-type	Coscad.Thermal.Part.Coscad.Thermal.Part.ThermalSetup	data Coscad.Thermal.Part.ThermalSetup = Coscad.Thermal.Part.ThermalSetup {Coscad.Thermal.Part.tsMaterial :: Coscad.Thermal.Material.ThermalMaterial, Coscad.Thermal.Part.tsCell :: Maybe Double, Coscad.Thermal.Part.tsLimit :: Coscad.Thermal.Part.Limit, Coscad.Thermal.Part.tsStart :: Double, Coscad.Thermal.Part.tsTime :: Maybe Double, Coscad.Thermal.Part.tsSteps :: Int}
+hs-type	Coscad.Thermal.Solve.Coscad.Thermal.Solve.Step	data Coscad.Thermal.Solve.Step = Coscad.Thermal.Solve.Step {Coscad.Thermal.Solve.stTime :: Double, Coscad.Thermal.Solve.stResult :: Coscad.Thermal.Solve.ThermalResult}
+hs-type	Coscad.Thermal.Solve.Coscad.Thermal.Solve.ThermalProblem	data Coscad.Thermal.Solve.ThermalProblem = Coscad.Thermal.Solve.ThermalProblem {Coscad.Thermal.Solve.tpGrid :: Coscad.Stress.Voxel.VoxelGrid, Coscad.Thermal.Solve.tpConductivity :: Double, Coscad.Thermal.Solve.tpCapacity :: Double, Coscad.Thermal.Solve.tpFixed :: Data.Map.Internal.Map Coscad.Thermal.Solve.Corner Double, Coscad.Thermal.Solve.tpPower :: Data.Map.Internal.Map Coscad.Thermal.Solve.Corner Double, Coscad.Thermal.Solve.tpFilm :: Data.Map.Internal.Map Coscad.Thermal.Solve.Corner (Double, Double), Coscad.Thermal.Solve.tpTolerance :: Double, Coscad.Thermal.Solve.tpIterations :: Int}
+hs-type	Coscad.Thermal.Solve.Coscad.Thermal.Solve.ThermalResult	data Coscad.Thermal.Solve.ThermalResult = Coscad.Thermal.Solve.ThermalResult {Coscad.Thermal.Solve.trCorners :: [(Coscad.Thermal.Solve.Corner, Coscad.Linalg.V3, Double)], Coscad.Thermal.Solve.trSupplied :: Data.Map.Internal.Map Coscad.Thermal.Solve.Corner Double, Coscad.Thermal.Solve.trConvected :: Data.Map.Internal.Map Coscad.Thermal.Solve.Corner Double, Coscad.Thermal.Solve.trIterations :: Int, Coscad.Thermal.Solve.trResidual :: Double, Coscad.Thermal.Solve.trUnknowns :: Int}
+hs-type	Coscad.ThreeMF.Coscad.ThreeMF.FilamentSpec	data Coscad.ThreeMF.FilamentSpec = Coscad.ThreeMF.FilamentSpec {Coscad.ThreeMF.fsName :: String, Coscad.ThreeMF.fsColour :: String, Coscad.ThreeMF.fsExtruder :: Maybe Int}
+hs-type	Coscad.ThreeMF.Coscad.ThreeMF.ThreeMFObject	data Coscad.ThreeMF.ThreeMFObject = Coscad.ThreeMF.ThreeMFObject {Coscad.ThreeMF.tmfName :: String, Coscad.ThreeMF.tmfMesh :: Coscad.Mesh.Indexed.IndexedMesh, Coscad.ThreeMF.tmfTransform :: Coscad.Instance.Aff, Coscad.ThreeMF.tmfFilament :: Maybe Coscad.ThreeMF.FilamentSpec}
+hs-type	Coscad.Variants.Coscad.Variants.FlatPart	data Coscad.Variants.FlatPart = Coscad.Variants.FlatPart {Coscad.Variants.fpTrail :: [String], Coscad.Variants.fpName :: String, Coscad.Variants.fpSource :: FilePath, Coscad.Variants.fpCount :: Int, Coscad.Variants.fpDown :: Maybe ((Double, Double, Double), String), Coscad.Variants.fpHints :: [(String, String)], Coscad.Variants.fpShape :: Coscad.Shape.Shape}
+hs-type	Coscad.Variants.Coscad.Variants.Layout	data Coscad.Variants.Layout = Coscad.Variants.LayoutShelf | Coscad.Variants.LayoutCompact | Coscad.Variants.LayoutRemovable | Coscad.Variants.LayoutElegant
+hs-type	Coscad.Variants.Coscad.Variants.PartFacts	data Coscad.Variants.PartFacts = Coscad.Variants.PartFacts {Coscad.Variants.pfContactMm2 :: Double, Coscad.Variants.pfHeightMm :: Double, Coscad.Variants.pfFragile :: Bool}
+hs-type	Coscad.Variants.Coscad.Variants.Placement	data Coscad.Variants.Placement = Coscad.Variants.Placement {Coscad.Variants.plInstance :: String, Coscad.Variants.plKey :: Coscad.Variants.VKey, Coscad.Variants.plSize :: (Double, Double), Coscad.Variants.plAt :: (Double, Double), Coscad.Variants.plBrim :: Double, Coscad.Variants.plRotZ :: Int}
