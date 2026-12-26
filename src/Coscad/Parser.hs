@@ -21,6 +21,7 @@ module Coscad.Parser
   , parseProgram
   , parseProgramNamed
   , parseProgramFull
+  , parseProgramThermal
   , prettyBundle
   , reservedNames
   , resolveVariables
@@ -31,5 +32,5 @@ module Coscad.Parser
   ) where
 
 import Coscad.Parser.Core (Ctx (..), topCtx, Parser, SynMode (..), VarTable, anchorVec, double, frameRef, identifier, lexeme, num, reservedNames, sc, symbol, trim)
-import Coscad.Parser.Program (Def (..), checkedPragma, expressionString, numericPhase, parseExpression, parseProgram, parseProgramNamed, parseProgramFull, prettyBundle, resolveVariables, variableDefinition)
+import Coscad.Parser.Program (Def (..), checkedPragma, expressionString, numericPhase, parseExpression, parseProgram, parseProgramThermal, parseProgramNamed, parseProgramFull, prettyBundle, resolveVariables, variableDefinition)
 

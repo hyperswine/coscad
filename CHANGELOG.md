@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to the
 [Haskell Package Versioning Policy](https://pvp.haskell.org/).
 
+## Unreleased
+
+- `coscad thermal`: heat conduction in one part from `hold`, `heat`,
+  `convect` and `thermal` lines, steady or stepped in time, with a verdict
+  against the material's softening temperature
+  ([THERMAL-COMMAND](docs/2026-12-26-THERMAL-COMMAND.md)). Additions
+  only: `Thermal`, `Heat` and `emptyThermal` in `Coscad.Directive`,
+  `parseProgramThermal`, and the modules `Coscad.Stress.Region` and
+  `Coscad.Thermal.*`. `Analysis` and `parseProgramFull` are unchanged.
+
 ## 2.0.2.0 - 2026-12-26
 
 First release on Hackage. Packaging only since the changes below were

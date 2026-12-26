@@ -1,0 +1,19 @@
+// heat-sink.coscad: a 40 x 40 mm aluminium heat sink with seven fins,
+// carrying 5 W from a 12 mm chip under its middle into still air.
+//
+//   coscad thermal examples/thermal/heat-sink.coscad
+//
+// The chip is a pad on the underside so that its face is the lowest one:
+// `heat bot` then lands on the pad and nowhere else. Still air around a
+// small part takes about 10 W/m2K; a fan gives 30 to 100.
+base = box 40 40 4
+fin = box 2 40 16
+fins = fin |> x -18 |> grid 7 1 6 0
+pad = box 12 12 1 |> datum chip ctr 0 0 0
+main = base
+  |> at top fins
+  |> at bot pad
+
+heat bot 5
+convect everywhere 10 25
+thermal material=aluminium cell=1 limit=85

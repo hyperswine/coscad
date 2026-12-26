@@ -13,11 +13,21 @@
 -- stiffness matrix. Supports are shared by every case and come before the
 -- first `case`; so do loads meant for every case.
 --
+-- `coscad thermal` reads its own lines from the same file:
+--
+-- > hold bot 60                 the bottom faces are kept at 60 C
+-- > heat top 5                  5 W in total, spread over the top faces
+-- > heat @chip 2                2 W at the node nearest datum chip
+-- > heat everywhere 3           3 W generated evenly through the solid
+-- > convect everywhere 10 25    every other exterior face loses heat to 25 C air
+-- >                             with a film coefficient of 10 W/m2K
+-- > thermal material=petg cell=1 limit=70 start=25 time=600 steps=60
+--
 -- Data only: the front end parses them into an 'Analysis' and hands it to
 -- the stress command; the geometry paths ignore them. They live in this
 -- neutral leaf so the parser does not depend on the stress feature.
 module Coscad.Directive
-  ( Where (..), Load (..), Analysis (..), emptyAnalysis, faceAnchor, faceAnchorName, describeWhere, describeLoad ) where
+  ( Where (..), Load (..), Heat (..), Analysis (..), Thermal (..), emptyAnalysis, emptyThermal, faceAnchor, faceAnchorName, describeWhere, describeLoad, describeHeat ) where
 
 import Coscad.Linalg (V3)
 
@@ -36,12 +46,29 @@ data Load
   | Gravity V3            -- ^ the part's own weight: acceleration in g (0 0 -1 is down)
   deriving (Eq, Show)
 
+-- | What a `coscad thermal` line does at its place.
+data Heat
+  = Hold Double             -- ^ kept at this temperature, C
+  | Power Double            -- ^ total heat put in, W (negative takes heat out)
+  | Convect Double Double   -- ^ film coefficient in W/m2K and the surrounding temperature in C
+  deriving (Eq, Show)
+
 data Analysis = Analysis
   { aSupports :: [Where]
   , aLoads :: [(Where, Load)]        -- ^ with cases, the loads every case shares
   , aSettings :: [(String, String)]  -- ^ key=value pairs from `stress` lines, in order
   , aCases :: [(String, [(Where, Load)])]  -- ^ named load cases, in order, each with its own loads
   } deriving (Eq, Show)
+
+-- | The lines `coscad thermal` reads. They are kept apart from 'Analysis',
+-- whose fields are part of the 2.x API and stay as they are.
+data Thermal = Thermal
+  { thLines :: [(Where, Heat)]          -- ^ `hold`, `heat` and `convect` lines, in order
+  , thSettings :: [(String, String)]    -- ^ key=value pairs from `thermal` lines, in order
+  } deriving (Eq, Show)
+
+emptyThermal :: Thermal
+emptyThermal = Thermal [] []
 
 emptyAnalysis :: Analysis
 emptyAnalysis = Analysis [] [] [] []
@@ -69,3 +96,10 @@ describeLoad showD (w, l) = case l of
   Force (x,y,z) -> "load " ++ describeWhere w ++ " " ++ unwords (map showD [x,y,z])
   Water level density -> "water " ++ describeWhere w ++ " " ++ showD level ++ (if density == 1 then "" else " " ++ showD density)
   Gravity (x,y,z) -> "gravity " ++ unwords (map showD [x,y,z])
+
+-- | The directive line that declares a thermal condition.
+describeHeat :: (Double -> String) -> (Where, Heat) -> String
+describeHeat showD (w, heat) = case heat of
+  Hold t -> "hold " ++ describeWhere w ++ " " ++ showD t
+  Power q -> "heat " ++ describeWhere w ++ " " ++ showD q
+  Convect film ambient -> "convect " ++ describeWhere w ++ " " ++ showD film ++ " " ++ showD ambient

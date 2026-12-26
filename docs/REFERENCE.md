@@ -60,6 +60,7 @@ Contents:
 | `instances` | `.assemble` | `-o FILE` | resolved physical leaves and transforms as JSON | — |
 | `stress` | `.coscad` | `--full`, `--view`, `-o FILE` | JSON report; with `--view`, `REPORT.html`, `REPORT-field.json` and one PNG per load case | the requested safety factor is not met |
 | `stress` | `.assemble` | `--bonded FILE` (required), `--preview`, `-o FILE` | experimental bonded assembly FEA report, optional [single-body modulus fit](2026-12-22-COUPON-CALIBRATION-INTENT.md) | — |
+| `thermal` | `.coscad` | `--full`, `-o FILE` | JSON report of temperatures from the part's `hold`/`heat`/`convect` lines, steady or transient | the hottest point is over the limit |
 | `check` | `.assemble` | `--keep-temp` | interference and clearance verdicts, to stdout | parts overlap. A gap below `clearance` is a `WARN` line and still exits 0 |
 | `doctor` | — | — | a report of the kernel, renderer and optional tools, plus a native round trip | never; exit 1 only if the round trip disagrees |
 | `capabilities` | — | `--json` (optional; JSON is the only format) | features and materials as JSON, schema `coscad.capabilities/1` | — |
@@ -288,6 +289,7 @@ The infix operators have one precedence level and associate to the left, so `a -
 | sweep a profile along a path | `sweep p x y z x y z …`, `p \|> sweep …` | Before the path, optional `{ closed taper k twist degrees }`. Each clause is optional, in order. Native sections can have holes. [Sweep controls](2026-12-22-SWEEP-CONTROLS-INTENT.md) |
 | standard connections | `thread_male`, `thread_female`, `globe_stud`, `globe_socket`, `clearance_pin`, `clearance_bore`, `captive_bearing` | `Coscad.Stdlib`; README "Printable connection standard library" |
 | analysis directives | `support …`, `load …`, `stress material=… safety=… cell=…`, `case NAME` | [STRESS-COMMAND](2026-10-27-STRESS-COMMAND.md), `coscad --help` |
+| thermal directives | `hold …`, `heat …`, `convect …`, `thermal material=… cell=… limit=… time=… steps=… start=…` | [THERMAL-COMMAND](2026-12-26-THERMAL-COMMAND.md), `coscad --help` |
 
 Keywords of the active mode are reserved as definition names. Pipeline-only stage words and
 anchor words can still be names (`x = 2`).
@@ -362,7 +364,7 @@ Main entry points:
 | `Coscad.Codegen` | .scad export (OpenSCAD source for people who continue in OpenSCAD) |
 | `Coscad.Constraint` | mate/fixed constraint solver, conflicts, tolerance |
 | `Coscad.Diagnose` | `coscad validate`, structured diagnostics, --json output |
-| `Coscad.Directive` | support/load/stress analysis directives (shared leaf) |
+| `Coscad.Directive` | support/load/stress and hold/heat/convect/thermal analysis directives (shared leaf) |
 | `Coscad.Dim` | 2D/3D dimensionality check |
 | `Coscad.Dsl` | Haskell-embedded glyph DSL |
 | `Coscad.Flight` | wing and tail flight analysis |
@@ -414,6 +416,10 @@ Main entry points:
 | `Coscad.Stress.View` | the self-contained viewer page (stress --view) |
 | `Coscad.Stress.Material` | material properties and strength assumptions |
 | `Coscad.Stress.Part` | part regions, solve and safety report |
+| `Coscad.Stress.Region` | faces a support, load or thermal line names |
+| `Coscad.Thermal.Material` | thermal properties by material name |
+| `Coscad.Thermal.Solve` | trilinear heat conduction, steady and transient |
+| `Coscad.Thermal.Part` | thermal regions, solve and limit report |
 | `Coscad.Validate` | shared numeric/quantity checks and suggestions |
 | `Coscad.Variants` | print variants: names, instance ids, orientation, plate packing |
 | `Coscad.Words` | `coscad words`: render a shape or part file as word syntax |

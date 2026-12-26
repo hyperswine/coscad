@@ -20,9 +20,10 @@ import Coscad.Assemble (asmFailure, loadAssemblyWith)
 import Coscad.Geometry (anchorWarnings, formatAnchorWarning, datumPoints, resolve)
 import Coscad.IO (readFileUtf8)
 import Coscad.Json
-import Coscad.Parser (parseProgramFull)
+import Coscad.Parser (parseProgramFull, parseProgramThermal)
 import Coscad.Stress.Part (setupFrom)
-import Coscad.Directive (Analysis (..), Where (..))
+import Coscad.Thermal.Part (thermalSetupFrom)
+import Coscad.Directive (Analysis (..), Thermal (..), Where (..))
 import Coscad.Plan (validateHardware)
 import Coscad.Report
 import Data.Char (isDigit, isSpace)
@@ -118,21 +119,23 @@ validateProject emit file sources = do
   return (outcome,paths)
   where
     checkAnalysis (path, Just text) | takeExtension path == ".coscad" =
-      case parseProgramFull path text of
+      case parseProgramThermal path text of
         Left err -> abort (inputFailure err)
-        Right (_, shape, analysis, _) -> do
+        Right (_, shape, analysis, thermal, _) -> do
           let failAt message = abort (inputFailure (path ++ ": " ++ message))
               datums = datumPoints (resolve shape)
-              check name = case Map.lookup name datums of
-                Nothing -> failAt ("stress: unknown datum '@" ++ name ++ "'")
+              check command name = case Map.lookup name datums of
+                Nothing -> failAt (command ++ ": unknown datum '@" ++ name ++ "'")
                 Just [_] -> return ()
-                Just ps -> failAt ("stress: ambiguous datum '@" ++ name ++ "': " ++ show (length ps) ++ " copies")
-              checkWhere (AtDatum name) = check name
-              checkWhere (AtDatumFace name _) = check name
-              checkWhere (AtBox _) = return ()
-              checkWhere Everywhere = return ()
+                Just ps -> failAt (command ++ ": ambiguous datum '@" ++ name ++ "': " ++ show (length ps) ++ " copies")
+              checkWhere command (AtDatum name) = check command name
+              checkWhere command (AtDatumFace name _) = check command name
+              checkWhere _ (AtBox _) = return ()
+              checkWhere _ Everywhere = return ()
           either failAt (const (return ())) (setupFrom analysis)
-          mapM_ checkWhere (aSupports analysis ++ map fst (aLoads analysis ++ concatMap snd (aCases analysis)))
+          mapM_ (checkWhere "stress") (aSupports analysis ++ map fst (aLoads analysis ++ concatMap snd (aCases analysis)))
+          either failAt (const (return ())) (thermalSetupFrom thermal)
+          mapM_ (checkWhere "thermal" . fst) (thLines thermal)
     checkAnalysis _ = return ()
 
 validateProjectJson :: FilePath -> Either Failure String -> [Diag] -> [FilePath] -> String

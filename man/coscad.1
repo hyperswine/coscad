@@ -103,6 +103,11 @@
 .Op Fl -full
 .Op Fl -view
 .Nm
+.Cm thermal
+.Ar part.coscad
+.Op Fl o Ar report.json
+.Op Fl -full
+.Nm
 .Cm stress
 .Ar spec.assemble
 .Fl -bonded Ar analysis.json
@@ -216,6 +221,16 @@ previous report and its artifacts. The full
 report includes node and cell fields. Exit 2 means the requested safety
 factor was not met, 1 means analysis could not run. Validation checks
 analysis settings and datum identities without solving the part.
+.Pp
+.Cm thermal
+solves heat conduction in the part under its hold/heat/convect/thermal
+directives, steady or, with
+.Ql thermal time=SECONDS ,
+stepped in time from a uniform start. It reports the hottest and coldest
+points, the temperature at every datum and the heat each directive puts in
+or takes out. The full report includes the temperature at every mesh corner.
+Exit 2 means the hottest point is over the limit (the material's softening
+temperature unless the part gives limit=), 1 means the analysis could not run.
 .Nm
 meshes CoScad parts itself (its own tessellation plus the pinned Manifold
 kernel) and writes STL, print beds, build plans with rendered step images, and

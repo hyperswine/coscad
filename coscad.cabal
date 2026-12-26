@@ -151,6 +151,7 @@ extra-source-files:
     examples/stress/shelf-bracket-process.json
     examples/stress/shelf-bracket-sunlu-filament.json
     examples/stress/shelf-bracket.assemble
+    examples/thermal/heat-sink.coscad
     examples/stress/shelf-bracket.coscad
     examples/topological/datum-plate.coscad
     examples/topological/mating-corner.coscad
@@ -506,6 +507,10 @@ library
       Coscad.Stress.View
       Coscad.Stress.Material
       Coscad.Stress.Part
+      Coscad.Stress.Region
+      Coscad.Thermal.Material
+      Coscad.Thermal.Solve
+      Coscad.Thermal.Part
       Coscad.ThreeMF
       Coscad.Validate
       Coscad.Variants
@@ -590,6 +595,7 @@ library coscad-internal
       Coscad.Stress.Experiment
       Coscad.Stress.Linear
       Coscad.Stress.Tetra
+      Coscad.Thermal.Command
   other-modules:
       Paths_coscad
   autogen-modules:
@@ -661,6 +667,7 @@ test-suite coscad-test
       Tier.Language
       Tier.PrintCheck
       Tier.Stress
+      Tier.Thermal
       Tier.Stdlib
       Tier.ThreeMF
       Tier.Validate

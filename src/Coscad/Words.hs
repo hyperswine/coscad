@@ -13,10 +13,10 @@ module Coscad.Words
   , wordsShape
   ) where
 
-import Coscad.Directive (Analysis (..), describeLoad, describeWhere)
+import Coscad.Directive (Analysis (..), Thermal (..), describeHeat, describeLoad, describeWhere)
 import Coscad.Format (showD)
 import Coscad.Geometry (bbox, resolve)
-import Coscad.Parser (SynMode (..), parseProgramFull, reservedNames)
+import Coscad.Parser (SynMode (..), parseProgramThermal, reservedNames)
 import Coscad.Sweep (sweepProfile, SweepOptions (..))
 import Coscad.Shape
 
@@ -33,9 +33,9 @@ wordsShape s = fst <$> go (resolve s)
 -- used them, so the rendered file reparses to the same geometry.
 renderWords :: FilePath -> String -> Either String String
 renderWords file input = do
-  (_, _, analysis, defs) <- parseProgramFull file input
+  (_, _, analysis, thermal, defs) <- parseProgramThermal file input
   ls <- mapM defLine defs
-  Right (unlines ("!simple" : "// rendered to word syntax by `coscad words`" : ls ++ directiveLines analysis))
+  Right (unlines ("!simple" : "// rendered to word syntax by `coscad words`" : ls ++ directiveLines analysis ++ thermalLines thermal))
   where
     simpleReserved = reservedNames ModeSimple
     defLine (name, _)
@@ -50,6 +50,9 @@ renderWords file input = do
         ++ map (describeLoad showD) (aLoads a)
         ++ concat [ ("case " ++ name) : map (describeLoad showD) loads | (name, loads) <- aCases a ]
         ++ [ "stress " ++ unwords [k ++ "=" ++ v | (k, v) <- aSettings a] | not (null (aSettings a)) ]
+    thermalLines th =
+      map (describeHeat showD) (thLines th)
+        ++ [ "thermal " ++ unwords [k ++ "=" ++ v | (k, v) <- thSettings th] | not (null (thSettings th)) ]
 
 -- | How tightly a rendered expression binds, deciding where it needs
 -- parentheses. The grammar's levels, loosest first: pipeline (stages),

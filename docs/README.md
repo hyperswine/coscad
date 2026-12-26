@@ -113,3 +113,5 @@ at the first three.
 | 2026-12-22 | [COUPON-CALIBRATION-INTENT](2026-12-22-COUPON-CALIBRATION-INTENT.md) | Fitting a solid coupon modulus with measurement bounds |
 | 2026-12-23 | [POCKET-ORIENTATION-INTENT](2026-12-23-POCKET-ORIENTATION-INTENT.md) | Sloped roofs, slot measurements, automatic orientation score and manifest fields |
 | 2026-12-25 | [Parametric subassemblies and repeated mates](2026-12-25-SUBASSEMBLY-PATTERNS-INTENT.md) | Reuse a constrained corner while retaining part identities and loop checks. |
+| 2026-12-26 | [SIMULATION-PROPOSAL](2026-12-26-SIMULATION-PROPOSAL.md) | proposed simulations: temperature (built), mechanism motion with quasi-static forces, a flow network and a lattice Boltzmann field solver; what each reuses and its check cases |
+| 2026-12-26 | [THERMAL-COMMAND](2026-12-26-THERMAL-COMMAND.md) | `coscad thermal`: hold/heat/convect/thermal lines, steady and transient conduction on the voxel grid, material values, checks against known answers |
