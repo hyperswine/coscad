@@ -4,7 +4,8 @@
 -- compare the hottest point with the temperature the material softens at.
 module Coscad.Thermal.Part
   ( ThermalSetup (..), Limit (..), ThermalReport (..), LineReport (..), Instant (..)
-  , thermalSetupFrom, analyseThermal, thermalJson, thermalSummary, thermalPasses, limitOf
+  , ThermalSurface (..)
+  , thermalSetupFrom, analyseThermal, analyseThermalSurface, thermalJson, thermalSummary, thermalPasses, limitOf
   ) where
 
 import Control.Monad (unless, when)
@@ -112,8 +113,21 @@ thermalPasses r = maybe True (\limit -> all (\i -> fst (inMax i) <= limit) (rpFi
 -- conductance to the surroundings in W/K.
 type Placed = (Where, Heat, [Face], [(Corner, Double)])
 
+-- | The final field as the surface viewer needs it, kept beside the report so
+-- the report's record stays as 2.1.0.0 published it: the temperature at each
+-- grid corner, and the exterior faces each line selected, in the order of
+-- `inLines`.
+data ThermalSurface = ThermalSurface
+  { tsfCorners :: Map.Map Corner Double  -- ^ final temperature by grid corner, C
+  , tsfLineFaces :: [[Face]]             -- ^ faces of each hold/heat/convect line (none for a point or the whole solid)
+  } deriving (Eq, Show)
+
 analyseThermal :: Thermal -> ThermalSetup -> Shape -> [Tri] -> Either String ThermalReport
-analyseThermal thermal setup shape tris = do
+analyseThermal thermal setup shape tris = fst <$> analyseThermalSurface thermal setup shape tris
+
+-- | As `analyseThermal`, with the surface data for `thermal --view`.
+analyseThermalSurface :: Thermal -> ThermalSetup -> Shape -> [Tri] -> Either String (ThermalReport, ThermalSurface)
+analyseThermalSurface thermal setup shape tris = do
   let wanted = thLines thermal
   unless (not (null wanted)) (Left "thermal: the part declares no thermal line; add lines like `hold bot 60`, `heat top 2` and `convect everywhere 10 25`")
   let resolved = resolve shape
@@ -191,7 +205,10 @@ analyseThermal thermal setup shape tris = do
            ++ [ "Heat at a datum enters at one corner, where the temperature grows without limit as the cell shrinks; judge the field away from it" | (AtDatum _, Power _, _, _) <- take 1 [ l | l@(AtDatum _, Power _, _, _) <- placed ] ]
            ++ [ "The time stepping is first-order: halve the step (double steps=) and compare before trusting a time" | tsTime setup /= Nothing ]
            ++ [ "No limit is judged: " ++ tmName material ++ " has no softening temperature in the table and the model gives no limit=" | limitOf setup == Nothing, tsLimit setup == MaterialLimit ]
-  return ThermalReport
+  let surface = ThermalSurface
+        { tsfCorners = Map.fromList [ (c, t) | (c, _, t) <- trCorners lastResult ]
+        , tsfLineFaces = [ fs | (_, _, fs, _) <- placed ] }
+  return $ flip (,) surface ThermalReport
     { rpSetup = setup, rpCell = h, rpGrid = grid, rpMeshVolume = meshVol
     , rpFinal = final, rpHistory = history
     , rpField = [ (p, t) | (_, p, t) <- trCorners lastResult ]

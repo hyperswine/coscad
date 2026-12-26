@@ -61,7 +61,7 @@ Contents:
 | `instances` | `.assemble` | `-o FILE` | resolved physical leaves and transforms as JSON | — |
 | `stress` | `.coscad` | `--full`, `--view`, `-o FILE` | JSON report; with `--view`, `REPORT.html`, `REPORT-field.json` and one PNG per load case | the requested safety factor is not met |
 | `stress` | `.assemble` | `--bonded FILE` (required), `--preview`, `-o FILE` | experimental bonded assembly FEA report, optional [single-body modulus fit](2026-12-22-COUPON-CALIBRATION-INTENT.md) | — |
-| `thermal` | `.coscad` | `--full`, `-o FILE` | JSON report of temperatures from the part's `hold`/`heat`/`convect` lines, steady or transient | the hottest point is over the limit |
+| `thermal` | `.coscad` | `--full`, `--view`, `-o FILE` | JSON report of temperatures from the part's `hold`/`heat`/`convect` lines, steady or transient; with `--view`, `REPORT.html`, `REPORT-field.json` (`coscad.thermal-field/1`) and `REPORT.png` | the hottest point is over the limit |
 | `check` | `.assemble` | `--keep-temp` | interference and clearance verdicts, to stdout | parts overlap. A gap below `clearance` is a `WARN` line and still exits 0 |
 | `doctor` | — | — | a report of the kernel, renderer and optional tools, plus a native round trip | never; exit 1 only if the round trip disagrees |
 | `capabilities` | — | `--json` (optional; JSON is the only format) | features and materials as JSON, schema `coscad.capabilities/1` | — |
@@ -413,8 +413,8 @@ Main entry points:
 | `Coscad.Stress.Multigrid` | smoothed-aggregation multigrid preconditioner |
 | `Coscad.Stress.Voxel` | mesh voxelization and connectivity |
 | `Coscad.Stress.Hex20` | quadratic hexahedra and stress recovery |
-| `Coscad.Stress.Field` | surface field export and the per-case picture (stress --view) |
-| `Coscad.Stress.View` | the self-contained viewer page (stress --view) |
+| `Coscad.Stress.Field` | surface field export and pictures (stress --view, thermal --view) |
+| `Coscad.Stress.View` | the self-contained viewer page (stress --view, thermal --view) |
 | `Coscad.Stress.Material` | material properties and strength assumptions |
 | `Coscad.Stress.Part` | part regions, solve and safety report |
 | `Coscad.Stress.Region` | faces a support, load or thermal line names |

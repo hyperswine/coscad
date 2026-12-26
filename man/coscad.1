@@ -107,6 +107,7 @@
 .Ar part.coscad
 .Op Fl o Ar report.json
 .Op Fl -full
+.Op Fl -view
 .Nm
 .Cm stress
 .Ar spec.assemble
@@ -229,6 +230,12 @@ directives, steady or, with
 stepped in time from a uniform start. It reports the hottest and coldest
 points, the temperature at every datum and the heat each directive puts in
 or takes out. The full report includes the temperature at every mesh corner.
+With
+.Fl -view
+it also writes, beside the report, a page that shows the surface coloured
+by temperature, the surface field as JSON and a picture. The picture shows
+the part turned over when the hottest point is in its lower half. They show
+the final instant of a stepped run and state the hottest instant beside it.
 Exit 2 means the hottest point is over the limit (the material's softening
 temperature unless the part gives limit=), 1 means the analysis could not run.
 .Nm

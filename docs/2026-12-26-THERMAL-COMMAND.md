@@ -73,6 +73,28 @@ the history: the extremes, every datum's temperature and each line's heat at
 every step, and the first time the limit was exceeded. `--full` adds the
 temperature at every mesh corner.
 
+`--view` also writes three files beside the report
+([#79](https://github.com/hyperswine/coscad/issues/79)):
+
+- `REPORT.html`: a page that draws the surface coloured by temperature. The
+  scale runs from the coldest to the hottest point, or to the limit. Held
+  faces are marked blue and heated faces magenta; convection faces can be
+  marked too (off at first, since `convect everywhere` covers the part). It
+  has a section clip on x, y or z, a probe (click a face), the datum
+  temperatures and the verdict.
+- `REPORT-field.json`: the exterior surface and its temperatures (schema
+  `coscad.thermal-field/1`).
+- `REPORT.png`: a 1200 x 900 picture from the side the hottest point is on,
+  with a colour bar. When the hottest point is in the lower half of the part
+  (a part heated from underneath), the part is drawn turned over and the
+  legend says `from below`.
+
+All three show the final instant. For a stepped run the verdict judges the
+hottest instant of the whole run, so the page and the picture's legend state
+that peak and its time beside the final field (`summary.peak_c`,
+`peak_time_s` in the field file). A surface corner with no solved
+temperature stops the command with an error.
+
 Every datum of the part is a probe: its temperature is printed and reported.
 
 Exit status: 0 when the hottest point (at any step, for a transient run) is
@@ -133,5 +155,5 @@ In `test/Tier/Thermal.hs`, each against a hand-worked answer:
 ## Not modelled
 
 Infill and layer lines, radiation, contact between parts, moving air, and
-properties that change with temperature. There is no picture or viewer yet
-and no link to `stress`; both are next in the proposal.
+properties that change with temperature. There is no link to `stress` yet;
+thermo-mechanical coupling is next in the proposal.

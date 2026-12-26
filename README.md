@@ -373,8 +373,8 @@ src/Coscad/Gear.hs           gear mesh analysis
 src/Coscad/Hydro.hs          hydrostatic equilibrium
 src/Coscad/Stress/Timing.hs  solver timing
 src/Coscad/Stress/Part.hs    part regions, solve and safety report
-src/Coscad/Stress/Field.hs   surface field export and the per-case picture (stress --view)
-src/Coscad/Stress/View.hs    the self-contained viewer page (stress --view)
+src/Coscad/Stress/Field.hs   surface field export and pictures (stress --view, thermal --view)
+src/Coscad/Stress/View.hs    the self-contained viewer page (stress --view, thermal --view)
 src/Coscad/Stress/Region.hs  faces a support, load or thermal line names
 src/Coscad/Thermal/Material.hs thermal properties by material name
 src/Coscad/Thermal/Solve.hs  trilinear heat conduction, steady and transient

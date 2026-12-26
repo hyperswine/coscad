@@ -4,19 +4,23 @@
 -- end to end.
 module Tier.Thermal (thermalTier) where
 
+import Codec.Picture (PixelRGB8 (..), imageHeight, imageWidth, pixelAt)
 import Coscad.Backend (nativeMesh)
 import Coscad.Directive
 import Coscad.Geometry (resolve)
-import Coscad.Json (JValue (..), lookupKey, asNumber, asString)
+import Coscad.Json (JValue (..), asNumber, asString, encode, lookupKey)
 import Coscad.Parser (parseProgramFull, parseProgramThermal)
 import Coscad.Report (Failure (..), silent)
-import Coscad.Thermal.Command (processThermal)
+import Coscad.Stress.Field (heat, thermalFieldJson, thermalPicture)
+import Coscad.Stress.View (viewHtml)
+import Coscad.Thermal.Command (processThermal, processThermalView)
 import Coscad.Thermal.Material
 import Coscad.Thermal.Part
 import Coscad.Thermal.Solve (elementConductance)
 import Coscad.Words (renderWords)
 import Data.Array.Unboxed ((!))
 import Data.List (isInfixOf)
+import qualified Data.Map.Strict as Map
 import Harness
 import System.Directory (doesFileExist)
 import System.FilePath ((</>))
@@ -28,6 +32,14 @@ solve text = do
   setup <- thermalSetupFrom thermal
   tris <- nativeMesh (resolve shape)
   analyseThermal thermal setup shape tris
+
+-- | As `solve`, with the surface data `thermal --view` draws.
+solveSurface :: String -> Either String (ThermalReport, ThermalSurface)
+solveSurface text = do
+  (_, shape, _, thermal, _) <- parseProgramThermal "<thermal>" text
+  setup <- thermalSetupFrom thermal
+  tris <- nativeMesh (resolve shape)
+  analyseThermalSurface thermal setup shape tris
 
 near :: Double -> Double -> Double -> Bool
 near tolerance expected got = abs (got - expected) <= tolerance
@@ -166,11 +178,101 @@ thermalTier t = do
           assertT t "--full lists the corners" (case lookupKey "corners" j of Just (JArray cs) -> length cs == 11 * 11 * 3; _ -> False) ""
   let hot = dir </> "hot.coscad"
   writeFile hot "main = box 20 20 4\nheat bot 1\nconvect top 50 25\nthermal material=aluminium cell=2 limit=60\n"
-  r2 <- processThermal silent False hot Nothing
+  r2 <- processThermalView silent False True hot Nothing
   case r2 of
     Left (Failure 2 ls) -> assertT t "over the limit is exit 2" (any ("over the limit" `isInfixOf`) ls) (unlines ls)
     other -> failT t "over the limit is exit 2" (either (\(Failure c ls) -> show c ++ unlines ls) (const "passed") other)
   wrote <- doesFileExist (dir </> "hot_thermal.json")
   assertT t "the report is written even over the limit" wrote ""
+  wroteHotHtml <- doesFileExist (dir </> "hot_thermal.html")
+  wroteHotField <- doesFileExist (dir </> "hot_thermal-field.json")
+  wroteHotPng <- doesFileExist (dir </> "hot_thermal.png")
+  assertT t "--view writes html, field json and png even over the limit" (wroteHotHtml && wroteHotField && wroteHotPng) ""
+
+  section "thermal: view, colour scale and slab probes"
+  -- Analytical 10 x 10 x 20 mm PETG slab: T(z) = 100 * (1 - z / 20). Check surface
+  -- field vertex/quad temperatures, probe values, colour bar endpoints and HTML.
+  let slabText = "main = box 10 10 20 |> datum mid ctr 0 0 0\nhold bot 100\nhold top 0\nthermal material=petg cell=2 limit=none\n"
+  assertT t "the report is the same with and without the surface data" (fmap (\rep -> (rpFinal rep, rpField rep)) (solve slabText) == fmap (\(rep, _) -> (rpFinal rep, rpField rep)) (solveSurface slabText)) ""
+  case solveSurface slabText >>= \(rep, sf) -> (,,) rep sf <$> thermalFieldJson "slab.coscad" rep sf of
+    Left err -> failT t "slab view solve" err
+    Right (rSlab, sfSlab, fj) -> do
+      assertT t "a surface corner with no solved temperature is an error, not a colour"
+        (either ("no solved temperature" `isInfixOf`) (const False) (thermalFieldJson "slab.coscad" rSlab sfSlab { tsfCorners = Map.empty })) ""
+      let numsOf key = case lookupKey key fj of
+            Just (JArray xs) -> [ x | JNumber x <- xs ]
+            _ -> []
+          vs = numsOf "vertices_mm"
+          tv = numsOf "temperature_vertex_c"
+          tq = numsOf "temperature_quad_c"
+          qs = map round (numsOf "quads") :: [Int]
+          zs = [ vs !! (3*i + 2) | i <- [0 .. length tv - 1] ]
+          slabT z = 100 * (10 - z) / 20
+      assertT t "field schema is coscad.thermal-field/1" ((lookupKey "schema" fj >>= asString) == Just "coscad.thermal-field/1") ""
+      assertT t "vertex and quad arrays match" (length vs == 3 * length tv && length qs == 4 * length tq && not (null tv)) ""
+      assertT t "every surface vertex matches slab T(z)" (and (zipWith (\z got -> near 0.01 (slabT z) got) zs tv)) ""
+      assertT t "every surface quad matches mean of its 4 corners"
+        (and [ near 0.01 (sum [ tv !! (qs !! (4*q + k)) | k <- [0..3] ] / 4) (tq !! q) | q <- [0 .. length tq - 1] ]) ""
+      assertT t "hold faces are recorded for the viewer" (not (null (numsOf "holds"))) ""
+      let probeMid = case lookupKey "summary" fj >>= lookupKey "probes" of
+            Just (JArray (JObject ps : _)) -> lookup "temperature_c" ps >>= asNumber
+            _ -> Nothing
+      assertT t "field summary carries mid probe at 50 C" (maybe False (near 1e-4 50) probeMid) (show probeMid)
+      let html = viewHtml (encode fj)
+      assertT t "viewHtml embeds thermal field schema" ("coscad.thermal-field/1" `isInfixOf` html && "<script id='data'" `isInfixOf` html) ""
+      case thermalPicture rSlab sfSlab of
+        Left err -> failT t "thermalPicture" err
+        Right (img, tMin, tMax) -> do
+          assertT t "picture scale is 0 to 100 C" (near 1e-6 0 tMin && near 1e-6 100 tMax) (show (tMin, tMax))
+          assertT t "picture is 1200x900" (imageWidth img == 1200 && imageHeight img == 900) (show (imageWidth img, imageHeight img))
+          let rgb (r8, g8, b8) = PixelRGB8 r8 g8 b8
+          assertT t "colour bar top is hot (heat 1)" (pixelAt img 50 120 == rgb (heat 1)) (show (pixelAt img 50 120))
+          assertT t "colour bar bottom is cold (heat 0)" (pixelAt img 50 539 == rgb (heat 0)) (show (pixelAt img 50 539))
+
+  section "thermal: view of a part heated from below, a stepped run, convection faces"
+  -- 1 W into the underside of a PETG plate, convection off the top: 12.5 C
+  -- across the 4 mm. The hot face is underneath, so the picture must look up
+  -- at it: warm pixels outnumber cold ones.
+  case solveSurface "main = box 40 40 4\nheat bot 1\nconvect top 50 25\nthermal material=petg cell=2 limit=none\n" of
+    Left err -> failT t "plate heated from below" err
+    Right (rep, sf) -> do
+      case thermalPicture rep sf of
+        Left err -> failT t "plate picture" err
+        Right (img, _, _) -> do
+          let px = [ pixelAt img x y | x <- [300, 310 .. 1190], y <- [10, 20 .. 890] ]
+              wide v = fromIntegral v :: Int   -- a byte would wrap in the sums below
+              warm = length [ () | PixelRGB8 r8 _ b8 <- px, wide r8 > wide b8 + 40 ]
+              cold = length [ () | PixelRGB8 r8 _ b8 <- px, wide b8 > wide r8 + 40 ]
+          assertT t "the picture looks at the hot underside" (warm > 2 * cold && warm > 500) (show (warm, cold))
+      case thermalFieldJson "plate.coscad" rep sf of
+        Left err -> failT t "plate field" err
+        Right fj -> do
+          let count key = case lookupKey key fj of Just (JArray xs) -> length xs; _ -> -1
+          assertT t "heat and convection faces are both exported" (count "heats" == 400 && count "convects" == 400) (show (count "heats", count "convects"))
+          assertT t "the page offers to mark convection faces" ("Mark convection faces" `isInfixOf` viewHtml (encode fj)) ""
+  -- A hot aluminium cube cooling in air: it starts over the limit and ends
+  -- under it. The verdict is for the start; the field says so.
+  case solveSurface "main = box 10 10 10\nconvect everywhere 50 25\nthermal material=aluminium cell=2.5 start=100 time=80.64 steps=40 limit=60\n" of
+    Left err -> failT t "cooling cube" err
+    Right (rep, sf) -> case thermalFieldJson "cube.coscad" rep sf of
+      Left err -> failT t "cooling cube field" err
+      Right fj -> do
+        let num key = lookupKey "summary" fj >>= lookupKey key >>= asNumber
+            passed = lookupKey "summary" fj >>= lookupKey "pass"
+        assertT t "the final field is under the limit" (maybe False (< 60) (num "max_c")) (show (num "max_c"))
+        assertT t "the run's peak is the 100 C start" (maybe False (near 1e-6 100) (num "peak_c") && num "peak_time_s" == Just 0) (show (num "peak_c", num "peak_time_s"))
+        assertT t "the verdict is for the peak" (passed == Just (JBool False)) ""
+        assertT t "the page names the hottest of the run" ("Hottest of the run" `isInfixOf` viewHtml (encode fj)) ""
+  rView <- processThermalView silent False True part Nothing
+  case rView of
+    Left (Failure code ls) -> failT t "thermal --view command" (show code ++ " " ++ unlines ls)
+    Right () -> do
+      hasHtml <- doesFileExist (dir </> "sink_thermal.html")
+      hasPng <- doesFileExist (dir </> "sink_thermal.png")
+      assertT t "--view writes html and png" (hasHtml && hasPng) ""
+      fjRead <- readJson (dir </> "sink_thermal-field.json")
+      case fjRead of
+        Left err -> failT t "field json parses" err
+        Right j -> assertT t "written field json has thermal schema" ((lookupKey "schema" j >>= asString) == Just "coscad.thermal-field/1") ""
   where
     closeTo got want = length got == length want && and (zipWith (near 1e-6) want got)

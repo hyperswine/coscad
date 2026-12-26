@@ -26,7 +26,7 @@ import Coscad.Stress.Material (Material (..), materialTable)
 import Coscad.Report (Failure (..), runCommand, collecting, stderrEmit)
 import Coscad.Site (processSite, processSiteIndex)
 import Coscad.Stress.Command (processStressView)
-import Coscad.Thermal.Command (processThermal)
+import Coscad.Thermal.Command (processThermalView)
 import Coscad.Stress.Timing (enableTimings)
 import Coscad.Assembly.Instances
 import Coscad.Stress.Assembly (processAssemblyStress, processAssemblyRegions)
@@ -288,13 +288,14 @@ commands =
           _ -> bad ("stress needs a .coscad part or a .assemble model, got " ++ f)
   , Entry (Command "thermal" "<part.coscad>" (1, Just 1)
       [ outputOpt "where to write the JSON report"
-      , Opt ["--full"] [] "include the temperature at every corner of the mesh in the report" ]
+      , Opt ["--full"] [] "include the temperature at every corner of the mesh in the report"
+      , Opt ["--view"] [] "also write REPORT.html, REPORT-field.json and REPORT.png" ]
       "temperatures from heat conduction, steady or stepped in time"
       [ "A .coscad part is solved under its own hold/heat/convect lines. With"
       , "`thermal time=SECONDS` the part is stepped from a uniform start instead."
       , "Exit 2 when the hottest point is over the limit (the material's softening"
       , "temperature unless the model gives limit=)." ])
-      $ \p -> needExt ".coscad" (theFile p) >> processThermal stderrEmit (switch "--full" p) (theFile p) (value "--output" p) >>= finish
+      $ \p -> needExt ".coscad" (theFile p) >> processThermalView stderrEmit (switch "--full" p) (switch "--view" p) (theFile p) (value "--output" p) >>= finish
   , Entry (Command "check" "<spec.assemble>" (1, Just 1) [Opt ["--keep-temp"] [] "keep the temporary meshes for inspection"]
       "interference and clearance check on the real meshes"
       ["Exit 2 when parts overlap."])
@@ -404,7 +405,7 @@ capabilitiesJson = encode (jobj
   [("schema",JString "coscad.capabilities/1"), ("version",JString (showVersion version))
   ,("default_backend",JString backendName)
   ,("backends",JArray [JString backendName])
-  ,("features",JArray (map JString ["validate-json", "project-buffers", "stress", "stress-view", "thermal", "assembly-bonded-stress", "instances", "mass", "printcheck", "gears", "belt", "float", "flight", "stl", "check", "next", "plan", "image-backends", "native-images", "openscad-retired", "plan-geometry", "plan-joints", "calibrate", "functions", "repeat", "let", "shape-defs", "sweep", "sections", "in-frame", "edge-chamfer", "design-command", "export-openscad", "export-3mf", "export-dxf", "analyze-group", "command-help"]))
+  ,("features",JArray (map JString ["validate-json", "project-buffers", "stress", "stress-view", "thermal", "thermal-view", "assembly-bonded-stress", "instances", "mass", "printcheck", "gears", "belt", "float", "flight", "stl", "check", "next", "plan", "image-backends", "native-images", "openscad-retired", "plan-geometry", "plan-joints", "calibrate", "functions", "repeat", "let", "shape-defs", "sweep", "sections", "in-frame", "edge-chamfer", "design-command", "export-openscad", "export-3mf", "export-dxf", "analyze-group", "command-help"]))
   ,("materials",JArray [jobj [("name",JString (matName m)),("young_mpa",JNumber (matYoungMPa m))]
       | m <- materialTable])])
 

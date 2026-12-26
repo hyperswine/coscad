@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to the
 [Haskell Package Versioning Policy](https://pvp.haskell.org/).
 
+## 2.1.1.0 - unreleased
+
+Additions only.
+
+- `coscad thermal part.coscad --view` also writes `REPORT.html` (a page that
+  shows the surface coloured by temperature, with the hold, heat and
+  convection faces, a section clip and a probe), `REPORT-field.json`
+  (`coscad.thermal-field/1`) and `REPORT.png`. The picture shows the part
+  turned over when the hottest point is in its lower half. A stepped run
+  shows its final instant and states the hottest instant of the run, which
+  is what the verdict judges
+  ([#79](https://github.com/hyperswine/coscad/issues/79)). New in the
+  library: `ThermalSurface` and `analyseThermalSurface` in
+  `Coscad.Thermal.Part`, and `ScalarField`, `scalarPicture`,
+  `thermalFieldJson` and `thermalPicture` in `Coscad.Stress.Field`.
+  `ThermalReport`, `LineReport` and `analyseThermal` are unchanged.
+
 ## 2.1.0.1 - 2026-12-26
 
 No change to the compiler's behaviour or its Haskell API.
