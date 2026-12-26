@@ -152,6 +152,7 @@ extra-source-files:
     examples/stress/shelf-bracket-sunlu-filament.json
     examples/stress/shelf-bracket.assemble
     examples/thermal/heat-sink.coscad
+    examples/dxf/motor-plate.coscad
     examples/stress/shelf-bracket.coscad
     examples/topological/datum-plate.coscad
     examples/topological/mating-corner.coscad
@@ -276,6 +277,8 @@ extra-source-files:
     test/golden/scad/examples/simple_transform.scad
     test/golden/scad/examples/sphere.scad
     test/golden/scad/examples/stress/shelf-bracket.scad
+    test/golden/scad/examples/thermal/heat-sink.scad
+    test/golden/scad/examples/dxf/motor-plate.scad
     test/golden/scad/examples/topological/datum-plate.scad
     test/golden/scad/examples/topological/mating-corner.scad
     test/golden/scad/examples/topological/pipeline_basics.scad
