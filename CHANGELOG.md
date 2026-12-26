@@ -6,9 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to the
 [Haskell Package Versioning Policy](https://pvp.haskell.org/).
 
-## 2.0.3.0 - unreleased
+## 2.1.0.0 - 2026-12-26
 
-Additions only.
+Additions only: every 2.0 file, command and Haskell call behaves as before.
 
 - `coscad export --dxf plate.coscad` writes a flat plate as a DXF for a CNC
   router: the outline and through holes on layer `THROUGH`, each pocket floor
@@ -18,6 +18,13 @@ Additions only.
   print what a bit cannot cut and a thickness that differs; `--no-arcs` keeps
   the facets. A part with a sloped face or an undercut is refused with exit 2
   ([DXF-EXPORT](docs/2026-12-26-DXF-EXPORT.md)).
+- `coscad thermal`: heat conduction in one part from `hold`, `heat`,
+  `convect` and `thermal` lines, steady or stepped in time, with a verdict
+  against the material's softening temperature
+  ([THERMAL-COMMAND](docs/2026-12-26-THERMAL-COMMAND.md)). Additions
+  only: `Thermal`, `Heat` and `emptyThermal` in `Coscad.Directive`,
+  `parseProgramThermal`, and the modules `Coscad.Stress.Region` and
+  `Coscad.Thermal.*`. `Analysis` and `parseProgramFull` are unchanged.
 
 ## 2.0.2.0 - 2026-12-26
 

@@ -50,6 +50,7 @@ import Tier.Mass
 import Tier.Analysis
 import Tier.Instances
 import Tier.Stress
+import Tier.Thermal
 import Tier.Stdlib
 import Tier.Dxf
 import Tier.ThreeMF
@@ -92,6 +93,7 @@ main = do
     analysisTier t
     instancesTier t
     stressTier t
+    thermalTier t
     bondedTier t
     render <- lookupEnv "COSCAD_RENDER"
     -- OpenSCAD is only the test suite's independent oracle; the compiler

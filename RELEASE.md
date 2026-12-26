@@ -2,6 +2,35 @@
 
 [Downloads](https://github.com/hyperswine/coscad/releases) · [Full changelog](CHANGELOG.md) · [Maintainer guide](#changing-and-releasing-coscad)
 
+## [2.1.0.0](https://github.com/hyperswine/coscad/releases/tag/v2.1.0.0) · 26 December 2026
+
+Additions only: every 2.0 file, command and Haskell call behaves as before.
+
+- **Temperatures in a part.** Whether a part softens under a heat source, and
+  how long it takes, had to be worked out by hand or in another tool.
+  `coscad thermal` solves heat conduction from `hold`, `heat` and `convect`
+  lines written beside the geometry, as a steady field or stepped in time,
+  and exits 2 when the hottest point is over the material's softening
+  temperature. It is checked against a slab, a pin fin and a cooling lump
+  ([THERMAL-COMMAND](docs/2026-12-26-THERMAL-COMMAND.md)).
+  ```coscad
+  // 5 W into the underside, still air everywhere else
+  heat bot 5
+  convect everywhere 10 25
+  thermal material=aluminium limit=85
+  ```
+- **Flat plates for a CNC router.** `coscad export --dxf plate.coscad` writes
+  the outline and through holes on one layer and each pocket floor on a layer
+  named by its depth, with true circles and arcs in place of the kernel's
+  facets. `--tool` and `--stock` print what a bit cannot cut; a part with a
+  sloped face or an undercut is refused
+  ([DXF-EXPORT](docs/2026-12-26-DXF-EXPORT.md)).
+  ```sh
+  coscad export --dxf plate.coscad --tool 3.175 --stock 6
+  ```
+- **Narrow screens.** The generated site keeps its pages within the viewport
+  on a phone and on the Examples page.
+
 ## [2.0.2.0](https://github.com/hyperswine/coscad/releases/tag/v2.0.2.0) · 26 December 2026
 
 First release on Hackage: `cabal install coscad` (or add it as a

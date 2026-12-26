@@ -10,6 +10,7 @@ module Coscad.Parser.Program
   , parseProgram
   , parseProgramNamed
   , parseProgramFull
+  , parseProgramThermal
   , prettyBundle
   , resolveVariables
   , variableDefinition
@@ -20,7 +21,7 @@ import Coscad.Dim (Dim (D2), dimOf)
 import Coscad.Parser.Core
 import Coscad.Parser.Grammar (expression)
 import Coscad.Shape
-import Coscad.Directive (Analysis (..), Load (..), Where (..), emptyAnalysis, faceAnchor)
+import Coscad.Directive (Analysis (..), Heat (..), Load (..), Thermal (..), Where (..), emptyAnalysis, emptyThermal, faceAnchor)
 import Coscad.Validate (validateShape)
 import Control.Monad (void, when)
 import Data.Char (isAlphaNum, isLetter, isSpace)
@@ -81,7 +82,12 @@ parseProgramNamed file input = (\(table, shape, _, _) -> (table, shape)) <$> par
 -- | Like 'parseProgramNamed', also returning the part's analysis directives
 -- (`support`, `load`, `stress` lines) for `coscad stress`.
 parseProgramFull :: FilePath -> String -> Either String (VarTable, Shape, Analysis, [(VarName, Either Double Shape)])
-parseProgramFull file input =
+parseProgramFull file input = (\(table, shape, analysis, _, defs) -> (table, shape, analysis, defs)) <$> parseProgramThermal file input
+
+-- | Like 'parseProgramFull', also returning the part's thermal lines
+-- (`hold`, `heat`, `convect`, `thermal`) for `coscad thermal`.
+parseProgramThermal :: FilePath -> String -> Either String (VarTable, Shape, Analysis, Thermal, [(VarName, Either Double Shape)])
+parseProgramThermal file input =
   case checkedPragma file input of
     Left err -> Left err
     Right (mode, body) -> case parse (sc *> program file mode <* eof) file body of
@@ -131,13 +137,13 @@ splitPragma input = go [] (lines input)
     blank l = let t = trim l in null t || take 2 t == "//"
 
 -- Parse the entire program
-program :: FilePath -> SynMode -> Parser (Either String (VarTable, Shape, Analysis, [(VarName, Either Double Shape)]))
+program :: FilePath -> SynMode -> Parser (Either String (VarTable, Shape, Analysis, Thermal, [(VarName, Either Double Shape)]))
 program file mode = do
   items <- many ((IDirective <$> directive) <|> (IShape <$> shapeDefinition) <|> (IVar <$> variableDefinition))
   let varDefs = [d | IVar d <- items]
       shapeDefs = [f | IShape f <- items]
       directives = [d | IDirective d <- items]
-      analysis = foldl' addDirective emptyAnalysis directives
+      (analysis, thermal) = foldl' addDirective (emptyAnalysis, emptyThermal) directives
   return $ do
     checkCases file directives
     (varTable, nums) <- resolveProgram mode shapeDefs varDefs Map.empty
@@ -150,7 +156,7 @@ program file mode = do
         Right D2 ->
           let at = maybe file (sourcePosPretty . defPos) (listToMaybe [d | d <- varDefs, defName d == "main"])
            in Left (at ++ ": 'main' is a 2D profile; extrude it to get a solid (⮕ h main, or |> extrude h)")
-        _ -> Right (varTable, mainShape, analysis, [(defName d, defOf (defName d)) | d <- varDefs])
+        _ -> Right (varTable, mainShape, analysis, thermal, [(defName d, defOf (defName d)) | d <- varDefs])
 
 data Item = IDirective Directive | IShape (VarName, [VarName], Def) | IVar Def
 
@@ -177,19 +183,23 @@ shapeDefinition = do
 
 -- ANALYSIS DIRECTIVES -------------------------------------------
 -- `support WHERE`, `load WHERE fx fy fz`, `water FACE level [density]`, `gravity [gx gy gz]`,
--- `stress key=value ...`, `case NAME` lines; see
+-- `stress key=value ...`, `case NAME` lines, and the thermal lines `hold WHERE t`,
+-- `heat WHERE w`, `convect WHERE film ambient`, `thermal key=value ...`; see
 -- Coscad.Directive. A definition named support/load/stress still parses
 -- because a directive is never followed by '='.
 data Directive = DSupport Where | DLoad Where Load | DSettings [(String, String)] | DCase String
+               | DHeat Where Heat | DThermalSettings [(String, String)]
 
-addDirective :: Analysis -> Directive -> Analysis
-addDirective a d = case d of
-  DSupport w -> a { aSupports = aSupports a ++ [w] }
+addDirective :: (Analysis, Thermal) -> Directive -> (Analysis, Thermal)
+addDirective (a, th) d = case d of
+  DSupport w -> (a { aSupports = aSupports a ++ [w] }, th)
   DLoad w f -> case reverse (aCases a) of
-    [] -> a { aLoads = aLoads a ++ [(w, f)] }
-    (name, loads) : earlier -> a { aCases = reverse ((name, loads ++ [(w, f)]) : earlier) }
-  DCase name -> a { aCases = aCases a ++ [(name, [])] }
-  DSettings kvs -> a { aSettings = aSettings a ++ kvs }
+    [] -> (a { aLoads = aLoads a ++ [(w, f)] }, th)
+    (name, loads) : earlier -> (a { aCases = reverse ((name, loads ++ [(w, f)]) : earlier) }, th)
+  DCase name -> (a { aCases = aCases a ++ [(name, [])] }, th)
+  DSettings kvs -> (a { aSettings = aSettings a ++ kvs }, th)
+  DHeat w heat -> (a, th { thLines = thLines th ++ [(w, heat)] })
+  DThermalSettings kvs -> (a, th { thSettings = thSettings th ++ kvs })
 
 -- | Supports are shared by every load case, so one written after a `case`
 -- line would read as belonging to that case; refuse it. Case names are unique.
@@ -211,7 +221,11 @@ directive = choice
   , dir "load" loadP
   , dir "water" waterP
   , dir "gravity" gravityP
-  , dir "stress" (DSettings <$> some setting)
+  , dir "stress" (DSettings <$> some (setting "stress" ["material", "safety", "cell", "solver"]))
+  , dir "hold" holdP
+  , dir "heat" heatP
+  , dir "convect" convectP
+  , dir "thermal" (DThermalSettings <$> some (setting "thermal" ["material", "cell", "limit", "start", "time", "steps"]))
   , dir "case" (DCase <$> (identifier <?> "load case name"))
   ]
   where
@@ -258,14 +272,48 @@ directive = choice
         Just (0, 0, 0) -> setOffset o *> fail "gravity needs a nonzero acceleration (in g)"
         _ -> return ()
       return (DLoad Everywhere (Gravity (maybe (0, 0, -1) id g)))
-    setting = do
+    -- The thermal lines of `coscad thermal`. Their place may also be the
+    -- whole part: `heat everywhere` is heat generated through the solid and
+    -- `convect everywhere` is every exterior face no other line names.
+    thermalWhere = (Everywhere <$ keyword "everywhere") <|> whereP
+    holdP = do
+      o <- getOffset
+      w <- thermalWhere
+      when (w == Everywhere) (setOffset o *> fail "hold needs a face or a datum: hold bot 60, hold @d lft 60 or hold @d 60")
+      t <- double <?> "temperature in C"
+      return (DHeat w (Hold t))
+    heatP = do
+      w <- thermalWhere
+      o <- getOffset
+      q <- double <?> "heat in W"
+      when (q == 0) (setOffset o *> fail "heat needs a nonzero power (W)")
+      return (DHeat w (Power q))
+    convectP = do
+      o <- getOffset
+      w <- thermalWhere
+      case w of
+        AtDatum _ -> setOffset o *> fail "convect acts on a face; name one (top, bot, lft, rt, fwd, bak), optionally through a datum, or write everywhere"
+        _ -> return ()
+      o' <- getOffset
+      film <- double <?> "film coefficient in W/m2K"
+      when (film <= 0) (setOffset o' *> fail "the film coefficient must be positive (W/m2K)")
+      ambient <- double <?> "surrounding temperature in C"
+      return (DHeat w (Convect film ambient))
+    setting command keys = do
       o <- getOffset
       -- Backtrack when the next word is not `key=`: it is the next line (a
       -- directive or a definition), not another setting.
       key <- try (identifier <* char '=' <* lookAhead (satisfy (not . isSpace)))
       value <- lexeme (some (satisfy (\c -> not (isSpace c))))
-      when (key `notElem` ["material", "safety", "cell", "solver"]) (setOffset o *> fail ("unknown stress setting '" ++ key ++ "'; use material=, safety=, cell= or solver="))
+      when (key `notElem` keys) (setOffset o *> fail ("unknown " ++ command ++ " setting '" ++ key ++ "'; use " ++ listOf (map (++ "=") keys)))
       return (key, value)
+
+-- | "a, b or c".
+listOf :: [String] -> String
+listOf ws = case reverse ws of
+  [] -> ""
+  [w] -> w
+  w : rest -> intercalate ", " (reverse rest) ++ " or " ++ w
 
 -- | The text of the current line up to (not including) the current
 -- position: what precedes a lazily-parsed expression, for error quoting.

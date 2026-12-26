@@ -154,6 +154,7 @@ coscad next frame.assemble   # -> frame_bed1.stl ... + frame_manifest.json
 coscad check frame.assemble  # interference / clearance check on real meshes
 coscad instances model.assemble -o instances.json # qualified physical leaves and transforms
 coscad stress bracket.coscad # deflection, peak stress and safety factor from the part's support/load lines; JSON references exact mesh
+coscad thermal examples/thermal/heat-sink.coscad # temperatures from the part's hold/heat/convect lines; exit 2 when the hottest point is over the limit
 coscad stress bracket.coscad --view # also a page that shows the stress and the deformed shape, a picture per load case, and the surface field
 coscad stress experiments/assembly-fea/shelf.assemble --bonded experiments/assembly-fea/shelf-analysis.json # experimental bonded assembly FEA
 coscad analyze gears models/sg90-rack/press-fit/gear-mesh.json # gear mesh sweep: interference, backlash, contact pairs, Lewis stress
@@ -277,6 +278,10 @@ A line starting with `|>` continues the previous definition.
   conjugate gradients with a multigrid preconditioner; `stress solver=ssor`
   selects the older symmetric Gauss-Seidel one
   (docs/2026-11-29-FEA-SOLVER-PROPOSAL.md).
+- **Temperature**: `coscad thermal` solves a part's `hold`/`heat`/`convect`
+  lines for heat conduction on the same voxel grid, steady or stepped in time
+  (`thermal time=600`), and reports the hottest point against the material's
+  softening temperature (docs/2026-12-26-THERMAL-COMMAND.md).
   See docs/2026-07-24-MANUFACTURING.md.
 
 See [the shelf bracket integration workflow](docs/2026-10-27-EDITOR-WORKFLOW.md)
@@ -308,7 +313,7 @@ API and may change in any release.
 ```
 src/Coscad/Shape.hs     AST + bezier evaluation (pure data)
 src/Coscad/Linalg.hs    vectors, 3x3 matrices, rotations, bed orientation
-src/Coscad/Directive.hs support/load/stress analysis directives (shared leaf)
+src/Coscad/Directive.hs support/load/stress and hold/heat/convect/thermal analysis directives (shared leaf)
 src/Coscad/Geometry.hs  bboxes, anchors, attachment resolve (re-exports Linalg)
 src/Coscad/Codegen.hs   .scad export (OpenSCAD source for people who continue in OpenSCAD)
 src/Coscad/ThreeMF.hs   native 3MF export for parts and assemblies with filament assignments
@@ -370,6 +375,10 @@ src/Coscad/Stress/Timing.hs  solver timing
 src/Coscad/Stress/Part.hs    part regions, solve and safety report
 src/Coscad/Stress/Field.hs   surface field export and the per-case picture (stress --view)
 src/Coscad/Stress/View.hs    the self-contained viewer page (stress --view)
+src/Coscad/Stress/Region.hs  faces a support, load or thermal line names
+src/Coscad/Thermal/Material.hs thermal properties by material name
+src/Coscad/Thermal/Solve.hs  trilinear heat conduction, steady and transient
+src/Coscad/Thermal/Part.hs   thermal regions, solve and limit report
 src/Coscad/Part.hs      single-part compile / stl commands
 src/Coscad/Stdlib.hs    printable connection recipes (threads, globe joints, captive hardware)
 src/Coscad/Diagnose.hs  `coscad validate`, structured diagnostics, --json output
@@ -380,6 +389,7 @@ src-internal/Coscad/Site.hs      `coscad site` static build-instruction pages
 src-internal/Coscad/Plan/Calibrate.hs  `coscad calibrate`: fit cost weights to timed builds
 src-internal/Coscad/Mass/Command.hs solid/component mass command and source provenance
 src-internal/Coscad/Stress/Command.hs stress CLI and report output
+src-internal/Coscad/Thermal/Command.hs thermal CLI and report output
 src-internal/Coscad/Stress/Experiment.hs  bounded isotropic Hex8 solver and beam validation
 src-internal/Coscad/Stress/Cad.hs  exact rectilinear CAD grid, supports and surface loads
 src-internal/Coscad/Stress/Tetra.hs  experimental conforming Tet4/Tet10 solver for curved parts

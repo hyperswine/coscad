@@ -12,7 +12,7 @@ import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import Data.List (sortOn)
 import Data.Maybe (fromMaybe)
-import Coscad.Geometry (bbox, datumPoints, resolve)
+import Coscad.Geometry (bbox, resolve)
 import Coscad.Json (JValue (..))
 import Coscad.Linalg (V3, vadd, vlen, vsub)
 import Coscad.Mesh (Tri, meshBounds, meshVolume, triArea, triNormal)
@@ -20,6 +20,7 @@ import Coscad.Shape (Shape)
 import Coscad.Stress.Hex20
 import Coscad.Stress.Material
 import Coscad.Directive
+import Coscad.Stress.Region
 import Coscad.Stress.Voxel
 import Coscad.Stress.Timing (stamp)
 import Coscad.Validate (finite)
@@ -140,7 +141,6 @@ analyseCases analysis setup shape tris = do
     Just name : _ -> Left ("stress: load case '" ++ name ++ "' declares no load; add a line like `load top 0 0 -20` after `case " ++ name ++ "`")
   let resolved = resolve shape
       (lo, hi) = bbox resolved
-      datums = datumPoints resolved
       cell = fromMaybe (defaultCell tris) (suCell setup)
       extents = vsub hi lo
   unless (vlen extents > 0) (Left "stress: the part has no extent")
@@ -152,50 +152,20 @@ analyseCases analysis setup shape tris = do
   unless (length bodies == 1) (Left ("stress: the part voxelizes into " ++ show (length bodies) ++ " separate bodies at cell " ++ show cell ++ " mm (a wall or bridge thinner than a cell, or parts touching only along an edge); use a smaller cell"))
   let meshVol = meshVolume tris
       ratio = voxelVolume grid / meshVol
-      faces = exteriorFaces grid
       h = vgCell grid
-      datumPoint name = case Map.lookup name datums of
-        Nothing -> Left ("stress: unknown datum '@" ++ name ++ "'; available datums: " ++ (case Map.keys datums of [] -> "none"; ns -> unwords (map ('@':) ns)))
-        Just [p] -> Right p
-        Just ps -> Left ("stress: ambiguous datum '@" ++ name ++ "': " ++ show (length ps) ++ " copies")
-      axisOf (x,y,z) | x /= 0 = (0, signum x) | y /= 0 = (1, signum y) | otherwise = (2, signum z)
-      planeOf face@(Face c axis sgn) = component axis (cellCorner grid c) + (if sgn > 0 then h else 0) + 0 * fromIntegral (faceSign face)
+      regions = (regionsOf "stress" resolved grid) { rgLo = lo, rgHi = hi }
+      planeOf = facePlane grid
       component i (x,y,z) = [x,y,z] !! i
-      -- A voxel surface may be displaced from the CAD plane, but that does
-      -- not make neighbouring step levels part of the same support/load.
-      -- Select only the nearest plane; equally near alternatives are ambiguous.
-      planarFaces normal target = do
-        let (axis, sgn) = axisOf normal
-            epsilon = 1e-9 * max 1 h
-            candidates = [f | f@(Face _ a s) <- faces, a == axis, fromIntegral s == sgn,
-                               abs (planeOf f - target) <= h + epsilon]
-        case candidates of
-          [] -> Right []
-          _ -> do
-            let distance = minimum [abs (planeOf f-target) | f <- candidates]
-                selected = [f | f <- candidates, abs (abs (planeOf f-target)-distance) <= epsilon]
-                planes = map planeOf selected
-            unless (maximum planes - minimum planes <= epsilon)
-              (Left "stress: ambiguous face plane: two exterior voxel levels are equally close; choose a datum on the intended face or refine cell=")
-            Right selected
-      selectFaces w = case w of
-        AtBox normal -> let (axis, sgn) = axisOf normal
-                            target = component axis (if sgn > 0 then hi else lo)
-                        in planarFaces normal target
-        AtDatumFace name normal -> do
-          p <- datumPoint name
-          let (axis, _) = axisOf normal
-          planarFaces normal (component axis p)
-        AtDatum _ -> Right []
-        Everywhere -> Right []
+      selectFaces' = selectFaces regions
+      datumPoint' = datumPoint regions
       nearestNode p = case sortOn snd [ (k, vlen (vsub (nodePosition grid k) p)) | k <- Set.toList (allNodes grid) ] of
         ((k, _):_) -> k
         [] -> (0,0,0) -- the grid is never empty here
       regionNodes w = do
-        selected <- selectFaces w
+        selected <- selectFaces' w
         case w of
           AtDatum name -> do
-            p <- datumPoint name
+            p <- datumPoint' name
             return (selected, [(nearestNode p, 1)])
           _ -> do
             unless (not (null selected)) (Left ("stress: " ++ describeWhere w ++ " selects no exterior face of the voxel mesh"))
@@ -209,7 +179,7 @@ analyseCases analysis setup shape tris = do
         -- Hydrostatic pressure at each face centre, rho g (level - z), pushing
         -- against the face. 1 g/cm3 under 1 g is 9.80665e-6 MPa per mm of depth.
         Water level density -> do
-          selected <- selectFaces w
+          selected <- selectFaces' w
           unless (not (null selected)) (Left ("stress: water " ++ describeWhere w ++ " selects no exterior face of the voxel mesh"))
           let centreZ f@(Face c axis _) = if axis == 2 then planeOf f else component 2 (cellCorner grid c) + h / 2
               push f = density * standardG * 1e-6 * max 0 (level - centreZ f) * h * h
