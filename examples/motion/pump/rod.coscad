@@ -1,0 +1,3 @@
+main = box 33 2 2
+  |> frame pin bot bot bak -15 0 0
+  |> frame wrist bot bot bak 15 0 0

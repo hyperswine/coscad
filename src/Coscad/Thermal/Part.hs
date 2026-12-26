@@ -24,6 +24,7 @@ import Coscad.Stress.Part (defaultCell)
 import Coscad.Stress.Region
 import Coscad.Stress.Voxel
 import Coscad.Thermal.Material
+import Coscad.Thermal.Transfer (gridIdentity, cornerIndex)
 import Coscad.Thermal.Solve
 import Coscad.Validate (finite)
 
@@ -228,7 +229,7 @@ thermalJson full source backend r = JObject $
   , ("analysis", JString (maybe "steady" (const "transient") (tsTime setup)))
   , ("material", JObject [ ("name", JString (tmName m)), ("conductivity_w_per_m_k", JNumber (tmConductivity m)), ("specific_heat_j_per_kg_k", JNumber (tmSpecificHeat m))
                          , ("density_g_per_cm3", JNumber (tmDensity m)), ("softens_c", maybe JNull JNumber (tmSoftensC m)) ])
-  , ("mesh", JObject [ ("cell_mm", JNumber (rpCell r)), ("grid_cells", JArray (map (JNumber . fromIntegral) [nx,ny,nz])), ("solid_cells", JNumber (fromIntegral (voxelCount g)))
+  , ("mesh", JObject $ gridIdentity g ++ [ ("cell_mm", JNumber (rpCell r)), ("grid_cells", JArray (map (JNumber . fromIntegral) [nx,ny,nz])), ("solid_cells", JNumber (fromIntegral (voxelCount g)))
                      , ("unknowns", JNumber (fromIntegral (rpUnknowns r))), ("voxel_volume_mm3", JNumber (voxelVolume g)), ("mesh_volume_mm3", JNumber (rpMeshVolume r)) ])
   , ("result", JObject (instantFields (rpFinal r) ++
       [ ("iterations", JNumber (fromIntegral (rpIterations r))), ("free_residual_relative", JNumber (rpResidual r)) ]))
@@ -243,9 +244,11 @@ thermalJson full source backend r = JObject $
       , "Convection is a film coefficient the model supplies; it is not computed from the air flow."
       , "Material values are table defaults for the solid material, not measurements of this spool or print."
       , "Geometry is a stair-stepped voxel grid; refine the cell and compare before trusting a peak." ]))
-  ] ++ [ ("corners", JArray [ JObject [("position_mm", v3 p), ("temperature_c", JNumber t)] | (p, t) <- rpField r ]) | full ]
+  ] ++ [ ("corners", JArray [ JObject [("index", cornerIndex (indexOf p)), ("position_mm", v3 p), ("temperature_c", JNumber t)] | (p, t) <- rpField r ]) | full ]
   where
     setup = rpSetup r; m = tsMaterial setup; g = rpGrid r
+    indexOf p = let (x,y,z) = vsub p (vgOrigin g); ix a = round (a / vgCell g)
+                in (ix x, ix y, ix z)
     (nx,ny,nz) = vgCounts g
     v3 (x,y,z) = JArray (map JNumber [x,y,z])
     instantFields i =

@@ -3,7 +3,7 @@
 -- judge the result against the material's strengths and the requested safety.
 module Coscad.Stress.Part
   ( StressSetup (..), StressReport (..), RegionReport (..), setupFrom, defaultCell, analysePart, analyseCases
-  , reportJson, casesJson, reportSummary, passes
+  , analyseThermalCases, reportJson, casesJson, reportSummary, passes
   ) where
 
 import Numeric (showEFloat)
@@ -23,6 +23,7 @@ import Coscad.Directive
 import Coscad.Stress.Region
 import Coscad.Stress.Voxel
 import Coscad.Stress.Timing (stamp)
+import Coscad.Thermal.Transfer (transferStrain)
 import Coscad.Validate (finite)
 import Text.Read (readMaybe)
 
@@ -130,12 +131,18 @@ analysePart analysis setup shape tris = analyseCases analysis setup shape tris >
 -- A named case carries its own loads plus the loads written before the first
 -- `case` line.
 analyseCases :: Analysis -> StressSetup -> Shape -> [Tri] -> Either String [(Maybe String, StressReport)]
-analyseCases analysis setup shape tris = do
+analyseCases = analyseThermalCases Nothing
+
+-- | An explicit saved field and stress-free reference temperature in C.
+-- A thermal-only part without supports can expand freely.
+analyseThermalCases :: Maybe (JValue, Double) -> Analysis -> StressSetup -> Shape -> [Tri]
+                    -> Either String [(Maybe String, StressReport)]
+analyseThermalCases coupling analysis setup shape tris = do
   let caseList = case aCases analysis of
         [] -> [(Nothing, aLoads analysis)]
         named -> [ (Just name, aLoads analysis ++ own) | (name, own) <- named ]
-  unless (not (null (aSupports analysis))) (Left "stress: the part declares no support; add a line like `support bot`")
-  case [ name | (name, []) <- caseList ] of
+  unless ((coupling /= Nothing && all (null . snd) caseList) || not (null (aSupports analysis))) (Left "stress: the part declares no support; add a line like `support bot`")
+  case [ name | (name, []) <- caseList, coupling == Nothing ] of
     [] -> Right ()
     Nothing : _ -> Left "stress: the part declares no load; add a line like `load top 0 0 -20`, `water lft 70` or `gravity`"
     Just name : _ -> Left ("stress: load case '" ++ name ++ "' declares no load; add a line like `load top 0 0 -20` after `case " ++ name ++ "`")
@@ -200,8 +207,16 @@ analyseCases analysis setup shape tris = do
   loadSels <- mapM (mapM resolveLoad . snd) caseList
   let clamped = Set.fromList [ k | (_, ns) <- supportSel, (k, _) <- ns ]
       loadsOf loadSel = Map.fromListWith vadd [ (k, scale wgt force) | (_, force, _, ns) <- loadSel, (k, wgt) <- ns ]
-      problem = Hex20Problem grid (matYoungMPa material) (matPoisson material) clamped Map.empty solveTolerance 50000
-  results <- solveHex20With (suSolver setup) problem (map loadsOf loadSels)
+      -- Free expansion differences two nearly equal stresses. Resolve
+      -- displacements more tightly than for a mechanical load alone.
+      tolerance = case coupling of Nothing -> solveTolerance; Just _ -> 1e-11
+      problem = Hex20Problem grid (matYoungMPa material) (matPoisson material) clamped Map.empty tolerance 50000
+  solver <- case coupling of
+    Nothing -> pure solveHex20With
+    Just (report,ref) -> do
+      strain <- transferStrain (matName material) ref report grid
+      pure (solveHex20Thermal (if Set.null clamped then FreeExpansion else Clamps) strain)
+  results <- solver (suSolver setup) problem (map loadsOf loadSels)
   return [ (name, caseReport setup grid h meshVol ratio (zip (aSupports analysis) supportSel) clamped loadSel result)
          | ((name, _), loadSel, result) <- zip3 caseList loadSels results ]
   where

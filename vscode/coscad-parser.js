@@ -964,6 +964,11 @@ class COSCADParser {
     const first = tokens[0]
     const identifierLike = ['identifier', 'anchor', 'pipeline_stage'].includes(first.type)
     if (identifierLike && ['support', 'load', 'stress', 'case', 'hold', 'heat', 'convect', 'thermal'].includes(first.value) && tokens[1]?.type !== 'assignment') return this.parseAnalysis(tokens)
+    if (identifierLike && !['assignment','part_arrow'].includes(tokens[1]?.type)) {
+      if (['hinge','slide','drive','resist'].includes(first.value)) return this.parseMotion(tokens)
+      if (first.value === 'allow' && tokens[1]?.value === '-' && tokens[2]?.value === 'contact')
+        return this.parseMotion([{...first,value:'allow-contact'}, ...tokens.slice(3)])
+    }
     if (identifierLike && first.value === 'plate' && tokens[1]?.type !== 'assignment') return this.parsePlate(tokens)
     if (identifierLike && first.value === 'clearance' && tokens[1]?.type !== 'assignment') return this.parseClearance(tokens)
     if (identifierLike && first.value === 'tolerance' && tokens[1]?.type !== 'assignment') return this.parseTolerance(tokens)
@@ -1103,6 +1108,51 @@ class COSCADParser {
     }
     if (!parser.atEnd()) throw new ParseError('Unexpected value in plate declaration', parser.current())
     return { type: 'plate_declaration', width, depth, margin, maxZ, brim, position: tokens[0].position, line: tokens[0].line, column: tokens[0].column }
+  }
+
+  parseMotion(tokens) {
+    const [first,...args] = tokens
+    const p = new ExpressionParser(this, args, 'legacy')
+    const node = {type:'motion_declaration', name:first.value, refs:[], position:first.position, line:first.line, column:first.column}
+    const fail = message => { throw new ParseError(first.value+': '+message,p.current() || first) }
+    const name = () => {
+      const t = p.current()
+      if (!t || !/^[\p{L}_][\p{L}\p{N}_₀-₉]*$/u.test(t.value)) fail('expected a name')
+      p.index++
+      return t.value
+    }
+    const part = () => { const token = p.current(); node.refs.push({text:name(),token}) }
+    const frame = () => { const ref = p.anchor(); if(!ref.startsWith('@')) fail('expected an oriented @frame'); return ref }
+    const number = () => {
+      const t=p.current()
+      if (t?.type !== 'number' || !Number.isFinite(t.value)) fail('expected a finite number')
+      p.index++
+      return t.value
+    }
+    if (['hinge','slide'].includes(node.name)) {
+      node.type='constraint_declaration'
+      node.joint=name()
+      part(); node.ownRef=frame()
+      part(); node.targetRef=frame()
+      node.options=[]
+      while (!p.atEnd()) {
+        const key=name()
+        if(!['min','max','initial'].includes(key) || node.options.some(o=>o.key===key)) fail('expected unique min=, max= or initial=')
+        p.expect('=')
+        node.options.push({key,value:number()})
+      }
+    } else if (node.name === 'drive') {
+      node.joint=name()
+      node.start=number(); node.end=number()
+      p.expect('steps'); p.expect('=')
+      node.steps=number()
+      if (!Number.isInteger(node.steps) || node.steps<1 || node.steps>10000 || node.start===node.end)
+        fail('expected distinct endpoints and steps=1..10000')
+    } else if (node.name === 'resist') {
+      part(); node.point=frame(); node.force=[number(),number(),number()]
+    } else {part();part()}
+    if(!p.atEnd()) fail('unexpected argument')
+    return node
   }
 
   parseConstraint(tokens, numericNames = new Set()) {
@@ -1359,6 +1409,19 @@ class COSCADParser {
     // fastener references must name placed parts (bare name or name#n)
     const partNames = new Set(declarations.filter(node => node.type === 'part_declaration').map(node => node.name))
     const constraints = ast.body.filter(n => n.type === 'constraint_declaration')
+    const motions = ast.body.filter(n=>n.type==='motion_declaration')
+    const moving = constraints.filter(c=>c.joint)
+    const joints = new Set()
+    for(const c of moving) {
+      if(joints.has(c.joint)) diagnostics.push(this.diagnostic('duplicate moving joint '+c.joint,c))
+      joints.add(c.joint)
+    }
+    const drives=motions.filter(n=>n.name==='drive')
+    if(moving.length && drives.length!==1) diagnostics.push(this.diagnostic('motion needs one drive',moving[0]))
+    for(const m of motions) {
+      if(m.name==='drive' && !joints.has(m.joint)) diagnostics.push(this.diagnostic('unknown driven joint '+m.joint,m))
+      for(const ref of m.refs) if(!partNames.has(ref.text)) diagnostics.push(this.diagnostic('unknown part '+ref.text,ref.token))
+    }
     if (constraints.length && byName.has('asm')) diagnostics.push(this.diagnostic('assembly constraints cannot be combined with an asm definition', byName.get('asm')))
     const grounded = new Set(), graph = new Map([...partNames].map(n => [n, new Set()]))
     for (const c of constraints) {

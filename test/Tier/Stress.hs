@@ -27,6 +27,7 @@ import System.FilePath ((</>))
 
 stressTier :: T -> IO ()
 stressTier t = do
+  expansionTests t
   section "stress: directives"
   let prog body = parseProgramFull "<stress>" ("main = box 10 10 10 |> datum tip top 0 0 0\n" ++ body)
   case prog "support bot\nload @tip 0 0 -5\nload top 1 0 0\nsupport @tip lft\nstress material=petg safety=3 cell=0.5\n" of
@@ -435,3 +436,33 @@ waterTier t = do
       let (rx, ry, rz) = hrReaction (srResult r)
           weight = 1.24e-6 * 2 * 12 * 12 * 9.80665
       assertT t "the support carries the weight" (close rz weight && abs rx < 1e-8 && abs ry < 1e-8) (show (rx, ry, rz, weight))
+
+-- Analytic thermoelastic patch tests. 8 x 2 x 2 mm bar, strain 0.001.
+-- The gradient is compatible with a quadratic displacement field:
+-- u_x = a*x*x/2 - a*(y*y+z*z)/2, u_y = a*x*y, u_z = a*x*z.
+expansionTests :: T -> IO ()
+expansionTests t = do
+  section "stress: thermal strains at Hex20 quadrature points"
+  let cells = Set.fromList [(i,j,k) | i <- [0..7], j <- [0,1], k <- [0,1]]
+      grid = VoxelGrid (0,0,0) 1 (8,2,2) cells (Map.fromSet (const 1) cells)
+      problem = Hex20Problem grid 200000 0.3 Set.empty Map.empty 1e-11 5000
+      field = Map.fromList [((i,j,k),0.001) | i <- [0..8], j <- [0..2], k <- [0..2]]
+      solve mode values = solveHex20Thermal mode values SymmetricGaussSeidel problem [Map.empty]
+      close a b = abs (a-b) < 1e-6
+      check name result ok = case result of
+        Right [r] -> assertT t name (ok r) (show (hrEnergy r, take 1 (hrCells r), last (hrNodes r)))
+        Left err -> failT t name err
+        _ -> failT t name "expected one result"
+      relaxed r = abs (hrEnergy r) < 1e-9 && all (\(_,_,s) -> csPeakVonMises s < 1e-5 && all (close 0) (csCentre s)) (hrCells r)
+  check "free bar length increases by 8 microns at zero stress" (solve FreeExpansion field) $ \r ->
+    relaxed r && and [close (0.001*x) u && close (0.001*y) v && close (0.001*z) w
+                     | (_, (x,y,z), (u,v,w)) <- hrNodes r]
+  check "axially restrained bar has -E alpha dT stress and 3.2 N mm energy" (solve AxialX field) $ \r ->
+    close 3.2 (hrEnergy r) && and [and (zipWith close [-200,0,0,0,0,0] (csCentre s)) && close 200 (csPeakVonMises s)
+                               | (_,_,s) <- hrCells r]
+  check "free linear gradient has compatible bending" (solve FreeExpansion
+    (Map.mapWithKey (\(i,_,_) v -> fromIntegral i*v) field)) relaxed
+  check "zero temperature change permits zero load" (solve FreeExpansion (Map.map (const 0) field)) relaxed
+  case solve FreeExpansion (Map.delete (1,1,1) field) of
+    Left err -> assertT t "missing thermal corner rejected" ("corner" `isInfixOf` err) err
+    Right _ -> failT t "missing thermal corner rejected" "accepted"

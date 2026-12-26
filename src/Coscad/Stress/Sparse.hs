@@ -7,7 +7,7 @@ module Coscad.Stress.Sparse
   , vecFromList, vecToList, vecSize, vecAt, vecDot, vecNorm, vecLin, vecZero, vecMask
   , csrFromRows, csrApply, csrDiagonal, csrNonzeros
   , pcgSolve, pcgKernelProbe
-  , Mat (..), csrLeading, matApply, matDiagonal, matNonzeros, vecTake, vecPad
+  , Mat (..), csrLeading, csrDecoupled, matApply, matDiagonal, matNonzeros, vecTake, vecPad
   , ssorPreconditioner, pcgRun, curvatureLost
   ) where
 
@@ -278,6 +278,23 @@ csrLeading n (CSR total !ptr !col !val)
                          | otherwise = search lo mid
             where mid = (lo + hi) `div` 2
       forM_ [0 .. n-1] $ \i -> unsafeWrite out i (search (unsafeAt ptr i) (unsafeAt ptr (i+1)))
+      return out
+
+-- | The whole matrix with the constrained unknowns cut loose: every
+-- off-diagonal entry in a constrained row or column is zero and the diagonal
+-- stays. It is positive definite once the constraints remove rigid motion,
+-- and its nodal blocks are intact, so multigrid can be built on it when the
+-- constraints hold single components rather than whole nodes.
+csrDecoupled :: UArray Int Bool -> CSR -> Mat
+csrDecoupled free (CSR n !ptr !col !val) = Mat n n starts ends col vals
+  where
+    starts = listArray (0, max 0 n - 1) [ unsafeAt ptr i | i <- [0 .. n-1] ]
+    ends = listArray (0, max 0 n - 1) [ unsafeAt ptr (i+1) | i <- [0 .. n-1] ]
+    vals = runSTUArray $ do
+      out <- newArray (0, max 0 (unsafeAt ptr n) - 1) 0
+      forM_ [0 .. n-1] $ \i -> forM_ [unsafeAt ptr i .. unsafeAt ptr (i+1) - 1] $ \k -> do
+        let j = fromIntegral (unsafeAt col k)
+        when (i == j || (unsafeAt free i && unsafeAt free j)) (unsafeWrite out k (unsafeAt val k))
       return out
 
 matNonzeros :: Mat -> Int

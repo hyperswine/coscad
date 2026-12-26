@@ -10,6 +10,7 @@ module Coscad.Assemble
   , asmFailure
   , loadAssembleFile
   , loadAssembly
+  , mechanismFrom, hasMotion
   , loadAssemblyText
   , loadAssemblyWith
   , nextManifestPath
@@ -24,6 +25,7 @@ import Coscad.Codegen
 import Coscad.Constraint (AsmError (..), Constraint (..), Tolerance (..), defaultTolerance, errorText, solveConstraints)
 import Coscad.Format (roundTo3, showD)
 import Coscad.Geometry
+import qualified Coscad.Mechanism as K
 import Coscad.Plan.Options
 import Coscad.Image (Scene (..), SceneObject (..), defaultView, renderScenes)
 import Coscad.IO (readFileUtf8, writeFileUtf8)
@@ -84,6 +86,7 @@ data AsmStmt
   | AFastener FastDecl
   | APlan [(String, String)]
   | AConstraint (NumEnv -> Either (ParseErrorBundle String Void) Constraint) -- ^ evaluated once the file's numeric bindings are known
+  | AMotion K.MotionLine
   | ATolerance Tolerance
   | ADef Def
 
@@ -200,6 +203,7 @@ asmStmt =
     <|> clearanceStmt
     <|> fastenerStmt
     <|> jointStmt
+    <|> motionStmt
     <|> planStmt
     <|> toleranceStmt
     <|> fixedStmt
@@ -214,6 +218,62 @@ word = lexeme (some (satisfy (\c -> not (isSpace c) && c /= '=' && c /= '×')))
 -- A statement keyword commits only after dispatch, and cannot eat a new line.
 statementKeyword :: String -> Parser ()
 statementKeyword name = void $ try (string name <* notFollowedBy (alphaNumChar <|> char '_') <* hspace <* notFollowedBy (char '=' <|> char '←'))
+
+-- Motion joints have names independent of the moving parts. A slide
+-- measures separation along the parent's normal, a hinge uses mate roll.
+motionStmt :: Parser AsmStmt
+motionStmt = choice
+  [ moving "hinge" K.Hinge, moving "slide" K.Slide
+  , line "drive" $ do
+      name <- identifier
+      a <- number
+      b <- number
+      _ <- symbol "steps" *> symbol "="
+      n <- lexeme L.decimal :: Parser Integer
+      unless (n >= 1 && n <= 10000) (fail "drive needs steps=1..10000")
+      pure (K.Drive name a b (fromInteger n))
+  , line "resist" (K.Resist <$> identifier <*> frameRef <*> ((,,) <$> number <*> number <*> number))
+  , line "allow-contact" (K.AllowContact <$> identifier <*> identifier)
+  ]
+  where
+    line key parser = statementKeyword key *> onStatementLine (AMotion <$> parser)
+    number = do
+      n <- double
+      unless (finite n) (fail "motion requires a finite number")
+      pure n
+    moving key typ = line key $ do
+      name <- identifier
+      a <- identifier
+      fa <- frameRef
+      b <- identifier
+      fb <- frameRef
+      opts <- many $ do
+        k <- identifier
+        unless (k `elem` ["initial","min","max"]) (fail "expected initial=, min= or max=")
+        v <- symbol "=" *> number
+        pure (k,v)
+      unless (Set.size (Set.fromList (map fst opts)) == length opts) (fail "duplicate motion option")
+      pure (K.Moving (K.Link name typ a fa b fb (maybe 0 id (lookup "initial" opts))
+                      (lookup "min" opts) (lookup "max" opts)))
+
+-- | Use the assembly grammar so comments, bindings and names that
+-- resemble motion keywords cannot spuriously trigger a site animation.
+hasMotion :: FilePath -> String -> Either String Bool
+hasMotion path contents = do
+  (mode,body) <- checkedPragma path contents
+  parsed <- either (Left . prettyBundle) Right (parse (sc *> asmProgram mode <* eof) path body)
+  pure (not (null [() | (_,AMotion _) <- parsed]))
+
+-- | A static assembly retains the first pose as ordinary mating constraints.
+-- Recover the named degrees of freedom from the same source buffer without
+-- changing the public AsmResult record or the assembly instruction format.
+mechanismFrom :: AsmResult -> String -> Either String K.Mechanism
+mechanismFrom ar contents = do
+  (mode,body) <- checkedPragma (arSource ar) contents
+  parsed <- either (Left . prettyBundle) Right (parse (sc *> asmProgram mode <* eof) (arSource ar) body)
+  let declarations = [d | (_,AMotion d) <- parsed]
+      fixedCount = length [() | (_,AConstraint _) <- parsed]
+  K.prepare (arTolerance ar) (arParts ar) (take fixedCount (arConstraints ar)) declarations
 
 fastenerStmt :: Parser AsmStmt
 fastenerStmt = do
@@ -547,7 +607,17 @@ loadAssemblyFrom reader emit visited path contents =
                         evaluated = do
                           (nums, _) <- either (Left . InputError) Right (numericPhase fmode defs table0)
                           let env = NumEnv path fbody (topCtx fmode table0 nums (Set.fromList (map defName defs ++ Map.keys table0)) Map.empty)
-                          mapM (\c -> either (Left . InputError . prettyBundle) Right (c env)) [c | AConstraint c <- stmts]
+                          rigid <- mapM (\c -> either (Left . InputError . prettyBundle) Right (c env)) [c | AConstraint c <- stmts]
+                          case [d | AMotion d <- stmts] of
+                            [] -> pure rigid
+                            motion -> do
+                              let checked = either (Left . InputError . ((path ++ ": ") ++)) Right
+                              model <- checked (K.prepare tol (Map.toList table0) rigid motion)
+                              let (start,_,_) = K.driveRange model
+                              frozen <- case K.lockEvidence model start of
+                                Just reason -> Left (DesignError (path ++ ": " ++ reason))
+                                Nothing -> checked (K.initialMates model)
+                              pure (rigid ++ frozen)
                     case evaluated >>= \constraints -> (,) constraints <$> resolveWithConstraints fmode tol defs meta positions constraints table0 of
                       Left err -> return (Left err)
                       Right (constraints, table) -> do

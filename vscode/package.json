@@ -2,7 +2,7 @@
   "name": "coscad-lsp",
   "displayName": "COSCAD Language Support",
   "description": "CoScad language support: highlighting, hover, completion, in-editor and compiler diagnostics, and commands for OpenSCAD export, validate, STL, design, check, next, plan, stress and doctor",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "publisher": "hyperswine",
   "license": "MIT",
   "repository": {

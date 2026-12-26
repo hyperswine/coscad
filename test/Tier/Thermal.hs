@@ -10,8 +10,9 @@ import Coscad.Directive
 import Coscad.Geometry (resolve)
 import Coscad.Json (JValue (..), asNumber, asString, encode, lookupKey)
 import Coscad.Parser (parseProgramFull, parseProgramThermal)
-import Coscad.Report (Failure (..), silent)
+import Coscad.Report (Diag (..), Failure (..), collecting, silent)
 import Coscad.Stress.Field (heat, thermalFieldJson, thermalPicture)
+import Coscad.Stress.Command (processStressCoupled)
 import Coscad.Stress.View (viewHtml)
 import Coscad.Thermal.Command (processThermal, processThermalView)
 import Coscad.Thermal.Material
@@ -158,6 +159,67 @@ thermalTier t = do
 
   section "thermal: command"
   dir <- tempDir "thermal"
+  let bar = dir </> "expansion.coscad"
+      fieldPath = dir </> "expansion_thermal.json"
+      resultPath = dir </> "expansion_stress.json"
+      body = "main = box 20 4 4\nhold lft 70\nhold rt 70\nthermal material=steel cell=1\n"
+      run ref = processStressCoupled (Just fieldPath) ref silent True False bar Nothing
+      rejected label reason action = do
+        outcome <- action
+        case outcome of
+          Left (Failure 1 ls) -> assertT t label (any (reason `isInfixOf`) ls) (unlines ls)
+          _ -> failT t label "expected input failure"
+  writeFile bar (body ++ "stress material=steel cell=1\n")
+  _ <- processThermal silent True bar Nothing
+  solved <- run (Just "20")
+  case solved of
+    Left (Failure _ ls) -> failT t "coupled solve" (unlines ls)
+    Right () -> do
+      saved <- readJson resultPath
+      case saved of
+        Left err -> failT t "coupled stress report" err
+        Right j -> do
+          let val k = lookupKey "result" j >>= lookupKey k >>= asNumber
+          assertT t "free steel diagonal expansion" (maybe False (near 1e-8 (sqrt 432 * 0.0006)) (val "max_displacement_mm")) ""
+          assertT t "free steel has negligible stress" (maybe False (<1e-5) (val "peak_von_mises_mpa")) ""
+          assertT t "reference temperature saved" ((lookupKey "thermal" j >>= lookupKey "reference_c") == Just (JNumber 20)) ""
+          -- steel has no softening temperature, so no limit was judged
+          assertT t "no thermal verdict where none was judged" ((lookupKey "thermal" j >>= lookupKey "thermal_limit_pass") == Just JNull) ""
+          assertT t "free expansion keeps multigrid" ((lookupKey "result" j >>= lookupKey "preconditioner" >>= asString) == Just "multigrid") (take 400 (encode j))
+  rejected "explicit reference required" "--ref-temp" (run Nothing)
+  writeFile bar (body ++ "stress material=steel cell=2\n")
+  rejected "reject different grid" "grid mismatch" (run (Just "20"))
+  writeFile bar ("main = box 20 4 4 |> x 1\nstress material=steel cell=1\n")
+  rejected "same dimensions but shifted origin" "grid mismatch" (run (Just "20"))
+  writeFile bar ("main = box 20 4 4 ⊖ zcyl 1 6\nstress material=steel cell=1\n")
+  rejected "same bounds but a different occupied grid" "grid mismatch" (run (Just "20"))
+  writeFile bar (body ++ "support lft\nsupport rt\nstress material=steel cell=1\n")
+  clamped <- run (Just "20")
+  assertT t "fully clamped thermal load can fail design safety" (either failExit (const 0) clamped == 2) (show clamped)
+  writeFile bar (body ++ "stress material=pla cell=1\n")
+  rejected "reject different material" "materials must match" (run (Just "20"))
+  writeFile bar (body ++ "stress material=steel cell=1\n")
+  _ <- processThermal silent False bar Nothing
+  rejected "reject summary-only report" "thermal --full" (run (Just "20"))
+  -- Over-limit thermal report emits an explicit softening warning and note when coupled.
+  let hotPla = dir </> "hot_pla.coscad"
+      hotPlaThermal = dir </> "hot_pla_thermal.json"
+      hotPlaStress = dir </> "hot_pla_stress.json"
+  writeFile hotPla "main = box 20 4 4\nhold lft 70\nhold rt 70\nthermal material=pla cell=1\nstress material=pla cell=1\n"
+  _ <- processThermal silent True hotPla Nothing
+  (emitCap, readDiags) <- collecting
+  overOut <- processStressCoupled (Just hotPlaThermal) (Just "20") emitCap False False hotPla Nothing
+  diags <- readDiags
+  assertT t "over-limit thermal coupling still solves free expansion" (either (const False) (const True) overOut) (show overOut)
+  assertT t "over-limit thermal coupling emits explicit softening warning"
+    (any (\d -> case d of Warning m -> "exceeded its temperature limit" `isInfixOf` m; _ -> False) diags) (show diags)
+  overJson <- readJson hotPlaStress
+  case overJson of
+    Left err -> failT t "over-limit stress report" err
+    Right j -> do
+      let notes = case lookupKey "notes" j of Just (JArray xs) -> [ s | JString s <- xs ]; _ -> []
+      assertT t "over-limit verdict is carried over" ((lookupKey "thermal" j >>= lookupKey "thermal_limit_pass") == Just (JBool False)) ""
+      assertT t "over-limit stress report records softening note" (any ("exceeded its temperature limit" `isInfixOf`) notes) (show notes)
   let part = dir </> "sink.coscad"
   writeFile part "main = box 20 20 4 |> datum chip bot 0 0 0\nheat bot 1\nconvect top 50 25\nthermal material=aluminium cell=2 limit=90\n"
   r <- processThermal silent True part Nothing

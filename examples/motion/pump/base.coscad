@@ -1,0 +1,5 @@
+// The hinge is 0.2 mm above the deck. The slide axis is 1.2 mm above it.
+main = box 64 24 2
+  |> frame axle top top bak -15 0 0.2
+  |> frame guide top rt top -15 0 1.2
+  |> frame other top top bak 15 0 0.2

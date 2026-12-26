@@ -33,7 +33,7 @@
     },
     "assembly": {
       "patterns": [
-        { "name": "keyword.declaration.assembly.coscad", "match": "\\b(?:plate|clearance|tolerance|fastener|joint|plan|fixed|mate|support|load|stress|hold|heat|convect|thermal)\\b" },
+        { "name": "keyword.declaration.assembly.coscad", "match": "\\b(?:plate|clearance|tolerance|fastener|joint|hinge|slide|drive|resist|allow-contact|plan|fixed|mate|support|load|stress|hold|heat|convect|thermal)\\b" },
         { "name": "keyword.operator.assembly.coscad", "match": "[←×▽@]" },
         { "name": "string.unquoted.filename.coscad", "match": "[^\\s]+\\.(?:coscad|assemble)\\b" },
         { "name": "constant.other.screw.coscad", "match": "\\bM\\d+(?:\\.\\d+)?x\\d+(?:\\.\\d+)?\\b" },

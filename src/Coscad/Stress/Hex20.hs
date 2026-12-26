@@ -11,6 +11,7 @@ module Coscad.Stress.Hex20
   ( Key, Hex20Problem (..), Hex20Result (..), CellStress (..)
   , Preconditioner (..), solveHex20, solveHex20Cases, solveHex20With, stalledTolerance, elementStiffness, elementSpectralBound, cellNodes, faceNodes, nodePosition, allNodes
   , assembleElements, elementForces, recoverCellStress
+  , ThermalSupport (..), solveHex20Thermal
   , naturalOf, shapeGradients, vonMises
   ) where
 
@@ -24,7 +25,7 @@ import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import Data.Int (Int32)
 import Data.List (foldl')
-import Coscad.Linalg (V3, vadd, cross, vlen, vsub)
+import Coscad.Linalg (V3, vadd, cross, vlen, vsub, scale3)
 import Coscad.Stress.Multigrid
 import Coscad.Stress.Sparse
 import Coscad.Stress.Timing (stamp, stampNote, timingsEnabled)
@@ -203,9 +204,50 @@ solveHex20Cases = solveHex20With SymmetricGaussSeidel
 data Preconditioner = SymmetricGaussSeidel | Multigrid deriving (Eq, Show)
 
 solveHex20With :: Preconditioner -> Hex20Problem -> [Map.Map Key V3] -> Either String [Hex20Result]
-solveHex20With preconditioner problem caseLoads = do
+solveHex20With = solveCases Nothing
+
+-- | Fully clamped supports as in the mechanical solver, or a thermal-only
+-- solve with rigid motion removed. AxialX models frictionless stops at both
+-- X ends of a rectangular bar, leaving transverse expansion free.
+data ThermalSupport = Clamps | FreeExpansion | AxialX deriving (Eq, Show)
+
+-- | The field is isotropic linear strain alpha*(T-Tref) at integer voxel
+-- corners (not doubled Hex20 keys). All mechanical cases share this field.
+solveHex20Thermal :: ThermalSupport -> Map.Map Key Double -> Preconditioner
+                  -> Hex20Problem -> [Map.Map Key V3] -> Either String [Hex20Result]
+solveHex20Thermal mode field = solveCases (Just (mode, field))
+
+-- Hex8 interpolation in natural coordinates. Keep corner order consistent
+-- with the displacement element, including the reversed X order on +Y.
+strainAt :: [Double] -> V3 -> Double
+strainAt values (x,y,z) = sum
+  [ v*(1+x*fromIntegral a)*(1+y*fromIntegral b)*(1+z*fromIntegral c)/8
+  | (n,v) <- zip [0..] values, let (a,b,c) = naturalOf n ]
+
+-- Equivalent load integral B^T D eps0, plus the constant part of the
+-- elastic energy. Use exactly the stiffness quadrature and fill fraction.
+thermalElement :: Double -> Double -> Double -> Double -> [Double] -> ([V3], Double)
+thermalElement e nu h fill values =
+  let sample (pt,w) =
+        let eps = strainAt values pt
+            q = fill*w*(h/2)^(3::Int)*e*eps/(1-2*nu)
+        in (map (scale3 q) (shapeGradients h pt), 1.5*q*eps)
+      add (fs,a) (gs,b) = (zipWith vadd fs gs,a+b)
+  in foldl1 add (map sample gaussPoints)
+
+solveCases :: Maybe (ThermalSupport, Map.Map Key Double) -> Preconditioner
+           -> Hex20Problem -> [Map.Map Key V3] -> Either String [Hex20Result]
+solveCases thermal preconditioner problem caseLoads = do
   let g = hpGrid problem; e = hpYoung problem; nu = hpPoisson problem; h = vgCell g
       cells = Set.toList (vgCells g)
+      mode = maybe Clamps fst thermal
+      corners c = [(i `div` 2,j `div` 2,k `div` 2) | (i,j,k) <- take 8 (cellNodes c)]
+      strains c = maybe [] (\(_,field) -> map (field Map.!) (corners c)) thermal
+  forM_ thermal $ \(_,field) -> do
+    unless (Map.keysSet field == Set.fromList (concatMap corners cells) && all finite (Map.elems field))
+      (Left "FEA: thermal strain requires one finite value per occupied grid corner")
+    unless (mode == Clamps || (Set.null (hpClamped problem) && all Map.null caseLoads))
+      (Left "FEA: free or axial expansion requires a purely thermal case without fixed supports")
   unless (finite e && e > 0 && e <= 1e9) (Left "FEA: Young's modulus must be positive and at most 1e9 MPa")
   unless (finite nu && nu >= 0 && nu <= 0.45) (Left "FEA: Poisson ratio must be in [0, 0.45]; nearly incompressible materials are unsupported")
   unless (not (null cells)) (Left "FEA: no cells")
@@ -225,21 +267,29 @@ solveHex20With preconditioner problem caseLoads = do
       positions = listArray (0, 3*nodeCount-1) (concat [ let (x,y,z) = nodePosition g key in [x,y,z] | key <- numbered ]) :: UArray Int Double
       pos n = (positions!(3*n), positions!(3*n+1), positions!(3*n+2))
   unless (clamped `Set.isSubsetOf` nodeSet) (Left "FEA: a support refers to a node outside the mesh")
-  unless (Set.size clamped >= 3) (Left "FEA: supports must hold at least three nodes")
+  unless (mode /= Clamps || Set.size clamped >= 3) (Left "FEA: supports must hold at least three nodes")
   let fixedPts = map (nodePosition g) (Set.toList clamped)
       noncollinear = case fixedPts of
         (a:rest) -> any (\(b,c) -> vlen (cross (vsub b a) (vsub c a)) > 1e-9 * h*h) [(b,c) | b <- rest, c <- rest]
         _ -> False
-  unless noncollinear (Left "FEA: supports clamp only collinear nodes, which leaves a free rotation; support a face or a second feature")
+  unless (mode /= Clamps || noncollinear) (Left "FEA: supports clamp only collinear nodes, which leaves a free rotation; support a face or a second feature")
   -- Load on a clamped node goes straight into the support; it still counts in
   -- the reaction. Only a load that is entirely on clamped nodes is refused.
   forM_ caseLoads $ \loads -> do
     unless (all (`Set.member` nodeSet) (Map.keys loads)) (Left "FEA: a load refers to a node outside the mesh")
     unless (all (\(x,y,z) -> all finite [x,y,z]) (Map.elems loads)) (Left "FEA: nonfinite load")
-    unless (any (\(k, v) -> Set.notMember k clamped && vlen v > 0) (Map.toList loads))
+    unless (thermal /= Nothing || any (\(k, v) -> Set.notMember k clamped && vlen v > 0) (Map.toList loads))
       (Left "FEA: every loaded node is clamped, so the load goes straight into the support; move the load or the support")
   let ke = elementStiffness e nu h
       fillOf c = Map.findWithDefault 1 c (vgFill g)
+      element c = thermalElement e nu h (fillOf c) (strains c)
+      (thermalRhs, constant) = case thermal of
+        Nothing -> (Map.empty, 0)
+        Just _ -> foldl' accumulate (Map.empty,0) cells
+      accumulate (!acc,!u0) c =
+        let (fs,w) = element c
+            insert m (k,f) = Map.insertWith vadd k f m
+        in (foldl' insert acc (zip (cellNodes c) fs),u0+w)
       cellGlobals = [ (c, map (index Map.!) (cellNodes c)) | c <- cells ]
       matrix = assembleElements nodeCount [(gs, fillOf c, ke) | (c, gs) <- cellGlobals]
       freeMatrix = csrLeading nf matrix
@@ -259,19 +309,40 @@ solveHex20With preconditioner problem caseLoads = do
           unsafePerformIO (pcgKernelProbe freeMatrix (vecTake nf (rhsOf loads)) >>= \rows -> return
             (foldr (\(name, t) rest -> stampNote ("kernel " ++ name ++ " " ++ showFFloat (Just 4) t "" ++ " s") rest) () rows))
         _ -> ()
+      -- Pin 3, 2, 1 components of the origin, +X and +Y corners of
+      -- the grid, as far apart as possible on their axes. These six
+      -- independent conditions remove only rigid
+      -- motion. With end stops remove the remaining Y,Z and roll modes.
+      (i0,j0,k0) = Set.findMin (vgCells g)
+      anchor0 = (2*i0,2*j0,2*k0)
+      xPin = maximum [key | key@(_,y,z) <- numbered, y == 2*j0, z == 2*k0]
+      yPin = maximum [key | key@(x,_,z) <- numbered, x == 2*i0, z == 2*k0]
+      xmax = maximum [x | (x,_,_) <- numbered]
+      constrained key@(x,_,_) axis =
+        let roll = key == yPin && axis == 2
+        in case mode of
+          FreeExpansion -> key == anchor0 || (key == xPin && axis /= 0) || roll
+          AxialX -> (axis == 0 && (x == 2*i0 || x == xmax)) || (key == anchor0 && axis /= 0) || roll
+          Clamps -> Set.member key clamped
+      mask = listArray (0,nd-1) [not (constrained key axis) | key <- numbered, axis <- [0::Int ..2]]
       solveCase solver fallback loads = do
-        let rhs = rhsOf loads
+        let rhs = rhsOf (Map.unionWith vadd loads thermalRhs)
+            freeRhs = if mode == Clamps then vecTake nf rhs else vecMask mask rhs
         (u, iterations, residual) <-
           stage "load-vector" (vecSize rhs) $
-          stamp "solve" (either Left (\(x, it, res) -> let full = vecPad nd x in vecAt full 0 `seq` Right (full, it, res))
-                           (solver (vecTake nf rhs)))
+          if thermal /= Nothing && all (==0) (elems freeRhs)
+          then Right (vecZero nd,0,0)
+          else stamp "solve" (either Left (\(x, it, res) -> let full = vecPad nd x in vecAt full 0 `seq` Right (full, it, res))
+                           (solver freeRhs))
         let ku = stampNote ("iterations " ++ show iterations) (csrApply matrix u)
             reactionOf n = (ku!(3*n) - rhs!(3*n), ku!(3*n+1) - rhs!(3*n+1), ku!(3*n+2) - rhs!(3*n+2))
             reaction = foldl' vadd (0,0,0) (map reactionOf clampedIdx)
             moment = foldl' vadd (0,0,0) [ cross (pos n) (reactionOf n) | n <- clampedIdx ]
-            energy = vecDot u ku / 2
+            energy = case thermal of
+              Nothing -> vecDot u ku / 2
+              Just _ -> max 0 (vecDot u ku / 2 - vecDot u (rhsOf thermalRhs) + constant)
             disp n = (u!(3*n), u!(3*n+1), u!(3*n+2))
-            cellResult (c, gs) = (c, cellCentre g c, recoverCellStress e nu h (map disp gs))
+            cellResult (c, gs) = (c, cellCentre g c, recoverWithStrain (strainAt (strains c)) e nu h (map disp gs))
             cellResults = map cellResult cellGlobals
             nodes = [ (key, pos n, disp n) | key <- nodeList, let n = index Map.! key ]
         unless (stamp "recover" (all finite (elems u) && all finite (concat [ csCentre s | (_,_,s) <- cellResults ]))) (Left "FEA: nonfinite result")
@@ -283,7 +354,27 @@ solveHex20With preconditioner problem caseLoads = do
       -- result says why. Other failures (the iteration limit, a stall above
       -- the accepted residual) are the system's and are reported as they are.
       let plain = solverFor (ssorPreconditioner freeMatrix)
-      case preconditioner of
+      -- Free and axial expansion hold single components, so the free
+      -- unknowns are not a leading block. Multigrid is built on the whole
+      -- matrix with those components cut loose; the cycle is masked on both
+      -- sides, which keeps it symmetric and the held components at zero.
+      let maskedPlain = pcgSolve (hpIterations problem) (hpTolerance problem) matrix mask
+          cut = csrDecoupled mask matrix
+          cutHierarchy = do
+            bound <- elementSpectralBound ke
+            buildHierarchy defaultMultigrid { moFineBound = Just bound } cut (rigidBodyModes positions)
+          maskedCycle h' = pcgRun (hpIterations problem) (hpTolerance problem) (max (hpTolerance problem) stalledTolerance) nd
+            (matApply cut) (vecMask mask . vcycle h' . vecMask mask)
+      if mode /= Clamps then case preconditioner of
+        SymmetricGaussSeidel -> mapM (solveCase maskedPlain Nothing) caseLoads
+        Multigrid -> case cutHierarchy of
+          Left why -> stampNote ("multigrid given up: " ++ why) (mapM (solveCase maskedPlain (Just why)) caseLoads)
+          Right h' ->
+            let attempt loads = case solveCase (maskedCycle h') Nothing loads of
+                  Left why | why == curvatureLost -> stampNote ("multigrid given up: " ++ why) (solveCase maskedPlain (Just why) loads)
+                  other -> other
+            in mapM attempt caseLoads
+      else case preconditioner of
         SymmetricGaussSeidel -> mapM (solveCase plain Nothing) caseLoads
         Multigrid -> case hierarchy of
           Left why -> stampNote ("multigrid given up: " ++ why) (mapM (solveCase plain (Just why)) caseLoads)
@@ -335,13 +426,16 @@ elementForces fraction ke displacements =
   in [(force (3*n), force (3*n+1), force (3*n+2)) | n <- [0..19]]
 
 recoverCellStress :: Double -> Double -> Double -> [V3] -> CellStress
-recoverCellStress e nu h displacements =
+recoverCellStress = recoverWithStrain (const 0)
+
+recoverWithStrain :: (V3 -> Double) -> Double -> Double -> Double -> [V3] -> CellStress
+recoverWithStrain eigenstrain e nu h displacements =
   let lam = e*nu/((1+nu)*(1-2*nu)); mu = e/(2*(1+nu))
       stressAt pt =
         let grads = shapeGradients h pt
             du i j = sum [component d i * component gr j | (d,gr) <- zip displacements grads]
             tr = du 0 0 + du 1 1 + du 2 2
-            normal i = lam*tr + 2*mu*du i i
+            normal i = lam*tr + 2*mu*du i i - e*eigenstrain pt/(1-2*nu)
             shear i j = mu*(du i j + du j i)
         in [normal 0, normal 1, normal 2, shear 0 1, shear 1 2, shear 2 0]
       centre = stressAt (0,0,0)

@@ -1,6 +1,6 @@
 -- | Analyse before publishing. A stable JSON report references immutable
 -- generation files; replacing that one JSON file is the publication point.
-module Coscad.Stress.Command (processStress, processStressView) where
+module Coscad.Stress.Command (processStress, processStressView, processStressCoupled) where
 
 import Control.Exception (mask, onException, try, throwIO)
 import qualified Crypto.Hash.SHA256 as SHA256
@@ -12,12 +12,15 @@ import Coscad.Backend (backendName, renderShape)
 import Coscad.Geometry (anchorWarnings, formatAnchorWarning)
 import Coscad.IO (writeFileUtf8)
 import Codec.Picture (writePng)
-import Coscad.Json (JValue (..), encode, encodePretty)
+import Coscad.Json (JValue (..), encode, encodePretty, decode, lookupKey)
 import Coscad.Stress.Field (casePicture, fieldJson)
 import Coscad.Stress.View (viewHtml)
 import Coscad.Parser (parseProgramFull)
 import Coscad.Report (Emit, Diag (..), Failure, abort, designFailures, inputFailure, runCommand)
 import Coscad.Stress.Part
+import Coscad.Stress.Material (matName)
+import Coscad.Thermal.Transfer (expansionCoefficient)
+import Text.Read (readMaybe)
 import System.Directory (createDirectory, createDirectoryIfMissing, doesFileExist,
                          canonicalizePath, removeDirectoryRecursive, renameFile)
 import System.FilePath (dropExtension, takeDirectory, takeExtension, takeFileName, (</>))
@@ -32,7 +35,10 @@ processStress emit full = processStressView emit full False
 -- without cases). They are written after the report is published and before
 -- the safety verdict, so a part that misses its safety factor still gets them.
 processStressView :: Emit -> Bool -> Bool -> FilePath -> Maybe FilePath -> IO (Either Failure ())
-processStressView emit full view input out = runCommand $ do
+processStressView = processStressCoupled Nothing Nothing
+
+processStressCoupled :: Maybe FilePath -> Maybe String -> Emit -> Bool -> Bool -> FilePath -> Maybe FilePath -> IO (Either Failure ())
+processStressCoupled fieldPath reference emit full view input out = runCommand $ do
   exists <- doesFileExist input
   if exists then return () else die ("file not found: " ++ input)
   if takeExtension input == ".coscad" then return () else die ("expected a .coscad file, got " ++ input)
@@ -49,6 +55,34 @@ processStressView emit full view input out = runCommand $ do
   sourcePath <- canonicalizePath input
   outputPath <- canonicalizePath jsonF
   if sourcePath == outputPath then die "stress: report path must not overwrite the source" else return ()
+  (coupling,metadata,thermalOverLimit) <- case (fieldPath,reference >>= readMaybe) of
+    (Nothing,Nothing) | reference == Nothing -> pure (Nothing,[],False)
+    (Just path,Just ref) -> do
+      existsReport <- doesFileExist path
+      if existsReport then pure () else die ("stress: thermal report missing: " ++ path)
+      reportPath <- canonicalizePath path
+      if reportPath == outputPath then die "stress: output would overwrite the thermal report" else pure ()
+      bytes <- BS.readFile path
+      text <- either (die . show) (pure . Text.unpack) (Text.decodeUtf8' bytes)
+      field <- either (die . ("stress: invalid thermal JSON: " ++)) pure (decode text)
+      alpha <- either die pure (expansionCoefficient (matName (suMaterial setup)))
+      -- The thermal report says pass when it judged no limit at all (a
+      -- material with no softening temperature and no limit=). Carry a
+      -- verdict over only when a limit temperature was judged.
+      let judged = case lookupKey "limit" field >>= lookupKey "temperature_c" of
+            Just (JNumber _) -> True
+            _ -> False
+          limitPass = if judged then lookupKey "limit" field >>= lookupKey "pass" else Nothing
+          overLimit = limitPass == Just (JBool False)
+          info = JObject [("source",JString path), ("sha256",JString (digest bytes)),
+                          ("reference_c",JNumber ref), ("linear_expansion_per_k",JNumber alpha),
+                          ("field",JString "final"), ("interpolation",JString "Hex8 at Hex20 Gauss points"),
+                          ("thermal_limit_pass",maybe JNull id limitPass)]
+      if overLimit
+        then emit (Warning (input ++ ": thermal report '" ++ path ++ "' exceeded its temperature limit; constant room-temperature stiffness is unreliable near or above softening"))
+        else pure ()
+      pure (Just (field,ref),[("thermal",info)],overLimit)
+    _ -> die "stress: supply --thermal REPORT and --ref-temp C together with a numeric stress-free temperature"
   createDirectoryIfMissing True (takeDirectory jsonF)
   -- Deferred async exceptions cannot remove a generation after the report
   -- starts referencing it. Before publication, failures clean up only this run.
@@ -63,7 +97,14 @@ processStressView emit full view input out = runCommand $ do
         artifact path bytes = JObject [("path",JString (relative path)),("sha256",JString (digest bytes))]
     reports <- restore (do
       tris <- renderShape scadF stlF shape >>= either die return
-      reports <- either die return (analyseCases analysis setup shape tris)
+      solved <- either die return (analyseThermalCases coupling analysis setup shape tris)
+      let annotate r = r { srNotes = srNotes r ++
+            ["Final temperature field only. Constant isotropic expansion and stiffness. Check the thermal limit separately before trusting stress near softening."] ++
+            ["Thermal report exceeded its temperature limit; constant room-temperature stiffness is unreliable near or above softening." | thermalOverLimit] ++
+            ["Unrestrained expansion. Displacements are relative to six constraints removing rigid motion." | null (srSupports r)] }
+          reports = case coupling of
+            Nothing -> solved
+            Just _ -> [(name,annotate r) | (name,r) <- solved]
       BS.writeFile sourceF sourceBytes
       meshBytes <- BS.readFile stlF
       scadBytes <- BS.readFile scadF
@@ -74,7 +115,7 @@ processStressView emit full view input out = runCommand $ do
             [(Nothing, report)] -> reportJson full input backendName report
             _ -> casesJson full input backendName [ (maybe "" id name, report) | (name, report) <- reports ]
           result = case body of
-            JObject fields -> JObject (fields ++ [("artifacts",provenance)])
+            JObject fields -> JObject (fields ++ metadata ++ [("artifacts",provenance)])
             other -> other
       writeFileUtf8 tempReport (encodePretty result)
       return reports) `onException` cleanup

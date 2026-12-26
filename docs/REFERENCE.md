@@ -59,7 +59,8 @@ Contents:
 | `site` | `<dir> <spec.assemble>...` | `--index` | a static, phone-first site of build plans | — |
 | `calibrate` | `times.json` | — | fitted plan cost weights, to stdout | — |
 | `instances` | `.assemble` | `-o FILE` | resolved physical leaves and transforms as JSON | — |
-| `stress` | `.coscad` | `--full`, `--view`, `-o FILE` | JSON report; with `--view`, `REPORT.html`, `REPORT-field.json` and one PNG per load case | the requested safety factor is not met |
+| [`motion`](2026-12-26-MOTION-COMMAND.md) | `.assemble` | `--view`, `-o FILE` | JSON with poses, clearances and effort, optional HTML playback | collision, travel limit or confirmed lock-up |
+| `stress` | `.coscad` | [`--thermal REPORT --ref-temp C`](2026-12-26-THERMAL-COMMAND.md#thermal-expansion), `--full`, `--view`, `-o FILE` | JSON report; with `--view`, `REPORT.html`, `REPORT-field.json` and one PNG per load case | the requested safety factor is not met |
 | `stress` | `.assemble` | `--bonded FILE` (required), `--preview`, `-o FILE` | experimental bonded assembly FEA report, optional [single-body modulus fit](2026-12-22-COUPON-CALIBRATION-INTENT.md) | — |
 | `thermal` | `.coscad` | `--full`, `--view`, `-o FILE` | JSON report of temperatures from the part's `hold`/`heat`/`convect` lines, steady or transient; with `--view`, `REPORT.html`, `REPORT-field.json` (`coscad.thermal-field/1`) and `REPORT.png` | the hottest point is over the limit |
 | `check` | `.assemble` | `--keep-temp` | interference and clearance verdicts, to stdout | parts overlap. A gap below `clearance` is a `WARN` line and still exits 0 |
@@ -299,11 +300,24 @@ anchor words can still be names (`x = 2`).
 
 Parts are declared as `alias ← part.coscad ×N`. The view comes from either an
 `asm = …` expression or the rigid constraints `fixed` and `mate`. Optional settings
-are `clearance`, `tolerance`, `plate …`, fasteners and plan hints. The pages that cover them:
+are `clearance`, `tolerance`, `plate …`, fasteners and plan hints. A mechanism adds
+moving joints and one drive, which `coscad motion` sweeps and every static command reads
+at its first pose:
+
+| Line | Form |
+|---|---|
+| hinge | `hinge name child @frame parent @frame [initial=deg] [min=deg] [max=deg]` |
+| slide | `slide name child @frame parent @frame [initial=mm] [min=mm] [max=mm]` |
+| drive | `drive joint start end steps=N` (one per file, 1 to 10000 steps) |
+| applied force | `resist part @frame fx fy fz` (world newtons at the frame's origin) |
+| expected contact | `allow-contact a b` |
+
+The pages that cover them:
 
 - [LANGEXTENSION, rigid assembly constraints](2025-07-14-LANGEXTENSION.md#rigid-assembly-constraints)
 - [MANUFACTURING](2026-07-24-MANUFACTURING.md)
 - [PLAN](2026-09-25-PLAN.md)
+- [MOTION-COMMAND](2026-12-26-MOTION-COMMAND.md)
 - `man coscad` ASSEMBLIES
 
 ## 3. Public Haskell API
@@ -379,6 +393,8 @@ Main entry points:
 | `Coscad.Json` | minimal JSON encode/decode for manifests |
 | `Coscad.Linalg` | vectors, 3x3 matrices, rotations, bed orientation |
 | `Coscad.Loft` | lofts tessellated as BOSL2 skin() builds them (reindex/distance, min_edge, caps) |
+| `Coscad.Mechanism` | named joints, closure, derivatives and virtual work |
+| `Coscad.Thermal.Transfer` | voxel identity and conversion from temperature to expansion strain |
 | `Coscad.Manifold` | optional pinned C++ geometry kernel bridge |
 | `Coscad.Mass` | explicit component and hardware mass aggregation |
 | `Coscad.Mesh` | ASCII STL in/out, stable volume/centroid moments, bounds |

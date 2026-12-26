@@ -430,7 +430,7 @@ connection.onCompletion((params) => {
     }
   }
 
-  for (const keyword of ['!glyph', '!simple', 'plate', 'clearance', 'tolerance', 'fastener', 'joint', 'plan', 'fixed', 'mate', '@', '←', '×', '▽', 'loft']) {
+  for (const keyword of ['!glyph', '!simple', 'plate', 'clearance', 'tolerance', 'fastener', 'joint', 'hinge', 'slide', 'drive', 'resist', 'allow-contact', 'plan', 'fixed', 'mate', '@', '←', '×', '▽', 'loft']) {
     completionItems.push({
       label: keyword,
       kind: 14,

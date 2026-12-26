@@ -1,0 +1,12 @@
+// 8 mm crank radius, 30 mm rod. Constant 20 N load in world -X.
+base ← base.coscad
+crank ← crank.coscad
+rod ← rod.coscad
+piston ← piston.coscad
+fixed base
+hinge axle crank @axle base @axle
+hinge pin rod @pin crank @pin
+hinge wrist rod @wrist piston @wrist
+slide travel piston @guide base @guide initial=38 min=22 max=38
+drive axle 0 360 steps=72
+resist piston @wrist -20 0 0

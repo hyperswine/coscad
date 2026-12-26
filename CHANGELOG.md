@@ -10,6 +10,16 @@ and this project adheres to the
 
 Additions only.
 
+- `stress --thermal REPORT --ref-temp C` applies an explicit saved temperature
+  field to the part, including thermal-only free expansion, which keeps the
+  multigrid solver ([#81](https://github.com/hyperswine/coscad/issues/81)).
+- `coscad motion model.assemble --view` sweeps a named hinge or slide and
+  reports sampled clearance, collisions, joint limits and effort with HTML
+  playback. `.assemble` files gain the lines `hinge`, `slide`, `drive`,
+  `resist` and `allow-contact`; static commands use the first driven pose, and
+  `coscad site` links the playback ([#80](https://github.com/hyperswine/coscad/issues/80)).
+- `capabilities` lists `motion` and `stress-thermal`.
+
 - `coscad thermal part.coscad --view` also writes `REPORT.html` (a page that
   shows the surface coloured by temperature, with the hold, heat and
   convection faces, a section clip and a probe), `REPORT-field.json`

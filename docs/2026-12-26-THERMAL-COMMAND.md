@@ -155,5 +155,50 @@ In `test/Tier/Thermal.hs`, each against a hand-worked answer:
 ## Not modelled
 
 Infill and layer lines, radiation, contact between parts, moving air, and
-properties that change with temperature. There is no link to `stress` yet;
-thermo-mechanical coupling is next in the proposal.
+properties that change with temperature.
+
+## Thermal expansion
+
+Run the two commands from the repository root. The second command explicitly
+selects the first report and the temperature at which the part is stress free.
+
+```sh
+coscad thermal examples/thermal/expansion.coscad --full -o /tmp/bar-heat.json
+coscad stress examples/thermal/expansion.coscad --thermal /tmp/bar-heat.json --ref-temp 20 --full --view -o /tmp/bar-stress.json
+```
+
+A 20 mm steel bar heated from 20 to 70 °C grows by 0.012 mm along X.
+With no supports or mechanical loads six displacement components remove
+rigid translation and rotation. The largest displacement includes transverse
+expansion too. Add `support lft` and `support rt` to clamp the end faces.
+These clamps also inhibit transverse expansion at each end, so the stress
+there is not uniform. The command offers these two cases only: no supports
+(free) or clamped supports. A frictionless stop at each end, which would
+give a uniform compression of 120 MPa here, is not a command option; the
+library has it as `solveHex20Thermal AxialX`, and the element tests check
+that relation at 0.001 strain (200 MPa).
+Mechanical loads still require supports. Each named load case receives the
+same thermal strain. Without both flags the two commands remain independent
+and specifying only one flag is an error.
+
+The full thermal report includes integer corner indices, origin, grid size
+and a SHA-256 digest of occupied indices and their solid sample counts.
+Use the same geometry, cell size and material for both runs. A summary,
+old report without grid identity, or missing corner is rejected. The stress
+report records the input digest, reference temperature and coefficient.
+
+Only the final field is transferred, even for a transient run. At each
+Hex20 integration point the interpolated Hex8 temperature gives a linear
+strain of alpha times the temperature change in each normal direction.
+Nominal coefficients in micrometres per metre per kelvin are PLA 68,
+PETG 65, ABS 90, ASA 90, PA 90, TPU 150, aluminium 23.6 and steel 12.
+These are approximate screening values. The model assumes small strains,
+constant stiffness and isotropic expansion. Check softening separately.
+There is no feedback to heat conduction or transfer between different grids.
+
+A free expansion holds six single displacement components instead of whole
+nodes. Multigrid is built on the stiffness matrix with those components cut
+loose, so it costs about what a clamped solve does: the heat sink example at
+1 mm (247,065 unknowns) takes 70 iterations either way. The report's
+`thermal.thermal_limit_pass` repeats the thermal verdict and is `null` when
+the thermal run judged no limit.

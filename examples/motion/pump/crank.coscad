@@ -1,0 +1,3 @@
+main = box 11 3 2
+  |> frame axle bot bot bak -4 0 0
+  |> frame pin top top bak 4 0 0.2

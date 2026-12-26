@@ -28,6 +28,11 @@ for (const file of fs.readdirSync(path.join(__dirname,'../stdlib/examples')).fil
   ok(messages(fs.readFileSync(path.join(__dirname,'../stdlib/examples',file),'utf8')).length === 0, file)
 }
 
+const pumpSource = fs.readFileSync(path.join(__dirname,'../examples/motion/pump/pump.assemble'),'utf8')
+ok(!messages(pumpSource+'allow-contact crank rod\n','assemble').length, 'pump mechanism')
+ok(messages(pumpSource.replace('drive axle','drive missing'),'assemble').some(m=>m.includes('unknown driven joint')), 'drive by name')
+ok(messages(pumpSource.replace('steps=72','steps=0'),'assemble').length, 'invalid sample count')
+
 // --- glyph / pipeline / attachment ---------------------------------
 const glyphCode = `!glyph
 base = ▣ 40 40 10 1

@@ -1,0 +1,3 @@
+main = box 7 6 2
+  |> frame wrist top top bak 0 0 0.2
+  |> frame guide ctr lft top 0 0 0

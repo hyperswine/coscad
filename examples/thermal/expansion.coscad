@@ -1,0 +1,7 @@
+// Unrestrained 20 mm steel bar. At 70 C relative to 20 C it grows 0.012 mm.
+// Add support lft and support rt on separate lines to clamp both ends.
+main = box 20 4 4
+hold lft 70
+hold rt 70
+thermal material=steel cell=1
+stress material=steel cell=1

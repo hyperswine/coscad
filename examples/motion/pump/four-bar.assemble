@@ -1,0 +1,11 @@
+// Parallelogram. Start off the collinear toggle, on the open branch.
+base ← base.coscad
+leftArm ← crank.coscad
+rightArm ← crank.coscad
+rod ← rod.coscad
+fixed base
+hinge leftAxis leftArm @axle base @axle
+hinge rightAxis rightArm @axle base @other initial=30
+hinge leftPin rod @pin leftArm @pin initial=-30
+hinge rightPin rod @wrist rightArm @pin initial=-30
+drive leftAxis 30 150 steps=60

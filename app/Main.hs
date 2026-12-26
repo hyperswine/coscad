@@ -11,6 +11,7 @@ module Main (main) where
 import Args
 import Coscad.Assemble (processAssemble)
 import Coscad.Backend (backendName)
+import Coscad.Mechanism.Command (processMotion)
 import Coscad.Check (CheckOptions (..), defaultCheckOptions, processCheck)
 import Coscad.Doctor (runDoctor)
 import Coscad.Next (NextOptions (..), processNext)
@@ -25,7 +26,7 @@ import Coscad.Json
 import Coscad.Stress.Material (Material (..), materialTable)
 import Coscad.Report (Failure (..), runCommand, collecting, stderrEmit)
 import Coscad.Site (processSite, processSiteIndex)
-import Coscad.Stress.Command (processStressView)
+import Coscad.Stress.Command (processStressCoupled)
 import Coscad.Thermal.Command (processThermalView)
 import Coscad.Stress.Timing (enableTimings)
 import Coscad.Assembly.Instances
@@ -266,6 +267,8 @@ commands =
       [ outputOpt "where to write the JSON report"
       , Opt ["--full"] [] "(.coscad) include every node and cell in the report"
       , Opt ["--view"] [] "(.coscad) also write REPORT.html, REPORT-field.json and one REPORT-CASE.png per load case"
+      , Opt ["--thermal"] ["REPORT"] "(.coscad) transfer a matching thermal --full report"
+      , Opt ["--ref-temp"] ["C"] "stress-free temperature in C, required with --thermal"
       , Opt ["--bonded"] ["FILE"] "(.assemble, required) the bonded analysis JSON"
       , Opt ["--preview"] [] "(.assemble) show the bonded regions instead of solving" ]
       "stress and deflection; the input's file type chooses the analysis"
@@ -279,8 +282,10 @@ commands =
           ".coscad" -> do
             when (switch "--bonded" p || switch "--preview" p)
               (bad "stress: --bonded and --preview apply to a .assemble model, not a .coscad part")
-            processStressView stderrEmit (switch "--full" p) (switch "--view" p) f out >>= finish
+            processStressCoupled (value "--thermal" p) (value "--ref-temp" p) stderrEmit (switch "--full" p) (switch "--view" p) f out >>= finish
           ".assemble" -> do
+            when (switch "--thermal" p || switch "--ref-temp" p)
+              (bad "stress: thermal coupling applies only to a .coscad part")
             when (switch "--full" p || switch "--view" p)
               (bad "stress: --full and --view apply to a .coscad part, not a .assemble model")
             config <- maybe (bad "stress: a .assemble model needs --bonded analysis.json" >> return "") return (value "--bonded" p)
@@ -296,6 +301,11 @@ commands =
       , "Exit 2 when the hottest point is over the limit (the material's softening"
       , "temperature unless the model gives limit=)." ])
       $ \p -> needExt ".coscad" (theFile p) >> processThermalView stderrEmit (switch "--full" p) (switch "--view" p) (theFile p) (value "--output" p) >>= finish
+  , Entry (Command "motion" "<spec.assemble>" (1, Just 1)
+      [outputOpt "motion report JSON", Opt ["--view"] [] "write an interactive HTML animation"]
+      "sweep a named hinge or slide, measure gaps and calculate driving effort"
+      ["Exit 2 for collisions or joint limits. Closure or tangent failures exit 1."])
+      $ \p -> needExt ".assemble" (theFile p) >> processMotion stderrEmit (switch "--view" p) (theFile p) (value "--output" p) >>= finish
   , Entry (Command "check" "<spec.assemble>" (1, Just 1) [Opt ["--keep-temp"] [] "keep the temporary meshes for inspection"]
       "interference and clearance check on the real meshes"
       ["Exit 2 when parts overlap."])
@@ -405,7 +415,7 @@ capabilitiesJson = encode (jobj
   [("schema",JString "coscad.capabilities/1"), ("version",JString (showVersion version))
   ,("default_backend",JString backendName)
   ,("backends",JArray [JString backendName])
-  ,("features",JArray (map JString ["validate-json", "project-buffers", "stress", "stress-view", "thermal", "thermal-view", "assembly-bonded-stress", "instances", "mass", "printcheck", "gears", "belt", "float", "flight", "stl", "check", "next", "plan", "image-backends", "native-images", "openscad-retired", "plan-geometry", "plan-joints", "calibrate", "functions", "repeat", "let", "shape-defs", "sweep", "sections", "in-frame", "edge-chamfer", "design-command", "export-openscad", "export-3mf", "export-dxf", "analyze-group", "command-help"]))
+  ,("features",JArray (map JString ["validate-json", "project-buffers", "stress", "stress-view", "thermal", "motion", "thermal-view", "stress-thermal", "assembly-bonded-stress", "instances", "mass", "printcheck", "gears", "belt", "float", "flight", "stl", "check", "next", "plan", "image-backends", "native-images", "openscad-retired", "plan-geometry", "plan-joints", "calibrate", "functions", "repeat", "let", "shape-defs", "sweep", "sections", "in-frame", "edge-chamfer", "design-command", "export-openscad", "export-3mf", "export-dxf", "analyze-group", "command-help"]))
   ,("materials",JArray [jobj [("name",JString (matName m)),("young_mpa",JNumber (matYoungMPa m))]
       | m <- materialTable])])
 

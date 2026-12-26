@@ -10,7 +10,8 @@
 module Coscad.Site (processSite, processSiteIndex, buildPageHtml, buildPageHtmlUse, indexHtml, UseShot (..), readUse) where
 
 import Control.Monad (forM, forM_, unless, when)
-import Coscad.Assemble (asmFailure, loadAssembly)
+import Coscad.Assemble (asmFailure, loadAssembly, hasMotion)
+import Coscad.Mechanism.Command (processMotion)
 import Coscad.Image (Scene (..), SceneObject (..), renderScenes)
 import Coscad.IO (readFileUtf8, writeFileUtf8)
 import Coscad.Linalg (V3)
@@ -19,10 +20,10 @@ import Coscad.Plan.Model (buildModel)
 import Coscad.Plan.Render (finalScene)
 import Data.Char (isSpace)
 import Data.List (isPrefixOf, sort, (\\))
-import System.Directory (copyFile, createDirectoryIfMissing, doesFileExist)
+import System.Directory (copyFile, createDirectoryIfMissing, doesFileExist, removeFile)
 import Coscad.Json
 import System.FilePath (dropExtension, takeDirectory, takeFileName, (</>))
-import Coscad.Report (Emit, Failure, abort, inputFailure, runCommand)
+import Coscad.Report (Diag (..), Emit, Failure (..), abort, inputFailure, runCommand)
 
 -- | Crude JSON string escaping for values we embed into <script> blocks.
 jstr :: String -> String
@@ -44,7 +45,10 @@ buildPageHtml name planJson imagePrefix nSteps = buildPageHtmlUse name planJson 
 -- @{"title": ..., "snapshots": [{"image", "title", "text"}]}@, shown as a
 -- section under the steps. The step navigation does not count them.
 buildPageHtmlUse :: String -> String -> String -> Int -> String -> String
-buildPageHtmlUse name planJson imagePrefix nSteps useJson = unlines
+buildPageHtmlUse = buildPage False
+
+buildPage :: Bool -> String -> String -> String -> Int -> String -> String
+buildPage withMotion name planJson imagePrefix nSteps useJson = unlines
   [ "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
   , "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
   , "<title>" ++ name ++ " build</title>"
@@ -54,6 +58,7 @@ buildPageHtmlUse name planJson imagePrefix nSteps useJson = unlines
   , "<input id=\"q\" type=\"search\" placeholder=\"filter steps: part, rail, joint&hellip;\" autocomplete=\"off\">"
   , "<div class=\"muted\">Generated instructions · <a href=\"" ++ name ++ "_plan.md\">Markdown</a> · <a href=\"" ++ name ++ "_plan.json\">JSON</a></div></header>"
   , "<main><details id=\"before\"><summary>Before you start</summary><div id=\"bom\"></div><div id=\"preload\"></div></details>"
+  , if withMotion then "<p><a href='motion.html'>Play mechanism</a> · <a href='motion.json'>Motion report</a></p>" else ""
   , "<div id=\"errors\"></div><ol id=\"steps\"></ol><section id=\"use\"></section></main>"
   , "<nav id=\"bar\"><button id=\"prev\">&#9664; Prev</button><span id=\"pos\">&nbsp;</span><button id=\"next\">Next &#9654;</button></nav>"
   , "<script>const PLAN = " ++ scriptSafe planJson ++ ";\nconst IMG = " ++ jstr imagePrefix ++ ";\nconst NSTEPS = " ++ show nSteps ++ ";\nconst USE = " ++ scriptSafe useJson ++ ";"
@@ -167,9 +172,19 @@ processSite emit outDir specs = runCommand $ do
       if ok then copyFile (srcDir </> f) (dest </> f) else return ()
     planJson <- readFileUtf8 (base ++ "_plan.json")
     useJson <- renderUse emit (base ++ ".use.json") dest name
-    let page = buildPageHtmlUse name (trim planJson) (name ++ "_step") nSteps useJson
-    writeFileUtf8 (dest </> "index.html") page
     spec' <- readFileUtf8 spec
+    moving <- either (abort . inputFailure) pure (hasMotion spec spec')
+    -- A sweep that collides, passes a limit or stops part way has still
+    -- written what it found, and the build steps do not depend on it: say so
+    -- and keep the page. The link is offered only when this run wrote a page.
+    let motionFiles = [dest </> "motion.json", dest </> "motion.html"]
+    forM_ motionFiles $ \f -> doesFileExist f >>= \old -> when old (removeFile f)
+    when moving $ processMotion emit True spec (Just (dest </> "motion.json")) >>= \outcome -> case outcome of
+      Left failure -> forM_ (failLines failure) $ \l -> emit (Warning (spec ++ ": " ++ l))
+      Right () -> pure ()
+    played <- and <$> mapM doesFileExist motionFiles
+    let page = buildPage played name (trim planJson) (name ++ "_step") nSteps useJson
+    writeFileUtf8 (dest </> "index.html") page
     let tags = sort (uniq [w | l <- lines spec', let ws = words l, take 1 ws /= ["//"], w <- ws, any (`isPrefixOf` w) ["material=", "profile=", "M"], length w > 1])
         screws = length [() | s <- psSteps summary, (specName, _, _, _) <- ssFasteners s, specName `notElem` ["peg", "push", "drop", "screw"]]
     putStrLn ("Wrote " ++ dest </> "index.html")

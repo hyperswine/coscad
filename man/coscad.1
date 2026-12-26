@@ -97,8 +97,14 @@
 .Cm capabilities
 .Op Fl -json
 .Nm
+.Cm motion
+.Ar model.assemble
+.Op Fl o Ar report.json
+.Op Fl -view
+.Nm
 .Cm stress
 .Ar part.coscad
+.Op Fl -thermal Ar report.json Fl -ref-temp Ar C
 .Op Fl o Ar report.json
 .Op Fl -full
 .Op Fl -view
@@ -213,8 +219,21 @@ feature names (including
 .Ql openscad-retired )
 and material names/moduli.
 .Pp
+.Cm motion
+sweeps a driven hinge or slide, checks mesh overlaps and joint limits,
+and writes poses, sampled gaps and quasi-static effort as JSON.
+.Fl -view
+adds an HTML animation. Collisions, joint limits and confirmed lock-ups
+exit 2. Numerical failure exits 1.
+.Pp
 .Cm stress
 renders and analyses the part's support/load/stress directives.
+With
+.Fl -thermal Ar report.json Fl -ref-temp Ar C
+it also applies the final temperatures from a matching
+.Cm thermal Fl -full
+run relative to the specified stress-free temperature in degrees Celsius.
+A purely thermal part without supports expands freely.
 The JSON report's artifacts field identifies immutable source, STL and SCAD
 files relative to the report directory, with SHA-256 hashes. Use these paths
 rather than assuming a companion STL filename. Failed analyses preserve the

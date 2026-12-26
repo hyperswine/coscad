@@ -1,5 +1,11 @@
 # Changelog for the CoScad VS Code extension
 
+## 2.0.4 - unreleased
+
+- Parse the motion lines of `.assemble` files (`hinge`, `slide`, `drive`,
+  `resist`, `allow-contact`), with completions, hover text and checks for a
+  missing or unknown drive ([#80](https://github.com/hyperswine/coscad/issues/80)).
+
 ## 2.0.3 - 2026-12-26
 
 - Parse the thermal lines of CoScad 2.1 (`hold`, `heat`, `convect`, `thermal`),

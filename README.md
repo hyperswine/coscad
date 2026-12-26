@@ -151,6 +151,7 @@ coscad export --openscad part.coscad # -> part.scad (an export for OpenSCAD user
 coscad words part.coscad     # -> render a part back as the word (!simple) vocabulary
 coscad design frame.assemble # -> _asm.png view, packed _plate(N).png, frame_design.json (+ .scad exports)
 coscad next frame.assemble   # -> frame_bed1.stl ... + frame_manifest.json
+coscad motion examples/motion/pump/pump.assemble --view # animate and check the driven cycle
 coscad check frame.assemble  # interference / clearance check on real meshes
 coscad instances model.assemble -o instances.json # qualified physical leaves and transforms
 coscad stress bracket.coscad # deflection, peak stress and safety factor from the part's support/load lines; JSON references exact mesh
@@ -278,6 +279,10 @@ A line starting with `|>` continues the previous definition.
   conjugate gradients with a multigrid preconditioner; `stress solver=ssor`
   selects the older symmetric Gauss-Seidel one
   (docs/2026-11-29-FEA-SOLVER-PROPOSAL.md).
+- [**Motion**](docs/2026-12-26-MOTION-COMMAND.md) sweeps a named hinge or slide,
+  checks sampled clearances and joint travel, and reports driving torque or force.
+- [**Thermal expansion**](docs/2026-12-26-THERMAL-COMMAND.md#thermal-expansion)
+  transfers the final temperature field with `stress --thermal REPORT --ref-temp C`.
 - **Temperature**: `coscad thermal` solves a part's `hold`/`heat`/`convect`
   lines for heat conduction on the same voxel grid, steady or stepped in time
   (`thermal time=600`), and reports the hottest point against the material's
@@ -360,6 +365,11 @@ src/Coscad/Loft.hs      lofts tessellated as BOSL2 skin() builds them (reindex/d
 src/Coscad/Profile.hs   2D contours under in-plane transforms, shared by lofts, offsets and revolves
 src/Coscad/Section.hs   a whole 2D expression (booleans, holes, offsets) as a program for the kernel's 2D evaluator
 src/Coscad/Sweep.hs     where a 2D profile sits at each point of a 3D path (frames, mitred corners)
+src/Coscad/Mechanism.hs  named joints, pose propagation, virtual work
+src/Coscad/Mechanism/Closure.hs  loop closure and velocity ratios
+src/Coscad/Thermal/Transfer.hs  thermal grid identity and expansion strain
+src-internal/Coscad/Mechanism/Command.hs  motion checks and reporting
+src-internal/Coscad/Mechanism/View.hs  self-contained motion playback
 src/Coscad/Manifold.hs  optional pinned C++ geometry kernel bridge
 src/Coscad/Stress/Material.hs material properties and strength assumptions
 src/Coscad/Stress/Bonded.hs  experimental matching-interface multi-body Hex20 solve

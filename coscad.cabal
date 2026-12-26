@@ -151,6 +151,13 @@ extra-source-files:
     examples/stress/shelf-bracket-process.json
     examples/stress/shelf-bracket-sunlu-filament.json
     examples/stress/shelf-bracket.assemble
+    examples/motion/pump/base.coscad
+    examples/motion/pump/crank.coscad
+    examples/motion/pump/piston.coscad
+    examples/motion/pump/rod.coscad
+    examples/motion/pump/four-bar.assemble
+    examples/motion/pump/pump.assemble
+    examples/thermal/expansion.coscad
     examples/thermal/heat-sink.coscad
     examples/dxf/motor-plate.coscad
     examples/stress/shelf-bracket.coscad
@@ -277,6 +284,11 @@ extra-source-files:
     test/golden/scad/examples/simple_transform.scad
     test/golden/scad/examples/sphere.scad
     test/golden/scad/examples/stress/shelf-bracket.scad
+    test/golden/scad/examples/motion/pump/base.scad
+    test/golden/scad/examples/motion/pump/crank.scad
+    test/golden/scad/examples/motion/pump/piston.scad
+    test/golden/scad/examples/motion/pump/rod.scad
+    test/golden/scad/examples/thermal/expansion.scad
     test/golden/scad/examples/thermal/heat-sink.scad
     test/golden/scad/examples/dxf/motor-plate.scad
     test/golden/scad/examples/topological/datum-plate.scad
@@ -474,6 +486,7 @@ library
       Coscad.Loft
       Coscad.Manifold
       Coscad.Mass
+      Coscad.Mechanism
       Coscad.Mesh
       Coscad.Mesh.Distance
       Coscad.Mesh.Indexed
@@ -514,12 +527,14 @@ library
       Coscad.Stress.Region
       Coscad.Thermal.Material
       Coscad.Thermal.Solve
+      Coscad.Thermal.Transfer
       Coscad.Thermal.Part
       Coscad.ThreeMF
       Coscad.Validate
       Coscad.Variants
       Coscad.Words
   other-modules: Coscad.PrintCheck.Removal
+                 Coscad.Mechanism.Closure
                  Coscad.Mesh.Tree
   hs-source-dirs:
       src
@@ -591,6 +606,8 @@ library
 library coscad-internal
   exposed-modules:
       Coscad.Doctor
+      Coscad.Mechanism.Command
+      Coscad.Mechanism.View
       Coscad.Mass.Command
       Coscad.Plan.Calibrate
       Coscad.Site
@@ -672,6 +689,7 @@ test-suite coscad-test
       Tier.PrintCheck
       Tier.Stress
       Tier.Thermal
+      Tier.Motion
       Tier.Stdlib
       Tier.Dxf
       Tier.ThreeMF

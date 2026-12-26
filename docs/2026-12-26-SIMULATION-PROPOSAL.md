@@ -2,7 +2,11 @@
 
 Proposal for coscad at `50892c5` (2.0.2.0), 26 December 2026. Temperature is
 built, released in 2.1.0.0 and described in
-[THERMAL-COMMAND](2026-12-26-THERMAL-COMMAND.md); the rest is proposed.
+[THERMAL-COMMAND](2026-12-26-THERMAL-COMMAND.md). Since 2.1.1.0 the temperature viewer is built too, as are
+[thermal expansion](2026-12-26-THERMAL-COMMAND.md#thermal-expansion)
+and [prescribed motion](2026-12-26-MOTION-COMMAND.md). Follow those
+command references for the implemented syntax and validation rules.
+The design discussion and review below preserve the earlier alternatives.
 
 ## Intent
 
