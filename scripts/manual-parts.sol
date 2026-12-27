@@ -238,6 +238,40 @@ bumperParts = [
   ("cylinder","bumper.coscad","cylinder"),
   ("bumper","bumper.coscad","(bumper |> cut (pillar 15.05 8.1 |> z 6)) |> rotx 180 |> z 46")].
 
+# The vacuum test chamber: every part from chamber.coscad in its place, valve open. The hose stands
+# straight up from the barb with its end bored out past the barb's ridges (the real end stretches on).
+# The marks put a frame on each screw's own axis: a screw joint turns about its mate's frame.
+chamberParts = [
+  ("body","body" + mark "valve" "top" "bak" "vx" "0" "top"),
+  ("diaphragm","diaphragmOn"),
+  ("bonnet","bonnetOn" + mark "seat" "bot" "bak" "vx" "0" "top" + mark "roof" "top" "bak" "vx" "0" "top + dia_t + 9"),
+  ("thumb","thumbOpen" + mark "under" "bot" "bak" "vx" "0" "top + dia_t + 9"),
+  ("washer","washer |> move (0 - cx) 0 top"),
+  ("hose","(hose |> cut (xcyl 4.1 15 |> move -68 0 5)) |> roty -90 |> move (bx + 5) 0 (48 + 75)")].
+
+# The two cam mechanisms of cams.coscad, each part in its place (the *On names). The timing shaft's
+# spacers are placed one by one, as spOn places them together.
+onShaft = " |> rotx 90 |> rotz 90 |> move ".
+camTimingParts = [
+  ("stand","standUp"),
+  ("spacer_a","spacerEnd" + onShaft + "0.4 0 ax_h"),
+  ("cam_1","camOn1"),
+  ("spacer_b","spacerMid" + onShaft + "(c1x + cam_w) 0 ax_h"),
+  ("cam_2","camOn2"),
+  ("spacer_c","spacerMid" + onShaft + "(c2x + cam_w) 0 ax_h"),
+  ("cam_3","camOn3"),
+  ("spacer_d","spacerEnd" + onShaft + "(c3x + cam_w) 0 ax_h"),
+  ("shaft","shaftOn" + mark "end" "rt" "top" "win + j2_len" "0" "ax_h"),
+  ("nut","nutOn" + mark "seat" "lft" "top" "win + j2_len" "0" "ax_h"),
+  ("follower_1","follOn1"),
+  ("follower_2","follOn2"),
+  ("follower_3","follOn3")].
+camLeverParts = [
+  ("plate_part","plate" + mark "post" "top" "bak" "0" "0" "cam_z + cam_t + 0.3"),
+  ("follower","followerB |> move 0 (r0 + 0.2) pl_t"),
+  ("cam","camTurn0"),
+  ("nut","nutOnB" + mark "seat" "bot" "bak" "0" "0" "cam_z + cam_t + 0.3")].
+
 # (folder in the manual's workspace, the model's folder, its assembly, its parts)
 builds =
   [("lift","models/gt2-screw-lift","lift-tall-crank",from "lift-tall.coscad" liftParts),
@@ -261,10 +295,16 @@ builds =
    ("engine2","models/two-cylinder-engine","two-cylinder-engine",from "engine.coscad" twinEngineParts),
    ("pump","models/piston-vacuum-pump","piston-vacuum-pump",from "pump.coscad" pumpParts),
    ("taprig","models/tpu-seals-and-bumper","tap-test-rig",tapRigParts),
-   ("bumper","models/tpu-seals-and-bumper","bumper-on-cylinder",bumperParts)].
+   ("bumper","models/tpu-seals-and-bumper","bumper-on-cylinder",bumperParts),
+   ("chamber","models/vacuum-test-chamber","vacuum-test-chamber",from "chamber.coscad" chamberParts),
+   ("camtiming","models/cam-demos","cam-timing",from "cams.coscad" camTimingParts),
+   ("camlever","models/cam-demos","cam-leverage",from "cams.coscad" camLeverParts)].
 
 # What each build's pictures cannot show, put at the top of its page: (build, html).
 notes = [
+  ("vacuum-test-chamber","<p>A small closed PETG chamber (about 58 cm3 inside) for testing the piston vacuum pump: a diaphragm valve, a port for a vacuum gauge and a TPU hose to the pump's inlet. Printed: the body, the bonnet and the thumb screw (PETG), and the diaphragm, the gauge washer and the hose (TPU). The gauge is bought. <b>The parts have not been fitted together yet, and the gauge port's thread (G 1/4) was chosen without measuring a gauge.</b></p><p>What the pictures do not show. The hose is a soft tube 150 mm long: it is drawn standing straight up, and bends over to the pump's collared inlet. Its ends are 0.7 mm under the barbs and stretch on. The gauge screws into the second boss onto the washer, with thread tape if it leaks. The diaphragm is the valve's only seal: the bonnet clamps its rim, hand tight, and the thumb screw pushes its middle 1.5 mm down onto the seat to shut the chamber off. Wind the screw out to open it.</p>"),
+  ("cam-timing","<p>A camshaft that shows timing: turn the thumb wheel and three followers rise and fall one after another. All printed, nothing bought. <b>It has not been assembled yet, so the fits are untried.</b></p><p>What the pictures do not show. The shaft is a hexagon and each cam's bore is one too, so a cam goes on in any of six positions, 60 degrees apart: that choice is the timing. The drawing has them a third of a turn apart. Set them all alike and the followers lift together; half a turn apart and one is up while the other is down. The plan puts the spacers and cams in from the front and then pushes the shaft through them; by hand it is easier to push the shaft in a little at a time and thread each one on as it comes: long spacer, cam, short spacer, cam, short spacer, cam, long spacer. The followers come back down by their own weight.</p>"),
+  ("cam-leverage","<p>A lever and cam that show leverage changing through one stroke. The cam's radius grows slowly for the first 110 degrees (the follower moves 3 mm, about 45 to 1 at the grip) and quickly for the next 60 (10 mm, about 7 to 1). All printed, nothing bought. <b>It has not been assembled yet, so the fits are untried.</b></p><p>What the pictures do not show. Turn the lever clockwise from where it is drawn; it stops on the rails just past 170 degrees. Press the follower's head toward the cam with a finger while you move the lever, with the plate flat on a table: on the first part the lever wins easily, on the second the finger can hold it. The grooves on the cam are every 10 degrees, read at the follower's nose; the scale on the rail is every 2 mm, read at the groove across the follower.</p>"),
   ("one-wheel-suspension","<p>A push toy that shows a suspension working: one wheel in a fork, the fork's stem sliding in a sleeve under a handle, and a TPU spring between them. No hardware. <b>It has not been assembled yet, so the fits are untried.</b></p><p>What the pictures do not show. The tyre is TPU and is stretched over the rim like a sock before the wheel goes into the fork; the washer sits on the rim's plain side, inside the tyre's lip, and goes in with the wheel. The axle and the pin are push fits with a flat that was the bed side. Before the pin goes through the stem, press the body down about 1 mm against the spring.</p>"),
   ("spiral-launcher-pip","<p>A spiral-spring glider launcher in three printed parts, no hardware. <b>It has not been assembled yet, so the fits and the launch are untried.</b></p><p>The two steps leave out what the planner cannot draw, so read <b>Fitting</b> under them first. The rotor goes on first but is left about 10 mm short of home, so its gear passes over the rack while the carriage slides in; it is pressed home last, with the carriage at the stop. The other way round does not work: with the carriage on, the spring cannot get past the rack. The plan draws the frame without its snap lip and latch teeth, and the rotor without gear teeth.</p><p>The glider is its own build: <a href=\"../bow-glider/index.html\">bow-glider</a>.</p>"),
   ("clutch-gearbox","<p>Three gears and a dog clutch, all printed: no screws, pins or springs. <b>It has not been assembled yet, so the fits are untried.</b></p><p>What the pictures do not show. The posts' tops are split and carry a lip: each gear and the knob is pressed down until the lip clicks out above it. The plan draws the base without the lips and the fork without its detent bump. <b>Step 4</b> is two parts: put the fork's half ring into the collar's groove first, collar teeth down, then lower both together, the fork onto the square post and the collar over the round one. Under the steps, <b>In use</b> shows the clutch going out and in.</p>"),

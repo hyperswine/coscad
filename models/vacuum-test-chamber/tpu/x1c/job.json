@@ -1,0 +1,82 @@
+{
+  "name": "vacuum-test-chamber-tpu",
+  "printer": "x1c",
+  "job": "x1c",
+  "cooldown_min": 10,
+  "package": "slice/vacuum-test-chamber-tpu-x1c.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "tpu",
+      "material": "TPU",
+      "colour": "#161616",
+      "idx": "GFU01",
+      "preset": "../../tpu-seals-and-bumper/tpu-95a-x1c.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "wall_generator": "arachne",
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag"
+  },
+  "sources": {
+    "print.json": "a5cb2ad9ff0a1f7ad3adf397fa66b3497ae0b79aaeb8494fbc5608c8e0be224b",
+    "../chamber.coscad": "326b588b4a7c6de64412f5e2863b8816f366d99cc42725adc9ade195fdd3ac88"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 8,
+      "counted_short_below_s": 6.4,
+      "layers": 50,
+      "short_layers": 0,
+      "shortest_s": 36.84,
+      "shortest_layer": 25,
+      "shortest_z_mm": 5,
+      "ratio": 4.61,
+      "moves_hours": 0.91
+    },
+    "geometry": [
+      {
+        "mesh": "tpu.stl",
+        "bodies": 3,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 288.3,
+          "height_mm": 10,
+          "contact_mm2": 930,
+          "footprint_min_width_mm": 6.2,
+          "hold_index_mm2": 288.3
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 686.73,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.1.1.0",
+  "sliced_at": "2026-12-26T22:00:49+1100",
+  "result": {
+    "hours": 1.26,
+    "grams": [
+      12.8
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

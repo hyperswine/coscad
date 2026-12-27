@@ -1,0 +1,101 @@
+// chamber.coscad: a small chamber to test the piston vacuum pump (2026-12-26). Both beds were sent to print that day; nothing is fitted together yet.
+//
+// body:      a closed PETG chamber of about 53 cm3 (17 turns of the pump's 3.1 cm3), printed floor
+//            down with no supports: the roof inside rises at 45 degrees to a 5 mm slot. Two bosses
+//            and a hose barb stand on the roof:
+//            - the gauge port, a G 1/4 (1/4 inch BSP parallel) female thread, 12 mm deep. THE GAUGE
+//              WAS NOT MEASURED: G 1/4 is the usual thread on a 40 to 63 mm vacuum gauge. For
+//              another gauge change g_root, g_major and g_pitch.
+//            - the valve: a diaphragm valve. A pocket in the boss has a seat post in its middle,
+//              whose hole goes down to the chamber. The pocket leads through a channel to the barb.
+//            - the barb is the pump's own (6 mm bore hose), with the same collar round its foot.
+// diaphragm: TPU disc, 1.2 mm thick, over the pocket. It is the valve's only seal: it gaskets the
+//            boss's rim under the bonnet, and the thumb screw pushes its middle down 1.5 mm onto the
+//            seat to shut the chamber off. No air path goes through a thread.
+// bonnet:    a cap nut on the boss's thread (pitch 3, the proven size-8 form at 24 mm), which clamps
+//            the diaphragm's rim. The thumb screw runs in its roof.
+// thumb:     the thumb screw (the proven size 8: pitch 3, root r3.05, crest r4).
+// washer:    TPU, under the gauge's shoulder.
+// hose:      TPU, 150 mm, 6 mm bore, printed lying flat (eight-sided outside, 10 mm across). The last
+//            14 mm at each end is bored 6.4 for the barbs (3.3 root, 3.9 crest).
+//
+// z up from the bed. Every part is drawn as it prints. bodyUp, bonnetOn, thumbOpen, thumbShut and
+// diaphragmOn are the parts in place on the body, for the checks and the pictures.
+
+// ---------------------------------------------------------------- sizes
+cx      = 24         // the chamber is two round ends, their centres at x = -cx and +cx
+cav_r   = 16         // inside radius of an end
+floor_t = 4
+cav_h   = 18         // straight part of the inside wall; the roof starts at z = floor_t + cav_h = 22
+roof_h  = 13.5       // 45 degrees, from cav_r in to a slot of radius 2.5; the slot's top is at z 35.5
+wall    = 5.5        // measured level; 3.9 mm square to the roof
+top     = 56         // top face of both bosses
+vx      = 8          // the valve boss's centre; the gauge boss is at -cx
+bx      = 34         // the barb's centre
+ch_z    = 42         // the channel from the valve's pocket to the barb, 5 mm above the roof slot
+gap     = 1.5        // the diaphragm's travel from flat to the seat
+dia_t   = 1.2
+g_root  = 5.72       // G 1/4: minor diameter 11.445
+g_major = 6.58       //        major diameter 13.157
+g_pitch = 1.337      //        19 threads to the inch
+
+// ---------------------------------------------------------------- body
+endIn   = (pillar cav_r cav_h |> z floor_t) |> add (frustum cav_r 2.5 roof_h |> z (floor_t + cav_h))
+cavity  = (endIn |> x (0 - cx)) |> hull (endIn |> x cx)
+endOut  = pillar (cav_r + wall) (floor_t + cav_h) |> add (frustum (cav_r + wall) (2.5 + wall) roof_h |> z (floor_t + cav_h))
+shell   = (endOut |> x (0 - cx)) |> hull (endOut |> x cx)
+
+gboss   = pillar 11 (top - 28) |> move (0 - cx) 0 28
+gthread = thread_female g_root g_major g_pitch 12 1.0 0.2 72 0.25 0.1
+gport   = (pillar (g_root + 0.25) 12.5 |> z (top - 12)) |> add (gthread |> z top) |> add (pillar 3 30 |> z 30) |> add (frustum 6.2 7.2 1 |> z (top - 0.9))
+
+// the valve boss: a plain foot, then 10 mm of thread for the bonnet
+vthread = thread_male 11.05 12 3 10 2.2 0.2 72
+vboss   = (pillar 12 (top - 10 - 26) |> z 26) |> add (vthread |> z top)
+pocket  = tube 7 3 (4 + 1) |> z (top - 2 + 0.5)                 // a ring 4 deep round the seat post
+seatCut = pillar 3.1 (gap + 1) |> z (top - gap)                 // the post stops `gap` under the rim
+seatBore = pillar 1.25 30 |> z 30                               // chamber to seat
+drop    = pillar 1.5 (top - 4 - ch_z + 0.5) |> move 5 0 ch_z    // pocket floor down to the channel
+valveIn = (pocket |> add seatCut |> add seatBore |> add drop) |> x vx
+
+// a rib carries the channel from the valve boss to the barb's foot; its top is 2 mm under the bonnet
+rib     = (box (bx + 5 - vx) 10 20 |> move ((bx + 5 + vx) / 2) 0 36) |> add (pillar 5.5 18 |> move bx 0 28)
+channel = xcyl 1.5 (bx - vx - 5) |> move ((bx + vx + 5) / 2) 0 ch_z
+barb    = pillar 3.3 13 |> add (frustum 3.9 3.3 3 |> z 5) |> add (frustum 3.9 3.3 3 |> z 9)     // the pump's barb
+barbOn  = (barb |> add (pillar 5 2)) |> move bx 0 46
+barbBore = pillar 1.5 (59.5 - ch_z) |> move bx 0 ch_z
+
+body    = shell |> add gboss |> add (vboss |> x vx) |> add rib |> add barbOn
+  |> cut cavity |> cut (gport |> x (0 - cx)) |> cut valveIn |> cut channel |> cut barbBore
+
+// ---------------------------------------------------------------- bonnet, printed roof down
+flutesB = repeat i 12 (zcyl 2.2 40 |> x 17.2 |> rotz (i * 30))
+bthread = thread_female 11.05 12 3 9.2 2.2 0.2 72 0.35 0.18
+tthread = thread_female 3.05 4 3 9.2 2.2 0.2 24 0.35 0.18
+bonnet  = pillar 16 18 |> cut flutesB
+  |> cut (pillar 11.4 9.5 |> z 9) |> cut (bthread |> z 18)
+  |> cut (pillar 3.4 10 |> z -0.5) |> cut (tthread |> z 9)
+
+// ---------------------------------------------------------------- thumb screw, printed knob down
+flutesT = repeat i 8 (zcyl 1.8 20 |> x 10 |> rotz (i * 45))
+thumb   = (pillar 9 6 |> cut flutesT) |> add (thread_male 3.05 4 3 20 2.2 0.2 24 |> z 26) |> add (pillar 2.6 1.5 |> z 26) |> add (frustum 2.6 1.8 0.8 |> z 27.5)
+
+// ---------------------------------------------------------------- TPU parts
+diaphragm = pillar 11 dia_t
+washer  = tube 10 6.9 1.5 |> z 0.75
+sleeve  = (box 150 10 6 |> z 5) |> hull (box 150 6 10 |> z 5)
+hose    = sleeve |> cut (xcyl 3 160 |> z 5) |> cut (xcyl 3.2 14.5 |> move -68 0 5) |> cut (xcyl 3.2 14.5 |> move 68 0 5)
+
+// ---------------------------------------------------------------- in place, and the beds
+diaphragmOn = diaphragm |> move vx 0 top
+// the bonnet's roof is 9 thick, its inside face on the diaphragm; the thumb screw is 28.3 long from knob face to nose
+// (turned to where the threads clear: the bonnet from 180 to 270 degrees; the screw at 270 to 330 wound out, and half a turn on, 90 to 150, wound in)
+bonnetOn  = bonnet |> rotz 225 |> rotx 180 |> move vx 0 (top + dia_t + 9)
+thumbOpen = thumb |> rotz 330 |> rotx 180 |> move vx 0 (top + dia_t + 28.3)
+thumbShut = thumb |> rotz 90 |> rotx 180 |> move vx 0 (top + dia_t + 28.3 - gap)
+fit     = body |> add diaphragmOn |> add bonnetOn |> add thumbOpen
+section = fit |> cut (box 200 100 200 |> move 0 -50 50)
+
+plate_rigid = body |> add (bonnet |> move 0 46 0) |> add (thumb |> move 40 46 0)
+plate_tpu   = (hose |> z 0) |> add (diaphragm |> move -40 24 0) |> add (washer |> move 0 24 0)
+main = body

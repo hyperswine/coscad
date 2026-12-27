@@ -27,7 +27,8 @@ plans = ["plan/corner_pair","corner/corner","plan/cube","bow3/bow3","ball/ball",
   "bobbin/magnet-coil-bobbin","joints/snap-pin-v2-build","pinecil/pinecil-holder","phonemount/monitor-phone-mount",
   "blink-sync-holder/blink-sync-holder-build","server1uv/v2/server-1u-v2-box","server1uv/v3/server-1u-v3-shelf",
   "taprig/tap-test-rig","bumper/bumper-on-cylinder","engine2/two-cylinder-engine","pump/piston-vacuum-pump",
-  "motion/crank-slider","motion/four-bar-linkage"].
+  "motion/crank-slider","motion/four-bar-linkage",
+  "chamber/vacuum-test-chamber","camtiming/cam-timing","camlever/cam-leverage"].
 
 output argv = unwrap (P.output (Proc.query (P.spec argv))).
 

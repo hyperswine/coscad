@@ -1,0 +1,37 @@
+// Build plan for the vacuum test chamber (coscad plan and the manual's builds page).
+//
+// The part files are not in this folder: chamber.coscad holds every part under one `main`, so
+// scripts/manual-parts.sol writes body, diaphragm, bonnet, thumb, washer and hose from it, each
+// drawn in its place (the body as it prints, the thumb screw wound out: valve open).
+// Two stand-ins. The hose is drawn straight up from the barb, although it is a soft tube that
+// bends over to the pump, and its end is bored out past the barb: the real end is 0.7 mm under
+// the barb's ridges and stretches on, which the planner cannot do.
+// The gauge is bought and not drawn: it screws into the other boss onto the washer.
+// Nothing here has been test-fitted.
+plate 256 256 6 250
+body ← body.coscad ×1 ▽bot material=petg
+diaphragm ← diaphragm.coscad ×1 ▽bot material=tpu
+bonnet ← bonnet.coscad ×1 ▽top material=petg
+thumb ← thumb.coscad ×1 ▽top material=petg
+washer ← washer.coscad ×1 ▽bot material=tpu
+hose ← hose.coscad ×1 ▽rt material=tpu
+
+fixed body 0 0 0 0 0 0
+fixed diaphragm 0 0 0 0 0 0
+fixed washer 0 0 0 0 0 0
+fixed hose 0 0 0 0 0 0
+// A screw joint turns about its mate's frame, so the bonnet and the thumb screw are mated on the
+// valve's axis, not fixed.
+mate bonnet @seat body @valve
+mate thumb @under bonnet @roof
+
+// The diaphragm lies on the valve boss's rim; the bonnet clamps its edge.
+joint drop diaphragm body axis=top
+joint screw bonnet body pitch=3
+// The thumb screw runs in the bonnet's roof: wound in, it presses the diaphragm onto the seat.
+joint screw thumb bonnet pitch=3
+// The washer lies on the gauge boss, under the gauge's shoulder.
+joint drop washer body axis=top
+// The hose pushes over the barb down to its collar.
+joint push hose body axis=top
+plan rest=bot

@@ -1,0 +1,56 @@
+// Build plan for the timing camshaft (coscad plan and the manual's builds page).
+//
+// The part files are not in this folder: cams.coscad holds every part under one `main`, so
+// scripts/manual-parts.sol writes them from it, each drawn in its place (cam 1 with its lobe up
+// and follower 1 at full lift, cams 2 and 3 a third of a turn either side, their followers at rest).
+// The plan puts the spacers and cams into the stand from the front and then pushes the shaft through
+// them, because it moves one part at a time. By hand it is easier to push the shaft in a little at a
+// time and thread each one on as the hexagon reaches it: the order along the shaft is the same.
+// Nothing here has been test-fitted.
+plate 256 256 6 250
+stand ← stand.coscad ×1 ▽bak material=petg
+spacer_a ← spacer_a.coscad ×1 ▽lft material=petg
+cam_1 ← cam_1.coscad ×1 ▽lft material=petg
+spacer_b ← spacer_b.coscad ×1 ▽lft material=petg
+cam_2 ← cam_2.coscad ×1 ▽lft material=petg
+spacer_c ← spacer_c.coscad ×1 ▽lft material=petg
+cam_3 ← cam_3.coscad ×1 ▽lft material=petg
+spacer_d ← spacer_d.coscad ×1 ▽lft material=petg
+shaft ← shaft.coscad ×1 ▽lft material=petg after=spacer_a,cam_1,spacer_b,cam_2,spacer_c,cam_3,spacer_d
+nut ← nut.coscad ×1 ▽lft material=petg
+follower_1 ← follower_1.coscad ×1 ▽lft material=petg after=nut
+follower_2 ← follower_2.coscad ×1 ▽lft material=petg after=nut
+follower_3 ← follower_3.coscad ×1 ▽lft material=petg after=nut
+
+fixed stand 0 0 0 0 0 0
+fixed spacer_a 0 0 0 0 0 0
+fixed cam_1 0 0 0 0 0 0
+fixed spacer_b 0 0 0 0 0 0
+fixed cam_2 0 0 0 0 0 0
+fixed spacer_c 0 0 0 0 0 0
+fixed cam_3 0 0 0 0 0 0
+fixed spacer_d 0 0 0 0 0 0
+fixed shaft 0 0 0 0 0 0
+fixed follower_1 0 0 0 0 0 0
+fixed follower_2 0 0 0 0 0 0
+fixed follower_3 0 0 0 0 0 0
+// A screw joint turns about its mate's frame, so the nut is mated on the shaft's axis.
+mate nut @seat shaft @end
+
+// Long spacer, cam, short spacer, cam, short spacer, cam, long spacer, between the uprights.
+joint push spacer_a stand axis=fwd
+joint push cam_1 stand axis=fwd
+joint push spacer_b stand axis=fwd
+joint push cam_2 stand axis=fwd
+joint push spacer_c stand axis=fwd
+joint push cam_3 stand axis=fwd
+joint push spacer_d stand axis=fwd
+// The shaft goes in through the upright with the larger hole, thread first.
+joint push shaft stand axis=lft
+// The nut turns on until it stops on the shaft's shoulder, half a millimetre clear of the stand.
+joint screw nut shaft pitch=3
+// The followers drop into the bar, round foot down, heads across the shaft.
+joint drop follower_1 stand axis=top
+joint drop follower_2 stand axis=top
+joint drop follower_3 stand axis=top
+plan rest=bot

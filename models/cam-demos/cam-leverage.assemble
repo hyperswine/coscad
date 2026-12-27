@@ -1,0 +1,25 @@
+// Build plan for the leverage cam (coscad plan and the manual's builds page).
+//
+// The part files are not in this folder: cams.coscad holds every part under one `main`, so
+// scripts/manual-parts.sol writes plate, follower, cam and nut from it, each drawn in its place
+// with the lever at the start of its stroke. The follower is drawn 0.2 mm off the cam.
+// Nothing here has been test-fitted.
+plate 256 256 6 250
+plate_part ← plate_part.coscad ×1 ▽bot material=petg
+follower ← follower.coscad ×1 ▽bot material=petg
+cam ← cam.coscad ×1 ▽bot material=petg
+nut ← nut.coscad ×1 ▽bot material=petg
+
+fixed plate_part 0 0 0 0 0 0
+fixed follower 0 0 0 0 0 0
+fixed cam 0 0 0 0 0 0
+// A screw joint turns about its mate's frame, so the nut is mated on the post's axis.
+mate nut @seat plate_part @post
+
+// The follower slides into the dovetail rails from the far end, nose first.
+joint push follower plate_part axis=bak
+// The cam goes over the post, grooves up.
+joint drop cam plate_part axis=top
+// The nut turns down onto the post's shoulder and leaves the cam 0.3 mm of play.
+joint screw nut plate_part pitch=3
+plan rest=bot
