@@ -325,7 +325,8 @@ build outputDir =
 
 >! case args Unit of
     ["--stage",dir] -> stage dir (T.env "SOL" "sol")
+  | ["--plans"] -> print (String.join "\n" plans)
   | ["--key"] -> print (compilerKey Unit)
   | ["--one",site,scratch,cache,part,key] -> siteBuild site scratch cache part key
   | [out] -> build out
-  | _ -> error "usage: build-manual.sol OUTDIR, --stage DIR, or --key".
+  | _ -> error "usage: build-manual.sol OUTDIR, --stage DIR, --plans, or --key".
