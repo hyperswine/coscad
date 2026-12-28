@@ -1,0 +1,92 @@
+// Pascal press: two water-filled cylinders joined at the bottom, to show Pascal's principle.
+// A push on the small plunger (12 mm bore) puts the same pressure under the large one (24 mm
+// bore), which has four times the area: it lifts with four times the force and moves a quarter
+// as far (40 mm in, 10 mm up). Body and plungers in PETG, piston rings and a bleed plug in TPU.
+//
+// Drawn as it stands in use: z up, the base on z = 0, the large bore at x = x_l, the small at x_s.
+// main = the assembled press, both plungers down. plate_rigid and plate_tpu are the two prints.
+
+// ---------------------------------------------------------------- sizes
+b_l = 12             // large bore radius: 452.4 mm2
+b_s = 6              // small bore radius: 113.1 mm2, a quarter of the large
+x_l = -16
+x_s = 20
+wall = 3.6           // barrel wall: four 0.45 mm lines a side, solid
+floor = 4            // under the wells
+ledge = 9            // where the bores start: the plungers stop here, above the channel
+depth_l = 24         // 8.2 of rings and lands, 10 of travel, the rest spare below the lead-in
+depth_s = 54         // the same, with 40 of travel
+top_l = ledge + depth_l
+top_s = ledge + depth_s
+slide = 0.3          // plunger stem to bore, radial (the vacuum pump's piston skirt)
+pad_t = 3
+
+// ---------------------------------------------------------------- body
+// Each bore ends on a ledge over a narrower well, and the channel joins the wells: a ring never
+// crosses the channel's mouth. The channel is 4 x 4, so its roof is a 4 mm bridge.
+well = shape (r) pillar r (ledge - floor + 0.01) |> z floor
+well_l = 8             // leaves a 4 mm ledge
+well_s = 3.5           // leaves 2.5
+bore = shape (b, depth) pillar b (depth + 1) |> z ledge
+  |> add (frustum b (b + 0.8) 1.6 |> z (ledge + depth - 1.5))        // lead-in for the rings
+body = (box 92 44 floor |> move 2 0 (floor / 2))
+  |> add (pillar (b_l + wall) top_l |> x x_l)
+  |> add (pillar (b_s + wall) top_s |> x x_s)
+  |> add (block (x_s - x_l) 12 13 |> move x_l -6 0)                   // carries the channel
+  |> add (block (x_s - x_l) 5 28 |> move x_l -2.5 0)                  // a fin between the barrels
+  |> cut (bore b_l depth_l |> x x_l) |> cut (well well_l |> x x_l)
+  |> cut (bore b_s depth_s |> x x_s) |> cut (well well_s |> x x_s)
+  |> cut (block (x_s - x_l) 4 4 |> move x_l -2 floor)
+
+// ---------------------------------------------------------------- plungers
+// Crown at z = 0, pad on top. Two ring grooves: root 1.75 under the bore for a 2 mm ring. Each
+// groove's crown side is a 45 degree cone, so the plunger prints pad down with no overhang; the
+// water pushes a ring the other way, onto the flat side. len is the bore's depth plus 1, so the
+// crown lands on the ledge just before the pad meets the barrel.
+plunger = shape (b, len, pad_r) pillar (b - 1.75) 8.3
+  |> add (pillar (b - 0.55) 0.8)
+  |> add (frustum (b - 0.55) (b - 1.75) 1.2 |> z 0.8)
+  |> add (pillar (b - 0.55) 1 |> z 4)
+  |> add (frustum (b - 0.55) (b - 1.75) 1.2 |> z 5)
+  |> add (pillar (b - slide) (len - 8.2) |> z 8.2)
+  |> add (pillar pad_r pad_t |> z len)
+len_l = depth_l + 1
+len_s = depth_s + 1
+plunger_l = plunger b_l len_l 20
+// The small plunger is bored through to let the air out while it goes in; the plug closes it.
+plunger_s = plunger b_s len_s 12
+  |> cut (pillar 1.1 (len_s + pad_t + 2) |> z -1)
+  |> cut (pillar 4.3 1.2 |> z (len_s + pad_t - 1))
+
+// ---------------------------------------------------------------- TPU
+// A ring: 2 mm round section with 0.1 mm flats top and bottom so it starts on a band, not a line.
+// Inside radius 0.05 under the groove root, outside 0.2 over the bore: squeezed 0.25 in place.
+ring = shape (b) (torus (b - 0.8) 1 |> isect (tube (b + 2) (b - 4) 1.8)) |> z 0.9
+// The ring as it sits squeezed in its groove, for the assembly only. Never print it.
+ring_in = shape (b) tube (b - 0.02) (b - 1.73) 1.8 |> z 0.9
+// Bleed plug: a head that sits in the pad's recess and a tapered stem for the 2.2 mm hole.
+plug = pillar 4 1.6 |> add (frustum 1.25 1 6 |> z 1.6)
+
+// ---------------------------------------------------------------- assembled
+rings_l = (ring_in b_l |> z 2.1) |> add (ring_in b_l |> z 6.3)
+rings_s = (ring_in b_s |> z 2.1) |> add (ring_in b_s |> z 6.3)
+plug_in = plug |> rotx 180 |> z (len_s + pad_t + 0.6)
+// The plug for the build plan: its stem drawn as it is once pressed in, no wider than the hole.
+plug_plan = (pillar 4 1.6 |> add (pillar 1.05 6 |> z 1.6)) |> rotx 180 |> z (len_s + pad_t + 0.6)
+press = body
+  |> add ((plunger_l |> add rings_l) |> move x_l 0 ledge)
+  |> add ((plunger_s |> add rings_s |> add plug_in) |> move x_s 0 ledge)
+
+// ---------------------------------------------------------------- plates
+// Plungers pad down. Three rings of each size (one spare) and two plugs. The plugs' stems are
+// the only thing above 1.8 mm on the TPU plate, a layer of them takes under 2 s, and TPU that hot
+// sags: the two posts are there to be printed between them and thrown away.
+plate_rigid = body
+  |> add (plunger_l |> rotx 180 |> move -28 -48 (len_l + pad_t))
+  |> add (plunger_s |> rotx 180 |> move 24 -42 (len_s + pad_t))
+plate_tpu = (ring b_l |> move -28 0 0) |> add (ring b_l |> x 0) |> add (ring b_l |> x 28)
+  |> add (ring b_s |> move -18 22 0) |> add (ring b_s |> move 0 22 0) |> add (ring b_s |> move 18 22 0)
+  |> add (plug |> move -8 -20 0) |> add (plug |> move 8 -20 0)
+  |> add (pillar 7 7.6 |> move 30 -20 0) |> add (pillar 7 7.6 |> move -30 -20 0)   // throwaway posts
+
+main = plate_rigid

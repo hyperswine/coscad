@@ -1,0 +1,88 @@
+{
+  "name": "pascal-press",
+  "printer": "x1c",
+  "job": "x1c",
+  "cooldown_min": 10,
+  "package": "slice/pascal-press-x1c.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "tpu",
+      "material": "TPU",
+      "colour": "#161616",
+      "idx": "GFU01",
+      "preset": "../../tpu-seals-and-bumper/tpu-95a-x1c.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "wall_generator": "arachne",
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag"
+  },
+  "sources": {
+    "print.json": "b3d0586ab6bb3e43594ea1eec2d95075faa243fdf804af50a4b830804b82de4b",
+    "../press.coscad": "04f824dd41c3951335a5cf27ef27929bd8e4bb1911a6a8062788601f4af302d5"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 8,
+      "counted_short_below_s": 6.4,
+      "layers": 38,
+      "short_layers": 0,
+      "shortest_s": 20.05,
+      "shortest_layer": 30,
+      "shortest_z_mm": 6,
+      "ratio": 2.51,
+      "moves_hours": 0.31
+    },
+    "geometry": [
+      {
+        "mesh": "tpu.stl",
+        "bodies": 10,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 26.33,
+          "height_mm": 7.6,
+          "contact_mm2": 50.13,
+          "footprint_min_width_mm": 7.98,
+          "hold_index_mm2": 26.33
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [
+          "body 1 at (8, -20) holds weakly: 7.6 mm tall on 50.13 mm2, 7.98 mm wide (tip index 26.33 mm2, watch level 40)",
+          "body 2 at (-8, -20) holds weakly: 7.6 mm tall on 50.13 mm2, 7.98 mm wide (tip index 26.33 mm2, watch level 40)"
+        ],
+        "suggestions": [
+          "body 1: put a mouse ear under it (a disc 20 mm across would give about 413.37 mm2), or print it as its own job so that it cannot spoil the rest",
+          "body 2: put a mouse ear under it (a disc 20 mm across would give about 413.37 mm2), or print it as its own job so that it cannot spoil the rest"
+        ]
+      }
+    ]
+  },
+  "coscad": "coscad 2.1.1.0",
+  "sliced_at": "2026-12-28T18:15:59+1100",
+  "result": {
+    "hours": 0.65,
+    "grams": [
+      4.6
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

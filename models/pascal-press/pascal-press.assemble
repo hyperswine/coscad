@@ -1,0 +1,29 @@
+// Build plan for the Pascal press (coscad plan and the manual's builds page).
+//
+// The part files are not in this folder: press.coscad holds every part under one `main`, so
+// scripts/manual-parts.sol writes body, plunger_large, plunger_small and plug from it, each drawn
+// in its place with both plungers down on their ledges.
+// Two stand-ins. Each plunger carries its two TPU rings, drawn as they sit squeezed in the
+// grooves: the real rings are printed apart, 0.2 mm over the bore, and are stretched over the
+// crown before the plunger goes in, which the planner cannot do. The plug's stem is drawn at the
+// hole's size; the real one is tapered and 0.15 mm over it.
+// The water is not drawn: it goes in between the two plungers (see the page's note).
+// Nothing here has been test-fitted.
+plate 256 256 6 250
+body ← body.coscad ×1 ▽bot material=petg
+plunger_large ← plunger_large.coscad ×1 ▽top material=petg
+plunger_small ← plunger_small.coscad ×1 ▽top material=petg after=plunger_large
+plug ← plug.coscad ×1 ▽top material=tpu after=plunger_small
+
+fixed body 0 0 0 0 0 0
+fixed plunger_large 0 0 0 0 0 0
+fixed plunger_small 0 0 0 0 0 0
+fixed plug 0 0 0 0 0 0
+
+// Each plunger goes down its bore to the ledge. The large one first, so its air leaves through
+// the channel and the small bore.
+joint push plunger_large body axis=top
+joint push plunger_small body axis=top
+// The plug closes the bleed hole in the small plunger's pad.
+joint push plug plunger_small axis=top
+plan rest=bot

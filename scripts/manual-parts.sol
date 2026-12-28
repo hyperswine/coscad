@@ -272,6 +272,14 @@ camLeverParts = [
   ("cam","camTurn0"),
   ("nut","nutOnB" + mark "seat" "bot" "bak" "0" "0" "cam_z + cam_t + 0.3")].
 
+# The Pascal press: body, both plungers down on their ledges with their rings drawn squeezed in the
+# grooves, and the bleed plug with a plain stem (see pascal-press.assemble).
+pressParts = [
+  ("body","body"),
+  ("plunger_large","(plunger_l |> add rings_l) |> move x_l 0 ledge"),
+  ("plunger_small","(plunger_s |> add rings_s) |> move x_s 0 ledge"),
+  ("plug","plug_plan |> move x_s 0 ledge")].
+
 # (folder in the manual's workspace, the model's folder, its assembly, its parts)
 builds =
   [("lift","models/gt2-screw-lift","lift-tall-crank",from "lift-tall.coscad" liftParts),
@@ -298,11 +306,13 @@ builds =
    ("bumper","models/tpu-seals-and-bumper","bumper-on-cylinder",bumperParts),
    ("chamber","models/vacuum-test-chamber","vacuum-test-chamber",from "chamber.coscad" chamberParts),
    ("camtiming","models/cam-demos","cam-timing",from "cams.coscad" camTimingParts),
-   ("camlever","models/cam-demos","cam-leverage",from "cams.coscad" camLeverParts)].
+   ("camlever","models/cam-demos","cam-leverage",from "cams.coscad" camLeverParts),
+   ("press","models/pascal-press","pascal-press",from "press.coscad" pressParts)].
 
 # What each build's pictures cannot show, put at the top of its page: (build, html).
 notes = [
   ("vacuum-test-chamber","<p>A small closed PETG chamber (about 58 cm3 inside) for testing the piston vacuum pump: a diaphragm valve, a port for a vacuum gauge and a TPU hose to the pump's inlet. Printed: the body, the bonnet and the thumb screw (PETG), and the diaphragm, the gauge washer and the hose (TPU). The gauge is bought. <b>The parts have not been fitted together yet, and the gauge port's thread (G 1/4) was chosen without measuring a gauge.</b></p><p>What the pictures do not show. The hose is a soft tube 150 mm long: it is drawn standing straight up, and bends over to the pump's collared inlet. Its ends are 0.7 mm under the barbs and stretch on. The gauge screws into the second boss onto the washer, with thread tape if it leaks. The diaphragm is the valve's only seal: the bonnet clamps its rim, hand tight, and the thumb screw pushes its middle 1.5 mm down onto the seat to shut the chamber off. Wind the screw out to open it.</p>"),
+  ("pascal-press","<p>A small water-filled press that shows Pascal's principle: a 12 mm bore and a 24 mm bore joined at the bottom, so a push on the small plunger lifts the large one with up to four times the force and a quarter of the travel (40 mm in, 10 mm up). Body and plungers in PETG, piston rings and a bleed plug in TPU. <b>It has not been printed yet, so the fits and the seals are untried.</b></p><p>What the pictures do not show. Each plunger has two TPU rings, drawn already in their grooves: stretch them over the crown first, with a little silicone grease or dish soap. The water goes in between steps 1 and 2: with the large plunger down, fill the small bore to the brim, then start the small plunger with its bleed hole open and push until water, not air, comes out of the hole. Then press the plug in (step 3). Pull the plug before taking it apart, over a sink.</p>"),
   ("cam-timing","<p>A camshaft that shows timing: turn the thumb wheel and three followers rise and fall one after another. All printed, nothing bought. <b>It has not been assembled yet, so the fits are untried.</b></p><p>What the pictures do not show. The shaft is a hexagon and each cam's bore is one too, so a cam goes on in any of six positions, 60 degrees apart: that choice is the timing. The drawing has them a third of a turn apart. Set them all alike and the followers lift together; half a turn apart and one is up while the other is down. The plan puts the spacers and cams in from the front and then pushes the shaft through them; by hand it is easier to push the shaft in a little at a time and thread each one on as it comes: long spacer, cam, short spacer, cam, short spacer, cam, long spacer. The followers come back down by their own weight.</p>"),
   ("cam-leverage","<p>A lever and cam that show leverage changing through one stroke. The cam's radius grows slowly for the first 110 degrees (the follower moves 3 mm, about 45 to 1 at the grip) and quickly for the next 60 (10 mm, about 7 to 1). All printed, nothing bought. <b>It has not been assembled yet, so the fits are untried.</b></p><p>What the pictures do not show. Turn the lever clockwise from where it is drawn; it stops on the rails just past 170 degrees. Press the follower's head toward the cam with a finger while you move the lever, with the plate flat on a table: on the first part the lever wins easily, on the second the finger can hold it. The grooves on the cam are every 10 degrees, read at the follower's nose; the scale on the rail is every 2 mm, read at the groove across the follower.</p>"),
   ("one-wheel-suspension","<p>A push toy that shows a suspension working: one wheel in a fork, the fork's stem sliding in a sleeve under a handle, and a TPU spring between them. No hardware. <b>It has not been assembled yet, so the fits are untried.</b></p><p>What the pictures do not show. The tyre is TPU and is stretched over the rim like a sock before the wheel goes into the fork; the washer sits on the rim's plain side, inside the tyre's lip, and goes in with the wheel. The axle and the pin are push fits with a flat that was the bed side. Before the pin goes through the stem, press the body down about 1 mm against the spring.</p>"),
