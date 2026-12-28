@@ -108,3 +108,9 @@ jobs:
       - run: cabal build -j2 lib:coscad exe:coscad
       # The whole command is quoted: a plain scalar cannot start with a quote.
       - run: '"$SOL" scripts/release-check.sol check'
+      # Every assembly that can be planned is one of the manual's plans, or says why not.
+      # Staging the manual's inputs copies with rsync.
+      - name: every plannable assembly has a build page
+        run: |
+          apt-get install -y rsync
+          "$SOL" scripts/check-plans.sol
