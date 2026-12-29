@@ -50,27 +50,27 @@ verifyParts root model job =
   noBrim = job == "a1-stems" or isLight model;
   (report, facts) = K.measure root job stem device modelId;
   settings = field "settings" facts;
-  _ = setting settings "wall_loops" walls;
-  _ = setting settings "sparse_infill_density" infill;
-  _ = setting settings "enable_support" support;
-  _ = setting settings "layer_height" height;
+  _ = setting settings "wall_loops" walls >>
+      setting settings "sparse_infill_density" infill >>
+      setting settings "enable_support" support >>
+      setting settings "layer_height" height;
   _ = if noBrim then setting settings "brim_type" "no_brim" else Unit;
   config = field "config" facts;
-  _ = setting config "printer_model" fullName;
-  _ = setting config "enable_support" support;
-  _ = setting config "curr_bed_type" "Textured PEI Plate";
-  _ = setting facts "material" "PLA";
+  _ = setting config "printer_model" fullName >>
+      setting config "enable_support" support >>
+      setting config "curr_bed_type" "Textured PEI Plate" >>
+      setting facts "material" "PLA";
   nSupport = number "support" facts;
-  _ = check (if support == "1" then nSupport > 0 else nSupport == 0) "unexpected number of support segments";
-  _ = check (number "segments" facts > 1000) "too few extrusion segments";
-  _ = check (field "on_plate" facts == J.JBool True) "toolpath leaves the build plate";
-  _ = check (number "in_corner" facts == 0) "toolpath enters excluded corner";
-  _ = check (not (isLight model) or field "has_brim" facts == J.JBool False) "unexpected brim extrusion";
+  _ = check (if support == "1" then nSupport > 0 else nSupport == 0) "unexpected number of support segments" >>
+      check (number "segments" facts > 1000) "too few extrusion segments" >>
+      check (field "on_plate" facts == J.JBool True) "toolpath leaves the build plate" >>
+      check (number "in_corner" facts == 0) "toolpath enters excluded corner" >>
+      check (not (isLight model) or field "has_brim" facts == J.JBool False) "unexpected brim extrusion";
   mass = real "solid" facts;
   weight = real "weight" facts;
   upper = if support == "1" then 2.0 else if isLight model then 1.02 else 1.08;
   lowerOK = if isLight model then weight > 0.1 * mass else if infill == "100%" then weight > 0.94 * mass else True;
-  _ = check (lowerOK and weight < upper * mass) "filament weight outside the model's expected range";
+  check (lowerOK and weight < upper * mass) "filament weight outside the model's expected range" >>
   K.publish root job report modelId.
 verifyBoat : String -> String -> String -> Unit .
 verifyBoat root model job =
@@ -84,24 +84,24 @@ verifyBoat root model job =
   (report, facts) = K.measureBoat root job stem device modelId material;
   settings = field "settings" facts;
   walls = if mono then "8" else "6";
-  _ = setting settings "wall_loops" walls;
-  _ = setting settings "enable_support" "0";
-  _ = setting settings "sparse_infill_density" "100%";
+  _ = setting settings "wall_loops" walls >>
+      setting settings "enable_support" "0" >>
+      setting settings "sparse_infill_density" "100%";
   _ = if twin then setting settings "sparse_infill_pattern" "zig-zag" else setting settings "layer_height" "0.2";
   config = field "config" facts;
-  _ = setting config "printer_model" fullName;
-  _ = setting config "enable_support" "0";
-  _ = setting config "curr_bed_type" "Textured PEI Plate";
+  _ = setting config "printer_model" fullName >>
+      setting config "enable_support" "0" >>
+      setting config "curr_bed_type" "Textured PEI Plate";
   _ = if twin then setting config "wall_loops" walls else setting facts "material" material;
   _ = if mono then setting facts "temperature" "225" else Unit;
   (minLayers,maxLayers) = if twin then (100,200) else if mono then (300,340) else (250,320);
   layers = number "layers" facts;
-  _ = check (layers > minLayers and layers < maxLayers) "unexpected layer count";
-  _ = check (number "segments" facts > (if twin then 1000 else 10000) and number "support" facts == 0) "unexpected toolpaths";
-  _ = check (field "inside_mesh_bounds" facts == J.JBool True) "toolpath outside the hull bounds";
+  _ = check (layers > minLayers and layers < maxLayers) "unexpected layer count" >>
+      check (number "segments" facts > (if twin then 1000 else 10000) and number "support" facts == 0) "unexpected toolpaths" >>
+      check (field "inside_mesh_bounds" facts == J.JBool True) "toolpath outside the hull bounds";
   solid = real "solid" facts;
   weight = real "weight" facts;
-  _ = check (weight > 0.94 * solid and weight < 1.08 * solid) "filament weight outside hull range";
+  check (weight > 0.94 * solid and weight < 1.08 * solid) "filament weight outside hull range" >>
   K.publish root job report modelId.
 verify : String -> String -> String -> Unit .
 verify root model job =
@@ -120,8 +120,8 @@ run argv =
         model = B.baseName root;
         jobs = if selected == [] then defaults model else selected;
         mode = if List.has model boats and selected == [] then "fresh" else "merge";
-        _ = K.currentIndex root mode;
-        _ = List.map (verify root model) jobs;
+        _ = K.currentIndex root mode >>
+            List.map (verify root model) jobs;
         K.updateIndex root mode jobs
     | [] -> error usage.
 >! run (args Unit).

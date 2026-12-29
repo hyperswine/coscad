@@ -27,7 +27,7 @@ geometryFiles sources = List.concat (List.map (fn src -> [src,meshName src]) sou
 hash root path = unwrap (D.sha256File "{root}/{path}").
 row root path = (path,J.JStr (hash root path)).
 entries path =
-  rows = unwrap (J.fields (unwrap (J.parse (readPath path))));
+  rows = unwrap (J.parse (readPath path) |>? J.fields);
   names = List.map (fn item -> (name,value) = item; name) rows;
   if List.len (L.unique names) == List.len names then rows else error "duplicate input in {path}".
 safeKey key = List.all (fn part -> not (List.has part ["",".",".."])) (String.split 47 key).

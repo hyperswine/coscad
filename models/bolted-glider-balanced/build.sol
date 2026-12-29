@@ -20,16 +20,16 @@ buildGlider root compiler incidence =
   files = ["design.sol","assembly.sol","provenance.sol","verify.sol"] + originalSources;
   _ = List.map (fn name -> G.copyFile "{root}/{name}" "{stage}/{name}") files;
   initial = List.map (G.row stage) files;
-  _ = D.generateInto stage incidence;
+  D.generateInto stage incidence;
   sources = G.sourceFiles stage;
   _ = List.map (fn source -> G.checked [compiler,"stl","{stage}/{source}","-o","{stage}/{G.meshName source}"]) sources;
   geometry = G.geometryFiles sources;
   rows = List.map (G.row stage) (["design.sol","design.json"] + geometry);
   # The verifier reads meshes.json, so it must be visible before verification.
-  _ = G.publish "{stage}/meshes.json" rows;
-  _ = V.verify stage compiler;
-  _ = G.requireFresh stage rows;
-  _ = G.requireFresh root initial;
+  G.publish "{stage}/meshes.json" rows;
+  V.verify stage compiler;
+  G.requireFresh stage rows;
+  G.requireFresh root initial;
   _ = if originalSources == G.sourceFiles root then Unit else error "source list changed during build";
   exports = ls stage |> List.filter (String.endsWith ".scad");
   _ = List.map (fn name -> G.copyFile "{stage}/{name}" "{root}/{name}")

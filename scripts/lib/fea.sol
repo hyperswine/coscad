@@ -401,11 +401,8 @@ solve : { kind : String, origin : (F64, F64, F64), cell : (F64, F64, F64), count
 solve p =
   active = L.fold (fn m c -> M.insert (cellKey p.counts c) True m) (M.empty O.int) p.cells;
   faces = exteriorFaces p.counts active p.cells;
-  case selectFaces "support" p.kind p.origin p.cell faces p.support of
-      Err why -> Err why
-    | Ok supportFaces -> (case selectFaces "load" p.kind p.origin p.cell faces p.load of
-          Err why -> Err why
-        | Ok loadFaces -> solveFaces p supportFaces loadFaces).
+  selectFaces "support" p.kind p.origin p.cell faces p.support |>? (fn supportFaces ->
+    selectFaces "load" p.kind p.origin p.cell faces p.load |>? solveFaces p supportFaces).
 
 solveFaces : { kind : String, origin : (F64, F64, F64), cell : (F64, F64, F64), counts : (Int, Int, Int), cells : List (Int, Int, Int), young : F64, poisson : F64, force : (F64, F64, F64), support : { lo : (F64, F64, F64), hi : (F64, F64, F64), normal : (Int, Int, Int) }, load : { lo : (F64, F64, F64), hi : (F64, F64, F64), normal : (Int, Int, Int) }, stresses : Bool } -> List ((Int, Int, Int), Int, Int) -> List ((Int, Int, Int), Int, Int) -> Result { nodes : Int, dofs : Int, free : Int, iterations : Int, residual : F64, energy : F64, area : F64, volume : F64, average : (F64, F64, F64), work : F64, reaction : (F64, F64, F64), moment : (F64, F64, F64), disp : M.SortedMap Int (F64, F64, F64), stress : M.SortedMap Int (List F64), assembleMs : Int, solveMs : Int } String .
 solveFaces p supportFaces loadFaces =

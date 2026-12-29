@@ -329,8 +329,8 @@ runCase exe family tmp entry =
 
   passed =
     if family == "hex20" then
-      _ = print (unwrap (J.text (unwrap (J.get "line" result))));
-      unwrap (realOf (unwrap (J.get "worst" result))) <= 0.000001 and J.get "checks" result == Ok (J.JBool True)
+      print (unwrap (J.get "line" result |>? J.text));
+      unwrap (J.get "worst" result |>? realOf) <= 0.000001 and J.get "checks" result == Ok (J.JBool True)
     else
       unwrap (J.get "passed" result) == J.JBool True;
 

@@ -27,14 +27,14 @@ update www bin flag =
   incoming = output ["git","rev-parse","origin/main"];
   current = previous == incoming and flag != "--force" and P.succeeded (Proc.query (P.spec ["test","-f","{www}/index.html"]));
   if current then Unit else
-    _ = print "{stamp Unit} updating {String.slice previous 0 7} -> {String.slice incoming 0 7}";
-    _ = command ["git","reset","-q","--hard","origin/main"];
-    _ = command ["mkdir","-p",bin];
-    _ = tailLog "1" ["cabal","update"];
-    _ = tailLog "3" ["cabal","install","exe:coscad","--install-method=copy","--overwrite-policy=always","--installdir={bin}"];
-    _ = command ["coscad","doctor"];
+    _ = print "{stamp Unit} updating {String.slice previous 0 7} -> {String.slice incoming 0 7}" >>
+        command ["git","reset","-q","--hard","origin/main"] >>
+        command ["mkdir","-p",bin] >>
+        tailLog "1" ["cabal","update"] >>
+        tailLog "3" ["cabal","install","exe:coscad","--install-method=copy","--overwrite-policy=always","--installdir={bin}"] >>
+        command ["coscad","doctor"];
     # The compiler was installed from this checkout, so saved plans go by its source.
-    _ = command ["env","MANUAL_COMPILER=checkout",sol Unit,"scripts/build-manual.sol",www];
+    command ["env","MANUAL_COMPILER=checkout",sol Unit,"scripts/build-manual.sol",www] >>
     print "{stamp Unit} done".
 
 poll flag =

@@ -66,5 +66,5 @@ layers shell s u c h bot =
 > root = R.modelDir "models/bolted-glider-retrim" "build.sol";
   source = W.mainBody (readPath "{root}/../bolted-glider/wing-right.coscad");
   sts = W.stations source;
-  _ = W.writeFrames root source (List.concat (List.map (cutsFor sts) ribPairs));
+  W.writeFrames root source (List.concat (List.map (cutsFor sts) ribPairs)) >>
   W.report sts (layers False) (layers True).

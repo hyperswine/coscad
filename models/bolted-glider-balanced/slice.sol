@@ -9,8 +9,8 @@ sliceOne root slicer job =
   receipts = List.map (G.row root) ["meshes.json","{job}/prepared-inputs.json"];
   geometry = G.entries "{root}/meshes.json";
   sources = G.sourceFiles root;
-  _ = G.requireKeys (["design.sol","design.json"] + G.geometryFiles sources) geometry;
-  _ = G.requireFresh root geometry;
+  _ = G.requireKeys (["design.sol","design.json"] + G.geometryFiles sources) geometry >>
+      G.requireFresh root geometry;
   prepared = G.entries "{folder}/prepared-inputs.json";
   # The receipt names the preparation scripts too; every row it lists must still hash fresh.
   _ = G.requireKeys (["meshes.json","{job}/glider-project.3mf","{job}/layout.json"] +
@@ -25,5 +25,5 @@ sliceOne root slicer job =
    if List.has "--help" argv or List.has "-h" argv then print "usage: slice.sol [--slicer PATH] [JOB ...]" else
      options = unwrap (C.parse [C.Option "slicer" "" C.One] argv);
      jobs = case C.operands options of [] -> defaults | selected -> selected;
-     _ = List.map (sliceOne (G.modelRoot Unit) (C.valueOr tool "slicer" options)) jobs;
+     List.map (sliceOne (G.modelRoot Unit) (C.valueOr tool "slicer" options)) jobs >>
      Unit.

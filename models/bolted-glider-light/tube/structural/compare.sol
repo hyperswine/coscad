@@ -87,7 +87,7 @@ realOf : J.Json -> Result F64 String .
 realOf j = T.realOf j.
 deposition : String -> String -> F64 -> (Vector 1 Int, Vector 1 F64).
 deposition folder name h =
-  offsets = unwrap (J.items (unwrap (J.parse (readPath "{folder}/glider-{name}-offsets"))));
+  offsets = unwrap (J.parse (readPath "{folder}/glider-{name}-offsets") |>? J.items);
   ox = unwrap (realOf (offsets ! 0));
   oy = unwrap (realOf (offsets ! 1));
   lines = String.lines (readPath "{folder}/glider-{name}-body.gcode");

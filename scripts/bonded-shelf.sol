@@ -29,7 +29,7 @@ problem n modulus =
     ("loads", J.JArr [J.JObj [("patch", load), ("force_n", numbers [0,0,-1])]]),
     ("tolerance", J.JReal "1.0e-10"), ("iterations", J.JNum 20000)].
 generate dir n =
-  _ = mkdirp dir;
+  mkdirp dir >>
   writePath "{dir}/shelf-symmetric.json" (J.pretty (problem n 2000) + "\n") >>
   writePath "{dir}/shelf-soft-right.json" (J.pretty (problem n 500) + "\n").
 > case args Unit of

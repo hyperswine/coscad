@@ -10,8 +10,8 @@ Mass = use "lib/mass".
 T = use "../models/lib/tools".
 
 env key fallback = T.env key fallback.
-fail why = _ = unwrap (IO.stderrText ("error: {why}\n")); Script.exit 1.
-must result = case result of Ok value -> value | Err why -> _ = fail why; error why.
+fail why = unwrap (IO.stderrText ("error: {why}\n")) >> Script.exit 1.
+must result = case result of Ok value -> value | Err why -> fail why >> error why.
 usage = "usage: slice-mass.sol MANIFEST [-o REPORT] [--components-out COMPONENTS]".
 dirOf path = if not (String.contains "/" path) then "." else
   case List.rev (String.split 47 path) of last :: rest -> String.join "/" (List.rev rest) | [] -> ".".
@@ -49,4 +49,4 @@ mass opts input =
   if List.has "--help" argv or List.has "-h" argv then print usage else
     opts = case C.parse [C.Option "output" "o" C.One,C.Option "components-out" "" C.One] argv of
       Ok choices -> choices | Err why -> _ = unwrap (IO.stderrText ("{why}\n{usage}\n")); _ = Script.exit 2; error why;
-    case C.operands opts of [path] -> mass opts path | _ -> _ = unwrap (IO.stderrText (usage + "\n")); Script.exit 2.
+    case C.operands opts of [path] -> mass opts path | _ -> unwrap (IO.stderrText (usage + "\n")) >> Script.exit 2.

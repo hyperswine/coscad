@@ -19,7 +19,7 @@ noWarnings v = case items "warnings" (field "printability" v) of [] -> True | _ 
 center : String -> String -> Unit .
 center root mode =
   rail = mode == "rail";
-  _ = check (rail or mode == "thread") "expected rail or thread";
+  check (rail or mode == "thread") "expected rail or thread";
   stem = if rail then "fit" else "thread-fit";
   count = if rail then 1 else 2;
   file = "{root}/{stem}_manifest.json";
@@ -27,10 +27,10 @@ center root mode =
   data = unwrap (J.parse (readPath file));
   variants = items "variants" data;
   beds = items "beds" data;
-  _ = check (List.len beds == 1) "expected one bed";
+  check (List.len beds == 1) "expected one bed";
   positions = items "placements" (beds ! 0);
-  _ = check (List.len positions == count) "unexpected placement count";
-  _ = check (List.all noWarnings variants) "printability warning";
+  check (List.len positions == count) "unexpected placement count";
+  check (List.all noWarnings variants) "printability warning";
   _ = if rail then check (List.len variants == 1 and field "down" (variants ! 0) == J.JStr "lft"
        and field "footprint" (variants ! 0) == J.nums [20,20,50]) "expected one upright 20 x 20 x 50 rail" else Unit;
   facets = Stl.load mesh;
@@ -49,8 +49,8 @@ center root mode =
   method = if rail then "centered single upright rail" else "centered two-part coupon";
   packing = J.JObj [("method",J.JStr method),("front_left_keepout_mm",J.nums [0,0,18,28])];
   updated = data |> J.set "beds" (J.JArr [bed]) |> J.set "packing" packing;
-  _ = writeBytes mesh (Stl.encode (Stl.normals facets) (Stl.translate delta facets));
-  _ = writePath file (J.pretty updated + "\n");
+  writeBytes mesh (Stl.encode (Stl.normals facets) (Stl.translate delta facets));
+  writePath file (J.pretty updated + "\n");
   print (if rail then "Centered upright 20 x 20 x 50 mm rail; re-slice before using its toolpath"
                  else "Centered two thread coupons; re-slice before using the toolpath").
 entry : Unit -> Unit .

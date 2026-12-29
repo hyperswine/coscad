@@ -16,7 +16,7 @@ sliceTower root slicer job =
   _ = if job == "x1c-tower" then Unit else error "unknown Orbit Tower bed: {job}";
   geometry = G.entries "{root}/meshes.json";
   prepared = G.entries "{root}/{job}/prepared-inputs.json";
-  _ = G.requireKeys geometryKeys geometry;
+  G.requireKeys geometryKeys geometry;
   _ = G.requireKeys (geometryKeys + ["{job}/glider-project.3mf"] +
     List.map (fn preset -> "{job}/presets/{preset}.json") ["machine","process","filament","project"]) prepared;
   controls = List.map (G.row root) ["meshes.json","{job}/prepared-inputs.json","{job}/layout.json"];
@@ -24,7 +24,7 @@ sliceTower root slicer job =
   inputs = geometry + prepared + controls + scripts;
   _ = List.map (fn row -> (path,value) = row; print "historical receipt, not rehashed: {path} (retired Python helper)")
     (List.filter (retired root) geometry);
-  _ = checkInputs root inputs;
+  checkInputs root inputs;
   recheck = fn u -> checkInputs root inputs;
   G.sliceProject root job slicer (prepared + controls) scripts recheck.
 >! argv = args Unit;
@@ -34,5 +34,5 @@ sliceTower root slicer job =
     dir = if exists "models/orbit-tower-v2/slice.sol" then "models/orbit-tower-v2" else ".";
     root = G.line (G.output ["realpath",dir]);
     jobs = case C.operands opts of [] -> ["x1c-tower"] | xs -> xs;
-    _ = List.map (sliceTower root (C.valueOr tool "slicer" opts)) jobs;
+    List.map (sliceTower root (C.valueOr tool "slicer" opts)) jobs >>
     Unit.

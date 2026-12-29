@@ -191,9 +191,9 @@ assembly = String.join "\n"
   , "joint push keeper base axis=top"
   , "" ].
 > root = R.modelDir "models/sg90-rack/press-fit" "build.sol";
-  _ = writePath "{root}/plate.coscad" ("main = " + plate + "\n");
+  writePath "{root}/plate.coscad" ("main = " + plate + "\n");
   _ = List.map (fn np -> (name, shape) = np; writePath "{root}/{name}.coscad" ("main = " + shape + "\n")) asmParts;
-  _ = writePath "{root}/tall-pinion.coscad" ("main = " + tallPinion + "\n");
+  writePath "{root}/tall-pinion.coscad" ("main = " + tallPinion + "\n");
   # Revision 4 print: the new base and the tall pinion.
-  _ = writePath "{root}/print-r4.coscad" ("main = " + union [base, move tallPinion 0.0 (0.0 - 44.0) 0.0] + "\n");
+  writePath "{root}/print-r4.coscad" ("main = " + union [base, move tallPinion 0.0 (0.0 - 44.0) 0.0] + "\n") >>
   writePath "{root}/sg90-rack.assemble" assembly.

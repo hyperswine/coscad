@@ -220,19 +220,19 @@ motorPlate = "motorPlate = ((((box 46 48 " + ps barT + " |> move 34 0 " + ps (ba
 motorBridge = "motorBridge = (box 15 48 5 |> z 2.5) ⊖ (zcyl 2.8 12 |> move 0 18 3) ⊖ (zcyl 2.8 12 |> move 0 -18 3)".
 
 > root = R.modelDir "models/belt-prop-drive" "build.sol";
-  _ = print "belt pitch length {N.repr beltLength} mm (closed belt 1142)";
+  print "belt pitch length {N.repr beltLength} mm (closed belt 1142)";
   defs = String.join "\n" [belt, drive, output, idlerParts, bars, base, legParts, crank, motorPlate, motorBridge] + "\n";
   part name expr = writePath "{root}/{name}.coscad" (defs + "main = " + expr + "\n");
-  _ = part "belt" "belt";
-  _ = part "base" "beltBase";
-  _ = part "drive" "drivePulley";
-  _ = part "output" "outputPulley";
-  _ = part "driveBar" "driveBar";
-  _ = part "outputBar" "outputBar";
-  _ = part "crank" "crank";
-  _ = part "sleeve" "crankSleeve";
-  _ = part "knob" "crankKnob";
+  part "belt" "belt";
+  part "base" "beltBase";
+  part "drive" "drivePulley";
+  part "output" "outputPulley";
+  part "driveBar" "driveBar";
+  part "outputBar" "outputBar";
+  part "crank" "crank";
+  part "sleeve" "crankSleeve";
+  part "knob" "crankKnob";
   _ = List.map (fn n -> _ = part (n + "Idler") (n + "Idler"); _ = part (n + "Post") (n + "Post"); part (n + "Cap") (n + "Cap")) idlerNames;
-  _ = List.map (fn i -> part ("leg" + str i) ("leg" + str i)) (List.range 1 4);
-  _ = part "motorPlate" "motorPlate";
+  List.map (fn i -> part ("leg" + str i) ("leg" + str i)) (List.range 1 4) >>
+  part "motorPlate" "motorPlate" >>
   part "motorBridge" "motorBridge".

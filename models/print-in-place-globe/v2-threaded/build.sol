@@ -25,14 +25,14 @@ build dir opts =
   _ = W.command (P.spec [sol,"{dir}/generate.sol","--coscad",compiler] |> P.withEnv "COSCAD_GLOBE_DIR" dir);
   prefix = W.prefixOf "{dir}/assembly.coscad";
   tmp = tempDir "globe-v2-parts";
-  _ = W.renderParts dir tmp compiler prefix parts;
-  _ = W.command (P.spec [sol,"{dir}/../verify.sol",dir,"threaded","--coscad",compiler]);
+  _ = W.renderParts dir tmp compiler prefix parts >>
+      W.command (P.spec [sol,"{dir}/../verify.sol",dir,"threaded","--coscad",compiler]);
   if C.flag "render-only" opts then Unit else
     _ = List.map (fn kind -> W.command (P.spec [sol,"{dir}/../prepare.sol",dir,kind])) ["threaded","coupon"];
     slicer = C.valueOr "/Applications/BambuStudio.app/Contents/MacOS/BambuStudio" "slicer" opts;
-    _ = List.map (W.sliceProject dir slicer) slices;
-    _ = W.command (P.spec [sol,"{dir}/../toolpaths.sol",dir,"threaded"]);
-    _ = List.map (fn kind -> W.command (P.spec [sol,"{dir}/../finalize.sol",dir,kind])) ["threaded","coupon"];
+    _ = List.map (W.sliceProject dir slicer) slices >>
+        W.command (P.spec [sol,"{dir}/../toolpaths.sol",dir,"threaded"]);
+    List.map (fn kind -> W.command (P.spec [sol,"{dir}/../finalize.sol",dir,kind])) ["threaded","coupon"] >>
     Unit.
 >! argv = args Unit;
   usage = "usage: build.sol [--render-only] [--coscad PATH] [--slicer PATH]";

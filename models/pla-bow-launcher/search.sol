@@ -102,9 +102,9 @@ run u =
     _ = if List.len rows == List.len grid then Unit else error "workers returned {List.len rows} of {List.len grid} designs";
     json = "[\n" + String.join ",\n" (List.map (fn r -> (i, ok, v, m, sm, js) = r; js) rows) + "\n]";
     ok = List.filter (fn r -> (i, okr, v, m, sm, js) = r; okr) rows;
-    _ = writePath "{dir}/search-{Num.floor sigma}.json" json;
-    _ = print "{List.len ok}/{List.len rows} solved at {N.repr sigma} MPa";
-    _ = print (String.join " " cols);
+    _ = writePath "{dir}/search-{Num.floor sigma}.json" json >>
+        print "{List.len ok}/{List.len rows} solved at {N.repr sigma} MPa" >>
+        print (String.join " " cols);
     best = sortBy (fn r -> (i, okr, v, m, sm, js) = r; 0.0 - v) ok;
     _ = List.map (fn r -> (i, okr, v, m, sm, js) = r; print sm) (List.take 12 best);
     hit = sortBy (fn r -> (i, okr, v, m, sm, js) = r; m) (List.filter (fn r -> (i, okr, v, m, sm, js) = r; v >= 8.0) best);

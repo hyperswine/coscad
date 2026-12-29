@@ -8,7 +8,7 @@ L = use "std/list".
 O = use "std/order".
 N = use "../models/lib/num".
 Stl = use "lib/stl".
-text key item = unwrap (J.text (unwrap (J.get key item))).
+text key item = unwrap (J.get key item |>? J.text).
 axisOf item = case J.get "axis" item of Ok (J.JStr a) -> a | _ -> "".
 
 unit : List F64 -> List F64 .
@@ -64,13 +64,13 @@ stage compiler tmp item =
   name = text "id" item;
   _ = if name == "" or List.has name [".",".."] or String.contains "/" name then error "invalid shape ID" else Unit;
   file = "{tmp}/{name}.coscad";
-  _ = unwrap (P.output (Proc.query (P.withStdin ("main = " + text "source" item + "\n") (P.spec ["sh","-c","cat > \"$1\"","sh",file]))));
-  _ = unwrap (P.output (Proc.query (P.spec [compiler,"stl",file,"-o","{tmp}/{name}.stl"])));
+  unwrap (P.output (Proc.query (P.withStdin ("main = " + text "source" item + "\n") (P.spec ["sh","-c","cat > \"$1\"","sh",file])))
+    |>? (fn _ -> P.output (Proc.query (P.spec [compiler,"stl",file,"-o","{tmp}/{name}.stl"])))) >>
   name.
 draw root opts compiler =
   catalog = C.valueOr "{root}/vscode/shape-icons.json" "catalog" opts;
   destination = C.valueOr "{root}/vscode/assets/shapes" "output" opts;
-  rows = unwrap (J.items (unwrap (J.parse (readPath catalog))));
+  rows = unwrap (J.parse (readPath catalog) |>? J.items);
   tmp = tempDir "coscad-editor-icons";
   names = List.map (stage compiler tmp) rows;
   svgs = List.map (fn item -> render (Stl.load "{tmp}/{text "id" item}.stl") (text "title" item) (axisOf item)) rows;

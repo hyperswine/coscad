@@ -98,7 +98,7 @@ lookup key pairs = List.fold (fn acc p -> (k, v) = p; if k == key then v else ac
 publishJob : String -> String -> List String -> Unit .
 publishJob stage folder names =
   _ = X.mkdirs "{folder}/presets";
-  _ = List.map (fn n -> X.copyFile "{stage}/{n}" "{folder}/{n}") names;
+  List.map (fn n -> X.copyFile "{stage}/{n}" "{folder}/{n}") names >>
   Unit.
 presetFiles : List String .
 presetFiles = List.map (fn n -> "presets/{n}.json") ["machine","process","filament","project"].
@@ -125,8 +125,8 @@ prepareFixed repo root model job =
   archive = "{stem}-project.3mf";
   _ = X.packProject stage archive model3 config project;
   placed = J.JArr (List.map (fn e -> (n, at) = e; (cx, cy) = at; J.JObj [("part",J.JStr n),("centre_mm",J.nums [cx, cy])]) layout);
-  _ = X.put "{stage}/layout.json" (X.indented 1 placed + "\n");
-  _ = publishJob stage "{root}/{job}" ([archive,"layout.json"] + presetFiles);
+  X.put "{stage}/layout.json" (X.indented 1 placed + "\n") >>
+  publishJob stage "{root}/{job}" ([archive,"layout.json"] + presetFiles) >>
   print "Prepared {job} {List.len layout} objects".
 
 # ---------------------------------------------------------------- boats
@@ -181,12 +181,12 @@ prepareBoat repo root model job =
   _ = X.mkdirs "{stage}/presets";
   folded = X.finishProject "{stage}/presets" project [("machine",machine),("process",tuned),("filament",filament)] overrides;
   final = if twin then folded else X.update folded [("filament_settings_id",J.strs [filamentName]),("printer_settings_id",J.JStr machineName)];
-  _ = check (X.field "printer_model" final == J.JStr printerModel) "Wrong machine in source project: {X.compact (X.field "printer_model" final)}";
-  _ = X.put "{stage}/presets/project.json" (X.indented 2 final + "\n");
+  _ = check (X.field "printer_model" final == J.JStr printerModel) "Wrong machine in source project: {X.compact (X.field "printer_model" final)}" >>
+      X.put "{stage}/presets/project.json" (X.indented 2 final + "\n");
   (model3, config) = X.projectXml 7 False label [(stem, vs, faces, "{cx} {cy}")];
   archive = "{stem}-project.3mf";
-  _ = X.packProject stage archive model3 config final;
-  _ = publishJob stage "{root}/{job}" ([archive] + presetFiles);
+  X.packProject stage archive model3 config final >>
+  publishJob stage "{root}/{job}" ([archive] + presetFiles) >>
   print (if twin then "Prepared {job} for {printer}" else "Prepared {job} {printer} {filamentName}").
 
 # ---------------------------------------------------------------- gliders
@@ -206,8 +206,8 @@ gliderProfile job = case (String.split 45 job) ! 0 of
 digest root name = unwrap (D.sha256File "{root}/{name}").
 geometry root =
   rows = G.entries "{root}/meshes.json";
-  _ = G.requireKeys (["design.sol","design.json"] + G.geometryFiles (G.sourceFiles root)) rows;
-  _ = G.requireFresh root rows;
+  G.requireKeys (["design.sol","design.json"] + G.geometryFiles (G.sourceFiles root)) rows >>
+  G.requireFresh root rows >>
   rows.
 # The right-hand side of a one-definition CoScad source (`main = ...`, comments aside).
 mainOf : String -> String .
@@ -224,8 +224,8 @@ eared : String -> String -> String -> String -> (List (List F64), List (Int, Int
 eared compiler stage root part =
   src = "{stage}/{part}-eared.coscad";
   mesh = "{stage}/{part}-eared.stl";
-  _ = X.put src "main = ({mainOf "{root}/{part}.coscad"}) ⊕ ({mainOf "{root}/ears-{part}.coscad"})\n";
-  _ = query [compiler,"stl",src,"-o",mesh];
+  _ = X.put src "main = ({mainOf "{root}/{part}.coscad"}) ⊕ ({mainOf "{root}/ears-{part}.coscad"})\n" >>
+      query [compiler,"stl",src,"-o",mesh];
   facets = S.load mesh;
   _ = check (S.watertight facets and S.components facets == 1) "{part}: ears not joined";
   # The union spans exactly the part and its pads as the model's meshes have them.
@@ -342,8 +342,8 @@ exportGlider compiler repo root job stage parts =
       c0 = ((b ! 0) + (b ! 3)) / 2.0; c1 = ((b ! 1) + (b ! 4)) / 2.0;
       (p, X.shift [X.neg c0, X.neg c1, X.neg 0.0] mm, faces, "{fixed4 c0} {fixed4 c1}")) onPlate;
   (model3, config) = X.projectXml 6 True "bolted glider {job}" objects;
-  _ = X.packProject stage "glider-project.3mf" model3 config project;
-  _ = List.map (fn e -> (p, mm, faces, ang, x, y, b) = e;
+  _ = X.packProject stage "glider-project.3mf" model3 config project >>
+      List.map (fn e -> (p, mm, faces, ang, x, y, b) = e;
       fs = X.facetsOf mm faces;
       put = PipelineSpec [P.spec ["cat"]] (PipeBytes (S.encode (List.map S.computedNormal fs) fs)) (PipePublish "{stage}/{p}-on-plate.stl" True) PipeOutputInherit 0 PipeFail;
       case Proc.pipeline put of Ok (PipelineResult 0 _ _ _) -> Unit | other -> error "cannot write {p}-on-plate.stl: {other}") onPlate;

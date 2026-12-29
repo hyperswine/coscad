@@ -40,7 +40,7 @@ render compiler stage row =
   path = "{stage}/{name}.coscad";
   pipe = PipelineSpec [P.spec ["cat"]] (PipeBytes (unwrap (Utf8.encode source))) (PipeFileNew path) PipeOutputInherit 0 PipeFail;
   _ = case Proc.pipeline pipe of Ok (PipelineResult 0 _ _ _) -> Unit | other -> error "cannot stage {path}: {other}";
-  _ = command [compiler,"stl",path,"-o","{stage}/{name}.stl"];
+  command [compiler,"stl",path,"-o","{stage}/{name}.stl"] >>
   command ["test","-s","{stage}/{name}.stl"].
 prepare variant opts =
   bilateral = variant == "v3";

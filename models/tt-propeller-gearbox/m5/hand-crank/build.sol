@@ -82,13 +82,13 @@ driverPart = "placedDriver = driver |> roty 180 |> z " + ps gearTop.
   defs = String.join "\n" (List.filter (fn l -> not (String.startsWith "main =" l)) (String.split 10 gearbox));
   common = defs + "\n" + crank + "\n" + handle + "\n" + coverPart + "\n" + driverPart + "\n" + stand + "\n";
   part name expr = writePath "{root}/{name}.coscad" (common + "main = " + expr + "\n");
-  _ = part "base" "framedBase";
-  _ = part "stand" "crankStand";
-  _ = part "driver" "placedDriver";
-  _ = part "cover" "crankCover";
-  _ = part "crank" "crank";
-  _ = part "sleeve" "crankSleeve";
-  _ = part "knob" "crankKnob";
+  part "base" "framedBase";
+  part "stand" "crankStand";
+  part "driver" "placedDriver";
+  part "cover" "crankCover";
+  part "crank" "crank";
+  part "sleeve" "crankSleeve";
+  part "knob" "crankKnob";
   # Print plate: cover flat, crank arm-down, sleeve flange-down, knob upright.
-  _ = part "plate-stand" "crankStand |> anchor bot";
+  part "plate-stand" "crankStand |> anchor bot";
   part "plate" "(cover ⊖ inputBearing) ⊕ ((crank |> roty 180 |> anchor bot) |> move 0 52 0) ⊕ ((crankSleeve |> roty 180 |> anchor bot) |> move 60 52 0) ⊕ ((crankKnob |> anchor bot) |> move 90 52 0)".

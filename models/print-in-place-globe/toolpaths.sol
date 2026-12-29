@@ -387,14 +387,20 @@ flt a b = a < b.
 fail : String -> Unit .
 fail why = error "toolpaths.sol: {why}".
 
+# Report the first violation. Later scans run only after earlier checks pass.
+supportCheck ok why = if ok then Ok Unit else Err why.
+
 checkAll cfg r rs =
   near = List.rev r.near;
-  _ = if r.count > 0 then Unit else fail "no support segment in the blocker height band";
-  _ = if cfg.roots and rs.bed == 0 then fail "no support component starts on the bed" else Unit;
-  _ = if cfg.roots and not (isEmpty rs.anomalies) then fail "a sampled support component has no connection toward the bed" else Unit;
-  _ = if List.any (fn q -> (h, f, lo, hi) = q; fle h cfg.bearingMax) near then fail "support intrudes into the moving bearing region" else Unit;
-  _ = case List.rev r.gaps of [] -> Unit | (h, f, lo, hi) :: more -> fail "{List.len r.gaps} model paths cross the bearing gap, first at Z {F64.str h} ({f})";
-  if r.hasFirst and flt r.first cfg.rotorMax then Unit else fail "the first rotor layer is missing or above Z {F64.str cfg.rotorMax}".
+  checks = supportCheck (r.count > 0) "no support segment in the blocker height band"
+    |>? (fn _ -> supportCheck (not cfg.roots or rs.bed != 0) "no support component starts on the bed")
+    |>? (fn _ -> supportCheck (not cfg.roots or isEmpty rs.anomalies) "a sampled support component has no connection toward the bed")
+    |>? (fn _ -> supportCheck (not (List.any (fn q -> (h, f, lo, hi) = q; fle h cfg.bearingMax) near)) "support intrudes into the moving bearing region")
+    |>? (fn _ -> case List.rev r.gaps of
+          [] -> Ok Unit
+        | (h, f, lo, hi) :: more -> Err "{List.len r.gaps} model paths cross the bearing gap, first at Z {F64.str h} ({f})")
+    |>? (fn _ -> supportCheck (r.hasFirst and flt r.first cfg.rotorMax) "the first rotor layer is missing or above Z {F64.str cfg.rotorMax}");
+  case checks of Ok _ -> Unit | Err why -> fail why.
 
 run : String -> String -> Unit .
 run dir mode =
@@ -410,7 +416,7 @@ run dir mode =
   vec0 = if cfg.roots then Vector.Lin.fromList (List.map (fn i -> if i >= lastMask then 0 - 100 else 0) (List.range 0 (4 * plane - 1))) else Vector.Lin.fromList [0];
   (m, r, rs, vec) = List.fold (step cfg) (startMachine, startResults, startRoots, vec0) (String.lines (readPath gcode));
   (roots, vecF) = if cfg.roots and rs.started then finishLayer rs vec else (rs, vec);
-  _ = Vector.Lin.free vecF;
+  Vector.Lin.free vecF;
   near = List.rev r.near;
   (ox, oy) = cfg.center;
   where = [("machine_extruder_offset_mm", J.JArr (List.map real cfg.offset)), ("toolpath_center_mm", J.JArr [real ox, real oy])];
@@ -429,20 +435,20 @@ run dir mode =
     _ = if r.walls == "6" then Unit else fail "wall_loops is {r.walls}, not 6";
     _ = if isEmpty r.socket then Unit else fail "{List.len r.socket} support segments inside the threaded socket";
     _ = if isEmpty r.base then Unit else fail "{List.len r.base} support segments at the base's male thread";
-    _ = checkAll cfg r roots;
+    checkAll cfg r roots;
     report = J.JObj ([("support_roots", rootsReport roots), ("effective_support_on_build_plate_only", J.JStr r.buildPlate),
       ("effective_wall_loops", J.JStr r.walls), ("socket_support_intrusions", J.JArr (List.map pairJson (List.rev r.socket))),
       ("male_thread_support_intrusions", J.JArr (List.map pairJson (List.rev r.base)))] + where + common + bearing +
       [("passed", J.JBool True), ("gcode_sha256", J.JStr sha)]);
     text = Py.indented 2 report;
-    _ = writeNow "{dir}/toolpath-validation.json" (text + "\n");
+    writeNow "{dir}/toolpath-validation.json" (text + "\n");
     print text
   else
     # The A1 and P1S checks wrote their report before asserting, as here.
     report = J.JObj (if mode == "p1s" then where + common + bearing else common);
     text = Py.indented 2 report;
-    _ = writeNow "{dir}/toolpath-validation.json" (text + "\n");
-    _ = print text;
+    writeNow "{dir}/toolpath-validation.json" (text + "\n") >>
+    print text >>
     checkAll cfg r roots.
 
 >! case args Unit of
