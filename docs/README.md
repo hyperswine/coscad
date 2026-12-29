@@ -121,3 +121,4 @@ at the first three.
 | 2026-12-27 | [MODEL-AUTHORING](2026-12-27-MODEL-AUTHORING.md) | how models are written now: one source, print pose, assembled pose and print bed; the awkward edges of that style |
 | 2026-12-27 | [Correctness audit](2026-12-27-CORRECTNESS-AUDIT.md) | Review and fixes for sliced arcs, stress reporting, mesh input and solid containment. |
 | 2026-12-29 | [ANALYSIS-AND-DESIGN-SUGGESTIONS](2026-12-29-ANALYSIS-AND-DESIGN-SUGGESTIONS.md) | suggestions from four models: a ratio joint in `motion`, a tolerance check on fits, preload and friction, printed mass, a ray trace; parts by name, shared files, built-in gears, thread mates |
+| 2026-12-30 | [JOINT-AND-FRICTION-ANALYSIS](2026-12-30-JOINT-AND-FRICTION-ANALYSIS.md) | proposed: surface texture from print orientation, friction and stick, jam and back-drive verdicts in `motion`, fits as bands per printer, preload from interference, play through a chain, and coupons to measure the numbers |
