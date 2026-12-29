@@ -1,7 +1,7 @@
 # CoScad Correctness Audit
 
-**Date:** 2026-12-27  
-**Scope:** Read-only correctness, soundness, memory-safety, numerical, and geometric audit across `src/` and `cbits/`.  
+**Date:** 2026-12-27
+**Scope:** Read-only correctness, soundness, memory-safety, numerical, and geometric audit across `src/` and `cbits/`.
 **Source files modified:** None.
 
 ## Summary
@@ -87,3 +87,7 @@ showN x = let s = show (fromIntegral (round (x * 1000) :: Integer) / 1000 :: Dou
 2. Zero stress intentionally yields an infinite safety factor. Format that value before decimal rounding and cover the human-readable report.
 3. Verify the public constructor's rejection of a non-finite vertex. The existing Manifold status check matters when assessing whether malformed geometry can escape.
 4. Establish the contract at the caller. A surface-distance query can legitimately return a positive gap for nested shells. A planner that promises to detect overlap needs a separate volume test for complete containment.
+
+The fixes trace I/J arcs in their commanded direction and distribute the brim area along the arc. The stress summary formats non-finite factors before rounding. The Haskell indexed mesh API already checks vertex finiteness. A direct C ABI probe on the mini confirmed that the new entry check rejects both NaN and infinity with a null output handle.
+
+The planner uses the solid gap for contact as well as for clearance. The gap query now checks a point from every connected shell in both directions. Tests cover an enclosed mover, an enclosed obstacle, an enclosed component of a disconnected part, an inset mover and a part with positive clearance inside a hollow shell.
