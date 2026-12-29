@@ -1,0 +1,186 @@
+// Galilean telescope, 8x, under 200 mm long: a +200 mm objective and a -25 mm eyepiece, with a
+// rack-and-pinion focuser turned by a thumbwheel on the outside. Drawn to study the insides:
+// how the two lenses are held, how the eyepiece is moved and what holds it where it is put.
+//
+// Lenses (bought): OptoSigma S-SLB-40-200P, plano-convex BK7, 40 mm across, f +200, centre 3.9,
+// edge 2.0, radius 103.8, back focus 197.4; and S-SLB-15-25N, plano-concave BK7, 15 mm across,
+// f -25, centre 2.0, edge 4.4, radius 12.98. (Sizes as read from the maker's pages on
+// 2026-12-29; check them against the lenses in hand.)
+//
+// Axes: z along the tube from the eye end (z = 0 is the main tube's rear face) to the objective;
+// the pinion shaft lies along x, above the tube at +y. The drawtube has its own length w, from
+// its rear end; with the drawtube out by s, z = w - w_stop - s.
+// main = the telescope focused at infinity (s = 3), cut in half to show the insides.
+// Printed parts: barrel (the main tube), drawtube, rack, shaft (thumbwheel, journal and pinion in one), pin, cap,
+// ring. Each is drawn below in its print pose unless its name ends in _in (in place).
+
+// ---------------------------------------------------------------- optics
+f_back = 197.4       // objective: plano face to focus
+f_eye = 25
+s_inf = 3            // drawtube out by this much at infinity focus: 3 mm of travel is spare inside it
+travel = 15          // s from 0 to 15: 12 mm past infinity brings the focus in to about 3.5 m
+w_stop = 6.8         // the cap's rim, which meets the tube's rear face at s = 0
+w_h = 2              // the eyepiece's principal plane: its concave vertex
+// The rays from the objective must aim at a point f_eye behind the eyepiece's plane.
+z_o = f_back + (w_h - f_eye - w_stop - s_inf)        // 164.6: the objective's plano face
+top = z_o + 5.5
+
+// ---------------------------------------------------------------- the lenses
+objective = pillar 20 3.9 |> isect (sphere 103.8 |> z (3.9 - 103.8))     // plano face down
+eyepiece = pillar 7.5 4.4 |> cut (sphere 12.98 |> z (2 + 12.98))         // flat face down (to the eye)
+
+// ---------------------------------------------------------------- gear geometry
+// Module 0.8, 20 degrees. Pinion: 12 teeth, profile shift +0.4 (no undercut; the limit is 0.30),
+// tip cut back to r 5.8 so the tip is 0.48 mm wide. Rack: tooth 0.1 mm thin for backlash.
+// One turn of the pinion moves the drawtube 30.2 mm; the 40 mm thumbwheel moves it 0.24 mm for
+// each millimetre at its rim. The points below were computed, not drawn: involute from the base
+// circle (r 4.51) in five steps, a radial flank below it to the root (r 4.12).
+pitch_r = 4.8
+shift = 0.32         // 0.4 x the module
+mesh_gap = 0.15      // extra centre distance: with the thin rack tooth, 0.21 mm of backlash; the
+                     // mesh binds when the centres come 0.30 closer (coscad analyze gears)
+tube_r = 16          // the drawtube
+rack_tip = tube_r - 0.1                 // the rack's teeth stay inside the drawtube's round
+rack_line = rack_tip - 0.8              // its pitch line, from the tube's axis
+rack_floor = rack_line - 1 - 1.6        // 12.5: under the rack's 1.6 mm base
+y_p = rack_line + pitch_r + shift + mesh_gap       // 20.32: the pinion's axis
+z_p = 16
+pinion_2d = poly -0.6973 -4.0606 -0.7634 -4.4455 -0.7479 -4.7094 -0.6782 -4.9803 -0.5681 -5.2536 -0.4216 -5.5260 -0.2407 -5.7950 0.2407 -5.7950 0.4216 -5.5260 0.5681 -5.2536 0.6782 -4.9803 0.7479 -4.7094 0.7634 -4.4455 0.6973 -4.0606 1.4264 -3.8652 1.5616 -4.2316 1.7070 -4.4524 1.9028 -4.6522 2.1348 -4.8338 2.3979 -4.9965 2.6890 -5.1390 3.1060 -4.8983 3.1281 -4.5749 3.1188 -4.2657 3.0775 -3.9740 3.0024 -3.7045 2.8839 -3.4682 2.6342 -3.1679 3.1679 -2.6342 3.4682 -2.8839 3.7045 -3.0024 3.9740 -3.0775 4.2657 -3.1188 4.5749 -3.1281 4.8983 -3.1060 5.1390 -2.6890 4.9965 -2.3979 4.8338 -2.1348 4.6522 -1.9028 4.4524 -1.7070 4.2316 -1.5616 3.8652 -1.4264 4.0606 -0.6973 4.4455 -0.7634 4.7094 -0.7479 4.9803 -0.6782 5.2536 -0.5681 5.5260 -0.4216 5.7950 -0.2407 5.7950 0.2407 5.5260 0.4216 5.2536 0.5681 4.9803 0.6782 4.7094 0.7479 4.4455 0.7634 4.0606 0.6973 3.8652 1.4264 4.2316 1.5616 4.4524 1.7070 4.6522 1.9028 4.8338 2.1348 4.9965 2.3979 5.1390 2.6890 4.8983 3.1060 4.5749 3.1281 4.2657 3.1188 3.9740 3.0775 3.7045 3.0024 3.4682 2.8839 3.1679 2.6342 2.6342 3.1679 2.8839 3.4682 3.0024 3.7045 3.0775 3.9740 3.1188 4.2657 3.1281 4.5749 3.1060 4.8983 2.6890 5.1390 2.3979 4.9965 2.1348 4.8338 1.9028 4.6522 1.7070 4.4524 1.5616 4.2316 1.4264 3.8652 0.6973 4.0606 0.7634 4.4455 0.7479 4.7094 0.6782 4.9803 0.5681 5.2536 0.4216 5.5260 0.2407 5.7950 -0.2407 5.7950 -0.4216 5.5260 -0.5681 5.2536 -0.6782 4.9803 -0.7479 4.7094 -0.7634 4.4455 -0.6973 4.0606 -1.4264 3.8652 -1.5616 4.2316 -1.7070 4.4524 -1.9028 4.6522 -2.1348 4.8338 -2.3979 4.9965 -2.6890 5.1390 -3.1060 4.8983 -3.1281 4.5749 -3.1188 4.2657 -3.0775 3.9740 -3.0024 3.7045 -2.8839 3.4682 -2.6342 3.1679 -3.1679 2.6342 -3.4682 2.8839 -3.7045 3.0024 -3.9740 3.0775 -4.2657 3.1188 -4.5749 3.1281 -4.8983 3.1060 -5.1390 2.6890 -4.9965 2.3979 -4.8338 2.1348 -4.6522 1.9028 -4.4524 1.7070 -4.2316 1.5616 -3.8652 1.4264 -4.0606 0.6973 -4.4455 0.7634 -4.7094 0.7479 -4.9803 0.6782 -5.2536 0.5681 -5.5260 0.4216 -5.7950 0.2407 -5.7950 -0.2407 -5.5260 -0.4216 -5.2536 -0.5681 -4.9803 -0.6782 -4.7094 -0.7479 -4.4455 -0.7634 -4.0606 -0.6973 -3.8652 -1.4264 -4.2316 -1.5616 -4.4524 -1.7070 -4.6522 -1.9028 -4.8338 -2.1348 -4.9965 -2.3979 -5.1390 -2.6890 -4.8983 -3.1060 -4.5749 -3.1281 -4.2657 -3.1188 -3.9740 -3.0775 -3.7045 -3.0024 -3.4682 -2.8839 -3.1679 -2.6342 -2.6342 -3.1679 -2.8839 -3.4682 -3.0024 -3.7045 -3.0775 -3.9740 -3.1188 -4.2657 -3.1281 -4.5749 -3.1060 -4.8983 -2.6890 -5.1390 -2.3979 -4.9965 -2.1348 -4.8338 -1.9028 -4.6522 -1.7070 -4.4524 -1.5616 -4.2316 -1.4264 -3.8652
+rack_2d = poly 0.0000 0.0000 30.1593 0.0000 30.1593 1.6000 29.8449 1.6000 29.1898 3.4000 28.6155 3.4000 27.9604 1.6000 27.3317 1.6000 26.6765 3.4000 26.1022 3.4000 25.4471 1.6000 24.8184 1.6000 24.1632 3.4000 23.5890 3.4000 22.9338 1.6000 22.3051 1.6000 21.6500 3.4000 21.0757 3.4000 20.4205 1.6000 19.7918 1.6000 19.1367 3.4000 18.5624 3.4000 17.9073 1.6000 17.2786 1.6000 16.6234 3.4000 16.0491 3.4000 15.3940 1.6000 14.7653 1.6000 14.1102 3.4000 13.5359 3.4000 12.8807 1.6000 12.2520 1.6000 11.5969 3.4000 11.0226 3.4000 10.3674 1.6000 9.7387 1.6000 9.0836 3.4000 8.5093 3.4000 7.8542 1.6000 7.2255 1.6000 6.5703 3.4000 5.9960 3.4000 5.3409 1.6000 4.7122 1.6000 4.0571 3.4000 3.4828 3.4000 2.8276 1.6000 2.1989 1.6000 1.5438 3.4000 0.9695 3.4000 0.3143 1.6000 0.0000 1.6000
+rack_len = 30.1593
+rack_pitch = 2.51327
+rack = rack_2d |> extrude 5                        // print pose: on its side, the profile in the layers
+// The rack's start along the drawtube: a tooth space sits under the pinion at infinity focus.
+w_rack = z_p + w_stop + s_inf - 3 * rack_pitch
+
+// ---------------------------------------------------------------- drawtube
+// Print pose here is w up; print it the other way up (front flange on the bed).
+// Round, r 16, with two flats 15.6 from the axis at 50 and 130 degrees: they ride on the tube's
+// two pads, which stops the drawtube turning. A groove in a flat on top holds the rack, dropped in before
+// the drawtube goes into the tube. The front flange (r 18) meets the top of the guide at full
+// travel, so the drawtube cannot be wound out of the back. The eyepiece sits in a pocket at the
+// rear, concave side in, and the cap screws on over it.
+guide_len = 36
+d_len = w_stop + travel + guide_len + 2     // flange underside meets the guide at s = travel
+// The land: a flat across the top, 14.2 from the axis, as long as the rack. The pinion and its
+// journal (lowest point 14.42) pass over it, so the shaft can be pushed in from the side with the
+// drawtube in place. Its rear end is a 45 degree ramp so that it prints.
+land_y = 14.2
+land = (box 15 4 (rack_len + 0.3) |> move 0 (land_y + 2) (w_rack + rack_len / 2))
+  |> add ((box 15 4 0.1 |> move 0 (land_y + 2) (w_rack - 0.1)) |> hull (box 15 2.2 0.1 |> move 0 (land_y + 2.9) (w_rack - 1.9)))
+flat = shape (deg) box 10 20 (d_len - 9) |> move (15.6 + 5) 0 ((7 + d_len - 2) / 2) |> rotz deg
+drawtube = (pillar tube_r (d_len - 7) |> z 7)
+  |> add (pillar 18 2 |> z (d_len - 2))
+  |> add (thread_male 13.3 14 2 6.5 1.45 0.15 72 |> z 6.5)
+  |> add (pillar 13.3 0.6 |> z 6.45)
+  |> cut ((pillar 15 1 |> cut (frustum 13.2 14.2 1)) |> z -0.01)      // lead-in for the cap
+  |> cut (flat 50) |> cut (flat 130)
+  |> cut (pillar 7.65 4.5 |> z -0.1)                          // lens pocket: 0.15 round the lens
+  |> cut (pillar 6.75 2.1 |> z 4)                             // the lens seat's opening
+  |> cut (frustum 6.75 11 5 |> z 6)                           // 40 degrees, so it prints front down
+  |> cut (pillar 11 (d_len - 10.9) |> z 10.95)                  // 22 mm bore: the light cone is 17 at the front
+  |> cut land
+  |> cut (box 5.2 6 (rack_len + 0.3) |> move 0 (rack_floor + 3) (w_rack + rack_len / 2))
+
+// ---------------------------------------------------------------- cap (the eyepiece's clamp)
+// Print pose: end wall (the eye side) on the bed. It screws onto the drawtube's rear and holds the lens by its
+// flat face; its rim is the stop for travel inwards. 38 mm across so it is easy to grip.
+cap = pillar 19 9.3
+  |> cut (thread_female 13.3 14 2 6.5 1.45 0.15 72 0.3 0.15 |> z 9.3)      // the cutter runs 0.3 past its length: floor at 2.5
+  |> cut (pillar 6 4 |> z -1)
+
+// ---------------------------------------------------------------- ring (the objective's clamp)
+// A thin threaded ring, 3 mm, that screws into the front of the tube onto the lens's curved face
+// near its edge. Two notches for a spanner (or a pair of pliers' tips).
+ring = (thread_male 20.6 21.3 2 3 1.45 0.15 96 |> z 3)
+  |> cut (pillar 18.5 5 |> z -1)
+  |> cut (frustum 19.1 18.5 0.6 |> z -0.01)                   // eases the edge that touches the glass
+  |> cut (box 3 3 2 |> move 19.5 0 3) |> cut (box 3 3 2 |> move -19.5 0 3)
+
+// ---------------------------------------------------------------- shaft: thumbwheel, journal, pinion
+// Print pose: wheel on the bed, everything above it no wider than what is below. The groove
+// takes the pin; its upper wall is a cone so that it prints.
+tooth_h = 7
+shaft = prism 18 20 5
+  |> add (pillar 5.9 19.5 |> z 5)
+  |> cut (tube 7 4.9 2.4 |> z 21)
+  |> cut ((pillar 7 1 |> cut (frustum 4.9 5.9 1)) |> z 22.2)
+  |> add (pinion_2d |> extrude tooth_h |> z 24.5)
+  |> add (pillar 3.5 6 |> z 31.5)
+shaft_x = -28        // the wheel's outer face in place: the wheel stands clear of the 44 mm tube
+
+// ---------------------------------------------------------------- pin
+// Drops into the housing from outside and sits in the shaft's groove: the shaft turns but cannot
+// be pulled out. Print pose: head on the bed.
+// The 6 mm threaded collar screws into a boss; only the smooth tip enters the journal groove.
+pin_face_y = 31
+pin_thread_len = 5
+pin_thread = thread_male 2.3 3 2 pin_thread_len 1.45 0.15 48 |> rotx 180 |> z 1.5
+pin = prism 6 4.5 1.5 |> frame shoulder top top bak |> add pin_thread |> add (pillar 1.5 14.6 |> z 1.4)
+pin_x = -6.6
+pin_z = z_p + 6.65
+
+// ---------------------------------------------------------------- main tube
+// Print pose: rear face on the bed, objective end up; no supports.
+// Bottom 36 mm: the guide. Two pads at 50 and 130 degrees carry the drawtube's flats, face to
+// face with no clearance drawn: the pads set how deep the rack sits in the pinion, and a pad or
+// flat that is out by d moves the rack by 1.3 d. A spring
+// finger underneath pushes the drawtube up onto them (and the rack towards the pinion), which
+// takes out the play and gives the drag that holds focus. bump_h is how far the finger's bump
+// stands into the bore: 1.1 bends the finger 0.5 mm with the drawtube in (about 1.4 N; see the
+// README). It is the number to change if the drawtube slips or drags.
+pad = shape (deg) box 4 5 38 |> move (15.6 + 2) 0 18 |> rotz deg
+relief = pillar 16.6 (guide_len + 1) |> z -1 |> cut (pad 50) |> cut (pad 130)
+// A hole along x that prints without support: a round with a 45 degree roof.
+tear = shape (r, len) xcyl r len
+  |> add ((box len (r * 2) (r * 2) |> rotx 45) |> isect (box len (r * 4) (r * 2) |> z (r * 1.7071)))
+housing = (box 19 13 14 |> move 0 22.5 20) |> hull (box 19 3.5 1 |> move 0 17.75 2.5)       // its underside slopes at 44 degrees
+pin_socket = thread_female 2.3 3 2 pin_thread_len 1.45 0.15 48 0.30 0.15 |> rotx -90 |> move pin_x pin_face_y pin_z
+pin_boss = pillar 4.6 4 |> frame socket bot bot bak |> rotx 90 |> move pin_x pin_face_y pin_z
+tube_with = shape (bump_h) pillar 22 guide_len
+  |> add (pillar 22 (top - 50) |> z 36)                       // 3.5 mm wall up the middle
+  |> add (frustum 22 24 6 |> z (top - 14.01))                 // widens for the lens pocket and thread
+  |> add (pillar 24 8 |> z (top - 8.02))
+  |> add housing |> add pin_boss
+  |> cut relief
+  |> cut (pillar 18.5 (z_o - 36 + 0.01) |> z 36)             // main bore, 37 mm: the lens's clear aperture is 36
+  |> cut (pillar 20.15 6 |> z z_o)                            // lens pocket: 0.15 round the lens
+  |> cut (thread_female 20.6 21.3 2 3.5 1.45 0.15 96 0.3 0.15 |> z top)
+  |> cut (tear 6.05 33.7 |> move -13.15 y_p z_p)              // pinion and its journal, from the wheel side
+  |> cut (tear 3.65 9 |> move 8.2 y_p z_p)                    // the small journal
+  |> cut pin_socket
+  |> cut (ycyl 1.6 13 |> move pin_x 22.7 pin_z)               // pin hole, from the housing's outer face
+  |> cut (box 10 4.8 23 |> move 0 -20.6 19.5)                 // thins the wall to a 1.6 mm finger
+  |> cut (box 1 8 23 |> move 4.5 -19 19.5) |> cut (box 1 8 23 |> move -4.5 -19 19.5)
+  |> cut (box 10 8 1 |> move 0 -19 30.5)
+  |> add (frustum 3.2 1.9 bump_h |> rotx -90 |> move 0 -16.6 26)
+barrel = tube_with 1.1
+
+// ---------------------------------------------------------------- in place, at infinity focus
+s_now = s_inf
+dz = 0 - w_stop - s_now
+drawtube_in = drawtube |> z dz
+rack_in = rack |> roty -90 |> move 2.5 rack_floor (w_rack + dz)
+eyepiece_in = eyepiece |> z dz
+cap_in = cap |> z (dz - 2.5)
+shaft_in = shaft |> roty 90 |> move shaft_x y_p z_p
+pin_in = pin |> rotx 90 |> move pin_x (pin_face_y + 1.5) pin_z
+objective_in = objective |> z z_o
+// Turned so that its thread falls in the barrel's at this height (2 mm of pitch a turn).
+ring_in = ring |> rotz 300 |> z (z_o + 2.17)
+// The ring for the build plan, without its thread's ridges, so that the planner can lower it in
+// (see galilean-telescope.assemble).
+ring_plan = (pillar 20.6 3 |> cut (pillar 18.5 5 |> z -1)) |> z (z_o + 2.3)
+scope = barrel |> add drawtube_in |> add rack_in |> add eyepiece_in |> add cap_in
+  |> add shaft_in |> add pin_in |> add objective_in |> add ring_in
+half = scope |> cut (box 100 100 300 |> move -50 0 100)
+
+// ---------------------------------------------------------------- plates
+plate_small = (drawtube |> rotx 180 |> move -30 0 d_len)
+  |> add (shaft |> move 20 0 0)
+  |> add (cap |> move -30 -45 0)
+  |> add (ring |> move 20 -45 0)
+  |> add (rack |> move -20 30 0)
+  |> add (pin |> move 30 32 0) |> add (pin |> move 42 32 0)
+
+main = ring_plan

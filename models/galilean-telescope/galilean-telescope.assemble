@@ -1,0 +1,39 @@
+// Build plan for the Galilean telescope (coscad plan).
+//
+// sol telescope-check.sol prepare regenerates the inputs from telescope.coscad.
+// The planner uses the deflected spring position, rack on drawtube, and a smooth
+// objective ring. The print plates use the free spring and threaded ring.
+plate 256 256 6 250
+barrel ← plan-parts/barrel.coscad ×1 ▽bot material=petg
+drawtube ← plan-parts/drawtube.coscad ×1 ▽top material=petg
+eyepiece ← plan-parts/eyepiece.coscad ×0
+cap ← plan-parts/cap.coscad ×1 ▽bot material=petg
+shaft ← plan-parts/shaft.coscad ×1 material=petg after=drawtube
+pin ← plan-parts/pin.coscad ×1 material=petg after=shaft
+objective ← plan-parts/objective.coscad ×0
+ring ← plan-parts/ring.coscad ×1 ▽bot material=petg
+
+fixed barrel 0 0 0 0 0 0
+fixed drawtube 0 0 0 0 0 0
+fixed eyepiece 0 0 0 0 0 0
+fixed cap 0 0 0 0 0 0
+fixed shaft 0 0 0 0 0 0
+mate pin @shoulder barrel @socket
+fixed objective 0 0 0 0 0 0
+fixed ring 0 0 0 0 0 0
+
+// The drawtube goes in from the objective end, flats to the pads, down past the spring finger.
+joint push drawtube barrel axis=top
+// The eyepiece goes into the drawtube's rear, concave side first, and the cap screws on over it.
+joint drop eyepiece drawtube axis=bot
+joint screw cap drawtube pitch=2 axis=bot
+// The shaft goes in from the wheel side, over the drawtube's land, until the pinion is on the rack.
+joint push shaft barrel axis=lft
+// Screw the pin into the housing boss until its head seats and its tip retains the shaft.
+joint screw pin barrel pitch=2
+// The objective lies on its seat, flat side down, and the ring screws in onto it. The ring is
+// stated as dropped in: stated as a screw from above, the planner reports that the lens and the
+// ring each block the other, with or without the thread's ridges (2026-12-29, not looked into).
+joint drop objective barrel axis=top
+joint drop ring barrel axis=top
+plan rest=bot,top

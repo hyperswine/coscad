@@ -1,0 +1,88 @@
+{
+  "name": "galilean-telescope",
+  "printer": "x2d",
+  "job": "x2d-rev2",
+  "cooldown_min": 10,
+  "package": "slice/galilean-telescope-x2d-rev2.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "",
+      "idx": "",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "25%",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "5",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "sparse_infill_pattern": "gyroid",
+    "seam_position": "aligned"
+  },
+  "sources": {
+    "print.json": "64df1c60e44d35135610479c50a841703c6ea0e0dd8c6a079a26b5cb24e6d5de",
+    "../telescope.coscad": "d61f76f5e9ad6ca2ebd5cce55b9f3643be17e37b8acb6d7f0e376d7d0e091da1"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 850,
+      "short_layers": 0,
+      "shortest_s": 11.82,
+      "shortest_layer": 850,
+      "shortest_z_mm": 170,
+      "ratio": 0.98,
+      "moves_hours": 2.84
+    },
+    "geometry": [
+      {
+        "mesh": "barrel.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 85.5,
+          "height_mm": 170.08,
+          "contact_mm2": 662.28,
+          "footprint_min_width_mm": 43.91,
+          "hold_index_mm2": 85.5
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 305.61,
+        "overhang_supported_mm2": 0,
+        "flags": [
+          "body 1 near (-6.19, 20.42, 166.84): possible trapped support in a pocket, width 7 mm, downward opening 0 mm; no sampled straight exit"
+        ],
+        "suggestions": [
+          "body 1: turn the opening upwards, split the part or use a breakaway or soluble interface"
+        ]
+      }
+    ]
+  },
+  "coscad": "coscad 2.1.0.1",
+  "sliced_at": "2026-12-29T15:32:04+1100",
+  "result": {
+    "hours": 3.42,
+    "grams": [
+      92.7
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "coscad.gear-mesh/1",
+  "driver": {
+    "part": "mesh-pinion.coscad",
+    "rotate": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "driven": {
+    "part": "mesh-rack.coscad",
+    "translate": [
+      1,
+      0,
+      0
+    ]
+  },
+  "teeth": 12,
+  "driven_teeth": 0,
+  "module_mm": 0.8,
+  "face_mm": 5,
+  "torque_n_mm": 100,
+  "material": "petg",
+  "steps": 24
+}
