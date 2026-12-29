@@ -7,7 +7,7 @@ small plunger down and the large one rises, with more force and less travel.
 ![The press](preview.png)
 ![Cut through both bores](section.png)
 
-Designed 2026-12-28. **Unprinted when written: no fit here has been tried.**
+Designed and printed 2026-12-28. **First trial: the rings grip too hard** (see Result).
 
 ## The numbers
 
@@ -57,6 +57,22 @@ ring, ring 0.05 under the root inside and 0.2 over the bore outside.
 - The rigid job is five walls and solid, so the barrels hold water.
 - The TPU plate has three rings of each size (one spare) and two plugs. The two round posts are
   to be thrown away: they only give the plugs' thin stems time to cool between layers.
+
+## Result (2026-12-28)
+
+Both plates printed. The owner fitted the rings and tried it: too much friction. The plungers go
+down and stay there, and are hard to pull back up. So the first rings (0.25 mm squeeze, two a
+plunger, a fit copied from the vacuum pump's untried second revision) are too tight for a press
+worked by hand.
+
+Second rings, job `tpu-rings2` (`plate_rings2`, 0.4 h, 1.5 g, sliced for the X1C, unprinted when
+written): two lighter grades, two of each for each bore. Grade a is 0.08 mm over the bore; grade b
+is the bore's own size and has a small dimple in its top face. Both sit on the groove's root
+unstretched. Try one ring a plunger first, grade a, with a little silicone grease; go to grade b
+if it still sticks, or to two rings if it leaks.
+
+Pulling a plunger up is not something the press needs: with water in it, a plunger rises when the
+other one is pushed. The pads give little to grip for pulling.
 
 ## Putting it together
 

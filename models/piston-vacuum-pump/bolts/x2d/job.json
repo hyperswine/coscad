@@ -1,0 +1,81 @@
+{
+  "name": "piston-vacuum-pump-bolts",
+  "printer": "x2d",
+  "job": "x2d",
+  "cooldown_min": 10,
+  "package": "slice/piston-vacuum-pump-bolts-x2d.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "",
+      "idx": "",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "wall_loops": "4",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag"
+  },
+  "sources": {
+    "print.json": "19d915bbc6fffbbe1944dae975eeaad974eef8ac5eaa03c0d82623ebc9f9918b",
+    "../pump.coscad": "ca4711f4f1001c9e0aad556f343b53fc45626f956769ee7942b2fc9331f92fba"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 114,
+      "short_layers": 0,
+      "shortest_s": 11.86,
+      "shortest_layer": 36,
+      "shortest_z_mm": 7.2,
+      "ratio": 0.99,
+      "moves_hours": 0.57
+    },
+    "geometry": [
+      {
+        "mesh": "bolts.stl",
+        "bodies": 9,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 84.24,
+          "height_mm": 22.9,
+          "contact_mm2": 234.48,
+          "footprint_min_width_mm": 16.45,
+          "hold_index_mm2": 84.24
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 73.08,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.1.1.0",
+  "sliced_at": "2026-12-27T11:30:28+1100",
+  "result": {
+    "hours": 1.04,
+    "grams": [
+      26.7
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

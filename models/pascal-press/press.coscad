@@ -62,6 +62,14 @@ plunger_s = plunger b_s len_s 12
 // A ring: 2 mm round section with 0.1 mm flats top and bottom so it starts on a band, not a line.
 // Inside radius 0.05 under the groove root, outside 0.2 over the bore: squeezed 0.25 in place.
 ring = shape (b) (torus (b - 0.8) 1 |> isect (tube (b + 2) (b - 4) 1.8)) |> z 0.9
+// Second rings (2026-12-28). The first ones, two a plunger, gripped too hard: the plungers went
+// down and stayed, and were hard to pull back. Two lighter grades, inside radius on the groove's
+// root so the ring is not stretched: ring_a is 0.08 over the bore, ring_b is the bore's size and
+// has a 0.5 mm dimple in its top face to tell it apart (a raised nub would print as a
+// 1 s layer of TPU). Try one ring a plunger first.
+ring2 = shape (b, over) (torus (b - 0.875 + over / 2) (0.875 + over / 2) |> isect (tube (b + 2) (b - 4) 1.6)) |> z 0.8
+ring_a = shape (b) ring2 b 0.08
+ring_b = shape (b) ring2 b 0 |> cut (pillar 0.45 1 |> move (b - 0.875) 0 1.1)
 // The ring as it sits squeezed in its groove, for the assembly only. Never print it.
 ring_in = shape (b) tube (b - 0.02) (b - 1.73) 1.8 |> z 0.9
 // Bleed plug: a head that sits in the pad's recess and a tapered stem for the 2.2 mm hole.
@@ -88,5 +96,10 @@ plate_tpu = (ring b_l |> move -28 0 0) |> add (ring b_l |> x 0) |> add (ring b_l
   |> add (ring b_s |> move -18 22 0) |> add (ring b_s |> move 0 22 0) |> add (ring b_s |> move 18 22 0)
   |> add (plug |> move -8 -20 0) |> add (plug |> move 8 -20 0)
   |> add (pillar 7 7.6 |> move 30 -20 0) |> add (pillar 7 7.6 |> move -30 -20 0)   // throwaway posts
+// The second rings: two of each grade for each bore. Grade a in the front row, b (dimpled) behind.
+plate_rings2 = (ring_a b_l |> move -28 -14 0) |> add (ring_a b_l |> move 0 -14 0)
+  |> add (ring_a b_s |> move 24 -14 0) |> add (ring_a b_s |> move 40 -14 0)
+  |> add (ring_b b_l |> move -28 14 0) |> add (ring_b b_l |> move 0 14 0)
+  |> add (ring_b b_s |> move 24 14 0) |> add (ring_b b_s |> move 40 14 0)
 
 main = press

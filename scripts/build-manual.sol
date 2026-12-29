@@ -28,7 +28,8 @@ plans = ["plan/corner_pair","corner/corner","plan/cube","bow3/bow3","ball/ball",
   "blink-sync-holder/blink-sync-holder-build","server1uv/v2/server-1u-v2-box","server1uv/v3/server-1u-v3-shelf",
   "taprig/tap-test-rig","bumper/bumper-on-cylinder","engine2/two-cylinder-engine","pump/piston-vacuum-pump",
   "motion/crank-slider","motion/four-bar-linkage",
-  "chamber/vacuum-test-chamber","camtiming/cam-timing","camlever/cam-leverage","press/pascal-press"].
+  "chamber/vacuum-test-chamber","camtiming/cam-timing","camlever/cam-leverage","press/pascal-press",
+  "telescope/galilean-telescope","microscope/compound-microscope"].
 
 output argv = unwrap (P.output (Proc.query (P.spec argv))).
 
@@ -132,6 +133,7 @@ stage scratch sol =
   copyShapes "models/belt-prop-drive" "{scratch}/beltdrive" "belt-drive-crank";
   copyShapes "models/belt-prop-drive" "{scratch}/beltdrive" "belt-drive-motor";
   copyBuild "models/two-tier-2020-shelf" "{scratch}/shelf2" "shelf" "two-tier-shelf";
+  copyBuild "models/galilean-telescope" "{scratch}/telescope" "galilean-telescope" "galilean-telescope";
   _ = List.map (fn name -> copyShapes "models/joint-sampler" "{scratch}/joints" name) ["joint-bayonet","joint-snap-pin","joint-bowtie","joint-crush-rib","joint-clip-hinge","snap-pin-v2-build"];
   copyShapes "models/joint-crane" "{scratch}/crane" "joint-crane";
   # the clutch's collar and fork go on as one unit (shifter.assemble); the page ends with it in use

@@ -1,0 +1,98 @@
+{
+  "name": "microscope_small",
+  "printer": "p1s",
+  "job": "p1s",
+  "cooldown_min": 10,
+  "package": "slice/microscope_small-p1s.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "",
+      "idx": "",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "40%",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "5",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "sparse_infill_pattern": "gyroid",
+    "seam_position": "aligned"
+  },
+  "sources": {
+    "print.json": "5ff66dd851208b78532eebec209c0a0a803c7e9d580ce5a42440aec49d8465d0",
+    "../microscope.coscad": "7d48a7c811969eaf9afb5345f743da03b670965dbfbc2179a382371fe61626cf"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 187,
+      "short_layers": 7,
+      "shortest_s": 6.54,
+      "shortest_layer": 181,
+      "shortest_z_mm": 36.3,
+      "ratio": 0.55,
+      "moves_hours": 1.6,
+      "short_from_z_mm": 36.3,
+      "short_to_z_mm": 37.5
+    },
+    "geometry": [
+      {
+        "mesh": "small.stl",
+        "bodies": 10,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 8.9,
+          "height_mm": 18.5,
+          "contact_mm2": 42.23,
+          "footprint_min_width_mm": 7.79,
+          "hold_index_mm2": 8.9
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 1286.51,
+        "overhang_supported_mm2": 0,
+        "flags": [
+          "body 1 at (30, 36) holds weakly: 18.5 mm tall on 42.23 mm2, 7.79 mm wide (tip index 8.9 mm2, watch level 40)",
+          "body 2 at (42, 36) holds weakly: 18.5 mm tall on 42.23 mm2, 7.79 mm wide (tip index 8.9 mm2, watch level 40)",
+          "body 3 at (-4.92, 37.7) holds weakly: 5 mm tall on 74.81 mm2, 3.4 mm wide (tip index 25.44 mm2, watch level 40)",
+          "body 1 near (8.75, 29.45, 4.03): possible trapped support in a pocket, width 40.93 mm, downward opening 0 mm; no sampled straight exit",
+          "body 9 near (70.48, -55.78, 6.46): possible trapped support in a pocket, width 8.74 mm, downward opening 0 mm; no sampled straight exit"
+        ],
+        "suggestions": [
+          "body 1: put a mouse ear under it (a disc 20 mm across would give about 169.82 mm2), or print it as its own job so that it cannot spoil the rest",
+          "body 2: put a mouse ear under it (a disc 20 mm across would give about 169.82 mm2), or print it as its own job so that it cannot spoil the rest",
+          "body 3: put a mouse ear under it (a disc 20 mm across would give about 628.32 mm2), or print it as its own job so that it cannot spoil the rest",
+          "body 1: turn the opening upwards, split the part or use a breakaway or soluble interface",
+          "body 9: turn the opening upwards, split the part or use a breakaway or soluble interface"
+        ]
+      }
+    ]
+  },
+  "coscad": "coscad 2.1.1.0",
+  "sliced_at": "2026-12-29T16:59:36+1100",
+  "result": {
+    "hours": 2.37,
+    "grams": [
+      82.1
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

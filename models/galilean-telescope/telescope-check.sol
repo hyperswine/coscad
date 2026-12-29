@@ -1,4 +1,7 @@
 # Run from this model directory. "prepare" refreshes the plan and gear inputs.
+# "check" takes the compiler to use as an optional second word (the checkout's, from
+# `cabal list-bin exe:coscad`); without it the `coscad` on PATH runs, which may be an older release.
+bin = case args Unit of [_, given] -> given | _ -> "coscad".
 command argv cwd = unwrap (Proc.runNow (ProcessSpec argv cwd [] "" 0)).
 required argv = ProcessResult code out err = command argv ""; if code == 0 then out else error err.
 source = readPath "telescope.coscad".
@@ -24,7 +27,7 @@ probe folder spec =
   (name,expr,blocked) = spec;
   ProcessResult written _ why = unwrap (Proc.runNow (ProcessSpec ["tee","{name}.coscad"] folder [] (part expr) 0));
   if written != 0 then error why else
-  ProcessResult code out err = command ["coscad","stl","{name}.coscad"] folder;
+  ProcessResult code out err = command [bin,"stl","{name}.coscad"] folder;
   log = "{out}{err}";
   if code != 0 and String.trim log != "Error: native: empty mesh" then error log else
   if code == 0 and not (String.contains " mm^3, bounds " log) then error log else
@@ -35,4 +38,4 @@ check Unit =
   results = List.map (probe folder) probes;
   _ = required ["rm","-r",folder];
   print (String.join "\n" results).
->! case args Unit of ["prepare"] -> prepare Unit | ["check"] -> check Unit | _ -> error "use prepare or check".
+>! case args Unit of ["prepare"] -> prepare Unit | ["check"] -> check Unit | ["check", _] -> check Unit | _ -> error "use prepare, check or check COSCAD".

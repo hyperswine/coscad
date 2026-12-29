@@ -2,9 +2,9 @@
 //
 // The part files are not in this folder: scripts/build-manual.sol writes each one from
 // pump.coscad, drawn in its place (the table is in scripts/manual-parts.sol).
-// The piston carries its seal as a stand-in that just fits the bore: the real seal is stretched
-// over the crown into its groove first, lip towards the skirt, and is squeezed by the bore.
-// The barrel goes down over the piston, so the seal's lip trails and is not caught.
+// The piston carries two ring envelopes. Stretch the real TPU rings over
+// the crown before fitting the wrist pin. The keeper also uses a clearance
+// envelope. Print the actual seals and keeper from plate_tpu.
 // The clip goes on from behind: under the shaft, then up onto its groove (slide=bot:17); its mouth
 // is drawn 1.1 mm wider than it prints, because the real one has to spring open to pass the neck.
 // A screw joint turns about its mate's frame, so the seven bolts are mated, not fixed.
@@ -28,6 +28,8 @@ bolt_wing_right ← bolt.coscad ×1 ▽bot material=petg
 bolt_head_left ← bolt.coscad ×1 ▽bot material=petg
 bolt_head_right ← bolt.coscad ×1 ▽bot material=petg
 handle ← handle.coscad ×1 ▽bot material=petg after=bolt_head_left,bolt_head_right
+lock_pin ← lock_pin.coscad ×1 ▽bot material=petg after=handle
+keeper ← keeper.coscad ×1 ▽bot material=tpu after=lock_pin
 
 fixed base 0 0 0 0 0 0
 fixed frame 0 0 0 0 0 0
@@ -40,6 +42,8 @@ fixed barrel 0 0 0 0 0 0
 fixed gasket 0 0 0 0 0 0
 fixed head 0 0 0 0 0 0
 fixed handle 0 0 0 0 0 0
+fixed lock_pin 0 0 0 0 0 0
+fixed keeper 0 0 0 0 0 0
 mate bolt_foot_left @shoulder base @left_hole gap=0.3
 mate bolt_foot_right @shoulder base @right_hole gap=0.3
 mate bolt_crank @shoulder crank @pin
@@ -65,4 +69,6 @@ joint drop head barrel axis=top
 joint screw bolt_head_left barrel pitch=3
 joint screw bolt_head_right barrel pitch=3
 joint push handle crank axis=bak
+joint push lock_pin handle axis=lft
+joint push keeper lock_pin axis=rt
 plan rest=bot

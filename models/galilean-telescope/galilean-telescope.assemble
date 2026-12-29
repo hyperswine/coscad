@@ -29,7 +29,8 @@ joint drop eyepiece drawtube axis=bot
 joint screw cap drawtube pitch=2 axis=bot
 // The shaft goes in from the wheel side, over the drawtube's land, until the pinion is on the rack.
 joint push shaft barrel axis=lft
-// Screw the pin into the housing boss until its head seats and its tip retains the shaft.
+// Screw the pin into the housing boss until its head seats and its tip retains the shaft. The
+// thread is 5 mm at 2 mm pitch, so 2.5 turns; the plan counts the smooth tip as thread and says 4.8.
 joint screw pin barrel pitch=2
 // The objective lies on its seat, flat side down, and the ring screws in onto it. The ring is
 // stated as dropped in: stated as a screw from above, the planner reports that the lens and the

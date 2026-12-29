@@ -1,0 +1,240 @@
+// Compound microscope, about 42x, tubes only (no stand, stage or lamp): a +20 mm objective and a
+// +30 mm eyepiece 153 mm apart in one body tube, which a rack and pinion moves through a short
+// sleeve. The fixed plate mounts to a stand. It reuses the Galilean telescope's
+// mechanisms (models/galilean-telescope): threaded caps that clamp the lenses, flats on pads to
+// stop the tube turning, a spring finger for drag, and the same rack, shaft and pin, which are
+// interchangeable with the telescope's.
+//
+// Lenses (to be bought; these are nominal sizes worked out from the lensmaker's formula for BK7,
+// n 1.517, not a maker's part): objective plano-convex, 12 mm across, f +20, centre 3.4, edge
+// 1.48, radius 10.34; eyepiece plano-convex, 15 mm across, f +30, centre 3.4, edge 1.47, radius
+// 15.5. Each has its curved face towards the long side of its light: the objective's up the
+// tube, the eyepiece's to the eye. Set the pockets to the lenses in hand.
+//
+// Axes: z up the tube, z = 0 the sleeve's lower face (the specimen is below, the eye above); the
+// pinion shaft lies along x, beside the tube at +y. The body tube has its own length t from its
+// lower end; with the tube lowered by s from its upper stop, z = t - w_stop - s.
+// main = the microscope at mid travel, cut in half to show the insides.
+// Printed parts: sleeve, bodytube, nose3, nose4, nose7 (the objective's cap), eyecap, rack, shaft, pin and anchor. Each is
+// drawn in its print pose unless its name ends in _in (in place); the body tube is printed the
+// other way up (eyepiece end on the bed).
+
+// ---------------------------------------------------------------- optics
+f_obj = 20
+f_eye = 30
+v_img = 120          // objective (curved vertex) to the image it forms: 5x there, 8.3x in the eyepiece
+proud = 0.11         // lens offset from the tube end before washer compression
+ct = 3.4             // both lenses' centre thickness
+t_img = ct - proud + v_img                 // 123.29: the image plane, where the field stop is
+t_e = t_img + f_eye - ct / 1.517           // 151.05: the eyepiece's flat face (its back focus is 27.76)
+len_t = t_e + 2.19 - proud                 // 153.13: the eyecap's floor meets the curved face 2.19 up, at r 6
+// Paraxial flat-face distance = 24 - ct / 1.517 = 21.76 mm, or 19.26 below nose.
+// With the 3 mm stop, start 19.04 mm below nose (see optics.py).
+w_stop = 6.8 - proud                       // the nose's rim, which meets the sleeve's lower face at s = 0
+travel = 15.1                              // s from 0 to 15.1, where the flange meets the sleeve's top
+
+// ---------------------------------------------------------------- the lenses
+objective = pillar 6 3.4 |> isect (sphere 10.34 |> z (3.4 - 10.34))      // flat face down
+eyepiece = pillar 7.5 3.4 |> isect (sphere 15.5 |> z (3.4 - 15.5))       // flat face down
+
+// ---------------------------------------------------------------- gear geometry
+// As the telescope's (see its file for how the points were made): module 0.8, 20 degrees, a
+// 12-tooth pinion with +0.4 shift on a rack. One turn moves the tube 30.2 mm; the 40 mm
+// thumbwheel moves it 0.24 mm for each millimetre at its rim.
+pitch_r = 4.8
+shift = 0.32
+mesh_gap = 0.15
+tube_r = 16
+rack_tip = tube_r - 0.1
+rack_line = rack_tip - 0.8
+rack_floor = rack_line - 1 - 1.6
+y_p = rack_line + pitch_r + shift + mesh_gap
+z_p = 16
+pinion_2d = poly -0.6973 -4.0606 -0.7634 -4.4455 -0.7479 -4.7094 -0.6782 -4.9803 -0.5681 -5.2536 -0.4216 -5.5260 -0.2407 -5.7950 0.2407 -5.7950 0.4216 -5.5260 0.5681 -5.2536 0.6782 -4.9803 0.7479 -4.7094 0.7634 -4.4455 0.6973 -4.0606 1.4264 -3.8652 1.5616 -4.2316 1.7070 -4.4524 1.9028 -4.6522 2.1348 -4.8338 2.3979 -4.9965 2.6890 -5.1390 3.1060 -4.8983 3.1281 -4.5749 3.1188 -4.2657 3.0775 -3.9740 3.0024 -3.7045 2.8839 -3.4682 2.6342 -3.1679 3.1679 -2.6342 3.4682 -2.8839 3.7045 -3.0024 3.9740 -3.0775 4.2657 -3.1188 4.5749 -3.1281 4.8983 -3.1060 5.1390 -2.6890 4.9965 -2.3979 4.8338 -2.1348 4.6522 -1.9028 4.4524 -1.7070 4.2316 -1.5616 3.8652 -1.4264 4.0606 -0.6973 4.4455 -0.7634 4.7094 -0.7479 4.9803 -0.6782 5.2536 -0.5681 5.5260 -0.4216 5.7950 -0.2407 5.7950 0.2407 5.5260 0.4216 5.2536 0.5681 4.9803 0.6782 4.7094 0.7479 4.4455 0.7634 4.0606 0.6973 3.8652 1.4264 4.2316 1.5616 4.4524 1.7070 4.6522 1.9028 4.8338 2.1348 4.9965 2.3979 5.1390 2.6890 4.8983 3.1060 4.5749 3.1281 4.2657 3.1188 3.9740 3.0775 3.7045 3.0024 3.4682 2.8839 3.1679 2.6342 2.6342 3.1679 2.8839 3.4682 3.0024 3.7045 3.0775 3.9740 3.1188 4.2657 3.1281 4.5749 3.1060 4.8983 2.6890 5.1390 2.3979 4.9965 2.1348 4.8338 1.9028 4.6522 1.7070 4.4524 1.5616 4.2316 1.4264 3.8652 0.6973 4.0606 0.7634 4.4455 0.7479 4.7094 0.6782 4.9803 0.5681 5.2536 0.4216 5.5260 0.2407 5.7950 -0.2407 5.7950 -0.4216 5.5260 -0.5681 5.2536 -0.6782 4.9803 -0.7479 4.7094 -0.7634 4.4455 -0.6973 4.0606 -1.4264 3.8652 -1.5616 4.2316 -1.7070 4.4524 -1.9028 4.6522 -2.1348 4.8338 -2.3979 4.9965 -2.6890 5.1390 -3.1060 4.8983 -3.1281 4.5749 -3.1188 4.2657 -3.0775 3.9740 -3.0024 3.7045 -2.8839 3.4682 -2.6342 3.1679 -3.1679 2.6342 -3.4682 2.8839 -3.7045 3.0024 -3.9740 3.0775 -4.2657 3.1188 -4.5749 3.1281 -4.8983 3.1060 -5.1390 2.6890 -4.9965 2.3979 -4.8338 2.1348 -4.6522 1.9028 -4.4524 1.7070 -4.2316 1.5616 -3.8652 1.4264 -4.0606 0.6973 -4.4455 0.7634 -4.7094 0.7479 -4.9803 0.6782 -5.2536 0.5681 -5.5260 0.4216 -5.7950 0.2407 -5.7950 -0.2407 -5.5260 -0.4216 -5.2536 -0.5681 -4.9803 -0.6782 -4.7094 -0.7479 -4.4455 -0.7634 -4.0606 -0.6973 -3.8652 -1.4264 -4.2316 -1.5616 -4.4524 -1.7070 -4.6522 -1.9028 -4.8338 -2.1348 -4.9965 -2.3979 -5.1390 -2.6890 -4.8983 -3.1060 -4.5749 -3.1281 -4.2657 -3.1188 -3.9740 -3.0775 -3.7045 -3.0024 -3.4682 -2.8839 -3.1679 -2.6342 -2.6342 -3.1679 -2.8839 -3.4682 -3.0024 -3.7045 -3.0775 -3.9740 -3.1188 -4.2657 -3.1281 -4.5749 -3.1060 -4.8983 -2.6890 -5.1390 -2.3979 -4.9965 -2.1348 -4.8338 -1.9028 -4.6522 -1.7070 -4.4524 -1.5616 -4.2316 -1.4264 -3.8652
+rack_2d = poly 0.0000 0.0000 30.1593 0.0000 30.1593 1.6000 29.8449 1.6000 29.1898 3.4000 28.6155 3.4000 27.9604 1.6000 27.3317 1.6000 26.6765 3.4000 26.1022 3.4000 25.4471 1.6000 24.8184 1.6000 24.1632 3.4000 23.5890 3.4000 22.9338 1.6000 22.3051 1.6000 21.6500 3.4000 21.0757 3.4000 20.4205 1.6000 19.7918 1.6000 19.1367 3.4000 18.5624 3.4000 17.9073 1.6000 17.2786 1.6000 16.6234 3.4000 16.0491 3.4000 15.3940 1.6000 14.7653 1.6000 14.1102 3.4000 13.5359 3.4000 12.8807 1.6000 12.2520 1.6000 11.5969 3.4000 11.0226 3.4000 10.3674 1.6000 9.7387 1.6000 9.0836 3.4000 8.5093 3.4000 7.8542 1.6000 7.2255 1.6000 6.5703 3.4000 5.9960 3.4000 5.3409 1.6000 4.7122 1.6000 4.0571 3.4000 3.4828 3.4000 2.8276 1.6000 2.1989 1.6000 1.5438 3.4000 0.9695 3.4000 0.3143 1.6000 0.0000 1.6000
+rack_len = 30.1593
+rack_pitch = 2.51327
+rack = rack_2d |> extrude 5                        // print pose: on its side, the profile in the layers
+s_now = 7.6          // mid travel, fixed rack datum below
+// The rack's start along the tube: a tooth space sits under the pinion at s_now.
+w_rack = z_p + w_stop + 7.6 - 5 * rack_pitch
+
+// ---------------------------------------------------------------- body tube
+// Drawn with t up; printed the other way up, eyepiece end on the bed, so every narrowing below
+// is a 45 degree cone on the side that would otherwise hang.
+// Lower 58 mm: the slide, as the telescope's drawtube. Round, r 16, with two flats 15.6 from the
+// axis at 50 and 130 degrees that ride on the sleeve's pads, a land across the +y side for the
+// pinion and its journal to pass over, and a groove in it for the rack. A flange at t 57.8 meets
+// the sleeve's top at full travel, so the tube cannot drop through. Both ends carry the same
+// thread for a cap.
+// Each lens sits by the corner of its rim on a 45 degree cone, which centres it, and the cap
+// presses its other face. Inside, a cone with its sharp edge at the image plane is the field stop.
+land_y = 14.2
+land = (box 15 4 (rack_len + 0.3) |> move 0 (land_y + 2) (w_rack + rack_len / 2))
+  |> add ((box 15 4 0.1 |> move 0 (land_y + 2) (w_rack - 0.1)) |> hull (box 15 2.2 0.1 |> move 0 (land_y + 2.9) (w_rack - 1.9)))
+flat = shape (deg) box 10 20 50.8 |> move (15.6 + 5) 0 32.4 |> rotz deg
+// One threaded end, at the lower end as drawn; the upper end is the same turned over.
+end_add = (thread_male 13.3 14 2 6.5 1.45 0.15 72 |> z 6.5) |> add (pillar 13.3 0.6 |> z 6.45)
+end_cut = (pillar 15 1 |> cut (frustum 13.2 14.2 1)) |> z -0.01           // lead-in for the cap
+bodytube = (pillar tube_r (len_t - 16.5) |> z 7)
+  |> add (frustum 16 13.3 2.7 |> z (len_t - 9.51))            // necks in under the eyecap's rim
+  |> add (pillar 13.3 0.4 |> z (len_t - 6.82))
+  |> add (pillar 18 2 |> z 57.8)                              // the flange
+  |> add (frustum 18 16 2 |> z 59.79)
+  |> add end_add |> add (end_add |> rotx 180 |> z len_t)
+  |> cut end_cut |> cut (end_cut |> rotx 180 |> z len_t)
+  |> cut (flat 50) |> cut (flat 130)
+  |> cut (pillar 6.15 1.33 |> z -0.1)                         // objective pocket: 0.15 round the lens
+  |> cut (frustum 6.15 5 1.15 |> z 1.22)                      // its seat: r 6 at t 1.37
+  |> cut (pillar 5 1.75 |> z 2.3)
+  |> cut (frustum 5 11 6 |> z 4)
+  |> cut (pillar 11 (t_img - 9.95) |> z 9.95)                 // 22 mm bore
+  |> cut (frustum 5 11 6 |> z t_img)                          // field stop, 10 mm, edge at the image
+  |> cut (pillar 11 (t_e - 8.9 - t_img) |> z (t_img + 5.95))
+  |> cut (pillar 6.75 2.3 |> z (t_e - 3))                     // the eyepiece seat's opening
+  |> cut (frustum 6.75 7.65 0.9 |> z (t_e - 0.75))            // its seat: r 7.5 at t_e
+  |> cut (pillar 7.65 (len_t - t_e) |> z (t_e + 0.14))        // eyepiece pocket: 0.15 round the lens
+  |> cut land
+  |> cut (box 5.2 6 (rack_len + 0.3) |> move 0 (rack_floor + 3) (w_rack + rack_len / 2))
+  // Bond wells across the groove floor. Leave the surrounding datum dry.
+  |> cut (box 3 0.6 6 |> move 0 (rack_floor - 0.2) (w_rack + 6))
+  |> cut (box 3 0.6 6 |> move 0 (rack_floor - 0.2) (w_rack + 24))
+
+// Interchangeable caps. Recess the floor 0.8 for a 1 mm soft washer.
+// Same thread phase, external stop, lens seats and optical spacing for all three.
+cap = shape (outer, aperture, rebate) pillar outer 9.3
+  |> cut (thread_female 13.3 14 2 6.5 1.45 0.15 72 0.3 0.15 |> z 9.3)
+  |> cut (pillar rebate 1.4 |> z 1.7)
+  |> cut (pillar aperture 4 |> z -1)
+nose3 = cap 17.5 1.5 6.35
+nose4 = cap 17.5 2 6.35
+nose7 = cap 17.5 3.5 6.35
+nose = nose3
+eyecap = cap 19 6 7.4
+// Free washers, cut from soft silicone sheet. Installed envelopes below.
+front_ring = tube 5.9 4.5 1 |> z 0.5
+eye_ring = tube 6.9 6 1 |> z 0.5
+front_loaded = tube 5.9 4.5 0.8
+eye_loaded = tube 6.9 6 0.8
+
+// ---------------------------------------------------------------- shaft: thumbwheel, journal, pinion
+// As the telescope's. Print pose: wheel on the bed.
+tooth_h = 7
+shaft = prism 18 20 5
+  |> add (pillar 5.9 19.5 |> z 5)
+  |> cut (tube 7 4.6 2.4 |> z 21)                              // groove floor r 4.6: the pin catches 1.05 mm of its wall
+  |> cut ((pillar 7 1.3 |> cut (frustum 4.6 5.9 1.3)) |> z 22.2)
+  |> add (pinion_2d |> extrude tooth_h |> z 24.5)
+  |> add (pillar 3.5 6 |> z 31.5)
+shaft_x = -28
+
+// ---------------------------------------------------------------- pin
+// As the telescope's (revision 3). It screws into the housing from outside and its smooth tip sits
+// in the shaft's groove: the shaft turns but cannot be pulled out, and the pin cannot fall out.
+// The thread is the proven size 6, pitch 2. Print pose: head on the bed. The head is 4 mm thick
+// to grip, with a slot for a screwdriver in the face that prints on the bed.
+pin_face_y = 31
+pin_thread_len = 5
+pin_head = 4
+pin_thread = thread_male 2.3 3 2 pin_thread_len 1.45 0.15 48 |> rotx 180 |> z pin_head
+pin = prism 6 4.5 pin_head |> frame shoulder top top bak |> cut (box 10 1.2 3)
+  |> add pin_thread |> add (pillar 1.5 14.6 |> z (pin_head - 0.1))
+pin_x = -6.6
+pin_z = z_p + 6.35      // the underside of the tip is 0.25 clear of the groove floor
+
+// ---------------------------------------------------------------- sleeve
+// Print pose: lower face on the bed; no supports. It is the guide end of the telescope's main
+// tube and nothing more: two pads at 50 and 130 degrees carry the body tube's flats, face to
+// face with no clearance drawn, and set how deep the rack sits in the pinion. A spring finger
+// opposite pushes the tube onto them, which takes out the play and gives the drag that holds
+// the tube up. An M3 screw backs the finger at mid-span.
+pad = shape (deg) box 4 5 38 |> move (15.6 + 2) 0 18 |> rotz deg
+relief = pillar 16.6 38 |> z -1 |> cut (pad 50) |> cut (pad 130)
+tear = shape (r, len) xcyl r len
+  |> add ((box len (r * 2) (r * 2) |> rotx 45) |> isect (box len (r * 4) (r * 2) |> z (r * 1.7071)))
+// The housing reaches out to the seat of the pin (y 31) and round its threaded socket, so
+// nothing hangs; its underside slopes at 45 degrees. It is 2 mm wider on the wheel
+// side, which leaves 1.4 mm of wall beside the pin socket.
+housing = (box 21 15 14.5 |> move -1 23.5 20.25) |> hull (box 21 3.5 1 |> move -1 17.75 1)
+// The male and female threads are turned the same way (see pin_in), so they stay in phase.
+pin_socket = thread_female 2.3 3 2 pin_thread_len 1.45 0.15 48 0.30 0.15 |> rotx -90 |> move pin_x pin_face_y pin_z
+// The boss lies inside the housing; it carries the frame the build plan screws the pin to.
+pin_boss = pillar 4.6 4 |> frame socket bot bot bak |> rotx 90 |> move pin_x pin_face_y pin_z
+// Right-hand sliding ear, tapped M6x1 after printing. Two 4 mm guides.
+// The stand carries the separate fixed plate. All offsets follow the sleeve.
+ear = shape (tap_r) box 19 38 12 |> move 32 0 6
+  |> add (box 10 16 12 |> move 22 0 6)
+  |> cut (pillar tap_r 14 |> move 32 0 -1)
+  |> cut (pillar 2.12 14 |> move 32 12 -1)
+  |> cut (pillar 2.12 14 |> move 32 -12 -1)
+anchor = box 32 38 8 |> move 39 0 4
+  |> cut (pillar 3.3 10 |> move 32 0 -1)
+  |> cut (pillar 2.05 10 |> move 32 12 -1)
+  |> cut (pillar 2.05 10 |> move 32 -12 -1)
+  |> cut (pillar 2.25 10 |> move 49 12 -1)
+  |> cut (pillar 2.25 10 |> move 49 -12 -1)
+// The two feet straddle the slit. The bridge is printed from the bed up.
+bridge = shape (tap_r) box 18 6 23 |> move 0 -27 11.5
+  |> add (box 3 8 23 |> move 7.5 -22 11.5)
+  |> add (box 3 8 23 |> move -7.5 -22 11.5)
+  |> cut (ycyl tap_r 10 |> move 0 -27 17)
+sleeve_with = shape (bump_h, fine_r, drag_r) pillar 22 36
+  |> add housing |> add pin_boss
+  |> cut relief
+  |> cut (tear 6.05 33.7 |> move -13.15 y_p z_p)              // pinion and its journal, from the wheel side
+  |> cut (tear 3.65 9 |> move 8.2 y_p z_p)                    // the small journal
+  |> cut pin_socket
+  |> cut (ycyl 1.6 13 |> move pin_x 22.7 pin_z)               // the tip's hole, on from the socket
+  |> cut (box 10 4.8 23 |> move 0 -20.6 19.5)                 // thins the wall to a 1.6 mm finger
+  |> cut (box 1 8 23 |> move 4.5 -19 19.5) |> cut (box 1 8 23 |> move -4.5 -19 19.5)
+  |> cut (box 10 8 1 |> move 0 -19 30.5)
+  |> add (frustum 3.2 1.9 bump_h |> rotx -90 |> move 0 -16.6 26)
+  |> add (ear fine_r)
+  |> add (bridge drag_r)
+sleeve = sleeve_with 1.2 2.5 1.25
+// Loaded contact and thread envelopes for checking, never print these bores.
+sleeve_fit = sleeve_with 0.6 3 1.5
+gap = 8
+anchor_z = 12 + gap
+anchor_in = anchor |> z anchor_z
+fine_in = (pillar 3 25 |> z -25) |> add (pillar 5 6) |> move 32 0 (anchor_z + 8)
+guide = shape (side) pillar 2 26 |> move 32 side (anchor_z - 18)
+coil = shape (side) tube 4 2.5 gap |> move 32 side (12 + gap / 2)
+drag_in = (pillar 1.5 12 |> rotx -90 |> move 0 -30.4 17)
+  |> add (ycyl 2.75 3 |> move 0 -31.9 17)
+
+
+// ---------------------------------------------------------------- in place, at s_now
+dz = 0 - w_stop - s_now
+bodytube_in = bodytube |> z dz
+rack_in = rack |> roty -90 |> move 2.5 rack_floor (w_rack + dz)
+objective_in = objective |> z (dz - proud)
+nose_in = nose |> z (dz - proud - 2.5)
+eyepiece_in = eyepiece |> z (t_e + dz)
+eyecap_in = (eyecap |> z -2.5) |> rotx 180 |> z (len_t + proud + dz)
+shaft_in = shaft |> roty 90 |> move shaft_x y_p z_p
+pin_in = pin |> rotx 90 |> move pin_x (pin_face_y + pin_head) pin_z
+front_in = front_loaded |> z (dz - proud - 0.4)
+eye_in = eye_loaded |> z (len_t + proud + dz + 0.4)
+// Section only. Separate coincident screw and pad surfaces by 0.04 mm for the union.
+preview_relief = shape (a) box 2 5.1 38 |> move 14.64 0 18 |> rotz a
+scope = (sleeve_with 0.6 3.04 1.54) |> cut (preview_relief 50) |> cut (preview_relief 130)
+  |> add anchor_in |> add fine_in |> add (guide 12) |> add (guide -12)
+  |> add (coil 12) |> add (coil -12) |> add drag_in |> add front_in |> add eye_in
+  |> add bodytube_in |> add rack_in |> add objective_in |> add nose_in
+  |> add eyepiece_in |> add eyecap_in |> add shaft_in |> add pin_in
+half = scope |> cut (box 100 100 400 |> move -50 0 60)
+
+// ---------------------------------------------------------------- plates
+bodytube_print = bodytube |> rotx 180 |> z len_t
+plate_small = sleeve
+  |> add (shaft |> move 66 0 0)
+  |> add (nose3 |> move -38 -54 0)
+  |> add (nose4 |> move 2 -54 0)
+  |> add (nose7 |> move 42 -54 0)
+  |> add (eyecap |> move 84 -54 0)
+  |> add (anchor |> move -90 0 0)
+  |> add (rack |> move -20 36 0)
+  |> add (pin |> move 30 36 0) |> add (pin |> move 42 36 0)
+
+main = bodytube_print

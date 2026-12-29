@@ -1,0 +1,86 @@
+{
+  "name": "microscope_tube",
+  "printer": "a1",
+  "job": "a1",
+  "cooldown_min": 0,
+  "package": "slice/microscope_tube-a1.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "",
+      "idx": "",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "25%",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "5",
+    "enable_support": "0",
+    "brim_type": "outer_only",
+    "brim_width": "8",
+    "sparse_infill_pattern": "gyroid",
+    "seam_position": "aligned"
+  },
+  "sources": {
+    "print.json": "97f6a8aa640d638dfe4093059f96869e5170bdea47bc458f68365e254ad761b8",
+    "../microscope.coscad": "7d48a7c811969eaf9afb5345f743da03b670965dbfbc2179a382371fe61626cf"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 766,
+      "short_layers": 0,
+      "shortest_s": 11.52,
+      "shortest_layer": 766,
+      "shortest_z_mm": 153.2,
+      "ratio": 0.96,
+      "moves_hours": 2.57
+    },
+    "geometry": [
+      {
+        "mesh": "tube.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 29.33,
+          "height_mm": 153.13,
+          "contact_mm2": 346.16,
+          "footprint_min_width_mm": 25.95,
+          "hold_index_mm2": 156.25,
+          "brim_mm2": 841.04
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 601.61,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.1.1.0",
+  "sliced_at": "2026-12-29T16:58:44+1100",
+  "result": {
+    "hours": 3.36,
+    "grams": [
+      60.5
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

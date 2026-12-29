@@ -1,0 +1,35 @@
+{
+  "name": "microscope_small",
+  "model": "../microscope.coscad",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "",
+      "idx": "",
+      "preset": "petg"
+    }
+  ],
+  "parts": [
+    {
+      "name": "small",
+      "main": "plate_small",
+      "filament": "petg"
+    }
+  ],
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "40%",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "5",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "sparse_infill_pattern": "gyroid",
+    "seam_position": "aligned"
+  },
+  "position": [
+    128,
+    128
+  ]
+}

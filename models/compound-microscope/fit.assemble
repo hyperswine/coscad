@@ -1,0 +1,44 @@
+// The fitted meshes are written beside this spec in a scratch directory by the model's check script.
+// Fitted hardware and compressed washers are for clearance checks only.
+// Print bodytube_print and plate_small instead. Bond rack before sliding sleeve on.
+// See README for tapping, spring installation, washer placement and preload.
+plate 256 256 6 250
+sleeve ← sleeve.coscad ×1 ▽bot material=petg
+bodytube ← bodytube.coscad ×1 ▽top material=petg
+objective ← objective.coscad ×0
+nose ← nose.coscad ×1 ▽bot material=petg
+eyepiece ← eyepiece.coscad ×0
+eyecap ← eyecap.coscad ×1 ▽top material=petg
+shaft ← shaft.coscad ×1 material=petg after=sleeve
+pin ← pin.coscad ×1 material=petg after=shaft
+
+rack ← rack.coscad ×0
+front ← front.coscad ×0
+eye ← eye.coscad ×0
+anchor ← anchor.coscad ×0
+fine ← fine.coscad ×0
+upperrod ← upperrod.coscad ×0
+lowerrod ← lowerrod.coscad ×0
+upperspring ← upperspring.coscad ×0
+lowerspring ← lowerspring.coscad ×0
+drag ← drag.coscad ×0
+
+fixed rack 0 0 0 0 0 0
+fixed front 0 0 0 0 0 0
+fixed eye 0 0 0 0 0 0
+fixed anchor 0 0 0 0 0 0
+fixed fine 0 0 0 0 0 0
+fixed upperrod 0 0 0 0 0 0
+fixed lowerrod 0 0 0 0 0 0
+fixed upperspring 0 0 0 0 0 0
+fixed lowerspring 0 0 0 0 0 0
+fixed drag 0 0 0 0 0 0
+fixed sleeve 0 0 0 0 0 0
+fixed bodytube 0 0 0 0 0 0
+fixed objective 0 0 0 0 0 0
+fixed nose 0 0 0 0 0 0
+fixed eyepiece 0 0 0 0 0 0
+fixed eyecap 0 0 0 0 0 0
+fixed shaft 0 0 0 0 0 0
+fixed pin 0 0 0 0 0 0
+

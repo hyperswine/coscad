@@ -71,8 +71,7 @@ engineParts = List.map (fn pm -> (part, main) = pm; (part, main + upright)) [
   ("bolt","bolt |> frame shoulder bot top bak 0 0 (head_h + bolt_sh)"),
   ("handle","handle_in")].
 
-# ---- piston vacuum pump, stood upright like the engine. The piston carries a stand-in seal that
-# just fits the bore (the real one is 0.35 over it and squeezes). Hand crank shown; see pump.assemble.
+# Pump. Use compressed ring and keeper envelopes in the plan.
 pumpParts = List.map (fn pm -> (part, main) = pm; (part, main + upright)) [
   ("base","base_in" + mark "left_hole" "bak" "top" "-foot_x" "foot_y - foot_t" "foot_z" + mark "right_hole" "bak" "top" "foot_x" "foot_y - foot_t" "foot_z"),
   ("frame","frame" + mark "wing_left" "top" "bak" "-wing_x" "cy_hi - wing_z" "boss_z" + mark "wing_right" "top" "bak" "wing_x" "cy_hi - wing_z" "boss_z"),
@@ -85,7 +84,9 @@ pumpParts = List.map (fn pm -> (part, main) = pm; (part, main + upright)) [
   ("gasket","sheet_in"),
   ("head","head_in"),
   ("bolt","bolt |> frame shoulder bot top bak 0 0 (head_h + bolt_sh)"),
-  ("handle","handle_in")].
+  ("handle","handle_in"),
+  ("lock_pin","lock_in"),
+  ("keeper","keeper_in")].
 
 # ---- belt crank
 beltCrankParts = [
@@ -280,6 +281,18 @@ pressParts = [
   ("plunger_small","(plunger_s |> add rings_s) |> move x_s 0 ledge"),
   ("plug","plug_plan |> move x_s 0 ledge")].
 
+# The compound microscope's tube: the rack on the body tube, each silicone washer with its cap, and
+# the sleeve with its spring bump as loaded (see compound-microscope.assemble).
+microscopeParts = [
+  ("sleeve","sleeve_fit"),
+  ("bodytube","bodytube_in |> add rack_in"),
+  ("objective","objective_in"),
+  ("nose","nose_in |> add front_in"),
+  ("eyepiece","eyepiece_in"),
+  ("eyecap","eyecap_in |> add eye_in"),
+  ("shaft","shaft_in"),
+  ("pin","pin_in")].
+
 # (folder in the manual's workspace, the model's folder, its assembly, its parts)
 builds =
   [("lift","models/gt2-screw-lift","lift-tall-crank",from "lift-tall.coscad" liftParts),
@@ -307,10 +320,13 @@ builds =
    ("chamber","models/vacuum-test-chamber","vacuum-test-chamber",from "chamber.coscad" chamberParts),
    ("camtiming","models/cam-demos","cam-timing",from "cams.coscad" camTimingParts),
    ("camlever","models/cam-demos","cam-leverage",from "cams.coscad" camLeverParts),
-   ("press","models/pascal-press","pascal-press",from "press.coscad" pressParts)].
+   ("press","models/pascal-press","pascal-press",from "press.coscad" pressParts),
+   ("microscope","models/compound-microscope","compound-microscope",from "microscope.coscad" microscopeParts)].
 
 # What each build's pictures cannot show, put at the top of its page: (build, html).
 notes = [
+  ("galilean-telescope","<p>A 3x Galilean telescope under 200 mm long, printed in PETG around two bought lenses: a barrel, a drawtube focused by a rack and a thumbwheel pinion, a screw cap for the eyepiece, a threaded ring for the objective and a threaded pin that keeps the pinion shaft in. <b>Revision 3 has not been printed yet, so the fits are untried.</b></p><p>What the pictures do not show. The drawtube goes in from the objective end with its flats to the barrel's pads, and a spring finger presses on it as it passes. The objective ring is drawn smooth and dropped in; the printed one is threaded and screws down onto the lens. Screw the pin in until its head seats, about two and a half turns, not the count the step gives.</p>"),
+  ("compound-microscope","<p>The tube of a compound microscope, using the telescope's focusing parts: a body tube that slides in a sleeve, moved by a rack and a thumbwheel pinion, with a nose cap over the objective and an eyecap over the eyepiece. Printed in PETG around two bought lenses; there is no stand. <b>Not printed yet, so the fits are untried.</b></p><p>What the pictures do not show. The rack is part of the body tube, and a silicone washer rides inside each cap. The order is for a bench with no stand: the body tube stands on its eyecap and everything else goes on from above. The fine carriage and the drag hardware are fitted afterwards, as the model's README describes.</p>"),
   ("vacuum-test-chamber","<p>A small closed PETG chamber (about 58 cm3 inside) for testing the piston vacuum pump: a diaphragm valve, a port for a vacuum gauge and a TPU hose to the pump's inlet. Printed: the body, the bonnet and the thumb screw (PETG), and the diaphragm, the gauge washer and the hose (TPU). The gauge is bought. <b>The parts have not been fitted together yet, and the gauge port's thread (G 1/4) was chosen without measuring a gauge.</b></p><p>What the pictures do not show. The hose is a soft tube 150 mm long: it is drawn standing straight up, and bends over to the pump's collared inlet. Its ends are 0.7 mm under the barbs and stretch on. The gauge screws into the second boss onto the washer, with thread tape if it leaks. The diaphragm is the valve's only seal: the bonnet clamps its rim, hand tight, and the thumb screw pushes its middle 1.5 mm down onto the seat to shut the chamber off. Wind the screw out to open it.</p>"),
   ("pascal-press","<p>A small water-filled press that shows Pascal's principle: a 12 mm bore and a 24 mm bore joined at the bottom, so a push on the small plunger lifts the large one with up to four times the force and a quarter of the travel (40 mm in, 10 mm up). Body and plungers in PETG, piston rings and a bleed plug in TPU. <b>It has not been printed yet, so the fits and the seals are untried.</b></p><p>What the pictures do not show. Each plunger has two TPU rings, drawn already in their grooves: stretch them over the crown first, with a little silicone grease or dish soap. The water goes in between steps 1 and 2: with the large plunger down, fill the small bore to the brim, then start the small plunger with its bleed hole open and push until water, not air, comes out of the hole. Then press the plug in (step 3). Pull the plug before taking it apart, over a sink.</p>"),
   ("cam-timing","<p>A camshaft that shows timing: turn the thumb wheel and three followers rise and fall one after another. All printed, nothing bought. <b>It has not been assembled yet, so the fits are untried.</b></p><p>What the pictures do not show. The shaft is a hexagon and each cam's bore is one too, so a cam goes on in any of six positions, 60 degrees apart: that choice is the timing. The drawing has them a third of a turn apart. Set them all alike and the followers lift together; half a turn apart and one is up while the other is down. The plan puts the spacers and cams in from the front and then pushes the shaft through them; by hand it is easier to push the shaft in a little at a time and thread each one on as it comes: long spacer, cam, short spacer, cam, short spacer, cam, long spacer. The followers come back down by their own weight.</p>"),
@@ -321,7 +337,7 @@ notes = [
   ("belt-drive-crank","<p>The belt propeller drive with the hand crank. The belt has its own picture but is put on by hand: round the pulleys and idlers as drawn, teeth inwards on the pulleys. It goes on <b>before</b> the two bars, because a bar with its pillars and shaft is a closed ring the belt cannot pass. Leave the tensioner's screw finger tight at the inner end of its slot, then slide it out until the belt is taut and tighten it.</p><p>The legs are held only by their nuts' fit in the pockets, so one can drop off when the base is lifted. The propeller, its spacers and its split collar are not shown: they go on the output shaft last.</p>"),
   ("belt-drive-motor","<p>The belt propeller drive with the motor plate in place of the crank and its bar. The belt has its own picture but is put on by hand: round the pulleys and idlers as drawn, teeth inwards on the pulleys. It goes on <b>before</b> the output bar and the motor plate. Slide the tensioner out until the belt is taut, then tighten its screw.</p><p>Not shown: the TT motor lies on the plate with its shaft down in the drive pulley's socket, held by the motor bridge, and the propeller, spacers and split collar go on the output shaft. The legs are held only by their nuts' fit in the pockets.</p>"),
   ("one-cylinder-engine","<p>A hand-cranked model of a one-cylinder engine: turning the crank moves the piston. <b>It has not been assembled yet, so the fits are untried.</b></p><p>Nothing holds the piston up until its bolt is in (step 9): hold it, or lay the engine on its back for steps 4 to 9. Keep both rod bolts finger tight so the rod can turn. The clip snaps over the shaft's groove behind the frame. A motor sleeve fits the same hexagon as the hand crank.</p>"),
-  ("piston-vacuum-pump","<p>A hand-cranked piston vacuum pump: one cylinder, two flap valves cut in one TPU sheet, which is also the head gasket. <b>It has not been printed yet, so the fits and the seals are untried.</b></p><p>Before step 4, stretch the TPU seal over the piston's crown into its groove, thin lip towards the skirt (the picture shows it already on). Nothing holds the piston up until the barrel is over it: hold it, or lay the pump on its back. Keep the crank bolt finger tight so the rod can turn. The gasket goes on with each flap's free end over its port: it only fits one way up if the two slits match the two pockets. The hose to be emptied goes on the barb with the collar. A TT motor on its stand drives the same hexagon through a coupling in place of the hand crank; that is not planned here.</p>"),
+  ("piston-vacuum-pump","<p>Revision 2. The original pump printed and assembled. The new seals and drive parts still need physical trials. Fit two printed TPU O-rings to the piston before fitting the wrist pin. Use the rings and push washer from plate_tpu. The drawing shows their installed envelopes. Keep the crank bolt finger tight so the rod can turn.</p><p>Put the notched gasket corner nearest the collared inlet. Each tongue must cover a round port, opening into the pocket opposite. Fit the drive over the hex, line up the holes, insert the cross pin and press the TPU keeper over its end. TT and servo adapters use the same pin.</p>"),
   ("crank-slider","<p>The crank and slider of <code>examples/motion/pump</code>: an 8 mm crank and a 30 mm rod push a piston along a slide against a constant 20 N. <b>Play mechanism</b> below shows one turn in 5 degree steps, with the driving torque at each pose (0.166 N m at most). It is an example of <code>coscad motion</code>, drawn as plain blocks, not a model to print.</p>"),
   ("four-bar-linkage","<p>The parallelogram four-bar of <code>examples/motion/pump</code>: two equal cranks joined by a rod, swept from 30 to 150 degrees. <b>Play mechanism</b> below shows the sweep; the second crank follows the first turn for turn. It is an example of <code>coscad motion</code>, drawn as plain blocks, not a model to print.</p>"),
   ("belt-crank-build","<p>The first GT2 belt crank: two equal pulleys on a closed belt, with a screw tensioner. The belt has its own picture (step 5) but goes on with the pulleys: put it round both, teeth inwards, and lower the two onto their posts together. Tighten it last, with the tension screw.</p>"),

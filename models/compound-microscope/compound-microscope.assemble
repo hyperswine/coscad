@@ -1,0 +1,40 @@
+// Tube subassembly plan. Its parts are written from microscope.coscad by scripts/manual-parts.sol.
+// The rack is bonded to the body and each silicone washer rides with its cap.
+// The sleeve uses its loaded bump and tapped hole envelopes. Fit the separate
+// fine carriage and drag hardware after these steps, as shown in README.md.
+// Never print the check meshes. Use the two plate definitions instead.
+plate 256 256 6 250
+sleeve ← sleeve.coscad ×1 ▽bot material=petg
+bodytube ← bodytube.coscad ×1 ▽top material=petg
+objective ← objective.coscad ×0
+nose ← nose.coscad ×1 ▽bot material=petg
+eyepiece ← eyepiece.coscad ×0
+eyecap ← eyecap.coscad ×1 ▽top material=petg
+shaft ← shaft.coscad ×1 material=petg after=sleeve
+pin ← pin.coscad ×1 material=petg after=shaft
+
+fixed sleeve 0 0 0 0 0 0
+fixed bodytube 0 0 0 0 0 0
+fixed objective 0 0 0 0 0 0
+fixed nose 0 0 0 0 0 0
+fixed eyepiece 0 0 0 0 0 0
+fixed eyecap 0 0 0 0 0 0
+fixed shaft 0 0 0 0 0 0
+mate pin @shoulder sleeve @socket
+
+// The order is for a bench with no stand: the body tube is built standing on its eyecap, lower
+// end up, and everything else goes on from above.
+// The eyepiece lies in the upper end, flat face down, and the eyecap screws on over it.
+joint drop eyepiece bodytube axis=top
+joint screw eyecap bodytube pitch=2 axis=top
+// The sleeve goes over the body tube's lower end, pads to the flats, past the spring finger,
+// towards the flange.
+joint push sleeve bodytube axis=bot
+// The objective goes into the lower end, curved face first, and the nose screws on over it.
+joint drop objective bodytube axis=bot
+joint screw nose bodytube pitch=2 axis=bot
+// The shaft goes in from the wheel side, over the tube's land, until the pinion is on the rack.
+joint push shaft sleeve axis=lft
+// The pin screws into the housing (2.5 turns) until its head seats; its tip sits in the shaft's groove.
+joint screw pin sleeve pitch=2
+plan rest=bot,top,fwd,bak,lft,rt

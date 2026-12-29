@@ -103,8 +103,8 @@ ring = (thread_male 20.6 21.3 2 3 1.45 0.15 96 |> z 3)
 tooth_h = 7
 shaft = prism 18 20 5
   |> add (pillar 5.9 19.5 |> z 5)
-  |> cut (tube 7 4.9 2.4 |> z 21)
-  |> cut ((pillar 7 1 |> cut (frustum 4.9 5.9 1)) |> z 22.2)
+  |> cut (tube 7 4.6 2.4 |> z 21)                              // groove floor r 4.6: the pin catches 1.05 mm of its wall
+  |> cut ((pillar 7 1.3 |> cut (frustum 4.6 5.9 1.3)) |> z 22.2)
   |> add (pinion_2d |> extrude tooth_h |> z 24.5)
   |> add (pillar 3.5 6 |> z 31.5)
 shaft_x = -28        // the wheel's outer face in place: the wheel stands clear of the 44 mm tube
@@ -115,10 +115,13 @@ shaft_x = -28        // the wheel's outer face in place: the wheel stands clear 
 // The 6 mm threaded collar screws into a boss; only the smooth tip enters the journal groove.
 pin_face_y = 31
 pin_thread_len = 5
-pin_thread = thread_male 2.3 3 2 pin_thread_len 1.45 0.15 48 |> rotx 180 |> z 1.5
-pin = prism 6 4.5 1.5 |> frame shoulder top top bak |> add pin_thread |> add (pillar 1.5 14.6 |> z 1.4)
+// The head is 4 mm thick to grip, with a slot for a screwdriver in the face that prints on the bed.
+pin_head = 4
+pin_thread = thread_male 2.3 3 2 pin_thread_len 1.45 0.15 48 |> rotx 180 |> z pin_head
+pin = prism 6 4.5 pin_head |> frame shoulder top top bak |> cut (box 10 1.2 3)
+  |> add pin_thread |> add (pillar 1.5 14.6 |> z (pin_head - 0.1))
 pin_x = -6.6
-pin_z = z_p + 6.65
+pin_z = z_p + 6.35      // the underside of the tip is 0.25 clear of the groove floor
 
 // ---------------------------------------------------------------- main tube
 // Print pose: rear face on the bed, objective end up; no supports.
@@ -134,7 +137,10 @@ relief = pillar 16.6 (guide_len + 1) |> z -1 |> cut (pad 50) |> cut (pad 130)
 // A hole along x that prints without support: a round with a 45 degree roof.
 tear = shape (r, len) xcyl r len
   |> add ((box len (r * 2) (r * 2) |> rotx 45) |> isect (box len (r * 4) (r * 2) |> z (r * 1.7071)))
-housing = (box 19 13 14 |> move 0 22.5 20) |> hull (box 19 3.5 1 |> move 0 17.75 2.5)       // its underside slopes at 44 degrees
+// The housing reaches out to the seat of the pin (y 31) and up past the boss, so the boss lies
+// inside it and nothing hangs; its underside slopes at 45 degrees. It is 2 mm wider on the wheel
+// side, which leaves 1.6 mm of wall beside the pin socket.
+housing = (box 21 15 14.5 |> move -1 23.5 20.25) |> hull (box 21 3.5 1 |> move -1 17.75 1)
 pin_socket = thread_female 2.3 3 2 pin_thread_len 1.45 0.15 48 0.30 0.15 |> rotx -90 |> move pin_x pin_face_y pin_z
 pin_boss = pillar 4.6 4 |> frame socket bot bot bak |> rotx 90 |> move pin_x pin_face_y pin_z
 tube_with = shape (bump_h) pillar 22 guide_len
@@ -164,7 +170,7 @@ rack_in = rack |> roty -90 |> move 2.5 rack_floor (w_rack + dz)
 eyepiece_in = eyepiece |> z dz
 cap_in = cap |> z (dz - 2.5)
 shaft_in = shaft |> roty 90 |> move shaft_x y_p z_p
-pin_in = pin |> rotx 90 |> move pin_x (pin_face_y + 1.5) pin_z
+pin_in = pin |> rotx 90 |> move pin_x (pin_face_y + pin_head) pin_z
 objective_in = objective |> z z_o
 // Turned so that its thread falls in the barrel's at this height (2 mm of pitch a turn).
 ring_in = ring |> rotz 300 |> z (z_o + 2.17)

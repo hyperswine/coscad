@@ -131,6 +131,37 @@ The checks behind the table:
    calculation assumes 45 MPa material strength. It does not rate the printed stop,
    shaft, rack seat, layer adhesion or an impact. Stop turning when the travel ends.
 
+## Revision 3 (2026-12-29)
+
+A review of revision 2 found four things, changed here. Nothing of revision 3 is printed.
+
+1. **The boss hung in the air.** It stood 2 mm out of the housing's side face, 1.7 mm past its
+   wheel-side wall and 0.25 mm above its top. The housing now reaches out to the pin's seat, is
+   2 mm wider on the wheel side and 0.5 mm taller, so the boss lies inside it; its underside
+   slopes at 45 degrees. 1.4 mm of wall is left beside the socket.
+2. **The pin caught little of the groove.** Raising the pin to clear the groove floor had left
+   it 0.75 mm of the groove's sloped wall. The groove floor is now r 4.6 (was 4.9) and the pin
+   0.3 mm lower: 0.25 mm clear of the floor, 1.05 mm of catch. Pulling the shaft out by 1 mm
+   gives 1.393 mm³ of interference with the tip (was 0.960).
+3. **The head was hard to grip.** It is 4 mm thick (was 1.5), with a screwdriver slot in the
+   face that prints on the bed.
+4. **Housekeeping.** `telescope-check.sol check` takes the compiler as an optional second word
+   (the `coscad` on PATH may be an older release). `plan-parts/` is git-ignored: `prepare`
+   writes it. The print jobs are `barrel-rev3` and `small-rev3`, named `rev3_telescope_barrel`
+   and `rev3_telescope_small`; the `x2d` and `x2d-rev2` folders under `barrel/` and `small/`
+   hold slices of revisions 1 and 2 and do not fit revision 3. The pin's thread is 2.5 turns;
+   the plan says 4.8 because it counts the smooth tip.
+
+Not changed: the stalled-wheel case in item 4 above. A firm twist against a stop is two to three
+times the 5 N it assumes.
+
+Checks after the change: `telescope-check.sol check` passes its seven probes; `coscad check`
+finds no overlaps; both gear studies say ok; the plan is seven steps with one flip. Sliced for
+the X2D in PETG: barrel 3.44 h, 93.5 g; small parts 1.99 h, 41.8 g.
+
+A revision 1 or 2 pin does not fit a revision 3 barrel, nor the other way round: print the
+barrel, the shaft and the pin from the same revision.
+
 Run from this directory with CoScad and Sol on PATH:
 
 ```sh
