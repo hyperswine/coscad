@@ -1,0 +1,32 @@
+{
+ "name": "rail-2020-200",
+ "model": "../rail200.coscad",
+ "filaments": [
+  {
+   "key": "main",
+   "material": "PETG-CF",
+   "colour": "#955251",
+   "idx": "GFG98",
+   "preset": "voxelab-petg-cf",
+   "note": "Voxelab PETG-CF, 230 C after the temperature tower; P1S 0.6 mm nozzle, external spool"
+  }
+ ],
+ "parts": [
+  {
+   "name": "rail",
+   "main": "upright",
+   "filament": "main"
+  }
+ ],
+ "process": {
+  "enable_support": "0",
+  "wall_loops": "3",
+  "sparse_infill_density": "25%",
+  "brim_type": "no_brim",
+  "seam_position": "aligned"
+ },
+ "position": [
+  128,
+  128
+ ]
+}

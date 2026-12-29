@@ -52,4 +52,6 @@ knob   = pillar 22 9 |> cut flutes
 screw  = knob |> add (thread_male 6.95 8 3 20 2.4 0.2 48 |> z 29) |> add (pillar 5 3 |> z 29)
 screwOn = screw |> rotz 65 |> z -40.8
 bed    = body |> add (cap |> x 56) |> add (yoke |> move 28 44 0)
+// the cap and yoke without the body, for when the body is printed on its own (job cap-yoke-a1)
+capYoke = cap |> add (yoke |> move 0 44 0)
 main = bed

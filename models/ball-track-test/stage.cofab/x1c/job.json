@@ -18,7 +18,7 @@
   "settings": {},
   "sources": {
     "stage.cofab.json": "b102f89007086a71750a55e97a884df65f29217503e6f83387d175f8de228921",
-    "stage_manifest.json": "0288e9d944c2dcc32830f38223c0af402b1069fe91d3a0fe4f1f374e591b8ef9",
+    "stage_manifest.json": "17cd43c45b96168d9b3d3ad55e112efc289b8b7e0ec0358b6617d7e37187c09a",
     "stage.assemble": "c9b1d1389f8b2c5622490d5c2f4aa78abf2d4350efed59a1d75bdd214f96c12b",
     "./stage.coscad": "4e4c9fd1e514c346db0dde545f0d972e8fcf301f2d65cdc8b09f01bc545bd768",
     "stage_next_stage_bot.stl": "41fe00f1f1535f231193599a6b3b84bbdd7368d8d280981e89625b6df35440f2",
@@ -89,8 +89,8 @@
       }
     ]
   },
-  "coscad": "coscad 2.0.1.0",
-  "sliced_at": "2026-12-21T19:32:38+1100",
+  "coscad": "coscad 2.0.2.0",
+  "sliced_at": "2026-12-25T21:50:53+1100",
   "result": {
     "hours": 0.9,
     "grams": [

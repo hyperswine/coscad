@@ -114,7 +114,12 @@ prepare tol shapes fixed linesIn = do
   mapM_ (part . fst) roots
   when (length roots /= M.size (M.fromList roots)) (Left "motion: duplicate fixed part")
   mapM_ (uncurry validPair) allowed
-  loads <- sequence [do p <- frame a ref; pure (a,frameOrigin p,f) | Resist a ref f <- linesIn]
+  loads <- sequence [do
+    let (fx,fy,fz) = f
+    unless (all finite [fx,fy,fz]) (Left ("motion: nonfinite resist force on " ++ a))
+    p <- frame a ref
+    pure (a,frameOrigin p,f)
+    | Resist a ref f <- linesIn]
   rigid <- sequence [edge a fa b fb (\pose _ -> pose roll gap) | Mate _ a fa b fb roll gap <- fixed]
   mobile <- mapM moving links
   let edges = rigid++mobile

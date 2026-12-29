@@ -1,0 +1,18 @@
+// Water ingress test. Millimetres. X is the shaft axis, Z is up.
+shaftRadius = 2
+radialGap = 0.20
+halfLength = 18
+pocketDepth = 3
+axisHeight = 5
+barrel = xcyl 7.5 (2 * halfLength)
+flatCut = box 40 20 10 |> z (-10)
+chimney = zcyl 4.75 23 |> z 15.5
+outside = (barrel ⊖ flatCut) ⊕ chimney
+// Leave 12 mm of close running clearance on either side of the gallery.
+bore = xcyl (shaftRadius + radialGap) (2 * halfLength + 2)
+cup = xcyl 3.5 (pocketDepth + 1)
+cupOffset = halfLength - (pocketDepth - 1) / 2
+ends = (cup |> x cupOffset) ⊕ (cup |> x (0 - cupOffset))
+gallery = xcyl 4 6
+vent = zcyl 2.5 28 |> z 14
+main = (outside ⊖ bore ⊖ ends ⊖ gallery ⊖ vent) |> z axisHeight

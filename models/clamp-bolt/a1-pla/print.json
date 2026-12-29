@@ -1,0 +1,36 @@
+{
+ "name": "clamp-bolt-a1",
+ "model": "../bolt.coscad",
+ "note": "The clamp bolt lying on its flat with the nut beside it, for the A1 (0.4 mm nozzle) after the P1S run failed at layer 31. Same shell and infill as the P1S job: 6 walls and 40% gyroid so the bolt is close to solid where bending loads it.",
+ "filaments": [
+  {
+   "key": "pla",
+   "material": "PLA",
+   "colour": "#FFFFFF",
+   "idx": "GFSNL04",
+   "preset": "sunlu-pla-plus",
+   "note": "SUNLU PLA+ 2.0, A1 external spool"
+  }
+ ],
+ "parts": [
+  {
+   "name": "bolt-and-nut",
+   "main": "plate",
+   "filament": "pla"
+  }
+ ],
+ "process": {
+  "layer_height": "0.2",
+  "wall_loops": "6",
+  "sparse_infill_density": "40%",
+  "sparse_infill_pattern": "gyroid",
+  "top_shell_layers": "5",
+  "bottom_shell_layers": "5",
+  "enable_support": "0",
+  "brim_type": "no_brim"
+ },
+ "position": [
+  128,
+  128
+ ]
+}

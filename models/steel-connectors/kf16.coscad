@@ -1,0 +1,22 @@
+// KF16 (ISO-KF NW16), dimensions in mm. The finished sealing face is z = 0.
+// Both parts use the same 30 mm flange, 3 mm rim and 15 degree clamp taper.
+// The Ø17.30 centring recess is halfway across the 17.20 to 17.40 range.
+// With 180 facets, its opening measures 17.297 mm across the flats.
+seatR = 17.30 / 2
+
+// Optional machining stock per surface. Extend the sealing face towards -z,
+// leave the recess undersize and the stub tube OD oversize. The 45 degree
+// shoulders keep their finished slopes and the clamp taper stays fixed.
+// Use the stock variants only with an agreed machining allowance (see README).
+
+// 45 mm stub with a Ø6 tube and Ø4 through bore. Recess depth 5 mm.
+stubWithStock = shape (stock) poly (seatR - stock) (0 - stock) 15 (0 - stock) 15 3 10 4.34 10 14 (3 + stock) (21 - stock) (3 + stock) 45 2 45 2 19 8 13 8 5.65 (seatR - stock) (5 + stock) |> revolve 360 180
+
+// Blanking flange. The 4.50 mm recess leaves a 2.34 mm floor.
+blankWithStock = shape (stock) poly (seatR - stock) (0 - stock) 15 (0 - stock) 15 3 10 4.34 10 6.84 0 6.84 0 4.5 (seatR - stock) 4.5 |> revolve 360 180
+
+// The two exported STLs always use finished dimensions.
+stub = stubWithStock 0
+blank = blankWithStock 0
+both = stub |> add (blank |> x 36)
+main = both

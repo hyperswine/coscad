@@ -1,0 +1,28 @@
+{
+  "name": "rail-2020-100-a1-petg",
+  "model": "../rail100.coscad",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PETG",
+      "colour": "",
+      "idx": "",
+      "preset": "petg",
+      "note": "PETG from the A1 AMS"
+    }
+  ],
+  "parts": [
+    {
+      "name": "rail",
+      "main": "upright",
+      "filament": "main"
+    }
+  ],
+  "process": {
+    "enable_support": "0",
+    "wall_loops": "3",
+    "sparse_infill_density": "25%",
+    "brim_type": "no_brim",
+    "seam_position": "aligned"
+  }
+}

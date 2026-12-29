@@ -1,0 +1,34 @@
+{
+ "name": "petg-cf-temp-tower",
+ "model": "tower.coscad",
+ "filaments": [
+  {
+   "key": "main",
+   "material": "PETG-CF",
+   "colour": "#955251",
+   "idx": "GFG98",
+   "preset": "voxelab-petg-cf",
+   "note": "Voxelab PETG-CF, Marsala; label: print 220-240 C, bed 80 C. P1S 0.6 mm hardened steel nozzle, external spool."
+  }
+ ],
+ "parts": [
+  {
+   "name": "tower",
+   "main": "tower",
+   "filament": "main"
+  }
+ ],
+ "process": {
+  "enable_support": "0",
+  "brim_type": "no_brim",
+  "wall_loops": "2",
+  "sparse_infill_density": "15%"
+ },
+ "machine": {
+  "layer_change_gcode": "M104 S{if layer_z < 11.3}250{elsif layer_z < 21.3}245{elsif layer_z < 31.3}240{elsif layer_z < 41.3}235{elsif layer_z < 51.3}230{elsif layer_z < 61.3}225{else}220{endif} ; PETG-CF temperature tower: 250 C at the bottom band, 5 C less each 10 mm\n; layer num/total_layer_count: {layer_num+1}/[total_layer_count]\n; update layer progress\nM73 L{layer_num+1}\nM991 S0 P{layer_num} ;notify layer change"
+ },
+ "position": [
+  128,
+  128
+ ]
+}

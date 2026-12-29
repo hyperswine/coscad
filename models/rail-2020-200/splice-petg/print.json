@@ -1,0 +1,32 @@
+{
+  "name": "rail-2020-splice",
+  "model": "../splice.coscad",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PETG",
+      "colour": "",
+      "idx": "",
+      "preset": "petg",
+      "note": "PETG"
+    }
+  ],
+  "parts": [
+    {
+      "name": "splice",
+      "main": "plate",
+      "filament": "main"
+    }
+  ],
+  "process": {
+    "layer_height": "0.2",
+    "wall_loops": "4",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "5",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "seam_position": "aligned"
+  }
+}

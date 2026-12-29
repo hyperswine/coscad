@@ -1,0 +1,34 @@
+{
+ "name": "fin-dart-finned-lw230",
+ "model": "../../finned.coscad",
+ "filaments": [
+  {
+   "key": "main",
+   "material": "PLA-AERO",
+   "colour": "",
+   "idx": "GFA11",
+   "preset": "3dmeta-lw-pla-230-a1.json",
+   "note": "3D META Light Weight PLA, A1 AMS slot 2; 230 C = the 4th band of the temperature tower (owner, 2026-12-24); flow 1.0 as on the tower, wall widths unmeasured"
+  }
+ ],
+ "parts": [
+  {
+   "name": "finned",
+   "filament": "main"
+  }
+ ],
+ "process": {
+  "layer_height": "0.2",
+  "wall_loops": "5",
+  "sparse_infill_density": "100%",
+  "sparse_infill_pattern": "zig-zag",
+  "top_shell_layers": "5",
+  "bottom_shell_layers": "5",
+  "brim_type": "no_brim",
+  "enable_support": "0"
+ },
+ "position": [
+  128,
+  128
+ ]
+}

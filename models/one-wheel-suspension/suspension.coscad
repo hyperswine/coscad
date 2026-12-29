@@ -41,11 +41,24 @@ fork = (block 16 5 34 |> move -8 9 -8)
 seat = (box 34 34 3 |> z 1.5) |> cut (box 16.6 12.6 10)
 
 // ---------------------------------------------------------------- spring (TPU), z = stem axis
-// Two rings joined by eight leaves that bow outwards (a lantern). Free height 30. Eight, so the
-// top ring only bridges 4 mm between leaf tops. Each leaf is a 1.6 mm arc of a 21.2 mm circle, 5 wide, leaving the rings at 45 degrees: no support needed.
-ring   = tube 14 10.5 3 |> z 1.5
-leaf   = (tube 22 20.4 5 |> rotx 90 |> move -3 0 15) |> isect (block 12 10 30 |> move 11 -5 0)
-spring = ring |> add (ring |> z 27) |> add (repeat i 8 (leaf |> rotz (i * 45)))
+// Two rings joined by eight leaves that bow outwards (a lantern). Free height 30. Each leaf is a
+// 1.6 mm arc of a 21.2 mm circle, 5 wide, leaving the bottom ring at 43 degrees.
+//
+// Rev 2 (2026-12-24): nothing hangs more than 45 degrees from upright. Rev 1's top was a flat ring
+// (r 10.5 to 14 at z 27) that the leaves met only at its outer 0.5 mm, so the ring's underside was
+// laid over air and came out as loose strands (owner's print, X1C, TPU). The top is now a collar:
+//   - its underside is a 44 degree cone (not 45, so rounding cannot tip it over the limit) that starts on the leaves at z 23.7 (r 15.6 to 16.8, inside each leaf's section there)
+//     and closes in to the r 10.5 bore at z 29;
+//   - between leaves the cone cannot start from nothing, so a 43 degree arch (`archCut`, a square
+//     bar on edge, squeezed 7 % sideways, apex at z 28.16) is cut under it: the collar grows sideways off each leaf's flanks.
+// The top face is still at z 30, r 10.5 to 14.5, for the body to press on.
+ring    = tube 14 10.5 3 |> z 1.5
+leaf    = (tube 22 20.4 5 |> rotx 90 |> move -3 0 15) |> isect (block 12 10 30 |> move 11 -5 0)
+leaves  = repeat i 8 (leaf |> rotz (i * 45))
+collarSolid = poly 10.5 30 10.5 29 15.6 23.7 16.8 23.7 14.5 30 |> revolve 360
+archCut = repeat i 8 (box 14 8 8 |> rotx 45 |> scale 1 0.93 1 |> move 14 0 22.5 |> rotz (22.5 + i * 45))
+collar  = collarSolid |> cut archCut
+spring  = ring |> add leaves |> add collar
 
 // ---------------------------------------------------------------- body (PLA), z up from its foot
 // A 30 mm sleeve with a 100 mm handle across the top. Printed upside down, handle on the bed.

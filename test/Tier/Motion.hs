@@ -1,7 +1,8 @@
 module Tier.Motion (motionTier) where
 
 import Control.Monad (forM_)
-import Coscad.Assemble (loadAssemblyText,mechanismFrom)
+import Coscad.Assemble (AsmResult(..),loadAssemblyText,mechanismFrom)
+import Coscad.Constraint (defaultTolerance)
 import Coscad.Json
 import Coscad.Mechanism
 import Coscad.Mechanism.Command (processMotion)
@@ -135,3 +136,13 @@ motionTier t = do
   inspect "slider drive effort in N" $ \j -> maybe False (close 10) (lookupKey "peak_abs_effort" j >>= asNumber)
   forM_ ["\ndrive b 0 1 steps=2\n","\ndrive lift 0 2 steps=0\n"," min=2 max=1\ndrive lift 0 2 steps=2\n",
          "\nslide free b @foot a @topFace\ndrive missing 0 1 steps=3\n"] $ \bad -> trial bad 1
+  -- Non-finite resist vectors are rejected in prepare, before sweeping.
+  loadedA <- loadAssemblyText silent (dir </> "test.assemble") (setup ++ "\ndrive lift 1 2 steps=2\n")
+  case loadedA of
+    Left err -> failT t "nonfinite resist setup" (show err)
+    Right ar -> case prepare defaultTolerance (arParts ar) (arConstraints ar)
+                      [Moving (Link "lift" Slide "b" "foot" "a" "topFace" 1 Nothing Nothing),
+                       Drive "lift" 1 2 2,
+                       Resist "b" "foot" (0, 0, 1/0)] of
+      Left msg -> assertT t "nonfinite resist rejected in prepare" ("nonfinite resist" `isInfixOf` msg) msg
+      Right _ -> failT t "nonfinite resist rejected in prepare" "accepted Infinity resist force"

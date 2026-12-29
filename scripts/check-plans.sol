@@ -40,6 +40,10 @@ exempt = [
   ("models/server-1u/v3/plan_tie_bot.assemble","a unit of server-1u-v3-shelf, shown on its page"),
   ("models/server-1u/v3/plan_tie_top.assemble","a unit of server-1u-v3-shelf, shown on its page")].
 
+# Plannable assemblies whose staged copy is transformed by build-manual.sol, so its bytes differ
+# from the repo file: (repo path, staged plan name). Stale entries are errors.
+transformed = [].
+
 # "HASH PATH" lines for the staged assemblies, paths as the manual's plans name them.
 stagedPlans dir =
   lines ["sh","-c","cd \"$1\" && find . -name '*.assemble' | while read -r f; do printf '%s %s\\n' \"$(git hash-object \"$f\")\" \"$f\"; done","staged",dir]
@@ -49,40 +53,47 @@ stagedPlans dir =
 coverage u =
   sol = T.env "SOL" "sol";
   plans = lines [sol,"scripts/build-manual.sol","--plans"];
-  dir = String.trim (output ["mktemp","-d"]);
-  _ = T.command [sol,"scripts/build-manual.sol","--stage",dir];
-  staged = stagedPlans dir |> List.filter (fn hp -> (hash, path) = hp; List.has path plans);
-  _ = T.command ["rm","-rf",dir];
+  tmpBase = T.env "TMPDIR" "/tmp";
+  dir = String.trim (output ["mktemp","-d","{tmpBase}/coscad-plans.XXXXXX"]);
+  staged = case Proc.streamNow (P.spec [sol,"scripts/build-manual.sol","--stage",dir]) of
+      Ok 0 -> res = stagedPlans dir |> List.filter (fn hp -> (hash, path) = hp; List.has path plans);
+        _ = T.command ["rm","-rf",dir]; res
+    | Ok code -> _ = Proc.streamNow (P.spec ["rm","-rf",dir]); error "build-manual.sol --stage exited {code}"
+    | Err why -> _ = Proc.streamNow (P.spec ["rm","-rf",dir]); error why;
   plannable = lines ["git","grep","-lE","^(joint|fastener) ","--","*.assemble"]
     |> List.filter (fn path -> not (List.any (fn a -> (part, why) = a; contains part path or String.startsWith part path) apart));
-  covered = fn path -> hash = String.trim (output ["git","hash-object",path]); List.any (fn hp -> (h, p) = hp; h == hash) staged;
+  exactCovered = fn path -> hash = String.trim (output ["git","hash-object",path]); List.any (fn hp -> (h, p) = hp; h == hash) staged;
+  mappedPlan = fn path -> List.any (fn t -> (p, plan) = t; p == path and List.has plan plans) transformed;
+  covered = fn path -> exactCovered path or mappedPlan path;
   excused = fn path -> List.any (fn e -> (p, why) = e; p == path) exempt;
   missing = plannable |> List.filter (fn path -> not (covered path) and not (excused path))
     |> List.map (fn path -> "{path}: can be planned, but is not one of the manual's plans (add it to `plans` in scripts/build-manual.sol, or to `exempt` in scripts/check-plans.sol with the reason)");
   stale = exempt |> List.filter (fn e -> (path, why) = e; not (List.has path plannable) or covered path)
     |> List.map (fn e -> (path, why) = e; "scripts/check-plans.sol: `exempt` lists {path}, which is {if List.has path plannable then "now one of the manual's plans" else "not a plannable assembly in the tree"}");
+  staleTransformed = transformed |> List.filter (fn t -> (path, plan) = t; not (List.has path plannable) or exactCovered path or not (List.has plan plans))
+    |> List.map (fn t -> (path, plan) = t; "scripts/check-plans.sol: `transformed` lists ({path}, {plan}), which is {if not (List.has path plannable) then "not a plannable assembly in the tree" else if exactCovered path then "now byte-identical to a staged plan" else "mapped to unknown plan {plan}"}");
   unstaged = plans |> List.filter (fn plan -> not (List.any (fn hp -> (h, p) = hp; p == plan) staged))
     |> List.map (fn plan -> "scripts/build-manual.sol: plan {plan} has no staged {plan}.assemble");
-  problems = missing + stale + unstaged;
+  problems = missing + stale + staleTransformed + unstaged;
   _ = List.map (fn p -> print "plans: {p}") problems;
   if problems == [] then _ = print "plans: {List.len plans} plans staged; every plannable assembly has a page or a stated reason"; 0 else 1.
 
-status url = String.trim (output ["curl","-s","-o","/dev/null","-w","%\{http_code\}","--max-time","20",url]).
+status url = String.trim (output ["curl","-sL","-o","/dev/null","-w","%\{http_code\}","--max-time","20",url]).
 
 live u =
   sol = T.env "SOL" "sol";
   site = T.env "MANUAL_URL" "https://manual.cswine.cloud";
   plans = lines [sol,"scripts/build-manual.sol","--plans"];
-  _ = T.command ["git","fetch","-q","origin","main"];
-  head = String.trim (output ["git","rev-parse","origin/main"]);
-  version = output ["curl","-s","--max-time","20","{site}/version.json"];
-  behind = if contains (String.slice head 0 7) version then [] else ["{site}/version.json is not origin/main ({String.slice head 0 7}): {String.trim version}. The site is rebuilt whole, so either the rebuild is still running or one plan failed; see the update log on the machine that serves it"];
+  headLine = String.trim (output ["git","ls-remote","origin","refs/heads/main"]);
+  head = if String.len headLine >= 7 then String.slice headLine 0 7 else error "could not resolve origin/main via git ls-remote";
+  version = output ["curl","-sL","--max-time","20","{site}/version.json"];
+  behind = if contains head version then [] else ["{site}/version.json is not origin/main ({head}): {String.trim version}. The site is rebuilt whole, so either the rebuild is still running or one plan failed; see the update log on the machine that serves it"];
   absent = plans |> List.filter (fn plan -> name = B.baseName plan;
       status "{site}/builds/{name}/{name}_plan.json" != "200")
     |> List.map (fn plan -> "{site}: no saved plan for {plan}");
   problems = behind + absent;
   _ = List.map (fn p -> print "plans: {p}") problems;
-  if problems == [] then _ = print "plans: {site} is at {String.slice head 0 7} with all {List.len plans} plans built"; 0 else 1.
+  if problems == [] then _ = print "plans: {site} is at {head} with all {List.len plans} plans built"; 0 else 1.
 
 >! case args Unit of
     [] -> Script.exit (coverage Unit)

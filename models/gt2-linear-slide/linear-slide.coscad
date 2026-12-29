@@ -248,6 +248,10 @@ plate_main = plate_base
 // and its layers alone take 6 s against the 12 s PETG needs to set; the tube fills the rest.
 tower = tube 9 7.4 50.4 |> z 25.2 |> add (tube 14 7.4 0.2 |> z 0.1)
 plate_main_petg = plate_main |> add (tower |> move 15 100 0)
+// For the X2D's external spool: its second nozzle reaches 235.5 mm in x and the plate is 244 mm
+// wide, so the plate is turned to lie along y. It keeps the tube: alone, the post's thread takes
+// 3.3 s a layer against the 8 s PLA Pure asks for.
+plate_main_x2d = plate_main_petg |> rotz 90
 // The two screws stand on their heads with the nut and caps: small threaded parts, so their own job.
 plate_threads = screw
   |> add (pillar 13 0.2 |> cut (pillar 3.4 4 |> z -1))

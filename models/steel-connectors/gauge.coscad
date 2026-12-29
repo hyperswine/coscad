@@ -1,0 +1,15 @@
+// gauge.coscad: a PETG (or any filament) plate to try the stainless engine bolts in before
+// committing a printed engine to them (2026-12-24). 64 x 30 x 12 mm, printed flat, no supports.
+//
+// Front row, plain holes for the bolt's 10 mm shoulder, left to right (the notched corner is
+//   front left): 10.1, 10.2, 10.3 (the engine's own rod eye), 10.4, 10.6 mm.
+// Back row, threaded holes for the bolt's thread (pitch 3, root r 3.05, crest r 4), cut with a
+//   radial clearance of 0.25, 0.35 (the engine's own tap) and 0.45 mm, left to right.
+// The bolt that turns freely in a hole with the least rattle is the fit to draw for steel.
+plate  = block 64 30 12 |> cut (block 4 4 20 |> move -1 -1 -1)
+plain  = pillar 5.05 20 |> move 8 8 -1 |> add (pillar 5.1 20 |> move 20 8 -1) |> add (pillar 5.15 20 |> move 32 8 -1) |> add (pillar 5.2 20 |> move 44 8 -1) |> add (pillar 5.3 20 |> move 56 8 -1)
+tapA   = thread_female 3.05 4 3 9.9 2.2 0.2 24 0.25 0.18
+tapB   = thread_female 3.05 4 3 9.9 2.2 0.2 24 0.35 0.18
+tapC   = thread_female 3.05 4 3 9.9 2.2 0.2 24 0.45 0.18
+taps   = (tapA |> move 14 21 12) |> add (tapB |> move 32 21 12) |> add (tapC |> move 50 21 12)
+main = plate |> cut plain |> cut taps

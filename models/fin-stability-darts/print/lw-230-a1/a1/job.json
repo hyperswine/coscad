@@ -1,0 +1,89 @@
+{
+  "name": "fin-dart-finned-lw230",
+  "printer": "a1",
+  "job": "a1",
+  "cooldown_min": 0,
+  "package": "slice/fin-dart-finned-lw230-a1.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PLA-AERO",
+      "colour": "",
+      "idx": "GFA11",
+      "preset": "3dmeta-lw-pla-230-a1.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "5",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "5",
+    "brim_type": "no_brim",
+    "enable_support": "0"
+  },
+  "sources": {
+    "print.json": "ac3dbb10411c357b8599fadfe37db103dd24a190f18f30c43e2d5fe5581c256d",
+    "../../finned.coscad": "8d32496f5e8acb7a6db4306f60d3494e087361134b35d60959317124a2049c64"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 8,
+      "counted_short_below_s": 6.4,
+      "layers": 785,
+      "short_layers": 11,
+      "shortest_s": 1.8,
+      "shortest_layer": 785,
+      "shortest_z_mm": 157,
+      "ratio": 0.22,
+      "moves_hours": 2.65,
+      "short_from_z_mm": 155,
+      "short_to_z_mm": 157
+    },
+    "geometry": [
+      {
+        "mesh": "finned.stl",
+        "bodies": 2,
+        "off_bed": 1,
+        "weakest": {
+          "tip_index_mm2": 107.02,
+          "height_mm": 157,
+          "contact_mm2": 582.39,
+          "footprint_min_width_mm": 57.7,
+          "hold_index_mm2": 107.02
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [
+          "body 2 does not stand on the bed: it starts 2 mm up"
+        ],
+        "suggestions": [
+          "body 2: print it on supports from the bed, or turn the part so that it rests on the bed"
+        ]
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.1.0",
+  "sliced_at": "2026-12-24T14:16:09+1100",
+  "result": {
+    "hours": 3.22,
+    "grams": [
+      52.8
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

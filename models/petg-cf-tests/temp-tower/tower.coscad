@@ -1,0 +1,23 @@
+// tower.coscad: a temperature and print-quality tower for PETG-CF on the P1S, 0.6 mm nozzle (2026-12-24).
+// Seven bands, 10 mm each, on a 1.2 mm foot. The job's layer-change G-code sets one nozzle
+// temperature per band, hottest at the bottom, 5 C less each band; print.json holds the values
+// (250 down to 220 C for the Voxelab spool, whose label says 220 to 240 C). Each band is the same, so the bands compare like for like:
+//   - two 12 mm columns 30 mm apart: the head crosses the gap every layer, so strings show there;
+//   - a 30 mm bridge, 1.2 thick, closing the top of the band between the columns;
+//   - on the left column's outer face a 45 degree overhang, on the right column's a 60 degree one
+//     (from upright), each reaching 6 mm out;
+//   - a slot in the back of the left column, 0.8 deep and 7 tall, that tells the bands apart:
+//     1.5 mm wide in the bottom band and 0.6 mm wider in each band up (5.1 mm at the top).
+// x along the bridge, y the 12 mm depth, z up. Bottom band = hottest.
+bandH = 10
+colA   = block 12 12 bandH
+colB   = block 12 12 bandH |> x 42
+bridge = block 30 12 1.2 |> move 12 0 8.8
+// Wedges: drawn in x and height, 12 deep. The underside is the test face.
+over45 = poly 0 2 0 8 -6 8 |> extrude 12 |> rotx 90 |> y 12
+over60 = poly 54 4.5 54 8 60 8 |> extrude 12 |> rotx 90 |> y 12
+band   = colA |> add colB |> add bridge |> add over45 |> add over60
+marks  = repeat i 7 (block (1.5 + 0.6 * i) 0.8 7 |> move (5.25 - 0.3 * i) 11.2 (2.2 + i * bandH))
+foot   = block 76 20 1.2 |> move -11 -4 0
+tower  = (foot |> add (repeat i 7 (band |> z (1.2 + i * bandH)))) |> cut marks
+main = tower

@@ -1,0 +1,80 @@
+{
+  "name": "rail-2020-100-a1-petg",
+  "printer": "a1",
+  "job": "a1",
+  "cooldown_min": 0,
+  "package": "slice/rail-2020-100-a1-petg-a1.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PETG",
+      "colour": "",
+      "idx": "",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "enable_support": "0",
+    "wall_loops": "3",
+    "sparse_infill_density": "25%",
+    "brim_type": "no_brim",
+    "seam_position": "aligned"
+  },
+  "sources": {
+    "print.json": "29c38ac7769216ea7c127e8db05842ddfe0a9109387211e518d1f21adbc41839",
+    "../rail100.coscad": "ea2d77f49a0d25a90e89dc8eefd71e13c55967917e45f3df576df0592fac6135"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 500,
+      "short_layers": 0,
+      "shortest_s": 11.58,
+      "shortest_layer": 500,
+      "shortest_z_mm": 100,
+      "ratio": 0.96,
+      "moves_hours": 1.63
+    },
+    "geometry": [
+      {
+        "mesh": "rail.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 154.36,
+          "height_mm": 100,
+          "contact_mm2": 858.28,
+          "footprint_min_width_mm": 35.97,
+          "hold_index_mm2": 154.36
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.1.1.0",
+  "sliced_at": "2026-12-28T20:14:38+1100",
+  "result": {
+    "hours": 2.78,
+    "grams": [
+      21.6
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

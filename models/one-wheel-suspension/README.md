@@ -109,3 +109,29 @@ sent. No stress run: a toy's wheel load is a few newtons.
   sent: `print-terrain-iron` at 0.2 mm layers (2.89 h, 45.4 g) and `print-terrain-iron-fine` at
   0.12 mm layers (3.96 h, 45.7 g). Ironing flattens flat tops (deck, ledge, each step's ring); it
   does not remove the steps themselves, which finer layers shrink.
+
+## Spring rev 2: no overhang past 45 degrees (2026-12-24)
+
+Owner: the rev 1 spring printed and works, but the top came out with loose strands of filament
+under the top ring, between the leaves. Cause: the top ring was a flat band (r 10.5 to 14 at z 27)
+and the leaves met it only at its outer 0.5 mm, so 252 mm2 of flat underside was laid over air.
+
+Rev 2 replaces the top ring with a collar. Its underside is a 44 degree cone that starts on the
+leaves at z 23.7 and closes in to the bore at z 29, and between leaves a 43 degree arch is cut
+under it, so the collar grows sideways off each leaf's flanks. Both are a little inside 45 on
+purpose: drawn at exactly 45, rounding put some faces over the limit. Measured on the mesh, the
+steepest down-facing face leans 43.8 degrees from upright (rev 1: 252 mm2 flat), and the slice
+reports no overhang. Free height, bore (r 10.5), bottom ring and leaves are unchanged; the top
+face is r 10.5 to 14.5.
+
+![spring rev 2](spring-rev2_asm.png)
+
+- One body; in the assembly it sits as before (`coscad check`: the same 0.3 mm3 touch on the body).
+- `coscad stress fea/spring.coscad`, 4 N: 1.28 mm (rev 1: 1.25 mm), about 3.1 N/mm, so the rate
+  is unchanged. Peak 1.4 MPa, where a leaf enters the collar.
+- `print-spring-rev2`: the spring alone, X1C, TPU 95A, 0.81 h, 4.7 g. Sent 2026-12-24.
+
+**Ironed track result (owner, 2026-12-24).** `print-terrain-iron-fine` (0.12 mm layers, ironed
+tops) printed on the X2D. The top surfaces improved only a little and the bumpy spirals are still
+there. Ironing only touches flat tops, so the bumps on the sloped spiral are layer steps and are
+not something it can remove.

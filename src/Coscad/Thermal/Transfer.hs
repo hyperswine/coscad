@@ -10,6 +10,7 @@ import qualified Data.Set as Set
 import Numeric (showHex)
 import Coscad.Json
 import Coscad.Stress.Voxel
+import Coscad.Thermal.Material (thermalExpansion)
 import Coscad.Thermal.Solve (allCorners)
 import Coscad.Validate (finite)
 
@@ -42,12 +43,7 @@ gridIdentity g =
 -- | Nominal isotropic linear expansion per kelvin. Screening defaults
 -- only, especially for polymers with unknown print direction and infill.
 expansionCoefficient :: String -> Either String Double
-expansionCoefficient name = case lookup name table of
-  Just ppm -> Right (ppm * 1e-6)
-  Nothing -> Left ("stress: missing thermal expansion coefficient for " ++ name)
-  where
-    table = [("pla",68),("petg",65),("abs",90),("asa",90),("pa",90),
-             ("tpu",150),("aluminium",23.6),("steel",12)]
+expansionCoefficient = thermalExpansion
 
 transferStrain :: String -> Double -> JValue -> VoxelGrid -> Either String (Map.Map Index Double)
 transferStrain material ref report grid = do

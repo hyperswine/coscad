@@ -1,0 +1,2 @@
+// Optional upright fit gauge. Use a smooth 4 mm rod for the wet test.
+main = zcyl 2 52 |> z 26

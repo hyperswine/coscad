@@ -1,0 +1,147 @@
+{
+  "name": "agvn-sail-p1s-06-yellow",
+  "printer": "p1s",
+  "job": "p1s",
+  "cooldown_min": 10,
+  "package": "slice/agvn-sail-p1s-06-yellow-p1s.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#FFFF00",
+      "idx": "GFSNL04",
+      "preset": "sunlu-pla-plus-2-p1s-06.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "bridge_speed": [
+      "30",
+      "30"
+    ],
+    "gap_infill_speed": [
+      "50",
+      "30"
+    ],
+    "initial_layer_line_width": "0.62",
+    "initial_layer_print_height": "0.3",
+    "initial_layer_speed": [
+      "35",
+      "35"
+    ],
+    "inner_wall_line_width": "0.62",
+    "inner_wall_speed": [
+      "150",
+      "180"
+    ],
+    "internal_solid_infill_line_width": "0.62",
+    "internal_solid_infill_speed": [
+      "150",
+      "250"
+    ],
+    "ironing_inset": "0.31",
+    "layer_height": "0.3",
+    "line_width": "0.62",
+    "outer_wall_line_width": "0.62",
+    "outer_wall_speed": [
+      "120",
+      "150"
+    ],
+    "sparse_infill_line_width": "0.62",
+    "skin_infill_line_width": "0.62",
+    "skeleton_infill_line_width": "0.62",
+    "sparse_infill_speed": [
+      "100",
+      "200"
+    ],
+    "support_line_width": "0.62",
+    "top_shell_layers": "3",
+    "top_color_penetration_layers": "3",
+    "top_shell_thickness": "0.8",
+    "top_surface_line_width": "0.62",
+    "top_surface_speed": [
+      "150",
+      "80"
+    ],
+    "initial_layer_infill_speed": [
+      "55",
+      "55"
+    ],
+    "overhang_3_4_speed": [
+      "15",
+      "15"
+    ],
+    "compatible_printers": [
+      "Bambu Lab X1 Carbon 0.6 nozzle",
+      "Bambu Lab P1S 0.6 nozzle",
+      "Bambu Lab X1E 0.6 nozzle"
+    ],
+    "name": "0.30mm Standard @BBL X1C 0.6 nozzle",
+    "wall_loops": "2",
+    "sparse_infill_density": "5%",
+    "sparse_infill_pattern": "lightning",
+    "bottom_shell_layers": "3",
+    "enable_support": "1",
+    "support_type": "tree(auto)",
+    "support_on_build_plate_only": "1",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "01d2a9b84e2e9afb2a5e24f37826ee622c7bbfa6965600d244e054f5d2b17cbf",
+    "../boat.coscad": "9231bfbb7bb536359b1b8922070bf1cee19b5176e52a295f7d8e1bc7c2ae5082"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 4,
+      "counted_short_below_s": 3.2,
+      "layers": 317,
+      "short_layers": 29,
+      "shortest_s": 2.23,
+      "shortest_layer": 316,
+      "shortest_z_mm": 94.8,
+      "ratio": 0.56,
+      "moves_hours": 0.59,
+      "short_from_z_mm": 34.8,
+      "short_to_z_mm": 95.1
+    },
+    "geometry": [
+      {
+        "mesh": "boat.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 143.31,
+          "height_mm": 95,
+          "contact_mm2": 1497.21,
+          "footprint_min_width_mm": 18.19,
+          "hold_index_mm2": 143.31
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.1.0",
+  "sliced_at": "2026-12-24T11:09:57+1100",
+  "result": {
+    "hours": 0.9,
+    "grams": [
+      26.3
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

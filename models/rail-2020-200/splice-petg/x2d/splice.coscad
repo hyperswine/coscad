@@ -1,0 +1,34 @@
+// Splice bar for the printed 2020 rails (rail100.coscad, rail200.coscad): joins two rails end to
+// end. It lies on one face across the joint; a rib along its back drops into the slot opening of
+// both rails and lines them up, and two M5 screws a side go through it into drop-in T-nuts.
+// Use two bars a joint, on adjacent faces, so the joint is held straight both ways.
+//
+// Drawn as printed: outer face on the bed, rib up, length along x. The layers run along the bar,
+// which is the strong way for a bar that is bent across the joint.
+// Hardware a bar: four M5 x 10 screws (button or cap head) and four slot-6 M5 drop-in T-nuts.
+// With a 5 mm bar a 10 mm screw reaches 5 mm into the rail: 1.8 of lip and 3.2 of nut, and the
+// slot is 6.1 deep.
+s_len = 80           // 40 mm on each rail
+s_w = 18             // 1 mm inside each edge of the 20 mm face
+s_t = 5
+rib_w = 5.9          // the slot opening is 6.2: 0.15 a side
+rib_h = 1.5          // the lips are 1.8 thick, so the rib stays clear of the T-nuts' seat
+hole = 2.75          // M5 clearance radius
+near = 12            // screw centres from the joint
+far = 30
+// A 5.5 mm hole through a 5.9 mm rib would leave 0.2 mm a side, too thin to print, so the rib is
+// cut away in a 10 mm circle round each screw: five lengths of rib are left, two of them 14 mm
+// long either side of the joint.
+rib = box (s_len - 2) rib_w rib_h |> z (s_t + rib_h / 2)
+relief = pillar 5 (rib_h + 1) |> z (s_t - 0.01)
+reliefs = (relief |> x near) |> add (relief |> x -near) |> add (relief |> x far) |> add (relief |> x -far)
+drill = zcyl hole 30
+holes = (drill |> x near) |> add (drill |> x -near) |> add (drill |> x far) |> add (drill |> x -far)
+bar = (box s_len s_w s_t |> z (s_t / 2))
+  |> add (rib |> cut reliefs)
+  |> cut holes
+// Four bars: two joints.
+plate = (bar |> y -33) |> add (bar |> y -11) |> add (bar |> y 11) |> add (bar |> y 33)
+// The bar as it sits on a rail's +x face, centred on a joint at height j (for checks and pictures).
+on_face = shape (j) bar |> roty -90 |> move (10 + s_t) 0 j
+main = plate

@@ -1,0 +1,88 @@
+{
+  "name": "seal-test-rig-cap-yoke-a1",
+  "printer": "x2d",
+  "job": "x2d",
+  "cooldown_min": 10,
+  "package": "slice/seal-test-rig-cap-yoke-a1-x2d.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "",
+      "idx": "",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "5",
+    "sparse_infill_density": "100%",
+    "top_shell_layers": "6",
+    "bottom_shell_layers": "6",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "sparse_infill_pattern": "zig-zag",
+    "seam_position": "aligned"
+  },
+  "sources": {
+    "print.json": "e26c0fb7c015ddb6c9d06760a06de1558211e453c2449d47b72920aff69cdc7d",
+    "../rig.coscad": "47d1661b9f786539f2621e1c3cb357002f3319656d510cfd6adcb09a032ba319"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 150,
+      "short_layers": 0,
+      "shortest_s": 17.07,
+      "shortest_layer": 76,
+      "shortest_z_mm": 15.2,
+      "ratio": 1.42,
+      "moves_hours": 1.17
+    },
+    "geometry": [
+      {
+        "mesh": "cap-yoke.stl",
+        "bodies": 2,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 998.31,
+          "height_mm": 30,
+          "contact_mm2": 1478.98,
+          "footprint_min_width_mm": 40.5,
+          "hold_index_mm2": 998.31
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 208.4,
+        "overhang_supported_mm2": 0,
+        "flags": [
+          "body 1 near (0.26, 66.98, 15.54): possible trapped support in a pocket, width 15.83 mm, downward opening 0 mm; no sampled straight exit"
+        ],
+        "suggestions": [
+          "body 1: turn the opening upwards, split the part or use a breakaway or soluble interface"
+        ]
+      }
+    ]
+  },
+  "coscad": "coscad 2.1.1.0",
+  "sliced_at": "2026-12-28T13:56:41+1100",
+  "result": {
+    "hours": 1.84,
+    "grams": [
+      72.2
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

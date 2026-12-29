@@ -1,0 +1,142 @@
+{
+  "name": "bumper-test-cylinder-p1s",
+  "printer": "p1s",
+  "job": "p1s",
+  "cooldown_min": 10,
+  "package": "slice/bumper-test-cylinder-p1s-p1s.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#FFFF00",
+      "idx": "GFSNL04",
+      "preset": "sunlu-pla-plus-2-p1s-06.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "bridge_speed": [
+      "30",
+      "30"
+    ],
+    "gap_infill_speed": [
+      "50",
+      "30"
+    ],
+    "initial_layer_line_width": "0.62",
+    "initial_layer_print_height": "0.3",
+    "initial_layer_speed": [
+      "35",
+      "35"
+    ],
+    "inner_wall_line_width": "0.62",
+    "inner_wall_speed": [
+      "150",
+      "180"
+    ],
+    "internal_solid_infill_line_width": "0.62",
+    "internal_solid_infill_speed": [
+      "150",
+      "250"
+    ],
+    "ironing_inset": "0.31",
+    "layer_height": "0.3",
+    "line_width": "0.62",
+    "outer_wall_line_width": "0.62",
+    "outer_wall_speed": [
+      "120",
+      "150"
+    ],
+    "sparse_infill_line_width": "0.62",
+    "skin_infill_line_width": "0.62",
+    "skeleton_infill_line_width": "0.62",
+    "sparse_infill_speed": [
+      "100",
+      "200"
+    ],
+    "support_line_width": "0.62",
+    "top_shell_layers": "3",
+    "top_color_penetration_layers": "3",
+    "top_shell_thickness": "0.8",
+    "top_surface_line_width": "0.62",
+    "top_surface_speed": [
+      "150",
+      "80"
+    ],
+    "initial_layer_infill_speed": [
+      "55",
+      "55"
+    ],
+    "overhang_3_4_speed": [
+      "15",
+      "15"
+    ],
+    "compatible_printers": [
+      "Bambu Lab X1 Carbon 0.6 nozzle",
+      "Bambu Lab P1S 0.6 nozzle",
+      "Bambu Lab X1E 0.6 nozzle"
+    ],
+    "name": "0.30mm Standard @BBL X1C 0.6 nozzle",
+    "wall_loops": "3",
+    "sparse_infill_density": "15%",
+    "bottom_shell_layers": "3",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "826b0fd12b22cdbe98ca9fcd1f2ac272abf870d627dff2f3aa1577c5f0d40f92",
+    "../bumper.coscad": "de94ba69d6190529d1d5b03b430a0579cb7d173e73418380e79073179ae91751"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 4,
+      "counted_short_below_s": 3.2,
+      "layers": 133,
+      "short_layers": 0,
+      "shortest_s": 3.97,
+      "shortest_layer": 7,
+      "shortest_z_mm": 2.1,
+      "ratio": 0.99,
+      "moves_hours": 0.17
+    },
+    "geometry": [
+      {
+        "mesh": "cylinder.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 263.85,
+          "height_mm": 40,
+          "contact_mm2": 705,
+          "footprint_min_width_mm": 29.94,
+          "hold_index_mm2": 263.85
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.2.0",
+  "sliced_at": "2026-12-26T00:59:59+1100",
+  "result": {
+    "hours": 0.48,
+    "grams": [
+      12.8
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

@@ -1,0 +1,37 @@
+// Clamp bolt and nut (2026-12-27): a 100 mm size-16 bolt that takes a 2 kg (20 N) sideways load at
+// its tip, for use as a clamp screw. Thread: the size-16 form of the PETG bolt test (pitch 4, root
+// r6.75, crest r8), which ran on its nut first time there.
+//
+// The bolt prints lying down, on a flat cut 4.7 mm below its axis. That puts the layers along the
+// bolt, so bending pulls along the filament and not across layer lines, and it gives a 100 mm
+// strip of bed contact where a standing bolt has a 24 mm foot. The flat meets the round thread
+// at 45 degrees, so nothing needs supports. The head is a 24 mm hexagon with a corner down
+// (cut off by the same flat): a spanner takes the two upright flats.
+// The nut prints flat, axis up, as in the bolt test. Its clearance is 0.4 radial (0.35 there),
+// because a lying bolt's top surface is stepped by layers. Unprinted when written.
+
+flat = 4.7       // bed plane below the bolt's axis
+len = 100        // threaded length under the neck
+headH = 11
+neckH = 2
+
+// ---- the bolt, drawn standing: head z 0..11, neck to 13, thread to 113; the flat faces -y
+head = prism 6 13.86 headH |> rotz 30
+upright = head
+  |> add (pillar 8 neckH |> z headH)
+  |> add (thread_male 6.75 8 4 len 2.9 0.3 48 |> z (headH + neckH + len))
+  |> isect (frustum 30 6.2 (headH + neckH + len))
+  |> cut (box 60 20 300 |> move 0 (-flat - 10) 50)
+// ---- lying on the bed along x, head at the left
+bolt = upright |> rotx 90 |> rotz 90 |> z flat
+
+// ---- the nut: 24 mm hexagon, 16 tall, four turns of thread
+nut = prism 6 13.86 16 |> cut (thread_female 6.75 8 4 18 2.9 0.3 48 0.4 0.2 |> z 17)
+
+// ---- the bed: bolt in front, nut behind it
+plate = (bolt |> move -56 0 0) |> add (nut |> move 0 34 0)
+
+// ---- check pieces: the nut run part way up the standing bolt (z 48 is a turn where the threads are clear)
+nutOn = nut |> z 48
+fit = upright |> add nutOn
+main = plate

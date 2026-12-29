@@ -1,0 +1,8 @@
+// P1S motion test (2026-12-27): three plain square towers in an L, to catch on a timelapse what
+// goes wrong when a print on the P1S sticks well and still turns to spaghetti part way up (the
+// clamp bolt failed so at layer 31). Square faces show a sideways step in x or y as a ledge; a
+// jump in height shows as a gap or a crushed band at the same height on all three. The towers
+// stand 100 mm apart in x and 80 mm in y, so every layer has long travel moves on both axes, as
+// the bolt-and-nut plate had.
+tower = block 20 20 45
+main = (tower |> move -60 -50 0) |> add (tower |> move 40 -50 0) |> add (tower |> move -60 30 0)

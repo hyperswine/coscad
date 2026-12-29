@@ -1,0 +1,82 @@
+{
+  "name": "one-wheel-spring-rev2",
+  "printer": "x1c",
+  "job": "x1c",
+  "cooldown_min": 10,
+  "package": "slice/one-wheel-spring-rev2-x1c.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "tpu",
+      "material": "TPU",
+      "colour": "#161616",
+      "idx": "GFU01",
+      "preset": "../tpu-95a-x1c.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.2",
+    "wall_loops": "3",
+    "wall_generator": "arachne",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "2b097c458a8e8e8792bec0898d033014e7c65ae24bade237bb441cfc429f50a3",
+    "../suspension.coscad": "d012a837aa7406ba4ba0a849a8f0ca22807b06804387dcd4d6e61ac8604cdef0"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 8,
+      "counted_short_below_s": 6.4,
+      "layers": 150,
+      "short_layers": 0,
+      "shortest_s": 7.71,
+      "shortest_layer": 120,
+      "shortest_z_mm": 24,
+      "ratio": 0.96,
+      "moves_hours": 0.43
+    },
+    "geometry": [
+      {
+        "mesh": "spring.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 125.14,
+          "height_mm": 30,
+          "contact_mm2": 268.68,
+          "footprint_min_width_mm": 27.94,
+          "hold_index_mm2": 125.14
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.0.1.0",
+  "sliced_at": "2026-12-24T10:32:28+1100",
+  "result": {
+    "hours": 0.81,
+    "grams": [
+      4.7
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

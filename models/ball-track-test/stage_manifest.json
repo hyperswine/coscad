@@ -17,6 +17,8 @@
       "down": "bot",
       "orientation_mode": "declared",
       "fff_score": -3.4e-2,
+      "support_pocket_mm2": 0,
+      "support_pocket_penalty": 0,
       "printability": {
         "bed_contact_mm2": 1824,
         "elevated_start_heights_mm": [],

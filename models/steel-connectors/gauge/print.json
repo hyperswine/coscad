@@ -1,0 +1,30 @@
+{
+ "name": "steel-bolt-gauge",
+ "model": "../gauge.coscad",
+ "filaments": [
+  {
+   "key": "petg",
+   "material": "PETG",
+   "colour": "",
+   "idx": "",
+   "preset": "petg"
+  }
+ ],
+ "parts": [
+  {
+   "name": "gauge",
+   "filament": "petg"
+  }
+ ],
+ "process": {
+  "layer_height": "0.2",
+  "wall_loops": "4",
+  "sparse_infill_density": "25%",
+  "enable_support": "0",
+  "brim_type": "no_brim"
+ },
+ "position": [
+  128,
+  128
+ ]
+}
