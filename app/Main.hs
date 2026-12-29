@@ -16,7 +16,7 @@ import Coscad.Check (CheckOptions (..), defaultCheckOptions, processCheck)
 import Coscad.Doctor (runDoctor)
 import Coscad.Next (NextOptions (..), processNext)
 import Coscad.Variants (Layout, layoutNames, parseLayout)
-import Coscad.Part (compilePart, renderPart)
+import Coscad.Part (compilePart, renderPlate)
 import Coscad.Dxf (DxfOptions (..), exportDxf)
 import Coscad.ThreeMF (exportThreeMF)
 import Coscad.Plan (processPlan)
@@ -159,9 +159,9 @@ commands =
           else do
             (outcome,_) <- validateProject stderrEmit f sources
             either (finish . Left) putStrLn outcome
-  , Entry (Command "stl" "<part.coscad>" (1, Just 1) [outputOpt "where to write the STL (default: beside the part)"]
+  , Entry (Command "stl" "<part.coscad>" (1, Just 1) [Opt ["--plate"] ["NAME"] "render this top-level solid in its model coordinates", outputOpt "where to write the STL (default: beside the part)"]
       "compile and render one part to STL; prints its volume and bounds" [])
-      $ \p -> needExt ".coscad" (theFile p) >> renderPart stderrEmit (theFile p) (value "--output" p) >>= finish
+      $ \p -> needExt ".coscad" (theFile p) >> renderPlate stderrEmit (theFile p) (value "--plate" p) (value "--output" p) >>= finish
   -- The usage line is the 2.0.0.0 one, word for word: the release check counts a reworded usage
   -- line as a breaking change, and --3mf and --dxf are additions. Their forms are the first detail lines.
   , Entry (Command "export" "--openscad <part.coscad>" (1, Just 1)
@@ -415,7 +415,7 @@ capabilitiesJson = encode (jobj
   [("schema",JString "coscad.capabilities/1"), ("version",JString (showVersion version))
   ,("default_backend",JString backendName)
   ,("backends",JArray [JString backendName])
-  ,("features",JArray (map JString ["validate-json", "project-buffers", "stress", "stress-view", "thermal", "motion", "thermal-view", "stress-thermal", "assembly-bonded-stress", "instances", "mass", "printcheck", "gears", "belt", "float", "flight", "stl", "check", "next", "plan", "image-backends", "native-images", "openscad-retired", "plan-geometry", "plan-joints", "calibrate", "functions", "repeat", "let", "shape-defs", "sweep", "sections", "in-frame", "edge-chamfer", "design-command", "export-openscad", "export-3mf", "export-dxf", "analyze-group", "command-help"]))
+  ,("features",JArray (map JString ["validate-json", "project-buffers", "stress", "stress-view", "thermal", "motion", "thermal-view", "stress-thermal", "assembly-bonded-stress", "instances", "mass", "printcheck", "gears", "belt", "float", "flight", "stl", "named-plate", "check", "next", "plan", "image-backends", "native-images", "openscad-retired", "plan-geometry", "plan-joints", "calibrate", "functions", "repeat", "let", "shape-defs", "sweep", "sections", "in-frame", "edge-chamfer", "design-command", "export-openscad", "export-3mf", "export-dxf", "analyze-group", "command-help"]))
   ,("materials",JArray [jobj [("name",JString (matName m)),("young_mpa",JNumber (matYoungMPa m))]
       | m <- materialTable])])
 

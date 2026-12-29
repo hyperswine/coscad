@@ -7,6 +7,12 @@ below are taken from earlier prints, not from this one.
 Source: [cams.coscad](cams.coscad). Print jobs: [timing/](timing/print.json), [lever/](lever/print.json). Build plans:
 [cam-timing.assemble](cam-timing.assemble), [cam-leverage.assemble](cam-leverage.assemble), on the manual's builds page.
 
+The timing and lever jobs select `plate_timing` and `plate_lever` from the same source.
+For example, from the timing job directory run
+`coscad stl ../cams.coscad --plate plate_timing`.
+CoFab runs that command before slicing and records the canonical model, job specification
+and named STL hashes in the new job record.
+
 ## 1. Timing
 
 ![the camshaft in its stand](timing.png)
