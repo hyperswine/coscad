@@ -21,6 +21,11 @@ import System.Process (readProcessWithExitCode)
 import Data.List (isInfixOf, isPrefixOf, sort)
 import System.Directory
 import System.FilePath
+import qualified Coscad.Solid as Solid
+import Coscad.Linalg (matIdentity)
+import Coscad.Parser (parseProgram)
+import Coscad.Backend (nativeCSGMesh)
+import Coscad.Mesh.Indexed (weldTriangles)
 import Harness
 
 -- | Generate a plan's Markdown in a scratch copy of its sources. Plan output
@@ -35,6 +40,25 @@ generatedPlanMd tag srcDir name = do
 
 planTier :: T -> IO ()
 planTier t = do
+  section "closed-solid gap"
+  let solid source = do
+        (_, shape) <- either fail pure (parseProgram ("main = " ++ source))
+        mesh <- nativeCSGMesh shape
+        indexed <- either fail pure (mesh >>= weldTriangles)
+        Solid.solidFromMesh indexed >>= either fail pure
+      pose = (matIdentity, (0,0,0))
+      checkGap label a b inset expected = do
+        result <- Solid.solidGap a pose b pose 100 0 inset
+        assertT t label (case result of Right x -> abs (x-expected) < 1e-7; _ -> False) (show result)
+  small <- solid "cube 2"
+  large <- solid "cube 20"
+  shell <- solid "cube 20 |> cut (cube 8)"
+  two <- solid "(cube 2 |> move 40 0 0) ⊕ (cube 2)"
+  checkGap "enclosed mover" small large 0 0
+  checkGap "enclosed obstacle" large small 0 0
+  checkGap "enclosed component of a disconnected mover" two large 0 0
+  checkGap "enclosed inset mover" small large 0.1 0
+  checkGap "free part inside a cavity" small shell 0 3
   section "build plans"
   -- the design document's two-rail corner
   rc <- planSummary "examples/assemble/plan/corner_pair.assemble"

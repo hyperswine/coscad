@@ -773,6 +773,37 @@ struct Tree {
   std::vector<V> tri; // 3 per triangle, posed
   struct Node { Box3 box; int left = -1, right = -1, start = 0, count = 0; };
   std::vector<Node> nodes;
+  std::vector<V> shellPoints; // one boundary point per connected mesh component
+  // Count crossings of the positive X ray. Half-open projected edges count
+  // a shared diagonal once; opposite faces of an internal cavity cancel.
+  int crossings(int id, V p) const {
+    const Node &node = nodes[id];
+    const Box3 &box = node.box;
+    if (box.hi.x <= p.x || p.y < box.lo.y || p.y > box.hi.y ||
+        p.z < box.lo.z || p.z > box.hi.z) return 0;
+    if (node.left >= 0) return crossings(node.left, p) + crossings(node.right, p);
+    int count = 0;
+    for (int i = node.start; i < node.start + node.count; ++i) {
+      const V *face = &tri[3 * order[i]];
+      V a = face[0] - p, b = face[1] - p, c = face[2] - p;
+      const double area = crossv(b-a, c-a).x;
+      if (area == 0) continue;
+      if (area < 0) std::swap(b, c);
+      auto edge = [](V u, V v) { return u.y*v.z - u.z*v.y; };
+      auto inside = [](double w, V u, V v) {
+        return w > 0 || (w == 0 && (v.z > u.z || (v.z == u.z && v.y < u.y)));
+      };
+      double wa = edge(b,c), wb = edge(c,a), wc = edge(a,b);
+      if (inside(wa,b,c) && inside(wb,c,a) && inside(wc,a,b) &&
+          wa*a.x + wb*b.x + wc*c.x > 0) count += area > 0 ? 1 : -1;
+    }
+    return count;
+  }
+  bool contains(V p) const {
+    const Box3 &box = nodes[0].box;
+    return p.x > box.lo.x && p.x < box.hi.x && p.y > box.lo.y && p.y < box.hi.y &&
+           p.z > box.lo.z && p.z < box.hi.z && crossings(0, p) != 0;
+  }
   std::vector<int> order;
   int build(int start, int count, std::vector<V> &centre) {
     Node n; for (int k = start; k < start+count; ++k) for (int c = 0; c < 3; ++c) n.box.add(tri[3*order[k]+c]);
@@ -807,11 +838,25 @@ struct Tree {
         if (l > 0) pos[v] = pos[v] - (inset/l)*w;
       }
     }
+    std::vector<size_t> parent(nv);
+    std::iota(parent.begin(), parent.end(), 0);
+    auto root = [&](size_t v) {
+      while (parent[v] != v) { parent[v] = parent[parent[v]]; v = parent[v]; }
+      return v;
+    };
     tri.resize(3*n);
     std::vector<V> centre(n);
     for (size_t i = 0; i < n; ++i) {
       for (int c = 0; c < 3; ++c) tri[3*i+c] = pos[mesh.triVerts[3*i+c]];
+      auto v = root(mesh.triVerts[3*i]);
+      parent[root(mesh.triVerts[3*i+1])] = v;
+      parent[root(mesh.triVerts[3*i+2])] = v;
       centre[i] = (1.0/3) * (tri[3*i] + tri[3*i+1] + tri[3*i+2]);
+    }
+    std::vector<bool> represented(nv);
+    for (size_t i = 0; i < n; ++i) {
+      auto v = root(mesh.triVerts[3*i]);
+      if (!represented[v]) { shellPoints.push_back(pos[v]); represented[v] = true; }
     }
     order.resize(n); std::iota(order.begin(), order.end(), 0);
     if (n) build(0, static_cast<int>(n), centre);
@@ -830,6 +875,18 @@ double tree_gap(const Tree &a, const double r[3][3], V t, const Tree &b, double 
     V c = 0.5*(bx.lo+bx.hi), e = 0.5*(bx.hi-bx.lo), mc = move(c);
     V he{std::abs(r[0][0])*e.x+std::abs(r[0][1])*e.y+std::abs(r[0][2])*e.z, std::abs(r[1][0])*e.x+std::abs(r[1][1])*e.y+std::abs(r[1][2])*e.z, std::abs(r[2][0])*e.x+std::abs(r[2][1])*e.y+std::abs(r[2][2])*e.z};
     Box3 o; o.lo = mc - he; o.hi = mc + he; return o; };
+  // A positive triangle-surface distance can still mean containment in
+  // either direction. Disconnected parts can have just one enclosed shell.
+  if (box_gap2(moveBox(a.nodes[0].box), b.nodes[0].box) == 0) {
+    for (V p : a.shellPoints) if (b.contains(move(p))) return 0;
+    for (V p : b.shellPoints) {
+      V q = p - t;
+      V local{r[0][0]*q.x+r[1][0]*q.y+r[2][0]*q.z,
+              r[0][1]*q.x+r[1][1]*q.y+r[2][1]*q.z,
+              r[0][2]*q.x+r[1][2]*q.y+r[2][2]*q.z};
+      if (a.contains(local)) return 0;
+    }
+  }
   double best2 = search*search;
   const double enough2 = enough*enough;
   thread_local std::vector<std::pair<int,int>> stack;
@@ -901,6 +958,8 @@ extern "C" int coscad_solid_new(const double *v, size_t nv, const uint64_t *f, s
     if (nv>3*max_triangles || nt>max_triangles || (nv && !v) || (nt && !f))
       throw std::runtime_error("invalid or oversized solid mesh");
     MeshGL64 mesh;
+    for (size_t i = 0; i < 3*nv; ++i)
+      if (!std::isfinite(v[i])) throw std::runtime_error("non-finite solid vertex");
     if (nv) mesh.vertProperties.assign(v, v+3*nv);
     if (nt) mesh.triVerts.assign(f, f+3*nt);
     for (uint64_t i : mesh.triVerts) if (i >= nv) throw std::runtime_error("solid face index out of range");

@@ -118,3 +118,4 @@ at the first three.
 | 2026-12-26 | [SIMULATION-PROPOSAL](2026-12-26-SIMULATION-PROPOSAL.md) | proposed simulations: temperature (built), mechanism motion with quasi-static forces, a flow network and a lattice Boltzmann field solver; what each reuses and its check cases |
 | 2026-12-26 | [THERMAL-COMMAND](2026-12-26-THERMAL-COMMAND.md) | `coscad thermal`: hold/heat/convect/thermal lines, steady and transient conduction on the voxel grid, material values, checks against known answers |
 | 2026-12-27 | [MODEL-AUTHORING](2026-12-27-MODEL-AUTHORING.md) | how models are written now: one source, print pose, assembled pose and print bed; the awkward edges of that style |
+| 2026-12-27 | [Correctness audit](2026-12-27-CORRECTNESS-AUDIT.md) | Review and fixes for sliced arcs, stress reporting, mesh input and solid containment. |

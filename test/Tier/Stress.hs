@@ -338,6 +338,8 @@ planeSelectionTests t = do
     case result of
       Left err -> failT t label err
       Right r -> do
+        if force < 0 then assertT t "zero tensile demand prints an infinite safety factor"
+          (any ("inf across layers" `isInfixOf`) (reportSummary r)) (show (reportSummary r)) else pure ()
         assertT t (label ++ " has nonnegative tensile demand") (all (\(_,_,c) -> csPeakTensionZ c >= 0) (hrCells (srResult r))) ""
         assertT t (label ++ " tensile demand is correctly recovered")
           (if force<0 then fst (srAcrossLayers r)==0 else fst (srAcrossLayers r)>0.2) (show (srAcrossLayers r))

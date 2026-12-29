@@ -329,5 +329,8 @@ reportSummary r =
   ] ++ map ("note: " ++) (srNotes r)
   where
     m = suMaterial (srSetup r); g = srGrid r; res = srResult r
-    showN x = let s = show (fromIntegral (round (x * 1000) :: Integer) / 1000 :: Double) in if s == "Infinity" then "inf" else s
+    showN x
+      | isNaN x = "nan"
+      | isInfinite x = if x < 0 then "-inf" else "inf"
+      | otherwise = show (fromIntegral (round (x * 1000) :: Integer) / 1000 :: Double)
     showV (x,y,z) = "[" ++ unwords (map showN [x,y,z]) ++ "]"

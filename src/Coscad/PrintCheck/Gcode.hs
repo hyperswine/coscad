@@ -79,15 +79,33 @@ parseSliced bytes = Sliced (stBrim end) (stSupport end) (stFirst end) (stLayer e
           y = field 'Y' (stY st)
           e = field 'E' 0
           chord = sqrt ((x - stX st) ^ (2 :: Int) + (y - stY st) ^ (2 :: Int))
-          radius = sqrt (field 'I' 0 ^ (2 :: Int) + field 'J' 0 ^ (2 :: Int))
-          len
-            | g `elem` ("23" :: String) && radius > 1e-9 = if chord < 1e-9 then 2 * pi * radius else radius * 2 * asin (min 1 (chord / (2 * radius)))
-            | otherwise = chord
+          dx = field 'I' 0
+          dy = field 'J' 0
+          radius = sqrt (dx * dx + dy * dy)
+          arc = g `elem` ("23" :: String) && radius > 1e-9
+          cx = stX st + dx
+          cy = stY st + dy
+          start = atan2 (-dy) (-dx)
+          raw = atan2 (y - cy) (x - cx) - start
+          sweep
+            | chord < 1e-9 = if g == '2' then -2 * pi else 2 * pi
+            | g == '2' && raw > 0 = raw - 2 * pi
+            | g == '3' && raw < 0 = raw + 2 * pi
+            | otherwise = raw
+          len = if arc then radius * abs sweep else chord
+          point f
+            | f == 0 = (stX st, stY st)
+            | f == 1 = (x, y)
+            | arc = let angle = start + sweep * f in (cx + radius * cos angle, cy + radius * sin angle)
+            | otherwise = (stX st + f * (x - stX st), stY st + f * (y - stY st))
+          count spacing = max 1 (ceiling (len / spacing) :: Int)
+          along spacing = let n = count spacing in [point (fromIntegral i / fromIntegral n) | i <- [0 .. n]]
+          -- Attribute a curved brim to the feet along its path.
+          brim = let n = if arc then count 1 else 1
+                  in [(point ((fromIntegral i + 0.5) / fromIntegral n), len * stW st / fromIntegral n) | i <- [0 .. n - 1]]
           st' = st {stX = x, stY = y}
-          along spacing = [ (stX st + s * (x - stX st), stY st + s * (y - stY st))
-                          | let n = max 1 (ceiling (chord / spacing)) :: Int, i <- [0 .. n], let s = fromIntegral i / fromIntegral n ]
-       in if e <= 0 || chord < 1e-9 then st' else case stKind st of
-            Brim | stLayer st == 1 -> st' {stBrim = (((stX st + x) / 2, (stY st + y) / 2), len * stW st) : stBrim st}
+       in if e <= 0 || len < 1e-9 then st' else case stKind st of
+            Brim | stLayer st == 1 -> st' {stBrim = brim ++ stBrim st}
             Support ->
               let z = round (stZ st * 10) :: Int
                in st' {stSupport = foldl' (\m (px, py) -> Map.insertWith IS.union (cell 2 px, cell 2 py) (IS.singleton z) m) (stSupport st) (along 1)}

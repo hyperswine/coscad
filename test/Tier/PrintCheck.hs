@@ -10,6 +10,8 @@ import Coscad.Mesh (Tri, meshMap)
 import Coscad.Next (defaultNextOptions, processNext)
 import Coscad.Parser (parseProgram)
 import Coscad.PrintCheck
+import qualified Coscad.PrintCheck.Gcode as G
+import qualified Data.ByteString.Char8 as B
 import Coscad.Report (Failure (..), silent)
 import Data.Char (chr)
 import System.IO (IOMode (..), hPutStr, withBinaryFile)
@@ -25,6 +27,21 @@ meshOf source = case parseProgram ("main = " ++ source) of
 
 printCheckTier :: T -> IO ()
 printCheckTier t = do
+  section "sliced circular extrusions"
+  let sliced feature command = G.parseSliced (B.pack (unlines
+        ["; CHANGE_LAYER", "; Z_HEIGHT: 0.2", "; LINE_WIDTH: 1", "; FEATURE: " ++ feature,
+         "G0 X10 Y0", command ++ " I-10 J0 E1"]))
+  forM_ [("G3 X0 Y10", pi/2, (7,7)), ("G2 X0 Y-10", pi/2, (7,-7)),
+         ("G2 X0 Y10", 3*pi/2, (-10,0)), ("G3 X0 Y-10", 3*pi/2, (-10,0)),
+         ("G2", 2*pi, (-10,0)), ("G3", 2*pi, (-10,0))] $ \(cmd, sweep, witness@(wx,wy)) -> do
+    let brim = G.slBrim (sliced "Brim" cmd)
+    assertT t (cmd ++ " brim length and position")
+      (abs (sum (map snd brim) - 10*sweep) < 1e-8 &&
+       all (\((x,y),_) -> abs (x*x + y*y - 100) < 1e-8) brim) (show brim)
+    assertT t (cmd ++ " deposits along the curve")
+      (G.firstLayerNear (sliced "Outer wall" cmd) witness &&
+       G.supportedAt (sliced "Support" cmd) (wx,wy,0.2) &&
+       not (G.firstLayerNear (sliced "Outer wall" cmd) (5,5))) ""
   section "printcheck: what a mesh stands on"
   let near tol a b = abs (a - b) <= tol
       bodiesOf label source k = do
@@ -224,8 +241,9 @@ printCheckTier t = do
       archPlate = dir </> "arch.gcode"
       leg x = [g "G1" (x - 2) 48 False, g "G1" (x + 2) 48 True, g "G1" (x + 2) 52 True, g "G1" (x - 2) 52 True, g "G1" (x - 2) 48 True]
   writeFile archPart "main = (box 4 4 10 |> move -8 0 5) ⊕ (box 4 4 10 |> move 8 0 5) ⊕ (box 20 4 2 |> move 0 0 11)\n"
-  writeFile archPlate (unlines (["; CHANGE_LAYER", "; Z_HEIGHT: 0.2", "; FEATURE: Outer wall", "; LINE_WIDTH: 0.42"] ++ leg 42 ++ leg 58
-    ++ ["; CHANGE_LAYER", "; Z_HEIGHT: 9.8", "; FEATURE: Support interface", g "G1" 44 50 False, "G2 X56 Y50 I6 J0 E1"]))
+  let supportPath cmd = unlines (["; CHANGE_LAYER", "; Z_HEIGHT: 0.2", "; FEATURE: Outer wall", "; LINE_WIDTH: 0.42"] ++ leg 42 ++ leg 58
+        ++ ["; CHANGE_LAYER", "; Z_HEIGHT: 9.8", "; FEATURE: Support interface", g "G1" 44 50 False, cmd])
+  writeFile archPlate (supportPath (g "G1" 56 50 True))
   ra <- processPrintCheckWith (Just (archPlate, (50, 50))) archPart
   case ra of
     Right report -> do
@@ -233,6 +251,14 @@ printCheckTier t = do
       assertT t "supports: all 48 mm2 under the beam has support printed under it" (supported == Just (JNumber 48)) (show supported)
       assertT t "supports: the summary says how much overhang is supported" (case field "summary" report of Just (JArray (JString l : _)) -> "overhang 48 mm2 of which 48 supported" `isIn` l; _ -> False) (show (field "summary" report))
     Left (Failure code ls) -> failT t "command with supports" (show code ++ unlines ls)
+  writeFile archPlate (supportPath "G2 X56 Y50 I6 J0 E1")
+  curved <- processPrintCheckWith (Just (archPlate, (50, 50))) archPart
+  case curved of
+    Left (Failure code ls) -> failT t "command with curved support" (show code ++ unlines ls)
+    Right report -> do
+      let supported = firstBody report >>= field "overhang_supported_mm2" >>= field "0_15_deg"
+      assertT t "a semicircle bending away from the beam supports only part of it"
+        (case supported of Just (JNumber area) -> area > 0 && area < 48; _ -> False) (show supported)
   writeFile (dir </> "low.gcode") (unlines (["; CHANGE_LAYER", "; Z_HEIGHT: 0.2", "; FEATURE: Outer wall"] ++ leg 42 ++ leg 58
     ++ ["; CHANGE_LAYER", "; Z_HEIGHT: 5", "; FEATURE: Support", g "G1" 44 50 False, g "G1" 56 50 True]))
   rl <- processPrintCheckWith (Just (dir </> "low.gcode", (50, 50))) archPart
