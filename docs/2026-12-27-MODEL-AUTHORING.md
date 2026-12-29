@@ -58,11 +58,13 @@ The job records already hash the canonical source. [timing/a1/job.json](../model
 
 | copy | compared with the source |
 |---|---|
-| [timing/a1/timing.coscad](../models/cam-demos/timing/a1/timing.coscad) | differs from `cams.coscad` only in `main` (`plate_timing`) |
-| [lever/x2d/lever.coscad](../models/cam-demos/lever/x2d/lever.coscad) | differs only in `main` (`plate_lever`) |
+| [timing/a1/timing.coscad](https://github.com/hyperswine/coscad/blob/8a5a005a/models/cam-demos/timing/a1/timing.coscad) | differs from `cams.coscad` only in `main` (`plate_timing`) |
+| [lever/x2d/lever.coscad](https://github.com/hyperswine/coscad/blob/8a5a005a/models/cam-demos/lever/x2d/lever.coscad) | differs only in `main` (`plate_lever`) |
 | [two-cylinder-engine/main/a1/engine.coscad](../models/two-cylinder-engine/main/a1/engine.coscad) and the other three engine copies | differ only in `main` (`plate_main` or `plate_bolts`) |
 | [piston-vacuum-pump/main/a1/main.coscad](../models/piston-vacuum-pump/main/a1/main.coscad) and [tpu/x1c/tpu.coscad](../models/piston-vacuum-pump/tpu/x1c/tpu.coscad) | differ only in `main` |
 | [rigid/x2d/rigid.coscad](../models/vacuum-test-chamber/rigid/x2d/rigid.coscad) and [tpu/x1c/tpu.coscad](../models/vacuum-test-chamber/tpu/x1c/tpu.coscad) | drifted from `chamber.coscad` |
+
+The timing and lever jobs now render the two named bindings directly. The links above preserve the copies examined in this review.
 
 The chamber copies still say "Nothing here is printed yet", while `chamber.coscad` says both beds were sent to print on 2026-12-26. They turn `thumbOpen` to 90 degrees; the source uses 330. The comment on the thread-clearance turns differs with that change. `main` is `plate_rigid` or `plate_tpu`. The recorded chamber jobs hashed a `../chamber.coscad` (`326b588b…`) that is neither the current source (`1b4dfe6c…`) nor either copy. The copies are extra descriptions of the same object, and they have already diverged.
 

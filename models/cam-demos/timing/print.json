@@ -1,6 +1,6 @@
 {
  "name": "cam-demos-timing",
- "model": "../cams.coscad",
+ "build": "coscad stl ../cams.coscad --plate plate_timing",
  "filaments": [
   {
    "key": "petg",
@@ -13,8 +13,8 @@
  "parts": [
   {
    "name": "timing",
-   "main": "plate_timing",
-   "filament": "petg"
+   "filament": "petg",
+   "stl": "../plate_timing.stl"
   }
  ],
  "process": {

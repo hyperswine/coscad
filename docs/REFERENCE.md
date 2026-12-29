@@ -528,3 +528,12 @@ behind. What stays is what you made: the STL, `.scad`, PNG, JSON and manifest fi
 beside your designs. A `check --keep-temp` folder also stays, in the temporary directory.
 OpenSCAD, BOSL2, the VS Code extension, Sol and Bambu Studio are installed separately and are
 not touched.
+
+
+### Render a named print plate
+
+`coscad stl model.coscad --plate plate_name` renders a top-level solid binding in its
+declared coordinates and writes `plate_name.stl` beside the model. Use `-o PATH` to
+choose the output. Without `--plate`, the command renders `main` as before. The
+source must be a valid model with a solid `main`. The selector accepts a binding
+name and reports an error for a number, a 2D profile, or an unknown name.

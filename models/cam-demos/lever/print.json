@@ -1,6 +1,6 @@
 {
  "name": "cam-demos-lever",
- "model": "../cams.coscad",
+ "build": "coscad stl ../cams.coscad --plate plate_lever",
  "filaments": [
   {
    "key": "petg",
@@ -13,8 +13,8 @@
  "parts": [
   {
    "name": "lever",
-   "main": "plate_lever",
-   "filament": "petg"
+   "filament": "petg",
+   "stl": "../plate_lever.stl"
   }
  ],
  "process": {

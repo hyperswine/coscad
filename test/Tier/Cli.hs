@@ -58,6 +58,20 @@ cliTier t = do
       dir <- tempDir "cli"
       let run args = readProcessWithExitCode bin args ""
           firstLine = takeWhile (/= '\n')
+      let model = dir </> "plates.coscad"
+          plate = dir </> "spare.stl"
+      writeFile model "size = 2\nspare = cube size |> move 8 0 0\nflat = ⭘ 2\nmain = cube 4\n"
+      (pc, _, pe) <- run ["stl", model, "--plate", "spare"]
+      assertT t "named plate renders at its declared pose" (pc == ExitSuccess) pe
+      plateExists <- doesFileExist plate
+      if plateExists then do
+        mesh <- readFile plate
+        assertT t "named plate bounds" (fmap meshBounds (parseStlAscii mesh) == Right ((7,-1,-1),(9,1,1))) ""
+        else failT t "named plate default filename" plate
+      forM_ ["missing", "size", "flat"] $ \name -> do
+        (code, _, err) <- run ["stl", model, "--plate", name, "-o", dir </> "refused.stl"]
+        exists <- doesFileExist (dir </> "refused.stl")
+        assertT t ("invalid plate " ++ name) (code == ExitFailure 1 && name `isInfixOf` err && not exists) err
       (c0, o0, _) <- run ["--version"]
       assertT t "--version exits 0 and names the version" (c0 == ExitSuccess && "coscad " `isPrefixOf` o0) (show (c0, o0))
       (c1, _, e1) <- run []
