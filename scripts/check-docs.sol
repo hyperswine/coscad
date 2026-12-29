@@ -94,5 +94,5 @@ check u =
   errors = usageErrors + exits + stale + homePathErrors Unit + List.map (fn path -> "README.md: module map does not list {path}") absent +
            List.map (fn path -> "docs/README.md: index does not link {path}") unindexed;
   if errors == [] then print "docs agree: {List.len cmds} commands, exit status in 3 places, module map complete, {List.len dated} dated docs indexed, no home paths"
-  else _ = unwrap (IO.stderr (unwrap (Utf8.encode (String.join "\n" (List.map (fn err -> "docs: {err}") errors) + "\n")))); Script.exit 1.
+  else unwrap (IO.stderr (unwrap (Utf8.encode (String.join "\n" (List.map (fn err -> "docs: {err}") errors) + "\n")))) >> Script.exit 1.
 > check Unit.

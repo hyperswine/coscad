@@ -55,14 +55,14 @@ sourceOf key =
 # A build whose parts sit in subfolders, or whose assembly's name is too plain for the index:
 # copy the folder's .coscad files as they lie, and the assembly under the build's name.
 copyBuild source dest assembly name =
-  _ = command ["mkdir","-p",dest];
-  _ = command ["rsync","-a","--prune-empty-dirs","--include=*/","--include=*.coscad","--exclude=*","{source}/","{dest}/"];
+  command ["mkdir","-p",dest] >>
+  command ["rsync","-a","--prune-empty-dirs","--include=*/","--include=*.coscad","--exclude=*","{source}/","{dest}/"] >>
   command ["cp","{source}/{assembly}.assemble","{dest}/{name}.assemble"].
 
 # A build shown in use: its NAME.use.json and the snapshot assemblies it names, kept in the
 # model's use/ folder (docs/REFERENCE.md, "Use snapshots"). `coscad site` renders them under the steps.
 copyUse source dest name =
-  _ = command ["cp","{source}/{name}.use.json",dest];
+  command ["cp","{source}/{name}.use.json",dest] >>
   command ["cp","-R","{source}/use",dest].
 
 copyShapes source dest assembly =
@@ -77,14 +77,14 @@ documents site scratch revision stamp =
         String.join "\n" (List.map (fn page -> (key,title) = page; "<a href=\"{pageName key}.html\">{title}</a>") pages) +
         "\n<a href=\"man.html\">man coscad</a><a href=\"builds/index.html\">Builds</a></nav>\n";
   foot = "<footer>coscad {revision} · built {stamp} · <a href=\"https://github.com/hyperswine/coscad\">source</a></footer>\n";
-  _ = put "{scratch}/nav.html" nav;
-  _ = put "{scratch}/foot.html" foot;
+  put "{scratch}/nav.html" nav;
+  put "{scratch}/foot.html" foot;
   _ = command ["mkdir","-p","{site}/assets/orbit-tower","{site}/assets/brand"];
   # The overview page is README.md, which shows the logo and links its notes by these paths.
-  _ = command ["cp","assets/brand/coscad-toolpath-lockup.svg","assets/brand/coscad-toolpath.svg","assets/brand/README.md","{site}/assets/brand"];
-  _ = command ["cp","deploy/manual.css","{site}/manual.css"];
-  _ = command ["cp","models/orbit-tower/assembled.png","models/orbit-tower/bed.png","{site}/assets/orbit-tower"];
-  _ = List.map (fn page -> (key,title) = page;
+  _ = command ["cp","assets/brand/coscad-toolpath-lockup.svg","assets/brand/coscad-toolpath.svg","assets/brand/README.md","{site}/assets/brand"] >>
+      command ["cp","deploy/manual.css","{site}/manual.css"] >>
+      command ["cp","models/orbit-tower/assembled.png","models/orbit-tower/bed.png","{site}/assets/orbit-tower"] >>
+      List.map (fn page -> (key,title) = page;
     command ["pandoc","-s","-f","gfm","-t","html5","--css","manual.css","--metadata","title={title} · CoScad",
              "-B","{scratch}/nav.html","-A","{scratch}/foot.html",sourceOf key,"-o","{site}/{pageName key}.html"]) pages;
   man = output ["mandoc","-T","html","-O","fragment","man/coscad.1"];
@@ -95,60 +95,60 @@ documents site scratch revision stamp =
 liftBuild scratch build =
   (folder, model, assembly, parts) = build;
   dir = "{scratch}/{folder}";
-  _ = command ["mkdir","-p",dir];
-  _ = List.map (fn pm -> (part, source, main) = pm;
+  _ = command ["mkdir","-p",dir] >>
+      List.map (fn pm -> (part, source, main) = pm;
     put "{dir}/{part}.coscad" (output ["sed","s/^main =/part =/","{model}/{source}"] + "\nplan_bore = zcyl 4.7 80\nmain = {main}\n")) parts;
   command ["cp","{model}/{assembly}.assemble",dir].
 
 # Every build's inputs, in one folder each under `scratch`. `--stage DIR` stops here, to plan one by hand.
 stage scratch sol =
   _ = List.map (fn name -> command ["cp","-R","examples/assemble/{name}","{scratch}/{name}"]) ["plan","bow3","ball"];
-  _ = copyShapes "models/tesseract-v3-threaded" "{scratch}/tesseract" "";
+  copyShapes "models/tesseract-v3-threaded" "{scratch}/tesseract" "";
   _ = command [sol,"models/tesseract-v3-threaded/instructions.sol","models/tesseract-v3-threaded/tesseract.assemble","{scratch}/tesseract/tesseract.assemble"];
-  _ = copyShapes "examples/assemble" "{scratch}/corner" "corner";
-  _ = copyShapes "models/orbit-tower" "{scratch}/orbit-tower" "orbit-tower";
-  _ = copyShapes "models/tank-model-2020" "{scratch}/tank" "tank";
-  _ = copyShapes "models/spiral-launcher" "{scratch}/spiral" "spiral-launcher-build";
-  _ = copyShapes "models/sg90-rack/press-fit" "{scratch}/sg90" "sg90-rack";
+  copyShapes "examples/assemble" "{scratch}/corner" "corner";
+  copyShapes "models/orbit-tower" "{scratch}/orbit-tower" "orbit-tower";
+  copyShapes "models/tank-model-2020" "{scratch}/tank" "tank";
+  copyShapes "models/spiral-launcher" "{scratch}/spiral" "spiral-launcher-build";
+  copyShapes "models/sg90-rack/press-fit" "{scratch}/sg90" "sg90-rack";
   # The hand-crank parts carry the gearbox definitions, so they plan on their own.
-  _ = copyShapes "models/tt-propeller-gearbox/m5/hand-crank" "{scratch}/handcrank" "hand-crank";
+  copyShapes "models/tt-propeller-gearbox/m5/hand-crank" "{scratch}/handcrank" "hand-crank";
   # The print plate and assembly share the same named gearbox solids.
   gearbox = "models/tt-propeller-gearbox/m5";
   gearDir = "{scratch}/gearbox";
   _ = command ["mkdir","-p",gearDir];
   definitions = output ["sed","/^main =/d","{gearbox}/gearbox.coscad"];
-  _ = List.map (fn part -> put "{gearDir}/{part}.coscad" (definitions + "\nmain = {part}\n")) ["base","driver","idler","output","cover"];
-  _ = command ["cp","docs/evidence/2026-11-24-assembly-planner/train.assemble","{gearDir}/tt-m5-gearbox.assemble"];
+  _ = List.map (fn part -> put "{gearDir}/{part}.coscad" (definitions + "\nmain = {part}\n")) ["base","driver","idler","output","cover"] >>
+      command ["cp","docs/evidence/2026-11-24-assembly-planner/train.assemble","{gearDir}/tt-m5-gearbox.assemble"];
   # the launcher's feet are the tank model's 100 mm rails, referenced as ../tank-model-2020/rail100.coscad
-  _ = command ["mkdir","-p","{scratch}/tank-model-2020"];
-  _ = command ["cp","models/tank-model-2020/rail100.coscad","{scratch}/tank-model-2020/"];
-  _ = copyBuild "models/server-1u" "{scratch}/server1u" "box" "server-1u-box";
-  _ = copyBuild "models/server-1u" "{scratch}/server1u" "shelf" "server-1u-shelf";
-  _ = copyBuild "models/panel-braced-cube" "{scratch}/cube110" "back-side" "panel-braced-cube";
-  _ = copyBuild "models/orbit-tower-v2" "{scratch}/orbit2" "orbit-tower" "orbit-tower-v2";
-  _ = copyBuild "models/water-tank-2020" "{scratch}/watertank" "floor-corner" "water-tank-floor-corner";
-  _ = copyBuild "models/water-tank-2020" "{scratch}/watertank" "unit-bay" "water-tank-unit-bay";
-  _ = copyBuild "models/pla-bow-launcher" "{scratch}/bowglider" "glider-build" "bow-glider";
-  _ = copyShapes "models/belt-prop-drive" "{scratch}/beltdrive" "belt-drive-crank";
-  _ = copyShapes "models/belt-prop-drive" "{scratch}/beltdrive" "belt-drive-motor";
-  _ = copyBuild "models/two-tier-2020-shelf" "{scratch}/shelf2" "shelf" "two-tier-shelf";
+  _ = command ["mkdir","-p","{scratch}/tank-model-2020"] >>
+      command ["cp","models/tank-model-2020/rail100.coscad","{scratch}/tank-model-2020/"];
+  copyBuild "models/server-1u" "{scratch}/server1u" "box" "server-1u-box";
+  copyBuild "models/server-1u" "{scratch}/server1u" "shelf" "server-1u-shelf";
+  copyBuild "models/panel-braced-cube" "{scratch}/cube110" "back-side" "panel-braced-cube";
+  copyBuild "models/orbit-tower-v2" "{scratch}/orbit2" "orbit-tower" "orbit-tower-v2";
+  copyBuild "models/water-tank-2020" "{scratch}/watertank" "floor-corner" "water-tank-floor-corner";
+  copyBuild "models/water-tank-2020" "{scratch}/watertank" "unit-bay" "water-tank-unit-bay";
+  copyBuild "models/pla-bow-launcher" "{scratch}/bowglider" "glider-build" "bow-glider";
+  copyShapes "models/belt-prop-drive" "{scratch}/beltdrive" "belt-drive-crank";
+  copyShapes "models/belt-prop-drive" "{scratch}/beltdrive" "belt-drive-motor";
+  copyBuild "models/two-tier-2020-shelf" "{scratch}/shelf2" "shelf" "two-tier-shelf";
   _ = List.map (fn name -> copyShapes "models/joint-sampler" "{scratch}/joints" name) ["joint-bayonet","joint-snap-pin","joint-bowtie","joint-crush-rib","joint-clip-hinge","snap-pin-v2-build"];
-  _ = copyShapes "models/joint-crane" "{scratch}/crane" "joint-crane";
+  copyShapes "models/joint-crane" "{scratch}/crane" "joint-crane";
   # the clutch's collar and fork go on as one unit (shifter.assemble); the page ends with it in use
-  _ = copyShapes "models/clutch-gearbox" "{scratch}/clutch" "clutch-gearbox";
+  copyShapes "models/clutch-gearbox" "{scratch}/clutch" "clutch-gearbox";
   _ = command ["cp","models/clutch-gearbox/shifter.assemble","{scratch}/clutch/"];
-  _ = copyUse "models/clutch-gearbox" "{scratch}/clutch" "clutch-gearbox";
+  copyUse "models/clutch-gearbox" "{scratch}/clutch" "clutch-gearbox";
   # the print-in-place launcher: its snapshots show the glider, whose parts are another model's, so
   # they are staged beside it (glider/) and the snapshots' paths to them rewritten
   pip = "{scratch}/pip";
-  _ = copyShapes "models/spiral-launcher-pip" pip "spiral-launcher-pip";
+  copyShapes "models/spiral-launcher-pip" pip "spiral-launcher-pip";
   _ = command ["mkdir","-p","{pip}/snapshots","{pip}/glider"];
   _ = command ["sh","-c","cp models/spiral-launcher-pip/spiral-launcher-pip.use.json \"$1\" && cp models/pla-bow-launcher/glider-*.coscad \"$1/glider\" && for f in models/spiral-launcher-pip/snapshots/*.assemble; do sed 's|\\.\\./\\.\\./pla-bow-launcher/|../glider/|' \"$f\" > \"$1/snapshots/$(basename \"$f\")\"; done","stage",pip];
-  _ = copyShapes "models/magnet-coil-bobbin/rev2" "{scratch}/bobbin" "magnet-coil-bobbin";
-  _ = copyShapes "models/pinecil-holder" "{scratch}/pinecil" "pinecil-holder";
-  _ = copyShapes "models/monitor-phone-mount" "{scratch}/phonemount" "monitor-phone-mount";
+  copyShapes "models/magnet-coil-bobbin/rev2" "{scratch}/bobbin" "magnet-coil-bobbin";
+  copyShapes "models/pinecil-holder" "{scratch}/pinecil" "pinecil-holder";
+  copyShapes "models/monitor-phone-mount" "{scratch}/phonemount" "monitor-phone-mount";
   # the module holder rides on ../general-purpose-clamp/rail-body.coscad (staged below for the coupon)
-  _ = copyShapes "models/blink-sync-holder" "{scratch}/blink-sync-holder" "blink-sync-holder-build";
+  copyShapes "models/blink-sync-holder" "{scratch}/blink-sync-holder" "blink-sync-holder-build";
   # the screwless 1U box and its shelf: parts in parts/, the tie units beside the shelf, and the
   # shelf's wedge is ../v2/parts/shelf_wedge.coscad, so v2 and v3 are staged side by side
   _ = List.map (fn v -> _ = command ["mkdir","-p","{scratch}/server1uv/{v}"];
@@ -158,12 +158,12 @@ stage scratch sol =
   # the one-wheel suspension's wheel (rim, tyre, washer) goes into the fork as one unit
   _ = command ["cp","models/one-wheel-suspension/wheel.assemble","{scratch}/onewheel/"];
   # the two motion examples share their parts; each page links the playback `coscad site` writes
-  _ = copyBuild "examples/motion/pump" "{scratch}/motion" "pump" "crank-slider";
-  _ = copyBuild "examples/motion/pump" "{scratch}/motion" "four-bar" "four-bar-linkage";
+  copyBuild "examples/motion/pump" "{scratch}/motion" "pump" "crank-slider";
+  copyBuild "examples/motion/pump" "{scratch}/motion" "four-bar" "four-bar-linkage";
   # the coupon example clamps in ../general-purpose-clamp/rail-body.coscad
-  _ = copyBuild "models/coupon-bending-test" "{scratch}/coupon" "rail-example" "coupon-rail-example";
-  _ = command ["mkdir","-p","{scratch}/general-purpose-clamp"];
-  _ = command ["cp","models/general-purpose-clamp/rail-body.coscad","{scratch}/general-purpose-clamp/"];
+  copyBuild "models/coupon-bending-test" "{scratch}/coupon" "rail-example" "coupon-rail-example" >>
+  command ["mkdir","-p","{scratch}/general-purpose-clamp"] >>
+  command ["cp","models/general-purpose-clamp/rail-body.coscad","{scratch}/general-purpose-clamp/"] >>
   command ["find",scratch,"-name","*.png","-delete"].
 
 assemblies site scratch sol cache =
@@ -175,31 +175,31 @@ assemblies site scratch sol cache =
   shared = folderHash "{scratch}/tank-model-2020";
   keyed = List.map (fn part -> (part, line ["sh","-c","printf '%s\\n' \"$@\" | shasum -a 256 | cut -c1-16","key",
       compiler, shared, part, folderHash "{scratch}/{folderOf part}"])) plans;
-  _ = siteBuilds site scratch sol cache keyed;
+  siteBuilds site scratch sol cache keyed;
   gearPage = "{site}/builds/tt-m5-gearbox/index.html";
   notes = output ["pandoc","-f","gfm","-t","html5","models/tt-propeller-gearbox/m5/README.md"];
   intro = "<section><p>The illustrated steps cover the housing and five gears. See the assembly notes for the motor mount, propeller collar, spacers and eight M5 fasteners.</p><details><summary>Full assembly notes and hardware</summary>{notes}</details></section>";
   # Read through a process: a transactional read of a page this statement then republishes
   # immediately is a conflict at commit.
-  _ = put gearPage (output ["cat",gearPage] |> String.replace "<main>" ("<main>" + intro));
+  put gearPage (output ["cat",gearPage] |> String.replace "<main>" ("<main>" + intro));
   crankPage = "{site}/builds/hand-crank/index.html";
   crankNotes = output ["pandoc","-f","gfm","-t","html5","models/tt-propeller-gearbox/m5/hand-crank/README.md"];
   crankIntro = "<section><p>Converts the M5 gearbox to a hand crank. The base and input gear are the existing gearbox parts; the stand, cover, crank, sleeve and knob are new.</p><details><summary>Full notes, checks and print record</summary>{crankNotes}</details></section>";
-  _ = put crankPage (output ["cat",crankPage] |> String.replace "<main>" ("<main>" + crankIntro));
+  put crankPage (output ["cat",crankPage] |> String.replace "<main>" ("<main>" + crankIntro));
   liftPage = "{site}/builds/lift-tall-crank/index.html";
   liftIntro = "<section><p>The tall GT2 screw lift with the modular drive, built with the hand crank: the crank pivot is pressed into the servo's socket. For the servo build, press the servo with its adapter into the same socket and leave the crank off.</p><p>Three things the pictures do not show as they happen. <b>Before step 1</b>, fit the tensioner: lower the carriage inside the frame and slide it into its rails, drop the nut in, and turn the tension screw a few turns into it. <b>The belt</b> has its own picture (step 9) but goes on with the screws (steps 6 to 8): put it round the three screws and the drive pulley, teeth inwards, then pull it out past the idler post; if the idler is already on, lift it off and drop it back over the belt. <b>The platform</b> (step 10) is stood on the three screw tips over the two rods and wound down by turning the drive pulley, so all three threads pick up together; the pictures show it wound down. Then tighten the belt with the knob.</p></section>";
-  _ = put liftPage (output ["cat",liftPage] |> String.replace "<main>" ("<main>" + liftIntro));
+  put liftPage (output ["cat",liftPage] |> String.replace "<main>" ("<main>" + liftIntro));
   bevelPage = "{site}/builds/lift-tall-bevel/index.html";
   bevelIntro = "<section><p>The tall GT2 screw lift with the right-angle crank: a bevel gearbox stands in the servo's socket and the crank comes out of the back, so the handle turns like a winch. Two turns of the handle make one of the drive pulley; full travel is about seven turns. For the crank on top of the pulley, see <a href=\"../lift-tall-crank/index.html\">lift-tall-crank</a>.</p><p><b>Use the open bracket and its bearing cap.</b> The bracket printed before 2026-12-12 has a closed shaft bearing, and the pinion shaft cannot be got into it. Print <code>plate_bracket_open</code>; every other part is unchanged. Trim the mouse ear off the cap's outer face. This gearbox has not been assembled yet, so the fits are untried.</p><p>What the pictures do not show. <b>Before step 1</b>, fit the tensioner: lower the carriage inside the frame and slide it into its rails, drop the nut in, and turn the tension screw a few turns into it. <b>The gearbox</b> (steps 3 to 8): a little grease on the shaft, the cone behind the pinion and the hub's spigot; turn the shaft by hand until the gear drops into mesh, and check it turns freely before the pulley goes on. The bearing cap is loose until the crank arm is on: the arm is what keeps it in. <b>The belt</b> has its own picture (step 15) but goes on with the screws (steps 12 to 14): put it round the three screws and the drive pulley, teeth inwards, then pull it out past the idler post; if the idler is already on, lift it off and drop it back over the belt. <b>The platform</b> (step 17) is stood on the three screw tips over the two rods and wound down with the crank, so all three threads pick up together; the pictures show it wound down. Then tighten the belt with the knob.</p><p><b>Stand the lift with its back edge at the edge of the table</b>: the crank's arm is longer than its shaft is high, so the handle swings below the table top.</p></section>";
-  _ = put bevelPage (output ["cat",bevelPage] |> String.replace "<main>" ("<main>" + bevelIntro));
+  put bevelPage (output ["cat",bevelPage] |> String.replace "<main>" ("<main>" + bevelIntro));
   slidePage = "{site}/builds/linear-slide/index.html";
   slideIntro = "<section><p>A table on a dovetail rail, pulled by the closed 540 mm GT2 loop and turned with a knob: 159 mm of travel, 120 mm for each turn. Everything but the belt is printed. <b>This slide has not been assembled yet, so the fits are untried.</b></p><p>What the pictures do not show. <b>Before step 1</b>, fit the tensioner: drop the nut into the carriage and wind the tension screw fully in, turn its knob flat side down, and slide the carriage into its rails, knob first, until the knob meets the pin on the wall. <b>The belt</b> has its own picture (step 5) but goes on with the pulleys, so take steps 3 to 5 as one: put it round both, teeth inwards, and lower the two onto their posts together, hexagon up on the drive post, letting the front run enter the slot in the table's arm. Press the belt down to the slot's floor. <b>Last</b>, wind the tension screw out of the nut until the belt is lightly taut. Keep it light, and slacken it for storage.</p></section>";
-  _ = put slidePage (output ["cat",slidePage] |> String.replace "<main>" ("<main>" + slideIntro));
+  put slidePage (output ["cat",slidePage] |> String.replace "<main>" ("<main>" + slideIntro));
   _ = List.map (fn note -> (name, html) = note; page = "{site}/builds/{name}/index.html";
     put page (output ["cat",page] |> String.replace "<main>" ("<main><section>" + html + "</section>"))) M.notes;
   _ = List.map (fn part -> name = B.baseName part;
     command ["test","-s","{site}/builds/{name}/{name}_plan.json"]) plans;
-  _ = command (["coscad","site","--index","{site}/builds"] + List.map B.baseName plans);
+  command (["coscad","site","--index","{site}/builds"] + List.map B.baseName plans) >>
   command ["test","-s","{site}/builds/index.html"].
 
 # "tank/tank" -> "tank": plans are listed as FOLDER/NAME.
@@ -278,30 +278,30 @@ siteBuild site scratch cache part key =
   name = B.baseName part;
   cached = "{cache}/{name}/{key}";
   if P.succeeded (Proc.query (P.spec ["test","-s","{cached}/build.json"])) then
-    _ = print "{name}: unchanged, reusing {key}";
+    print "{name}: unchanged, reusing {key}";
     command ["cp","-R",cached,"{site}/builds/{name}"]
   else
     out = tempDir "coscad-manual-build";
     started = now Unit;
-    _ = command ["coscad","site",out,"{scratch}/{part}.assemble"];
-    _ = command ["rm","-rf","{cache}/{name}"];
-    _ = command ["mkdir","-p","{cache}/{name}"];
-    _ = command ["cp","-R","{out}/{name}",cached];
-    _ = command ["rm","-rf",out];
+    _ = command ["coscad","site",out,"{scratch}/{part}.assemble"] >>
+        command ["rm","-rf","{cache}/{name}"] >>
+        command ["mkdir","-p","{cache}/{name}"] >>
+        command ["cp","-R","{out}/{name}",cached] >>
+        command ["rm","-rf",out];
     seconds = now Unit - started;
-    _ = put "{cache}/.seconds/{name}" "{seconds}\n";
-    _ = print "{name}: planned in {seconds} s";
+    put "{cache}/.seconds/{name}" "{seconds}\n" >>
+    print "{name}: planned in {seconds} s" >>
     command ["cp","-R",cached,"{site}/builds/{name}"].
 
 # Swap the finished site in: stage a copy beside the output (same file system), then two renames.
 publish site outputDir =
   staged = "{outputDir}.tmp";
   old = "{outputDir}.old";
-  _ = command ["rm","-rf",staged,old];
-  _ = command ["cp","-R",site,staged];
-  _ = command ["chmod","-R","a+rX",staged];
+  _ = command ["rm","-rf",staged,old] >>
+      command ["cp","-R",site,staged] >>
+      command ["chmod","-R","a+rX",staged];
   _ = if P.succeeded (Proc.query (P.spec ["test","-e",outputDir])) then command ["mv",outputDir,old] else Unit;
-  _ = command ["mv",staged,outputDir];
+  command ["mv",staged,outputDir] >>
   command ["rm","-rf",old].
 
 build outputDir =
@@ -312,15 +312,15 @@ build outputDir =
   cache = case unwrap (Env.get "MANUAL_CACHE") of EnvText path -> (if path == "" then "{outputDir}-cache" else path) | EnvMissing -> "{outputDir}-cache";
   site = tempDir "coscad-manual-site";
   scratch = tempDir "coscad-manual-input";
-  _ = documents site scratch revision stamp;
-  _ = assemblies site scratch sol cache;
+  documents site scratch revision stamp;
+  assemblies site scratch sol cache;
   # Run the finishing transaction to completion before copying its output.
   _ = command [sol,"scripts/finish-manual.sol",site];
-  _ = put "{site}/version.json" ("\{\"commit\": \"{revision}\", \"built\": \"{stamp}\"\}\n");
+  put "{site}/version.json" ("\{\"commit\": \"{revision}\", \"built\": \"{stamp}\"\}\n");
   # PipePublish creates private files. Apply the caller's umask for public pages.
-  _ = command ["chmod","=rw","{site}/version.json","{site}/man.html"];
-  _ = publish site outputDir;
-  _ = command ["rm","-rf",site,scratch];
+  command ["chmod","=rw","{site}/version.json","{site}/man.html"] >>
+  publish site outputDir >>
+  command ["rm","-rf",site,scratch] >>
   print "manual built at {outputDir} ({revision})".
 
 >! case args Unit of

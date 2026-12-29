@@ -27,11 +27,11 @@ intersection geometry name =
   check (real "maximum_intersection_mm3" (field name geometry) < 0.00001) "interference in {name}".
 threadChecks root codeHash =
   geom = load "{root}/validation.json";
-  _ = intersection geom "rotation";
-  _ = intersection geom "thread_fit";
+  _ = intersection geom "rotation" >>
+      intersection geom "thread_fit";
   paths = load "{root}/toolpath-validation.json";
-  _ = check (field "passed" paths == J.JBool True and field "gcode_sha256" paths == J.JStr codeHash) "stale toolpath validation";
-  _ = check (field "effective_support_on_build_plate_only" paths == J.JStr "1") "support must start on plate";
+  _ = check (field "passed" paths == J.JBool True and field "gcode_sha256" paths == J.JStr codeHash) "stale toolpath validation" >>
+      check (field "effective_support_on_build_plate_only" paths == J.JStr "1") "support must start on plate";
   _ = List.map (fn key -> check (field key paths == J.JArr []) "unexpected {key}")
         ["socket_support_intrusions","male_thread_support_intrusions","bearing_region_support"];
   _ = check (num "bearing_gap_crossing_segments" paths == 0 and num "support_segments_checked" paths > 0) "invalid bearing or support paths";
@@ -76,8 +76,8 @@ parts xml = List.map (fn piece -> String.slice piece 0 (String.indexOf "</part>"
 partSetting part key = (start, stop) = tagWithKey part key; if start < 0 then "" else attr "value" (String.slice part start stop).
 
 unchanged sliced path archiveHash codeHash =
-  _ = check (hash path == archiveHash) "Package changed during verification";
-  _ = check (hash "{sliced}/plate_1.gcode" == codeHash) "Plate G-code changed during verification";
+  check (hash path == archiveHash) "Package changed during verification" >>
+  check (hash "{sliced}/plate_1.gcode" == codeHash) "Plate G-code changed during verification" >>
   hash path.
 # Rewrite only Metadata/slice_info.config in a staged copy, check it, then replace the package.
 # A package that already carries the identifier is left as it is.
@@ -87,16 +87,16 @@ stamp sliced path id archiveHash codeHash =
   if modelId xml == id then unchanged sliced path archiveHash codeHash else
   work = tempDir "globe-stamp";
   staged = "{path}.stamp";
-  _ = ran ["mkdir","-p","{work}/Metadata"];
-  _ = ran ["cp","-p",path,staged];
+  _ = ran ["mkdir","-p","{work}/Metadata"] >>
+      ran ["cp","-p",path,staged];
   put = PipelineSpec [P.spec ["cat"]] (PipeBytes (unwrap (Utf8.encode (withModelId xml id)))) (PipeFileNew "{work}/{key}") PipeOutputInherit 0 PipeFail;
   _ = case Proc.pipeline put of Ok (PipelineResult 0 _ _ _) -> Unit | other -> error "could not stage {key}";
-  _ = ran ["sh","-c","cd \"$1\" && zip -q -X \"$2\" \"$3\"","globe-stamp",work,staged,key];
-  _ = ran ["unzip","-tq",staged];
-  _ = check (entryHash staged "Metadata/plate_1.gcode" == codeHash) "G-code changed while stamping package";
-  _ = check (modelId (entry staged key) == id) "Incorrect stamped model ID";
-  _ = unchanged sliced path archiveHash codeHash;
-  _ = ran ["mv","-f",staged,path];
+  ran ["sh","-c","cd \"$1\" && zip -q -X \"$2\" \"$3\"","globe-stamp",work,staged,key] >>
+  ran ["unzip","-tq",staged] >>
+  check (entryHash staged "Metadata/plate_1.gcode" == codeHash) "G-code changed while stamping package" >>
+  check (modelId (entry staged key) == id) "Incorrect stamped model ID" >>
+  unchanged sliced path archiveHash codeHash >>
+  ran ["mv","-f",staged,path] >>
   hash path.
 
 publish path text =
@@ -129,14 +129,16 @@ finalizeGlobe root kind folder stem device id codeHash archiveHash receipts snap
   _ = check (setting "printer_model" == "Bambu Lab {device}") "Wrong printer in project";
   current = modelId (entry path "Metadata/slice_info.config");
   _ = check (current == "" or current == id) "Wrong printer ID in package";
-  _ = if kind == "coupon" then couponChecks path setting else Unit;
-  _ = if kind == "threaded" then threadedChecks path setting else Unit;
+  _ = case kind of
+      "coupon" -> couponChecks path setting
+    | "threaded" -> threadedChecks path setting
+    | _ -> Unit;
   extra = if kind == "coupon" then couponReport (receipts ! 0)
     else [("metadata_correction",J.JStr "Filled missing printer_model_id from installed {device} vendor profile; G-code bytes unchanged.")];
   _ = check (List.map hash receipts == snapshots) "Validation changed before finalization";
   stamped = stamp sliced path id archiveHash codeHash;
   report = J.pretty (J.JObj ([("package_sha256",J.JStr stamped),("gcode_sha256",J.JStr codeHash),("printer_model_id",J.JStr id)] + extra));
-  _ = publish "{root}/{if kind == "coupon" then "coupon-package-validation.json" else "package-validation.json"}" (report + "\n");
+  publish "{root}/{if kind == "coupon" then "coupon-package-validation.json" else "package-validation.json"}" (report + "\n") >>
   print report.
 
 finalize root kind =

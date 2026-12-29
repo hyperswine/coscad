@@ -157,7 +157,7 @@ writeProject : String -> List (String, String) -> Unit .
 writeProject path entries =
   stage = tempDir "globe-3mf";
   out = tempDir "globe-3mf-out";
-  _ = W.command (P.spec ["mkdir", "-p", "{stage}/3D", "{stage}/Metadata", "{stage}/_rels"]);
+  W.command (P.spec ["mkdir", "-p", "{stage}/3D", "{stage}/Metadata", "{stage}/_rels"]);
   _ = List.map (fn e -> (name, text) = e; writeNow "{stage}/{name}" text) entries;
   _ = W.command (P.inDir stage (P.spec (["zip", "-q", "-X", "-D", "{out}/project.3mf"] + List.map (fn e -> (name, text) = e; name) entries)));
   W.command (P.spec ["mv", "-f", "{out}/project.3mf", path]).
@@ -167,22 +167,22 @@ blocker = "support_blocker".
 # ---------------------------------------------------------------- the three projects
 prepareA1 : String -> String -> Unit .
 prepareA1 dir system =
-  _ = writeNow "{dir}/process-overrides.json" (Py.indented 2 (J.JObj a1Process) + "\n");
-  _ = writeNow "{dir}/filament-overrides.json" (Py.indented 2 (J.JObj a1Filament) + "\n");
+  writeNow "{dir}/process-overrides.json" (Py.indented 2 (J.JObj a1Process) + "\n");
+  writeNow "{dir}/filament-overrides.json" (Py.indented 2 (J.JObj a1Filament) + "\n");
   process0 = flatten system "process" "0.16mm Optimal @BBL A1" [];
   # brim_type may come from the slicer's compiled default; it is still a process key.
-  _ = checkOverrides "process" process0 a1Process ["brim_type"];
+  checkOverrides "process" process0 a1Process ["brim_type"];
   process = J.set "curr_bed_type" (J.JStr "Textured PEI Plate") (Py.update process0 a1Process);
   filament0 = flatten system "filament" "Bambu PLA Basic @BBL A1" [];
-  _ = checkOverrides "filament" filament0 a1Filament [];
+  checkOverrides "filament" filament0 a1Filament [];
   filament = Py.update filament0 a1Filament;
   machine = machineWithTemplates system "Bambu Lab A1 0.4 nozzle";
-  _ = W.command (P.spec ["mkdir", "-p", "{dir}/presets"]);
+  W.command (P.spec ["mkdir", "-p", "{dir}/presets"]);
   _ = List.map (fn kv -> (kind, v) = kv; writeNow "{dir}/presets/{kind}.json" (Py.indented 1 v)) [("machine", machine), ("process", process), ("filament", filament)];
   full = J.set "filament_colour" (Py.str1 "#F4EE2A") (Py.update (Py.update (readJson "{dir}/presets/base-project.json") a1Process) a1Filament);
   objects = List.map (meshObject dir) [(1, "stand"), (2, "rotor"), (3, "bearing-blocker")] + [groupObject 4 "Print-in-place globe" [1, 2, 3]];
   config = settings [(4, "Print-in-place globe", [(1, "stand", normal, []), (2, "rotor", normal, []), (3, "bearing-blocker", blocker, [])])] "Captive globe";
-  _ = writeNow "{dir}/presets/project.json" (Py.indented 2 full + "\n");
+  writeNow "{dir}/presets/project.json" (Py.indented 2 full + "\n");
   _ = writeProject "{dir}/globe-project.3mf" [("3D/3dmodel.model", model objects [(4, 128)]), ("Metadata/model_settings.config", config),
     ("Metadata/project_settings.config", Py.compact full), ("[Content_Types].xml", contentTypes), ("_rels/.rels", rels)];
   print "Prepared globe-project.3mf with two moving/standing parts and one support blocker".
@@ -194,7 +194,7 @@ prepareThreaded dir system =
   baseline = "{dir}/../p1s/presets";
   machine = machineWithTemplates system "Bambu Lab P1S 0.4 nozzle";
   process0 = readJson "{baseline}/process.json";
-  _ = checkOverrides "process" process0 v2Process [];
+  checkOverrides "process" process0 v2Process [];
   process = Py.update process0 v2Process;
   filament = readJson "{baseline}/filament.json";
   presets = [("machine", machine), ("process", process), ("filament", filament)];
@@ -202,10 +202,10 @@ prepareThreaded dir system =
     (readJson "{baseline}/project.json") presets;
   full = Py.update full0 v2Process;
   _ = case Py.lookup "printer_model" full of Some (J.JStr "Bambu Lab P1S") -> Unit | _ -> error "the threaded project is not for a Bambu Lab P1S";
-  _ = W.command (P.spec ["mkdir", "-p", "{dir}/presets"]);
+  W.command (P.spec ["mkdir", "-p", "{dir}/presets"]);
   _ = List.map (fn kv -> (kind, v) = kv; writeNow "{dir}/presets/{kind}.json" (Py.indented 2 v + "\n")) presets;
-  _ = writeNow "{dir}/presets/project.json" (Py.indented 2 full + "\n");
-  _ = writeNow "{dir}/process-overrides.json" (Py.indented 2 (J.JObj v2Process) + "\n");
+  writeNow "{dir}/presets/project.json" (Py.indented 2 full + "\n");
+  writeNow "{dir}/process-overrides.json" (Py.indented 2 (J.JObj v2Process) + "\n");
   objects = List.map (meshObject dir) [(1, "gimbal"), (2, "rotor"), (3, "support-blocker"), (4, "base")] +
     [groupObject 5 "" [1, 2, 3], groupObject 6 "" [4]];
   # The globe keeps the A1 shell and infill; six walls help the threaded foot and ring only.
@@ -225,7 +225,7 @@ prepareCoupon dir =
   config = settings [(3, "coupon-female", [(1, "coupon-female", normal, [])]), (4, "coupon-male", [(2, "coupon-male", normal, [])])] "Thread fit test";
   _ = writeProject "{dir}/thread-coupon-project.3mf" [("3D/3dmodel.model", model objects [(3, 100), (4, 156)]), ("Metadata/model_settings.config", config),
     ("Metadata/project_settings.config", Py.compact (J.set "enable_support" (J.JStr "0") project)), ("[Content_Types].xml", contentTypes), ("_rels/.rels", rels)];
-  _ = writeNow "{dir}/presets/process-coupon.json" (Py.indented 2 (J.set "enable_support" (J.JStr "0") (readJson "{dir}/presets/process.json")) + "\n");
+  writeNow "{dir}/presets/process-coupon.json" (Py.indented 2 (J.set "enable_support" (J.JStr "0") (readJson "{dir}/presets/process.json")) + "\n") >>
   print "Prepared support-free pair of identical thread test pieces".
 
 prepare : List String -> Unit .

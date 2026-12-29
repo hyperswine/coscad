@@ -32,7 +32,7 @@ publish path contents =
   | Err why -> error (str why).
 save out record = publish "{out}/workflow.json" (J.pretty record + "\n").
 fail out record why =
-  _ = save out (record |> J.set "status" (J.JStr "failed") |> J.set "error" (J.JStr why));
+  save out (record |> J.set "status" (J.JStr "failed") |> J.set "error" (J.JStr why)) >>
   error why.
 requireResult out record result = case result of Ok value -> value | Err why -> fail out record why.
 
@@ -42,8 +42,8 @@ stage out scratch record name argv seconds =
   entry = J.JObj [("name",J.JStr name),("command",J.strs argv),("status",J.JStr "running")];
   previous = unwrap (J.get "stages" record |>? J.items);
   withEntry e = J.set "stages" (J.JArr (previous + [e])) record;
-  _ = save out (withEntry entry);
-  _ = print name;
+  save out (withEntry entry);
+  print name;
   stdout = "{scratch}/{name}.stdout";
   stderr = "{scratch}/{name}.stderr";
   redirected = ["sh","-c","err=$1; shift; exec \"$@\" 2>\"$err\"","shelf-stage",stderr] + argv;
@@ -141,12 +141,12 @@ shelfWorkflow root out bin opts =
       |> (fn r -> step r "check" [bin,"check",asm] 300)
       |> (fn r -> step r "stress" [bin,"stress",part,"--full"] 900)
       |> (fn r -> step r "next" [bin,"next",asm] 300);
-  _ = requireResult out analyzed (inspectManufacturing out);
+  requireResult out analyzed (inspectManufacturing out);
   plan = step analyzed "plan" ([bin,"plan",asm] + (if C.flag "images" opts then ["--png"] else [])) 300;
   process = "{out}/shelf-bracket-process.json";
   result = if slicing then
       settings = requireResult out plan (jsonFile process);
-      _ = publish "{out}/print.json" (J.pretty (printJob settings) + "\n");
+      publish "{out}/print.json" (J.pretty (printJob settings) + "\n");
       sliced = step plan "slice" ["env","COSCAD={bin}",env "COFAB" "cofab","slice",out,"--printer","a1"] 600;
       J.set "verified_slice_settings" (requireResult out sliced (verifyPackage "{out}/a1/slice/shelf-bracket-a1.gcode.3mf" process scratch)) sliced
     else plan;
@@ -154,8 +154,8 @@ shelfWorkflow root out bin opts =
   names = String.split 0 files |> List.filter (fn path -> path != "") |> List.map B.baseName |> L.sortWith O.string;
   hashes = requireResult out result (snapshot out names);
   status = if slicing then "sliced" else "planned";
-  _ = publish "{out}/README.md" (summary status);
-  _ = save out (result |> J.set "status" (J.JStr status) |> J.set "artifacts" hashes);
+  publish "{out}/README.md" (summary status);
+  save out (result |> J.set "status" (J.JStr status) |> J.set "artifacts" hashes) >>
   print "Completed: {out}/README.md".
 
 >! opts = unwrap (C.parse [C.Option "coscad" "" C.One,C.Option "output" "" C.One,C.Option "slice" "" C.Switch,
@@ -166,7 +166,7 @@ shelfWorkflow root out bin opts =
   which = String.trim (unwrap (query ["which",C.valueOr "coscad" "coscad" opts]));
   bin = String.trim (unwrap (query ["realpath",which]));
   parent = String.trim (unwrap (query ["dirname",requested]));
-  _ = unwrap (query ["mkdir","-p",parent]);
-  _ = unwrap (query ["mkdir",requested]);
+  _ = unwrap (query ["mkdir","-p",parent]
+    |>? (fn _ -> query ["mkdir",requested]));
   out = String.trim (unwrap (query ["realpath",requested]));
   shelfWorkflow root out bin opts.

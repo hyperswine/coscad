@@ -86,7 +86,7 @@ verifyA1 dir compiler jobs =
   # The Python build kept both bodies in one file without a combined re-tessellation; trimesh
   # computed the normals of the joined triangles afresh (Mesh.save does too).
   together = facetsOf stand + facetsOf rotor;
-  _ = Mesh.save "{dir}/globe.stl" together;
+  Mesh.save "{dir}/globe.stl" together;
   whole = measured dir "globe" 2 (0.0 - 0.00001);
   wb = boundsOf whole;
   _ = if fmax ((wb ! 3) - (wb ! 0)) ((wb ! 4) - (wb ! 1)) < 100.0 then Unit else error "verify.sol: the globe is 100 mm or wider";
@@ -107,7 +107,7 @@ verifyA1 dir compiler jobs =
       ("ring_vs_land_minimum_radial_mm", real (36.0 - 32.8)),
       ("bearing_support_blocker_radius_mm", J.JReal "5.5")])]);
   text = Py.indented 2 report;
-  _ = writeNow "{dir}/validation.json" (text + "\n");
+  writeNow "{dir}/validation.json" (text + "\n") >>
   print text.
 
 verifyThreaded : String -> String -> Int -> Unit .
@@ -143,8 +143,8 @@ verifyThreaded dir compiler jobs =
   up = fn part -> S.translate [0.0, 0.0, 7.0] (facetsOf part);
   captive = facetsOf gimbal + facetsOf rotor;
   assembled = facetsOf base + up gimbal + up rotor;
-  _ = Mesh.save "{dir}/captive-assembly.stl" captive;
-  _ = Mesh.save "{dir}/assembled.stl" assembled;
+  Mesh.save "{dir}/captive-assembly.stl" captive;
+  Mesh.save "{dir}/assembled.stl" assembled;
   report = J.JObj (List.map statsThreaded parts + [
     ("rotation", J.JObj [("positions_checked", J.JNum (List.len rotation)), ("axial_offsets_mm", J.JArr [J.JReal "-0.6", J.JNum 0, J.JReal "0.6"]),
       ("maximum_intersection_mm3", real (maxOf rotation))]),
@@ -154,7 +154,7 @@ verifyThreaded dir compiler jobs =
       ("physical_fit", J.JStr "Requires a printed test; geometric clearance only")]),
     ("successful_rotor_preserved", J.JObj [("translation_mm", J.JNum 10), ("absolute_symmetric_difference_mm3", real difference)])]);
   text = Py.indented 2 report;
-  _ = writeNow "{dir}/validation.json" (text + "\n");
+  writeNow "{dir}/validation.json" (text + "\n") >>
   print text.
 
 verify : List String -> Unit .

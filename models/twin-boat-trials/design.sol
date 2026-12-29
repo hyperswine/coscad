@@ -69,7 +69,7 @@ compileView tmp compiler entry =
   (name,source,readPath "{tmp}/{name}.scad").
 publish dir row =
   (name,source,scad) = row;
-  _ = writePath "{dir}/{name}.coscad" source;
+  writePath "{dir}/{name}.coscad" source >>
   writePath "{dir}/{name}.scad" scad.
 >! usage = "usage: design.sol [--coscad PATH] [--out DIR]";
   argv = args Unit;
@@ -83,5 +83,5 @@ publish dir row =
     _ = unwrap (P.output (Proc.query (P.spec ["mkdir","-p",dir])));
     tmp = tempDir "coscad-twin-boats";
     compiled = List.map (compileView tmp exe) views;
-    _ = List.map (publish dir) compiled;
+    List.map (publish dir) compiled >>
     writePath "{dir}/design.json" design.

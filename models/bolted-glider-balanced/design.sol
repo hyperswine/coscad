@@ -462,7 +462,7 @@ generateInto : String -> F64 -> Unit .
 generateInto dir tailInc =
   (files, lines) = generate tailInc;
   _ = List.map (fn f -> (name, text) = f; writeNow "{dir}/{name}" text) files;
-  _ = List.map print lines;
+  List.map print lines >>
   Unit.
 
 usage = "usage: design.sol [--tail-incidence DEGREES]".
@@ -475,6 +475,6 @@ run argv =
     dir = R.modelDir "models/bolted-glider-balanced" "design.sol";
     (files, lines) = generate tailInc;
     _ = List.map (fn f -> (name, text) = f; writePath "{dir}/{name}" text) files;
-    _ = List.map print lines;
+    List.map print lines >>
     Unit.
 > run (args Unit).

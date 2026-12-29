@@ -46,6 +46,6 @@ layers candidate s =
 > root = R.modelDir "models/bolted-glider-light" "wing-study.sol";
   source = W.mainBody (readPath "{root}/../bolted-glider-balanced/wing-right.coscad");
   sts = W.stations source;
-  _ = W.writeFrames root source (List.concat (List.map (cutsFor sts) W.ribPairs));
-  _ = W.report sts (layers False) (layers True);
+  W.writeFrames root source (List.concat (List.map (cutsFor sts) W.ribPairs)) >>
+  W.report sts (layers False) (layers True) >>
   Unit.

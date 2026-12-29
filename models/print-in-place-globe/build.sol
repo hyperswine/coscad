@@ -24,13 +24,13 @@ build dir opts =
   tmp = tempDir "coscad-globe-parts";
   _ = List.map (W.exportView dir tmp compiler source "") views;
   meshes = tempDir "coscad-globe-meshes";
-  _ = W.renderParts dir meshes compiler source parts;
-  _ = W.command (P.spec [sol,"{dir}/verify.sol",dir,"a1","--coscad",compiler]);
+  _ = W.renderParts dir meshes compiler source parts >>
+      W.command (P.spec [sol,"{dir}/verify.sol",dir,"a1","--coscad",compiler]);
   if C.flag "render-only" opts then Unit else
     _ = W.command (P.spec [sol,"{dir}/prepare.sol",dir,"a1"]);
     slicer = C.valueOr "/Applications/BambuStudio.app/Contents/MacOS/BambuStudio" "slicer" opts;
-    _ = W.sliceProject dir slicer ("slice","process.json","globe-project.3mf","globe-a1.gcode.3mf");
-    _ = W.command (P.spec [sol,"{dir}/toolpaths.sol",dir,"a1"]);
+    W.sliceProject dir slicer ("slice","process.json","globe-project.3mf","globe-a1.gcode.3mf") >>
+    W.command (P.spec [sol,"{dir}/toolpaths.sol",dir,"a1"]) >>
     W.command (P.spec [sol,"{dir}/finalize.sol",dir,"a1"]).
 >! usage = "usage: build.sol [--coscad PATH] [--render-only] [--slicer PATH]";
   argv = args Unit;

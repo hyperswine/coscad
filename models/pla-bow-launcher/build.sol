@@ -158,13 +158,13 @@ writePart dir name body note = writePath "{dir}/{name}.coscad" (note + "main = {
 
 build dir =
   g = unwrap (J.parse (readPath "{dir}/glider.json"));
-  wingLe = unwrap (realOf (unwrap (J.get "wing_le_x" g)));
+  wingLe = unwrap (J.get "wing_le_x" g |>? realOf);
   _ = writePart dir "limb" limb ("// Two identical limbs; launcher.assemble flips one about x.\n"
         + "// Print flat, 100% infill, lines along the limb.\n");
-  _ = writePart dir "riser" riser "// M4x35 x4 through the limb tabs, M4x60 x2 through the rail.\n";
+  writePart dir "riser" riser "// M4x35 x4 through the limb tabs, M4x60 x2 through the rail.\n";
   _ = writePart dir "carriage" carriage "// 8 g budget. Rear face x = 0; string sits in the slot at x = 3, z = 0.\n";
-  _ = writePart dir "rail" rail "// Slide the carriage on from the front before fitting the riser.\n";
-  _ = writePart dir "bumper" bumper "// TPU 95A (or foam tape). Glue to the riser rear face above the rail.\n";
+  writePart dir "rail" rail "// Slide the carriage on from the front before fitting the riser.\n";
+  writePart dir "bumper" bumper "// TPU 95A (or foam tape). Glue to the riser rear face above the rail.\n";
   _ = writePart dir "latch-pin" latchPin "// Drop through carriage and rail at full draw; lift to launch.\n";
   _ = writePath "{dir}/launcher.assemble"
         ("// PLA bow launcher with the glider, carriage at full draw (nock x = {N.repr drawNock}).\nplate 256 256 6\n"
@@ -177,9 +177,9 @@ build dir =
          + parts + "\n" + fixedFrame
          + "fixed carriage {f carRearBrace} 0 0 0 0 0\nfixed bumper 0 0 0 0 0 0\n" + gliderLines wingLe carRearBrace);
   # ---- report gaps that follow from the numbers
-  _ = print "carriage front at brace: {N.fixed 1 (carRearBrace + carLen)}, bumper face {N.fixed 1 bumpX0}, gap {N.fixed 1 (bumpX0 - (carRearBrace + carLen))} mm";
-  _ = print "carriage rear at full draw {N.fixed 1 carRearDraw}, stop face {N.fixed 1 stopFace}";
-  _ = print "rail {N.fixed 1 railX0}..{N.fixed 1 railX1} = {N.fixed 1 (railX1 - railX0)} mm long";
+  print "carriage front at brace: {N.fixed 1 (carRearBrace + carLen)}, bumper face {N.fixed 1 bumpX0}, gap {N.fixed 1 (bumpX0 - (carRearBrace + carLen))} mm";
+  print "carriage rear at full draw {N.fixed 1 carRearDraw}, stop face {N.fixed 1 stopFace}";
+  print "rail {N.fixed 1 railX0}..{N.fixed 1 railX1} = {N.fixed 1 (railX1 - railX0)} mm long";
   # sim.sol measures S from the end of the taper; the hole sits 2.5 mm beyond it.
   print "limb print length {N.fixed 1 (tip + 6.0 - tab0)} mm; string between tip hole centres {N.fixed 0 (2.0 * (sHalf + stringU - tip))} mm".
 

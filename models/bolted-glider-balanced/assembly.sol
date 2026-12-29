@@ -26,16 +26,16 @@ Step = Type (Move F64 F64 F64 | Turn Int F64 | Flip Int).
 
 # ---- design.json ----------------------------------------------------------------
 real : J.Json -> F64 .
-real j = unwrap (Try.parseF64 (unwrap (J.real j))).
+real j = unwrap (J.real j |>? Try.parseF64).
 numAt : List String -> J.Json -> F64 .
 numAt keys doc = real (unwrap (J.path keys doc)).
 numsAt : List String -> J.Json -> List F64 .
-numsAt keys doc = List.map real (unwrap (J.items (unwrap (J.path keys doc)))).
+numsAt keys doc = List.map real (unwrap (J.path keys doc |>? J.items)).
 pairsAt : List String -> J.Json -> List (F64, F64) .
 pairsAt keys doc = List.map (fn j -> case List.map real (unwrap (J.items j)) of
     [a, b] -> (a, b)
   | _ -> error "design.json: {String.join "." keys} holds a pair that is not two numbers")
-  (unwrap (J.items (unwrap (J.path keys doc)))).
+  (unwrap (J.path keys doc |>? J.items)).
 
 Design = Type (Design {
   zs : F64, incidence : F64, dihedral : F64, rootGap : F64, panelLength : F64, rootChord : F64,

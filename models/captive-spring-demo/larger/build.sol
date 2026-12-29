@@ -72,9 +72,9 @@ plate = String.join " ⊕ " (List.map (fn p -> (shape, x, y) = p; "((" + scaled 
 scaled expr = "⬈ 1.5 1.5 1 (" + expr + ")".
 save root name expr = writePath "{root}/{name}.coscad" ("main = " + scaled expr + "\n").
 > root = R.modelDir "models/captive-spring-demo/larger" "build.sol";
-  _ = save root "rotor" rotor;
-  _ = save root "pinion" pinion;
-  _ = save root "carriage" carriage;
-  _ = save root "base" base;
-  _ = save root "keeper" keeper;
+  save root "rotor" rotor;
+  save root "pinion" pinion;
+  save root "carriage" carriage;
+  save root "base" base;
+  save root "keeper" keeper;
   writePath "{root}/plate.coscad" ("main = " + plate + "\n").

@@ -53,15 +53,15 @@ packageRelease root binary out =
   report = metadata root binary system arch;
   work = tempDir "coscad-release";
   stage = "{work}/{name}";
-  _ = command ["mkdir","-p",stage,out];
-  _ = command ["cp","-p",binary,"{stage}/coscad"];
+  _ = command ["mkdir","-p",stage,out] >>
+      command ["cp","-p",binary,"{stage}/coscad"];
   # Dereference source links as copytree does. The pipe keeps arbitrary binary
   # data outside the VM; macOS tar must not inject AppleDouble files.
   source = tar root (["-chf","-","--exclude","dist","--exclude","__pycache__","--exclude",".DS_Store"] + payload);
-  _ = pipeline (PipelineSpec [source,tar stage ["-xpf","-"]] (PipeBytes (Bytes.empty Unit)) PipeDiscard PipeOutputInherit 0 PipeFail);
+  pipeline (PipelineSpec [source,tar stage ["-xpf","-"]] (PipeBytes (Bytes.empty Unit)) PipeDiscard PipeOutputInherit 0 PipeFail);
   _ = if P.succeeded (Proc.query (P.spec ["test","-f","{stage}/third-party/clipper2/LICENSE"])) then Unit
       else error "third-party/clipper2/LICENSE is missing";
-  _ = textFile "{stage}/release.json" (J.pretty report + "\n");
+  textFile "{stage}/release.json" (J.pretty report + "\n");
   _ = command ["chmod","=rw","{stage}/release.json"];
   archive = "{name}.tar.gz";
   tempArchive = "{work}/{archive}";
@@ -69,8 +69,8 @@ packageRelease root binary out =
                  (PipeFileNew tempArchive) PipeOutputInherit 0 PipeFail);
   digest = unwrap (D.sha256File tempArchive);
   _ = case Fs.copyPublishNow tempArchive "{out}/{archive}" 65536 True of Ok size -> Unit | Err why -> error (str why);
-  _ = textFile "{out}/{archive}.sha256" ("{digest}  {archive}\n");
-  _ = command ["chmod","=rw","{out}/{archive}","{out}/{archive}.sha256"];
+  textFile "{out}/{archive}.sha256" ("{digest}  {archive}\n") >>
+  command ["chmod","=rw","{out}/{archive}","{out}/{archive}.sha256"] >>
   print "{out}/{archive}".
 >! opts = unwrap (C.parse [C.Option "binary" "" C.One,C.Option "output" "" C.One] (args Unit));
   binary = C.valueOr "" "binary" opts;

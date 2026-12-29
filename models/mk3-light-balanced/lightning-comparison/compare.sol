@@ -34,7 +34,7 @@ panel name offset file =
   selectedLines = List.fold (fn acc line -> (on,rev) = acc; active = if String.startsWith "; Z_HEIGHT:" line then String.trim line == "; Z_HEIGHT: 11" else on; (active,if active then line :: rev else rev)) (False,[]) lines;
   (_,layerRev) = selectedLines;
   (_,_,_,_,_,_,paths) = List.fold (step True) (0.0,0.0,0.0,"Custom",0.0,0.0,[]) (List.rev layerRev);
-  _ = print (name,N.fixed 3 (model*factor),N.fixed 3 (sparse*factor),List.len paths);
+  print (name,N.fixed 3 (model*factor),N.fixed 3 (sparse*factor),List.len paths);
   "<text x=\"" + str (offset+12) + "\" y=\"24\">" + name + "</text><g transform=\"translate(" + str offset + " 264) scale(1 -1)\" fill=\"none\" stroke-width=\"0.45\">" + String.join "\n" (List.rev paths) + "</g>".
 > case args Unit of
   [old,new] -> a = panel "Gyroid" 0 old; b = panel "Lightning" 240 new;

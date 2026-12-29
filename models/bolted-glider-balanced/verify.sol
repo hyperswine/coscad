@@ -77,7 +77,7 @@ overlap kit name a b = case kit of Kit k -> case a of Solid ea sa -> case b of S
   _ = writeNow path ("// verify.sol scratch check: {name}\np1 = {ea}\np2 = {eb}\nmain = " +
       A.placed sa "p1" + " ∩ " + A.placed sb "p2" + "\n");
   case Proc.query (P.spec [k.compiler, "analyze", "mass", path]) of
-      Ok (ProcessResult 0 out err) -> A.real (unwrap (J.get "volume_mm3" (unwrap (J.parse out))))
+      Ok (ProcessResult 0 out err) -> A.real (unwrap (J.parse out |>? J.get "volume_mm3"))
     | Ok (ProcessResult 1 out err) ->
         if lastLine err == "Error: native: empty mesh" then 0.0
         else error "verify.sol: {name}: coscad mass failed: {err}"
@@ -223,8 +223,8 @@ verify : String -> String -> Unit .
 verify dir compiler =
   # verify.py's require_geometry: meshes.json must still hash every source and mesh.
   geometry = G.entries "{dir}/meshes.json";
-  _ = G.requireKeys (List.concat (List.map (fn p -> ["{p}.coscad", "{p}.stl"]) A.parts)) geometry;
-  _ = G.requireFresh dir geometry;
+  G.requireKeys (List.concat (List.map (fn p -> ["{p}.coscad", "{p}.stl"]) A.parts)) geometry;
+  G.requireFresh dir geometry;
   dd = A.load dir;
   d = case dd of A.Design r -> r;
   kit = Kit { compiler = compiler, scratch = tempDir "coscad-glider-verify", design = dd,
@@ -304,8 +304,8 @@ verify dir compiler =
       ("booleans", J.JStr "coscad mass on scratch .coscad intersections of the placed part sources (native Manifold kernel, double precision); an empty mesh is 0"),
       ("compiler", J.JStr (lastLine (G.output [compiler, "--version"])))]),
     ("inputs", J.JObj (List.map (G.row dir) ["meshes.json", "assembly.sol", "verify.sol"]))];
-  _ = writeNow "{dir}/validation.json" (J.pretty report + "\n");
-  _ = preview kit dir;
+  writeNow "{dir}/validation.json" (J.pretty report + "\n");
+  preview kit dir;
   maxOf = fn xs -> List.fold fmax 0.0 xs;
   _ = print ("fit: worst overlap {N.fixed 4 (maxOf (List.map (fn kv -> (k, v) = kv; v) overlaps))} mm^3, " +
     "{List.len seatVolumes} seats, worst screw path {N.fixed 4 (maxOf (List.map (fn s -> (a, b, v) = s; v) screws))} mm^3, " +

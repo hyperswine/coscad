@@ -68,6 +68,6 @@ cover = cover0 + String.join "" (List.map (fn xy -> (x, y) = xy; " ⊖ " + disk 
 
 save root name s = writePath "{root}/{name}.coscad" ("main = " + s + "\n").
 > root = R.modelDir "models/captive-spring-demo/three-bed" "build.sol";
-  _ = save root "bed-1-base" base;
-  _ = save root "bed-2-drive" (union [rotor, move pinion 101.0 0.0 0.0]);
+  save root "bed-1-base" base >>
+  save root "bed-2-drive" (union [rotor, move pinion 101.0 0.0 0.0]) >>
   save root "bed-3-cover-rack" (union [cover, move car 0.0 43.0 0.0]).

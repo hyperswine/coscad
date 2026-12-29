@@ -16,7 +16,7 @@ thread : Int -> F64 -> String .
 thread height clearance = "loft " + String.join " " (List.map (section clearance) (List.range 0 (height * 2))).
 > dir = R.modelDir "models/sg90-lift/twin" "build.sol";
   source = readPath "{dir}/plate.template" |> String.replace "MALE_THREAD" (thread 91 0.0) |> String.replace "NUT_PROFILE" (thread 14 0.35);
-  _ = writePath "{dir}/plate.coscad" source;
+  writePath "{dir}/plate.coscad" source;
   pair = source |> String.replace "journal = zcyl 3 5.8 |> move 0 0 97.8" "journal = zcyl 3 11.8 |> move 0 0 100.8";
   defs = List.filter (fn line -> not (String.startsWith "main =" line)) (String.lines pair);
   writePath "{dir}/tall-screws.coscad" (String.join "\n" defs + "\nmain = screw ⊕ (screw |> move 25 0 0)\n").

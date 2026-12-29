@@ -58,11 +58,15 @@ keeper = List.fold (fn acc x -> acc + " ⊖ " + disk 2.01 3.2 x 0.0 1.0) (box 27
 cap = disk 5.3 4.0 0.0 0.0 0.0 + " ⊖ " + disk 3.01 2.9 0.0 0.0 1.3.
 
 save root name s = writePath "{root}/{name}.coscad" ("main = " + s + "\n").
+checkTravel u =
+  if slotLength / 2.0 - postRadius - postOffset != 100.0 then error "slot must give 200 mm travel"
+  else if not (25.0 * pitch - 100.0 > 3.0 * pitch) then error "rack too short for the travel"
+  else Unit.
+
 > root = R.modelDir "models/thumbwheel-200" "build.sol";
-  _ = if slotLength / 2.0 - postRadius - postOffset != 100.0 then error "slot must give 200 mm travel" else Unit;
-  _ = if not (25.0 * pitch - 100.0 > 3.0 * pitch) then error "rack too short for the travel" else Unit;
-  _ = save root "base" base;
-  _ = save root "rack" car;
+  checkTravel Unit;
+  save root "base" base;
+  save root "rack" car;
   # The three controls by name, for the build plan (scripts/manual-parts.sol).
-  _ = writePath "{root}/controls-parts.coscad" ("wheel = " + wheel + "\nkeeper = " + keeper + "\ncap = " + cap + "\nmain = wheel\n");
+  writePath "{root}/controls-parts.coscad" ("wheel = " + wheel + "\nkeeper = " + keeper + "\ncap = " + cap + "\nmain = wheel\n") >>
   save root "controls" (union [wheel, move keeper 36.0 0.0 0.0, move cap 0.0 24.0 0.0]).

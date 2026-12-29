@@ -110,7 +110,7 @@ generate dir compiler =
   tmp = tempDir "globe-exports";
   _ = List.map (W.exportView dir tmp compiler source "assembly") views;
   hash = Hex.encode (Sha256.bytes (unwrap (Utf8.encode original)));
-  _ = writePath "{dir}/design.json" (design hash (physicalFit dir) + "\n");
+  writePath "{dir}/design.json" (design hash (physicalFit dir) + "\n") >>
   print "Generated threaded base, captive assembly, support blockers and fit coupons".
 >! argv = args Unit;
   usage = "usage: generate.sol [--coscad PATH]";

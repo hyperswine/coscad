@@ -451,8 +451,8 @@ usage = "usage: release-check.sol check|snapshot|api [--coscad PATH] [--with-com
     assetProblems = if and (tag == "") (assets == "") then [] else assetChecks assets name ext tag toolVersion;
     (apiProblems, notes, _, baseline) = apiChecks root w given (C.valueOr "" "baseline" opts) toolVersion;
     problems = extProblems + assetProblems + apiProblems;
-    _ = print "release check: coscad {toolVersion}, extension {ext}, API baseline {baseline}";
-    _ = List.map (fn n -> print "  {n}") notes;
+    _ = print "release check: coscad {toolVersion}, extension {ext}, API baseline {baseline}" >>
+        List.map (fn n -> print "  {n}") notes;
     if problems == [] then print "release check: passed" else
       _ = List.map (fn p -> print p) (fail problems);
       error "release check: failed"

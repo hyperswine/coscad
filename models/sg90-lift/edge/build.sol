@@ -23,7 +23,7 @@ variant dir name width depth axes base cap printParts =
   twin = [(0 - 20,0),(20,0)];
   original = String.lines (readPath "{dir}/../twin/plate.coscad");
   value key = case List.filter (String.startsWith (key + " = ")) original of [line] -> String.sub line (String.len key + 3) (String.len line) | _ -> error key;
-  _ = variant dir "twin" 40 48 twin (value "base") (value "cap") ["base",move "platform" 70 0,move "cap" 0 65,move "screw" 55 58,move "screw" 80 58];
+  variant dir "twin" 40 48 twin (value "base") (value "cap") ["base",move "platform" 70 0,move "cap" 0 65,move "screw" 55 58,move "screw" 80 58];
   quad = [(0 - 40,0),(40,0),(0,0 - 32),(0,32)];
   corners = [(0 - 49,0 - 44),(49,0 - 44),(0 - 49,44),(49,44)];
   # Turn each socket so the cable exits toward the outside of the frame.

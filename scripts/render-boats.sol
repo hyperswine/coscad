@@ -26,7 +26,7 @@ render dir opts =
   compiler = if selected != "" then selected else query (P.inDir "{root}/../.." (P.spec ["cabal","list-bin","exe:coscad"]));
   out = C.valueOr root "out" opts;
   _ = query (P.spec ["mkdir","-p",out]);
-  _ = List.map (fn names -> List.map (launch compiler root out) names |> List.map finish) batches;
+  List.map (fn names -> List.map (launch compiler root out) names |> List.map finish) batches >>
   Unit.
 >! opts = unwrap (C.parse [C.Option "coscad" "" C.One,C.Option "out" "" C.One] (args Unit));
   case C.operands opts of [dir] -> render dir opts | _ -> error "usage: render-boats.sol [--coscad PATH] [--out DIR] MODEL-DIR".

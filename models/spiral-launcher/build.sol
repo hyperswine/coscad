@@ -305,18 +305,18 @@ build dir =
       l :: rest -> unwrap (Try.parseF64 (String.trim (String.replace "," "" (String.slice l (String.indexOf ":" l + 1) (String.len l)))))
     | [] -> error "glider.json has no wing_le_x";
   _ = writePart dir "spring" spring "// PLA spiral: print hub down, 100% infill; the strip is a 2.0 mm wall of perimeters. Turns on the base's post.\n";
-  _ = writePart dir "pinion" pinion "// Spoked pinion m1.25 z44, keyed to the spring hub's hex boss, resting on the hub collar.\n";
-  _ = writePart dir "carriage" carriage "// Rack carriage, local frame (x = 0: pinion contact at the end of the stroke). Prints flat on its bottom.\n";
+  writePart dir "pinion" pinion "// Spoked pinion m1.25 z44, keyed to the spring hub's hex boss, resting on the hub collar.\n";
+  writePart dir "carriage" carriage "// Rack carriage, local frame (x = 0: pinion contact at the end of the stroke). Prints flat on its bottom.\n";
   _ = writePart dir "mast" mast "// Glider mast and pin, carriage frame. Print lying on its -y face; push into the rear shoe's socket.\n";
-  _ = writePart dir "base" base "// Base plate: arbor post (M5 nut slides into it from -x), clamp pocket, flange to the beam's -y face.\n";
-  _ = writePart dir "cap" cap "// Cap on the arbor post: one M5x10 into the post's nut. Keeps the hub and pinion on, 0.3 mm play.\n";
-  _ = writePath "{dir}/beam221.coscad" ("// 2020 rail, 221 mm long along Z: the tank model's slot-6 profile (../tank-model-2020/rail100.coscad).\n// Prints standing on an end.\nlen = 221\nmain = " + railProfile beamLen + "\n");
-  _ = writePart dir "corner-bracket" bracket "// 2020 corner bracket: beam side face (y = 0) to foot top (z = 0), 18 wide, 5 thick, one M5x10 per leg. Print on its side.\n";
-  _ = writePart dir "splice" splice "// Splice plate on the beams' +y faces across the joint, four M5x10. Print flat.\n";
-  _ = writePart dir "stop" stop "// End stop on the beam top, one M5x10, key necks clear of the T-nut. Print upside down. Foam tape on the impact face.\n";
-  _ = writePart dir "stopper-guide" guide "// Stopper guide on the beam's -y face, two M5x10. Print on its -x face.\n";
-  _ = writePart dir "stopper" stopper "// Stopper plate, shown dropped in (full draw held). Print on its side.\n";
-  _ = writePath "{dir}/spiral-launcher-build.assemble" buildPlan;
+  writePart dir "base" base "// Base plate: arbor post (M5 nut slides into it from -x), clamp pocket, flange to the beam's -y face.\n";
+  writePart dir "cap" cap "// Cap on the arbor post: one M5x10 into the post's nut. Keeps the hub and pinion on, 0.3 mm play.\n";
+  writePath "{dir}/beam221.coscad" ("// 2020 rail, 221 mm long along Z: the tank model's slot-6 profile (../tank-model-2020/rail100.coscad).\n// Prints standing on an end.\nlen = 221\nmain = " + railProfile beamLen + "\n");
+  writePart dir "corner-bracket" bracket "// 2020 corner bracket: beam side face (y = 0) to foot top (z = 0), 18 wide, 5 thick, one M5x10 per leg. Print on its side.\n";
+  writePart dir "splice" splice "// Splice plate on the beams' +y faces across the joint, four M5x10. Print flat.\n";
+  writePart dir "stop" stop "// End stop on the beam top, one M5x10, key necks clear of the T-nut. Print upside down. Foam tape on the impact face.\n";
+  writePart dir "stopper-guide" guide "// Stopper guide on the beam's -y face, two M5x10. Print on its -x face.\n";
+  writePart dir "stopper" stopper "// Stopper plate, shown dropped in (full draw held). Print on its side.\n";
+  writePath "{dir}/spiral-launcher-build.assemble" buildPlan;
   _ = writePath "{dir}/launcher.assemble"
         ("// Spiral launcher at full draw (carriage at x = -{f stroke}), stopper in, glider loaded.\n" + partsHeader
          + "stopper ← stopper.coscad ×1 ▽fwd material=pla\n" + gliderParts + "\n" + fixedAt (neg stroke) 0.0 wingLe True);

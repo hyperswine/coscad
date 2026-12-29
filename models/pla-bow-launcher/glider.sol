@@ -120,7 +120,7 @@ render compiler name body =
   path = "{stage}/{name}.coscad";
   pipe = PipelineSpec [P.spec ["cat"]] (PipeBytes (unwrap (Utf8.encode (sourceText name body)))) (PipeFileNew path) PipeOutputInherit 0 PipeFail;
   _ = case Proc.pipeline pipe of Ok (PipelineResult 0 _ _ _) -> Unit | other -> error "cannot stage {path}: {other}";
-  _ = runCmd [compiler, "stl", path, "-o", "{stage}/{name}.stl"];
+  runCmd [compiler, "stl", path, "-o", "{stage}/{name}.stl"];
   (stage, readPath "{stage}/{name}.stl").
 num : String -> F64 .
 num s = unwrap (Try.parseF64 s).
@@ -182,7 +182,7 @@ glider dir compiler mBallast =
     + " \"wing_area_cm2\": {rounded 1 (sW / 100.0)},\n \"wing_loading_g_dm2\": {rounded 1 (mTotal / (sW / 10000.0))},\n"
     + " \"tail_volume\": {rounded 2 vh},\n \"cg_chord_fraction\": {rounded 3 cgf},\n \"static_margin\": {N.repr sm},\n"
     + " \"glide_speed_CL06\": {rounded 1 vGlide}\n\}";
-  _ = print json;
+  print json;
   xw = xLe - chord / 2.0;
   assemble = "// 10 g glider in its own frame (origin = hook slot end). Wing shown flat at 2 deg incidence;\n"
     + "// in use it is bent into the saddle's 6 deg dihedral.\nplate 256 256 6\n"
@@ -198,7 +198,7 @@ glider dir compiler mBallast =
     [("glider-fuselage", pFus.stage), ("glider-wing", pWing.stage), ("glider-stab", pStab.stage), ("glider-saddle", pSaddle.stage)];
   _ = List.map (fn r -> (name, body) = r; writePath "{dir}/{name}.coscad" (sourceText name body))
         [("glider-fuselage", fuselage), ("glider-wing", wing), ("glider-stab", stab), ("glider-saddle", saddle xSaddle)];
-  _ = writePath "{dir}/glider.json" (json + "\n");
+  writePath "{dir}/glider.json" (json + "\n") >>
   writePath "{dir}/glider.assemble" assemble.
 
 >! opts = unwrap (C.parse [C.Option "coscad" "" C.One] (args Unit));

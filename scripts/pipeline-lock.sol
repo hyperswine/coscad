@@ -12,8 +12,8 @@ T = use "../models/lib/tools".
 
 scopes = ["source","build","render","slice","editor","printer","manual","test","infrastructure"].
 env key fallback = T.env key fallback.
-refuse why = _ = unwrap (IO.stderrText ("pipeline lock: " + why + "\n")); Script.exit 1.
-must result = case result of Ok value -> value | Err why -> _ = refuse why; error why.
+refuse why = unwrap (IO.stderrText ("pipeline lock: " + why + "\n")) >> Script.exit 1.
+must result = case result of Ok value -> value | Err why -> refuse why >> error why.
 field name json = must (J.get name json).
 string name json = must (J.get name json |>? J.text).
 fields json = must (J.fields json).
@@ -23,7 +23,7 @@ readLock root =
   lock = jsonFile "{root}/pipeline.lock.json";
   if J.get "layout" lock == Ok (J.JNum 1) then
     pins = field "pins" lock; _ = fields pins; pins
-  else _ = refuse "unsupported pipeline lock layout"; J.JObj [].
+  else refuse "unsupported pipeline lock layout" >> J.JObj [].
 
 # A probe specifies the key in pipeline.lock.json and the host input it measures.
 probe scope name kind key suffix arguments = (scope,J.JArr [J.JStr name,J.JStr scope,J.JStr kind,J.JStr key,J.JStr suffix,J.strs arguments]).
@@ -144,8 +144,8 @@ pinWrite root =
   value = canonical (baseline root);
   lock = "{root}/pipeline.lock.json";
   temp = "{root}/.pipeline.lock.json-new";
-  _ = writeNow temp (J.pretty value + "\n");
-  _ = must (P.output (Proc.query (P.spec ["mv","-f",temp,lock])));
+  _ = writeNow temp (J.pretty value + "\n") >>
+      must (P.output (Proc.query (P.spec ["mv","-f",temp,lock])));
   print "Pinned {List.len (keys (field "pins" value))} dependencies; review and commit pipeline.lock.json".
 
 # All tokens after --run belong to the child, including its own --scope or --help.
@@ -164,7 +164,7 @@ mainWith root argv =
     selected = if chosen == [] then scopes else L.unique chosen;
     modes = List.filter (fn value -> value) [C.flag "pin" opts,C.flag "check" opts,C.flag "check-ci" opts,run];
     if List.len modes != 1 or C.operands opts != [] or not (List.all (fn scope -> List.has scope scopes) selected)
-    then _ = unwrap (IO.stderrText (usage + "\n")); Script.exit 2
+    then unwrap (IO.stderrText (usage + "\n")) >> Script.exit 2
     else if C.flag "check-ci" opts then _ = checkCI root (field "pins" (jsonFile "{root}/pipeline.lock.json"));
       print "CI action and BOSL2 pins hold"
     else if C.flag "pin" opts then
@@ -175,8 +175,8 @@ mainWith root argv =
       current = inventory root paths selected;
       drift = changes expected current selected;
       if drift != [] then refuse ("dependency drift: " + String.join ", " drift + "; restore the pin or review an explicit --pin update") else
-        _ = checkCI root expected;
-        _ = unwrap (IO.stdoutText ("Pipeline lock holds ({List.len (keys current)} pins)\n"));
+        _ = checkCI root expected >>
+            unwrap (IO.stdoutText ("Pipeline lock holds ({List.len (keys current)} pins)\n"));
         if run then runTool selected paths after else Unit.
 >! root = String.trim (must (P.output (Proc.query (P.spec ["realpath",env "COSCAD_PIN_ROOT" "."]))));
   case args Unit of ["--capture-candidate"] -> pinCandidate root | argv -> mainWith root argv.

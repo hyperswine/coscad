@@ -53,12 +53,12 @@ targetRow t =
   row = List.map (fn p -> (name, e, rho, s1, s2) = p; "{name} {massCell v mg s1 e rho}..{massCell v mg s2 e rho}") plastics;
   "  {padRight 30 label} " + String.join "; " row.
 part1 u =
-  _ = print "PART 1 - printed plastic springs";
-  _ = print "Energy per gram of flexing material (J/g), repeatable .. near limit";
+  print "PART 1 - printed plastic springs";
+  print "Energy per gram of flexing material (J/g), repeatable .. near limit";
   _ = List.map (fn p -> print (plasticRow p)) plastics;
-  _ = print "\nSpring mass for each target (tapered limb, eta=1/3, 8 g carriage)";
+  print "\nSpring mass for each target (tapered limb, eta=1/3, 8 g carriage)";
   _ = List.map (fn t -> print (targetRow t)) targets;
-  _ = print "  (top speed with no glider, tapered limb, near limit):";
+  print "  (top speed with no glider, tapered limb, near limit):";
   List.map (fn p -> (name, e, rho, s1, s2) = p;
     print "    {padRight 13 name} {N.fixed 1 (Num.sqrt (6.0 * energy (Num.div 1 3) e rho s2))} m/s") plastics.
 
@@ -159,10 +159,10 @@ sizeTarget t =
         case found of
           [] -> (uu, found, True)
         | s :: rest -> ((0.5 * (mg + mCarriage + s.sm / 3.0) * v * v) / eff, found, False)) (u0, [], False) (List.range 0 9);
-  _ = print "\n  {label}: needs {N.fixed 2 u} J stored";
+  print "\n  {label}: needs {N.fixed 2 u} J stored";
   case cands of
     [] -> parallelFit u
-  | _ -> _ = List.map (fn s -> print ("    " + fmt s)) (List.take 3 cands); Unit.
+  | _ -> List.map (fn s -> print ("    " + fmt s)) (List.take 3 cands) >> Unit.
 parallelFit : F64 -> Unit.
 parallelFit u =
   (done, line) = List.fold (fn st npar -> (d0, l0) = st;
@@ -176,15 +176,15 @@ parallelFit u =
 padLeft w s = if String.len s >= w then s else String.join "" (List.map (fn i -> " ") (List.range 1 (w - String.len s))) + s.
 part2 : Unit -> Unit.
 part2 u =
-  _ = print "\nPART 2 - steel extension spring, pull-back carriage";
+  print "\nPART 2 - steel extension spring, pull-back carriage";
   store = (((0.45 * sutMusicWire 1.0) * (0.45 * sutMusicWire 1.0)) / (4.0 * gSteel)) / rhoSteel;
-  _ = print ("Music wire stores up to " + "{N.fixed 0 store} J/kg " + "in a helical body at 0.45 Sut (1 mm wire, before hooks and initial tension).");
+  print ("Music wire stores up to " + "{N.fixed 0 store} J/kg " + "in a helical body at 0.45 Sut (1 mm wire, before hooks and initial tension).");
   _ = print ("Limits: stroke <= {N.fixed 0 (maxStroke * 1000.0)} mm, free length <= {N.fixed 0 (maxLen * 1000.0)} mm, "
              + "OD <= {maxOd} mm, carriage {N.fixed 0 (mCarriage * 1000.0)} g, "
              + "assumed 70% of spring energy reaches the glider+carriage+spring");
   _ = List.map sizeTarget targets;
   s = extensionSpring 1.0 9.0 60;
-  _ = print ("\n  Example stock-like spring: " + fmt s);
+  print ("\n  Example stock-like spring: " + fmt s);
   _ = List.map (fn mg -> v = launchSpeed (eff * s.su) mg mCarriage s.sm; h = (v * v) / (2.0 * gAcc);
       print "    glider {padLeft 4 (N.fixed 0 (mg * 1000.0))} g: {padLeft 5 (N.fixed 1 v)} m/s  (vacuum climb {N.fixed 1 h} m)") [0.005, 0.01, 0.02, 0.05, 0.16];
   _ = List.map (fn npar -> v = launchSpeed (eff * F64.ofInt npar * s.su) 0.16 mCarriage (F64.ofInt npar * s.sm);
@@ -192,5 +192,5 @@ part2 u =
   Unit.
 
 run : Unit -> Unit.
-run u = _ = part1 Unit; part2 Unit.
+run u = part1 Unit >> part2 Unit.
 > run Unit.
