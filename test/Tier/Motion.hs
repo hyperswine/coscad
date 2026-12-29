@@ -158,6 +158,62 @@ motionTier t = do
     case lookupKey "travel" j >>= lookupKey "rise" >>= asArray of
       Just [JNumber lo,JNumber hi] -> close lo (-1) && close hi 1
       _ -> False
+  -- Friction from declared loads. The screw turns 1 rad for 0.3183 mm of rise, so a
+  -- drag of F newtons on the slide costs 0.3183 F N mm at the hinge, and a bearing
+  -- load of 10 N at 5 mm costs 50 mu N mm. PLA on PLA along the layers is estimated
+  -- at 0.15..0.40 sliding and 0.20..0.45 static.
+  let sweepLine = "mechanism parts.kinematics\ndrive turn 0 360 steps=4\n"
+      rubbing = "friction rise pla-pla along normal=10\nfriction turn PLA-pla along normal=10 radius=5\n"
+      rate = 0.3183098861837907
+      effortRange key j = case lookupKey "friction" j >>= lookupKey "drive_effort" >>= lookupKey key >>= asArray of
+        Just [JNumber lo,JNumber hi] -> Just (lo,hi)
+        _ -> Nothing
+      near (lo,hi) (a,b) = abs (lo-a) < 1e-6 && abs (hi-b) < 1e-6
+      checked name j = [st | c <- maybe [] id (lookupKey "friction" j >>= lookupKey "checks" >>= asArray)
+                           , lookupKey "check" c == Just (JString name), Just (JString st) <- [lookupKey "status" c]]
+  writeFile study (sweepLine ++ rubbing ++ "available 1\n")
+  report study 0
+  inspect "drag is carried to the drive through the joint ratios" $ \j ->
+    maybe False (near ((7.5 + 1.5*rate)/1000,(20 + 4*rate)/1000)) (effortRange "sliding" j)
+    && maybe False (near ((10 + 2*rate)/1000,(22.5 + 4.5*rate)/1000)) (effortRange "breakaway" j)
+  inspect "an estimate is reported as one" (isInfixOf "\"basis\":\"estimate\"" . filter (/= ' ') . encode)
+  writeFile study (sweepLine ++ rubbing ++ "available 0.015\n")
+  report study 2
+  inspect "a drive inside the friction range is indeterminate" ((== ["INDETERMINATE"]) . checked "available")
+  writeFile study (sweepLine ++ rubbing ++ "available 0.001\nreturn rise 1\n")
+  report study 2
+  inspect "a drive below the range fails" ((== ["FAIL"]) . checked "available")
+  inspect "a return force under the chain's static friction fails" ((== ["FAIL"]) . checked "return")
+  -- A measured table replaces the estimate for its pair and lay, and nothing else changes.
+  writeFile (caseDir </> "measured.json")
+    "{\"schema\": \"coscad.friction/1\", \"entries\": [{\"pair\": \"pla-pla\", \"lay\": \"along\", \"static\": [0.1, 0.1], \"kinetic\": [0.1, 0.1], \"source\": \"coupon\"}]}"
+  writeFile study (sweepLine ++ "friction-table measured.json\n" ++ rubbing ++ "available 0.006\n")
+  report study 0
+  inspect "measured entries narrow the range to a verdict" $ \j ->
+    maybe False (near ((5 + rate)/1000,(5 + rate)/1000)) (effortRange "sliding" j)
+    && isInfixOf "\"basis\":\"measured\"" (filter (/= ' ') (encode j))
+  forM_ [ rubbing ++ "available 0\n", "friction rise pla-glass along normal=1\n", "friction turn pla-pla along normal=1\n"
+        , "friction rise pla-pla along normal=1 radius=2\n", "friction nowhere pla-pla along normal=1\n"
+        , "available 1\n", "friction rise pla-pla sideways normal=1\n" ] $ \line ->
+    writeFile study (sweepLine ++ line) >> report study 1
+  -- Binding and play need no motion. A slide 10 mm long pushed 4 mm off its axis
+  -- binds for a static coefficient of 1.25 or more; PLA across the layers is 0.30..0.65.
+  let fitLine = "model static.assemble\nfit a b sliding radial a.gap_size 0.1 8.9 9.1\n"
+  writeFile study (fitLine ++ "guide stem pla-pla across length=10 arm=4 gap=0.4\nplay stack limit=20 a b\n")
+  report study 0
+  inspect "a guide pushed near its axis passes, and the chain's play is twice the radial band" $ \j ->
+    checked "guide" j == ["PASS"] && checked "play" j == ["PASS"]
+    && isInfixOf "\"worst_case_mm\":[17.8,18.2]" (filter (/= ' ') (encode j))
+  writeFile study (fitLine ++ "guide stem pla-pla across length=10 arm=10\n")
+  report study 2
+  inspect "an arm inside the binding range is indeterminate" ((== ["INDETERMINATE"]) . checked "guide")
+  writeFile study (fitLine ++ "guide stem pla-pla across length=10 arm=20\nplay stack limit=18 a b\n")
+  report study 2
+  inspect "a long arm binds, and play astride its limit is indeterminate" $ \j ->
+    checked "guide" j == ["FAIL"] && checked "play" j == ["INDETERMINATE"]
+  forM_ ["friction rise pla-pla along normal=1\n", "play stack limit=1 a c\n", "play stack limit=1 a\n"] $ \line ->
+    writeFile study (fitLine ++ line) >> report study 1
+  writeFile study sweepLine
   screw "0 0 0"
   report study 1
   screw "0 0 1"

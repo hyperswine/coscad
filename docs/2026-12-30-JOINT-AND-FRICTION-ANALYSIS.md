@@ -1,6 +1,6 @@
 # Proposal: joints, moving parts and friction on printed surfaces
 
-A proposal for coscad at 2.1.1.0 (unreleased), 30 December 2026. M2 now covers [declared fit bands](MECHANICAL-STUDIES.md). Contact and friction remain proposed. It extends two sections of
+A proposal for coscad at 2.1.1.0 (unreleased), 30 December 2026. M2 now covers [declared fit bands](MECHANICAL-STUDIES.md). Friction from declared loads, binding and play through a chain are built on estimated ranges (same page). Contact, preload, surface texture from orientation and wear remain proposed. It extends two sections of
 [ANALYSIS-AND-DESIGN-SUGGESTIONS](2026-12-29-ANALYSIS-AND-DESIGN-SUGGESTIONS.md), "A tolerance
 check on fits" and "Contact, preload and friction", with what is particular to printed parts:
 layer ridges, seams, the first layers and supports.

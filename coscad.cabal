@@ -607,6 +607,7 @@ library coscad-internal
   exposed-modules:
       Coscad.Doctor
       Coscad.Mechanism.Command
+      Coscad.Mechanism.Friction
       Coscad.Mechanism.View
       Coscad.Mass.Command
       Coscad.Plan.Calibrate

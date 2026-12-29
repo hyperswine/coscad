@@ -1,4 +1,4 @@
-# Mechanical studies (M1–M4)
+# Mechanical studies (M1–M4, M6, binding and play)
 
 Run from the project root with a current build. Each study uses selected
 components of the original model. Paths are relative to the file naming them.
@@ -118,6 +118,103 @@ A rack uses signed pitch radius, a screw uses signed lead divided by 2π
 and external gears use the negative input/output tooth count ratio.
 The solver differentiates these constraints for velocities and effort.
 A single drive must determine the remaining coordinates.
+
+## M6. Friction from declared loads
+
+A study says how hard two faces press together, and the compiler multiplies
+that by a friction coefficient. It does not work out the load: contact is not
+solved. These lines go in the `.analysis` file of a sweep.
+
+```text
+mechanism travel.kinematics
+drive input 0 40 steps=10
+friction input petg-tpu any normal=4
+friction output petg-tpu any normal=8
+available 12
+return output 6
+```
+
+`friction JOINT PAIR LAY normal=N [radius=MM]` puts a drag on a joint. `PAIR`
+is two materials in either order. `LAY` is how the rubbing runs against the
+layer lines of the rougher face: `along`, `across` or `any`. A slide's drag is
+the coefficient times the load, in newtons. A hinge needs `radius=`, where the
+load bears, and its drag is a torque.
+
+The drag of every joint is carried to the drive through the joint ratios of
+each sampled pose, and added to the effort the `resist` loads already ask for.
+A load that helps the motion is credited; drag never is. The report gives
+`drive_effort` as two ranges, `sliding` and `breakaway`, in N for a slide
+drive and N m for a hinge.
+
+- `available EFFORT` is what the drive can supply. It is compared with the
+  largest demand over the sweep.
+- `return JOINT FORCE` is a spring or weight at a joint that must bring the
+  mechanism back. It is compared with the static friction of the whole chain
+  as that joint feels it. Declared loads are left out of this one.
+
+### Ranges and their source
+
+Every coefficient is a range, so every answer is a range and every check has
+three outcomes, as fits have:
+
+| status | meaning |
+|---|---|
+| `PASS` | holds at both ends of the range |
+| `FAIL` | holds at neither |
+| `INDETERMINATE` | the range straddles the limit; a narrower range would settle it |
+
+Anything but `PASS` exits 2. The built-in ranges are estimates: published
+figures for moulded and printed plastics, widened. None was measured on a
+printer here, and each row of the report says so under `basis`.
+
+| pair | lay | static | sliding |
+|---|---|---|---|
+| pla-pla, petg-pla | along | 0.20 to 0.45 | 0.15 to 0.40 |
+| pla-pla, petg-pla | across | 0.30 to 0.65 | 0.25 to 0.55 |
+| petg-petg | along | 0.25 to 0.50 | 0.20 to 0.40 |
+| petg-petg | across | 0.35 to 0.70 | 0.25 to 0.60 |
+| pla-steel, petg-steel | along | 0.20 to 0.40 | 0.15 to 0.35 |
+| pla-steel, petg-steel | across | 0.25 to 0.50 | 0.20 to 0.45 |
+| pla-tpu, petg-tpu, steel-tpu | any | 0.60 to 1.50 | 0.50 to 1.20 |
+
+Measurements replace them without changing the study. Name a file with
+`friction-table FILE.json`; its rows are `measured` and win over an estimate
+for the same pair and lay.
+
+```json
+{"schema": "coscad.friction/1", "entries": [
+  {"pair": "petg-petg", "lay": "across", "static": [0.42, 0.48], "kinetic": [0.35, 0.40],
+   "source": "coupon, X2D, 0.2 mm layers"}]}
+```
+
+## Binding and play
+
+These two need no motion, and may sit beside fits in a static study.
+
+`guide NAME PAIR LAY length=MM arm=MM [gap=MM]` asks whether a slide binds
+when pushed off its axis. Pushed at a distance `arm` from the axis, the slide
+tilts until two opposite edges of a guide `length` long bear, and it stays
+stuck whatever the push once `arm` reaches `length / (2 mu)`. With `gap=`,
+the diametral clearance, the report adds the tilt in degrees.
+
+`play NAME limit=MM PART PART ...` adds up the lost motion through a chain of
+parts. Each neighbouring pair must have a `fit`. A sliding fit gives its
+clearance band, doubled when the fit is `radial`; other fits give none. The
+report has the worst case as a range and the root sum of squares of the upper
+ends.
+
+## Limits of M6, binding and play
+
+- The normal load is the study's statement. A wrong load gives a wrong drag
+  with no warning. Preload from interference (M7) is not built, so a seal's
+  squeeze cannot be turned into a load here.
+- Friction is Coulomb only: no dependence on speed, pressure, temperature,
+  wear or lubricant. The TPU range is wide for that reason.
+- `guide` assumes edge contact at both ends of the guide and a rigid slide.
+- `play` adds clearances along one line. It does not turn a clearance into an
+  angle or carry it through a gear ratio.
+- No shipped model has friction lines yet. The Pascal press is the case they
+  were made for, but the squeeze of its TPU rings is not a known load.
 
 ## Trial results
 

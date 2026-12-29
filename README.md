@@ -370,6 +370,7 @@ src/Coscad/Mechanism.hs  named joints, pose propagation, virtual work
 src/Coscad/Mechanism/Closure.hs  loop closure and velocity ratios
 src/Coscad/Thermal/Transfer.hs  thermal grid identity and expansion strain
 src-internal/Coscad/Mechanism/Command.hs  motion checks and reporting
+src-internal/Coscad/Mechanism/Friction.hs  friction ranges, drag from declared loads, binding and play
 src-internal/Coscad/Mechanism/View.hs  self-contained motion playback
 src/Coscad/Manifold.hs  optional pinned C++ geometry kernel bridge
 src/Coscad/Stress/Material.hs material properties and strength assumptions
@@ -476,7 +477,7 @@ Nothing in the build or the test suite reads them. Renders and diagrams
 - [Examples index](docs/2025-08-11-EXAMPLES.md)
 - [Agent skill file](docs/SKILL.md): gotchas and the verification workflow
 - [Stress analysis and a native backend](docs/2026-10-17-FEA-AND-BACKEND.md): intent for `coscad stress` and a native geometry backend
-- [Mechanical studies](docs/MECHANICAL-STUDIES.md) covers named parts, dimensional fits and coupled motion.
+- [Mechanical studies](docs/MECHANICAL-STUDIES.md) covers named parts, dimensional fits, coupled motion, and friction, binding and play on estimated ranges.
 - [FEA/backend experiments](docs/2026-10-26-FEA-BACKEND-EXPERIMENTS.md): runnable CAD/beam FEA and pinned native CSG, validation results and promotion gates
 - [Native backend by default](docs/2026-10-27-NATIVE-DEFAULT.md): the native kernel becomes the default for `stl`, `check` and `next`; offsets and lofts; timings and affected goldens
 - [OpenSCAD retired](docs/2026-10-29-OPENSCAD-RETIRED.md): the native backend becomes the only one; OpenSCAD stays only as the test suite's oracle

@@ -14,6 +14,7 @@ import Coscad.Instance (affApply)
 import Coscad.Json
 import Coscad.Manifold (MeshOp(MeshIntersection),indexedOperation)
 import Coscad.Mechanism
+import qualified Coscad.Mechanism.Friction as F
 import Coscad.Mechanism.View (motionPage)
 import Coscad.Mesh (meshVolume)
 import Coscad.Mesh.Distance (meshDistance)
@@ -176,7 +177,25 @@ sourceText path = do
 directives :: String -> [[String]]
 directives = filter (not . null) . map (takeWhile ((/= "//") . take 2) . words) . lines
 
-loadStudy :: Emit -> FilePath -> IO (AsmResult,Maybe Mechanism,[Fit],[FilePath])
+-- The friction, binding and play lines of a study, with the table they are read against.
+type Frictions = ([F.Entry],[F.Request])
+
+-- Measured entries from the study's `friction-table` files come before the built-in
+-- estimates. Returns the files read, so a report cannot be written over one.
+loadFrictions :: FilePath -> [[String]] -> IO (Frictions,[FilePath])
+loadFrictions input rows = do
+  requests <- mapM (either bad pure . F.readRequest) rows
+  let files = [takeDirectory input </> f | F.Table f <- requests]
+  measured <- forM files $ \path -> do
+    text <- sourceText path
+    either (\why -> bad (path ++ ": " ++ why)) pure (F.readTable text)
+  pure ((concat measured ++ F.estimates,[r | r <- requests, not (isTable r)]),files)
+  where isTable r = case r of { F.Table _ -> True; _ -> False }
+
+fitBands :: [Fit] -> [F.FitBand]
+fitBands fits = [F.FitBand a b intent basis (nominal-err,nominal+err) | Fit a b intent basis nominal err _ _ <- fits]
+
+loadStudy :: Emit -> FilePath -> IO (AsmResult,Maybe Mechanism,[Fit],[FilePath],Frictions)
 loadStudy emit input = do
   text <- sourceText input
   let load path = do
@@ -196,13 +215,15 @@ loadStudy emit input = do
   if takeExtension input /= ".analysis" then do
     ar <- loadAssemblyText emit input text >>= either (abort . asmFailure) pure
     m <- either bad pure (mechanismFrom ar text)
-    pure (ar,Just m,[],[])
+    pure (ar,Just m,[],[],(F.estimates,[]))
   else case directives text of
     ["model",f]:rows | takeExtension f == ".assemble", not (null rows) -> do
       ar <- static (takeDirectory input </> f)
       dims <- dimensions ar
-      fits <- mapM (readFit ar . map (expand dims)) rows
-      pure (ar,Nothing,fits,[input])
+      let resolved = map (map (expand dims)) rows
+      fits <- mapM (readFit ar) (filter (not . F.isRequest) resolved)
+      (frictions,tables) <- loadFrictions input (filter F.isRequest resolved)
+      pure (ar,Nothing,fits,input:tables,frictions)
     [header,f]:rows | elem header ["mechanism","model"], takeExtension f == ".kinematics" -> do
       let path = takeDirectory input </> f
       kin <- sourceText path
@@ -212,39 +233,44 @@ loadStudy emit input = do
           dims <- dimensions ar
           let resolveRow = map (expand dims)
           links <- parseAt path (map resolveRow decls)
-          study <- parseAt input (map resolveRow (filter (not . isFit) rows))
+          study <- parseAt input (map resolveRow (filter (\r -> not (isFit r || F.isRequest r)) rows))
           unless (all studyLine study && not (any studyLine links))
             (bad "put drive and resist in .analysis and joints in .kinematics")
           fits <- mapM (readFit ar . resolveRow) (filter isFit rows)
           m <- either bad pure (prepareStudy (arTolerance ar) (arParts ar) (arConstraints ar) (links ++ study))
-          pure (ar,Just m,fits,[input,path])
+          (frictions,tables) <- loadFrictions input (map resolveRow (filter F.isRequest rows))
+          pure (ar,Just m,fits,[input,path] ++ tables,frictions)
         _ -> bad "expected model FILE.assemble in .kinematics"
     _ -> bad "expected mechanism FILE.kinematics or model FILE.assemble followed by fits"
 
 processMotion :: Emit -> Bool -> FilePath -> Maybe FilePath -> IO (Either Failure ())
 processMotion emit view input out = runCommand $ do
-  (ar,model,requirements,extra) <- loadStudy emit input
+  (ar,model,requirements,extra,(table,requests)) <- loadStudy emit input
   let sources a = arSource a : [p | (_,p,_) <- arReferences a] ++ concatMap (sources . snd) (arChildren a)
       inputs = extra ++ sources ar
-      refuse fits = unless (all fst fits) $ abort (designFailure (case [why | (_,JObject o) <- fits, Just (JString why) <- [lookup "contradiction" o]] of
-        why:_ -> "fit contradicted by the model: " ++ why
-        [] -> "fit outside requirements or indeterminate"))
+      refuse (fits,unmet) = do
+        unless (all fst fits) $ abort (designFailure (case [why | (_,JObject o) <- fits, Just (JString why) <- [lookup "contradiction" o]] of
+          why:_ -> "fit contradicted by the model: " ++ why
+          [] -> "fit outside requirements or indeterminate"))
+        maybe (pure ()) (abort . designFailure) unmet
   case model of
     Nothing -> do
       when view (bad "--view needs a motion study")
       measured <- mapM (staticMeasure ar) requirements
+      (ok,friction,unmet) <- either bad pure (F.assess table Nothing (fitBands requirements) requests)
       let fits = zipWith (checkFit . Just) measured requirements
           target = maybe (dropExtension input ++ "_fits.json") id out
       protectInputs inputs target
       createDirectoryIfMissing True (takeDirectory target)
-      writeFileUtf8 target (encode (JObject [("schema",JString "coscad.fits/1"),("pass",JBool (all fst fits)),("fits",JArray (map snd fits))]) ++ "\n")
+      writeFileUtf8 target (encode (JObject ([("schema",JString "coscad.fits/1"),("pass",JBool (all fst fits && ok)),("fits",JArray (map snd fits))] ++ friction)) ++ "\n")
       putStrLn ("Fit report written to " ++ target)
-      refuse fits
-    Just m -> runSweep view input out ar inputs m requirements >>= refuse
+      refuse (fits,unmet)
+    Just m -> runSweep view input out ar inputs m requirements table requests >>= refuse
 
 -- Returns the fits as judged against the sweep, for the caller to refuse on.
-runSweep :: Bool -> FilePath -> Maybe FilePath -> AsmResult -> [FilePath] -> Mechanism -> [Fit] -> IO [(Bool,JValue)]
-runSweep view input out ar inputs m requirements = do
+runSweep :: Bool -> FilePath -> Maybe FilePath -> AsmResult -> [FilePath] -> Mechanism -> [Fit] -> [F.Entry] -> [F.Request]
+         -> IO ([(Bool,JValue)],Maybe String)
+runSweep view input out ar inputs m requirements table requests = do
   let target = maybe (dropExtension input ++ "_motion.json") id out
       html = replaceExtension target "html"
       allowed = contacts m ++ [(a,b) | Mate _ a _ b _ _ _ <- arConstraints ar]
@@ -265,6 +291,12 @@ runSweep view input out ar inputs m requirements = do
         (xs,err) <- collect start rest
         pure ((s,distances):xs,err)
   (samples,failure) <- collect M.empty (sweep m)
+  -- Friction is worked from the poses that solved; a sweep that stops short is refused below anyway.
+  (frictionPass,friction,unmet) <- either bad pure $ F.assess table
+    (Just ( [(linkName j,kind j == Hinge) | j <- joints m], linkName (driven m)
+          , let (from,to,_) = driveRange m in if to < from then -1 else 1
+          , [F.Pose (drivePosition s) (effort s) (ratios s) | (s,_) <- samples] ))
+    (fitBands requirements) requests
   let violations = [(drivePosition s,exceeded s,[(a,b) | Gap (a,b) _ _ _ True <- gs]) | (s,gs) <- samples,
                     not (null (exceeded s)) || or [hit | Gap _ _ _ _ hit <- gs]]
       peak = maximum (0:[abs (effort s) | (s,_) <- samples])
@@ -282,7 +314,7 @@ runSweep view input out ar inputs m requirements = do
       fitPass = all fst fits
       fields = [("fits",JArray (map snd fits)) | not (null fits)]
       proof = failure >>= const (lockEvidence m failedAt)
-      report = JObject $ fields ++
+      report = JObject $ fields ++ friction ++
         [ ("schema",JString "coscad.motion/1"),("source",JString input)
         , ("drive",JString motor),("step",JNumber ((hi-lo)/fromIntegral n))
         , ("units",JObject [(linkName link,JString (if kind link == Hinge then "deg" else "mm")) | link <- joints m])
@@ -292,7 +324,7 @@ runSweep view input out ar inputs m requirements = do
                             | j <- joints m, let xs = [coordinates s M.! linkName j | (s,_) <- samples], not (null xs)])
         , ("effort_unit",JString unit),("peak_abs_effort",JNumber peak)
         , ("minimum_sampled_clearance",nearest True),("minimum_unconnected_clearance",nearest False)
-        , ("pass",JBool (fitPass && failure == Nothing && null violations))
+        , ("pass",JBool (fitPass && frictionPass && failure == Nothing && null violations))
         , ("failed_step",maybe JNull (\why -> JObject [("index",JNumber (fromIntegral (length samples))),("drive",JNumber failedAt),("reason",JString (maybe why id proof)),("confirmed_lock",JBool (proof /= Nothing))]) failure)
         , ("samples",JArray (map (uncurry frame) samples))
         , ("limitations",JArray (map JString
@@ -311,4 +343,4 @@ runSweep view input out ar inputs m requirements = do
             [] -> ""
       in abort (maybe (inputFailure (why ++ extra)) (\p -> designFailure (p ++ extra)) proof)
     (_, v:_) -> abort (designFailure ("motion: " ++ describeViolation v))
-    _ -> pure fits
+    _ -> pure (fits,unmet)

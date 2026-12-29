@@ -148,10 +148,10 @@ applied to four positions would have done.
 3. M3 separates static models, mechanisms and studies, retaining inline motion.
 4. M4 adds world axes and signed coupling for gears, racks and screws.
 5. M5 measures fit and friction coupons keyed by printer, material and orientation.
-6. M6 estimates friction with supplied normal loads.
+6. M6 estimates friction with supplied normal loads. Built on 30 December on estimated ranges, ahead of M5; measured coupons replace the ranges through a table file.
 7. M7 derives preload from elastic compliance.
 8. M8 adds rank-aware inverse kinematics.
-9. M9 addresses binding, backlash, wear and richer contact models.
+9. M9 addresses binding, backlash, wear and richer contact models. Binding of an off-axis slide and play through a chain of fits are built; the rest is not.
 
 Track the screw/lens planning issue as a separate reproducer. For printability
 group only overhangs remaining after bridge and accessibility filtering. Use
