@@ -10,6 +10,8 @@ import Coscad.Mesh (Tri, meshMap)
 import Coscad.Next (defaultNextOptions, processNext)
 import Coscad.Parser (parseProgram)
 import Coscad.PrintCheck
+import qualified Coscad.PrintCheck.Gcode as G
+import qualified Data.ByteString.Char8 as B
 import Coscad.Report (Failure (..), silent)
 import Data.Char (chr)
 import System.IO (IOMode (..), hPutStr, withBinaryFile)
@@ -25,6 +27,21 @@ meshOf source = case parseProgram ("main = " ++ source) of
 
 printCheckTier :: T -> IO ()
 printCheckTier t = do
+  section "sliced circular extrusions"
+  let sliced feature command = G.parseSliced (B.pack (unlines
+        ["; CHANGE_LAYER", "; Z_HEIGHT: 0.2", "; LINE_WIDTH: 1", "; FEATURE: " ++ feature,
+         "G0 X10 Y0", command ++ " I-10 J0 E1"]))
+  forM_ [("G3 X0 Y10", pi/2, (7,7)), ("G2 X0 Y-10", pi/2, (7,-7)),
+         ("G2 X0 Y10", 3*pi/2, (-10,0)), ("G3 X0 Y-10", 3*pi/2, (-10,0)),
+         ("G2", 2*pi, (-10,0)), ("G3", 2*pi, (-10,0))] $ \(cmd, sweep, witness@(wx,wy)) -> do
+    let brim = G.slBrim (sliced "Brim" cmd)
+    assertT t (cmd ++ " brim length and position")
+      (abs (sum (map snd brim) - 10*sweep) < 1e-8 &&
+       all (\((x,y),_) -> abs (x*x + y*y - 100) < 1e-8) brim) (show brim)
+    assertT t (cmd ++ " deposits along the curve")
+      (G.firstLayerNear (sliced "Outer wall" cmd) witness &&
+       G.supportedAt (sliced "Support" cmd) (wx,wy,0.2) &&
+       not (G.firstLayerNear (sliced "Outer wall" cmd) (5,5))) ""
   section "printcheck: what a mesh stands on"
   let near tol a b = abs (a - b) <= tol
       bodiesOf label source k = do
