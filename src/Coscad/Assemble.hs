@@ -10,7 +10,7 @@ module Coscad.Assemble
   , asmFailure
   , loadAssembleFile
   , loadAssembly
-  , mechanismFrom, hasMotion
+  , mechanismFrom, hasMotion, parseMotionLines, selection
   , loadAssemblyText
   , loadAssemblyWith
   , nextManifestPath
@@ -21,6 +21,7 @@ module Coscad.Assemble
 where
 
 import Control.Monad (unless, void, when)
+import Coscad.Dim (Dim(D2), dimOf)
 import Coscad.Codegen
 import Coscad.Constraint (AsmError (..), Constraint (..), Tolerance (..), defaultTolerance, errorText, solveConstraints)
 import Coscad.Format (roundTo3, showD)
@@ -221,9 +222,17 @@ statementKeyword name = void $ try (string name <* notFollowedBy (alphaNumChar <
 
 -- Motion joints have names independent of the moving parts. A slide
 -- measures separation along the parent's normal, a hinge uses mate roll.
+parseMotionLines :: FilePath -> String -> Either String [K.MotionLine]
+parseMotionLines file input = do
+  stmts <- either (Left . prettyBundle) Right (parse (sc *> many motionStmt <* eof) file input)
+  pure [m | AMotion m <- stmts]
+
 motionStmt :: Parser AsmStmt
 motionStmt = choice
   [ moving "hinge" K.Hinge, moving "slide" K.Slide
+  , line "world-slide" (world K.Slide)
+  , line "world-hinge" (world K.Hinge)
+  , line "couple" (K.Couple <$> identifier <*> identifier <*> number <*> number)
   , line "drive" $ do
       name <- identifier
       a <- number
@@ -241,20 +250,30 @@ motionStmt = choice
       n <- double
       unless (finite n) (fail "motion requires a finite number")
       pure n
+    vector = (,,) <$> number <*> number <*> number
+    world typ = do
+      name <- identifier
+      a <- identifier
+      axis <- vector
+      pivot <- if typ == K.Hinge then vector else pure (0,0,0)
+      (seed,lo,hi) <- limits
+      pure (K.World (K.Link name typ a "" "" "" seed lo hi) axis pivot)
     moving key typ = line key $ do
       name <- identifier
       a <- identifier
       fa <- frameRef
       b <- identifier
       fb <- frameRef
+      (seed,lo,hi) <- limits
+      pure (K.Moving (K.Link name typ a fa b fb seed lo hi))
+    limits = do
       opts <- many $ do
         k <- identifier
         unless (k `elem` ["initial","min","max"]) (fail "expected initial=, min= or max=")
         v <- symbol "=" *> number
         pure (k,v)
       unless (Set.size (Set.fromList (map fst opts)) == length opts) (fail "duplicate motion option")
-      pure (K.Moving (K.Link name typ a fa b fb (maybe 0 id (lookup "initial" opts))
-                      (lookup "min" opts) (lookup "max" opts)))
+      pure (maybe 0 id (lookup "initial" opts), lookup "min" opts, lookup "max" opts)
 
 -- | Use the assembly grammar so comments, bindings and names that
 -- resemble motion keywords cannot spuriously trigger a site animation.
@@ -647,7 +666,7 @@ loadAssemblyFrom reader emit visited path contents =
                               , arConstraints = constraints
                               , arTolerance = tol
                               , arChildren = [(n, child) | (n, _, _, Just child) <- entries]
-                              , arReferences = [(n, dir </> rel, down) | APart n rel _ down _ <- partsS]
+                              , arReferences = [(n, dir </> fst (selection rel), down) | APart n rel _ down _ <- partsS]
                               , arPartPos = positions
                               , arFlat = concat [f | (_, _, f, _) <- entries]
                               }
@@ -678,9 +697,17 @@ countMismatches mode tol defs meta positions constraints table0 =
       Tag n _ -> [n]
       _ -> concatMap tags (shapeChildren sh)
 
+-- Split only a suffix on a part file. Keep the physical path for
+-- dependency tracking, buffer lookup and overwrite protection.
+selection :: FilePath -> (FilePath, Maybe String)
+selection path = case break (== ':') (reverse path) of
+  (key, _:base) | takeExtension (reverse base) == ".coscad" -> (reverse base, Just (reverse key))
+  _ -> (path, Nothing)
+
 loadRef :: (FilePath -> IO (Maybe String)) -> Emit -> [FilePath] -> FilePath -> AsmStmt -> IO (Either AsmError (String, Shape, [FlatPart], Maybe AsmResult))
 loadRef reader emit visited dir (APart name rel cnt down hints) = do
-  let p = dir </> rel
+  let (file,key) = selection rel
+      p = dir </> file
       referrer = case visited of (v : _) -> takeFileName v; [] -> "the assembly"
   case takeExtension p of
     ".coscad" -> do
@@ -688,11 +715,22 @@ loadRef reader emit visited dir (APart name rel cnt down hints) = do
       case source of
         Nothing -> return (Left (InputError (p ++ ": part file not found (referenced from " ++ referrer ++ ")")))
         Just c -> do
-          case parseProgramNamed p c of
+          let selected = do
+                (table, mainShape, _, _, bindings) <- parseProgramThermal p c
+                case key of
+                  Nothing -> Right (table, mainShape)
+                  Just k -> case lookup k bindings of
+                    Just (Right sh) -> case dimOf sh of
+                      Right D2 -> Left (p ++ ": extrude 2D profile " ++ k ++ " before using it as a part")
+                      Left err -> Left err
+                      _ -> Right (table, sh)
+                    Just (Left _) -> Left (p ++ ": expected a shape, got number " ++ k)
+                    Nothing -> Left (p ++ ": unknown shape " ++ k)
+          case selected of
             Left err -> return (Left (InputError err))
             Right (_, shape) -> do
               mapM_ (emit . Warning . formatAnchorWarning p) (anchorWarnings shape)
-              return (Right (name, shape, [FlatPart [] name p cnt down hints shape], Nothing))
+              return (Right (name, shape, [FlatPart [] name (dir </> rel) cnt down hints shape], Nothing))
     ".assemble" -> do
       r <- loadAssemblyWith reader emit visited p
       case r of

@@ -1,0 +1,5 @@
+model travel.assemble
+// Pitch radius 4.8 mm. Rotation about X moves the rack along -Z.
+world-hinge focus shaft 1 0 0 0 shaft.y_p shaft.z_p
+world-slide travel rack 0 0 -1 min=-7.6 max=7.5
+couple focus travel shaft.pitch_r 0

@@ -1,0 +1,4 @@
+rack ← microscope.coscad:rack_in
+shaft ← microscope.coscad:shaft_in
+fixed rack
+fixed shaft

@@ -301,6 +301,11 @@ commands =
       , "Exit 2 when the hottest point is over the limit (the material's softening"
       , "temperature unless the model gives limit=)." ])
       $ \p -> needExt ".coscad" (theFile p) >> processThermalView stderrEmit (switch "--full" p) (switch "--view" p) (theFile p) (value "--output" p) >>= finish
+  , Entry (Command "run" "<study.analysis>" (1, Just 1)
+      [outputOpt "study report JSON", Opt ["--view"] [] "write an interactive motion animation"]
+      "evaluate fit bands or run a driven mechanism study"
+      ["Use mechanism FILE.kinematics for motion or model FILE.assemble for fits."])
+      $ \p -> needExt ".analysis" (theFile p) >> processMotion stderrEmit (switch "--view" p) (theFile p) (value "--output" p) >>= finish
   , Entry (Command "motion" "<spec.assemble>" (1, Just 1)
       [outputOpt "motion report JSON", Opt ["--view"] [] "write an interactive HTML animation"]
       "sweep a named hinge or slide, measure gaps and calculate driving effort"

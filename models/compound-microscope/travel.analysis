@@ -1,0 +1,4 @@
+mechanism travel.kinematics
+drive focus -90 89 steps=36
+// Design mesh offset, separate from closest tooth distance
+fit rack shaft sliding linear rack.mesh_gap 0.05 0.08 0.22

@@ -1,0 +1,4 @@
+mechanism travel.kinematics
+drive stroke 0 10 steps=10
+// Skirt radial clearance, assumed total pair error in mm
+fit piston barrel sliding radial piston.slide 0.10 0.15 0.45

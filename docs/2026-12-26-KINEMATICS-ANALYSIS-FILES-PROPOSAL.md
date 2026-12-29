@@ -1,7 +1,6 @@
 # Kinematics and analysis files
 
-Proposal for coscad at 2.1.1.0 (unreleased), 26 December 2026. Nothing here
-is built. It changes where the inputs of the simulation commands are written,
+Proposal for coscad at 2.1.1.0 (unreleased), 26 December 2026. See [the implemented subset](MECHANICAL-STUDIES.md) for M1–M4. Reach, study chaining and standalone mechanism inspection remain proposals. It changes where the inputs of the simulation commands are written,
 not what the solvers do. The commands it would reorganise are described in
 [MOTION-COMMAND](2026-12-26-MOTION-COMMAND.md),
 [THERMAL-COMMAND](2026-12-26-THERMAL-COMMAND.md) and
@@ -39,15 +38,14 @@ A model can then have many studies, and none of them changes the model.
    coordinate, and a rule for chains with spare freedom. Targets and paths
    are study inputs: one arm has many of them. They do not belong in the
    assembly, and a single `drive` line cannot express them.
-4. **Motion lines affect commands that do not move anything.** Loading an
-   assembly with motion lines solves the first pose and its velocity, so
-   `validate`, `check`, `next` and `plan` fail when a mechanism starts on a
-   toggle, although the pose itself is valid.
+4. **Static poses and studies have different needs.** Inline loading already
+   solves the first pose without a tangent, including valid toggle positions.
+   A sidecar lets a static assembly stay independent of the chosen sweep.
 5. **Coupled runs are joined by hand.** Thermal expansion is two commands and
    a report path: `thermal --full`, then `stress --thermal REPORT --ref-temp
    C`. A study file can name both steps.
-6. **Timing.** The motion lines are not released. Moving them now breaks
-   nothing; after 2.1.1.0 they would have to stay until 3.0.
+6. **Compatibility.** Preserve inline examples and compare migrated reports
+   across all samples, including transforms, effort, rates, limits and contact.
 
 ## The `.kinematics` file
 
@@ -65,10 +63,13 @@ allow-contact jaw fore
 ```
 
 - `model FILE` names the assembly. Parts and frames are the assembly's.
-- `hinge` and `slide` take the arguments they take today. A joint replaces
-  the mate between the same two parts and frames; the mate's roll or gap is
-  the joint's rest value, so `initial=` is no longer needed. A joint with no
-  matching mate is an error that names the pair.
+- Each framed joint unlocks exactly one matching mate in child/parent order.
+  A hinge retains the gap and a slide retains the roll. Ordinary mates define
+  static rest. The passive solver seed `initial=` defaults to zero. Drive
+  endpoints are absolute joint values. A seed can select a closed-loop branch.
+- World slides and hinges replace fixed placements without requiring frames.
+  Zero means the original placement. Signed coupling equations use radians
+  and mm internally. See the study guide for units and examples.
 - `allow-contact` stays here: it is a fact about the mechanism, not a study.
 - Mates that no joint replaces stay rigid.
 
@@ -115,7 +116,7 @@ stress material=steel cell=1 ref-temp=20
 - `then` runs the next block on the result of the one before. The first use
   is temperature into stress on the same grid.
 
-## Commands
+## Proposed command extensions
 
 ```sh
 coscad run reach.analysis --view      # the study's kind chooses the solver
@@ -150,8 +151,12 @@ What must be added:
 4. **Limits inside the solve.** `min=` and `max=` are checked after the
    fact today. Here they bound each step, otherwise the answer can be a pose
    the joints cannot reach.
-5. **Unreachable targets.** Report the closest pose reached and the distance
-   left, exit 2. A numerical failure stays exit 1.
+5. **Unreachable targets.** Report the best sampled pose and residual. Exit
+   2 only for a proven bound violation. Nonconvergence alone exits 1.
+6. **Rank.** Project the target Jacobian onto the null space of the closure
+   equations, with separate translation and rotation scales. A four-joint
+   crank slider has one independent coordinate. A planar two-link arm has
+   at most two independent translational directions even with an XYZ target.
 
 Limits to state in the report: the solver follows one branch from its seed
 (elbow up or elbow down), it can stall near a singular pose, and it does not
@@ -167,8 +172,7 @@ driven by a target on the piston, compared with the forward sweep.
 2.x is additions only.
 
 - `stress` and `thermal` lines in a part are released. They stay, unchanged.
-- The motion lines in `.assemble` are not released. This proposal moves them
-  to `.kinematics` and `.analysis` before 2.1.1.0, so nothing is withdrawn.
+- Inline motion remains supported. Sidecars reference static assemblies.
 - New file types, a new `run` command and new report fields are additions.
 - The JSON specs for gears, float, flight and mass stay. They could gain a
   line form in `.analysis` later; that is not part of this proposal.
@@ -191,11 +195,7 @@ driven by a target on the piston, compared with the forward sweep.
 
 ## Order of work
 
-1. `.kinematics` with `hinge`, `slide`, `allow-contact`; `.analysis` with
-   `drive` and `resist`; `coscad run`. The motion lines leave `.assemble`.
-   Same solver, same report, same tests on moved inputs.
-2. `reach` with a square system (as many target components as joints), then
-   limits inside the solve and the unreachable report.
-3. Spare freedom and `prefer`.
-4. `then` for temperature into stress; structural and thermal lines in
-   `.analysis`.
+M3 and M4 share the existing sweep and report. Keep the 73-pose pump parity
+test. Future M8 starts with rank-aware reach and bounded steps, then adds
+preferences for spare freedom. Preserve existing material, grid, coordinate
+and reference-temperature checks when adding thermal-to-stress chaining.

@@ -18,10 +18,12 @@ import Coscad.Mesh (meshVolume)
 import Coscad.Mesh.Distance (meshDistance)
 import Coscad.Mesh.Indexed
 import Coscad.Report
-import Data.List (tails,sort)
+import Coscad.Validate (readFinite,finite)
+import Coscad.Parser (parseProgramThermal)
+import Data.List (tails,sort,nub)
 import qualified Data.Map.Strict as M
 import System.Directory (createDirectoryIfMissing,doesFileExist)
-import System.FilePath (dropExtension,replaceExtension,takeDirectory)
+import System.FilePath (dropExtension,replaceExtension,takeDirectory,takeExtension,(</>))
 
 type Pair = (String,String)
 data Gap = Gap Pair Double Double Bool Bool
@@ -59,22 +61,144 @@ frame s gaps = JObject
                        ,("overlap_mm3",JNumber volume),("baseline_contact",JBool intentional)
                        ,("collision",JBool hit)] | Gap (a,b) gap volume intentional hit <- gaps]) ]
 
+-- A dimensional requirement is independent of closest mesh points.
+-- Values are nominal gap (positive interference for retention/compression),
+-- total symmetric pair uncertainty, and the two required limits, in mm.
+data Fit = Fit String String String String Double Double Double Double
+
+checkFit :: Fit -> (Bool,JValue)
+checkFit (Fit a b intent basis nominal err lo hi) =
+  let low = nominal - err
+      high = nominal + err
+      inside = low >= lo - 1e-12 && high <= hi + 1e-12
+      status | inside = "PASS"
+             | high < lo || low > hi = "FAIL"
+             | otherwise = "INDETERMINATE"
+      band x y = JArray [JNumber x,JNumber y]
+  in (inside,JObject [("parts",JArray [JString a,JString b]),("intent",JString intent)
+      ,("basis",JString basis),("band_mm",band low high),("required_mm",band lo hi)
+      ,("status",JString status)])
+
+-- Resolve each referenced source once per study. A shape or function
+-- cannot be interpolated as syntax, only numeric bindings are admitted.
+type Dimensions = M.Map String Double
+
+dimensions :: AsmResult -> IO Dimensions
+dimensions ar = do
+  let refs = [(n,p) | (n,p,_) <- arReferences ar,takeExtension p == ".coscad"]
+  tables <- forM (nub (map snd refs)) $ \path -> do
+    text <- readFileUtf8 path
+    (_,_,_,_,defs) <- either bad pure (parseProgramThermal path text)
+    pure (path,[(key,x) | (key,Left x) <- defs])
+  pure (M.fromList [(n ++ "." ++ key,x) | (n,p) <- refs, Just ds <- [lookup p tables],(key,x) <- ds])
+
+expand :: Dimensions -> String -> String
+expand dims token = case break (=='=') token of
+  (k,'=':x) -> k ++ "=" ++ replace x
+  _ -> replace token
+  where replace x = maybe x show (M.lookup x dims)
+
+readFit :: AsmResult -> [String] -> IO Fit
+readFit ar ["fit",a,b,intent,basis,value,e,l,h] = do
+  let parts = map fst (arParts ar)
+      number x = maybe (bad ("invalid dimension " ++ x)) pure (readFinite x)
+  unless (a /= b && elem a parts && elem b parts) (bad "fit needs two distinct model parts")
+  unless (elem intent ["sliding","retention","compression"] && elem basis ["radial","diametral","linear"])
+    (bad "expected sliding/retention/compression and radial/diametral/linear")
+  v <- number value
+  err <- number e
+  lo <- number l
+  hi <- number h
+  unless (err >= 0 && lo >= 0 && lo <= hi && all finite [v-err,v+err]) (bad "invalid fit band")
+  pure (Fit a b intent basis v err lo hi)
+readFit _ _ = bad "expected fit PART PART INTENT BASIS NOMINAL PAIR_ERROR MIN MAX"
+
+bad :: String -> IO a
+bad = abort . inputFailure
+
+sourceText :: FilePath -> IO String
+sourceText path = do
+  exists <- doesFileExist path
+  unless exists (bad ("motion: missing " ++ path))
+  readFileUtf8 path
+
+directives :: String -> [[String]]
+directives = filter (not . null) . map (takeWhile ((/= "//") . take 2) . words) . lines
+
+loadStudy :: Emit -> FilePath -> IO (AsmResult,Maybe Mechanism,[Fit],[FilePath])
+loadStudy emit input = do
+  text <- sourceText input
+  let load path = do
+        body <- sourceText path
+        ar <- loadAssemblyText emit path body >>= either (abort . asmFailure) pure
+        pure (ar,body)
+      static path = do
+        (ar,body) <- load path
+        moving <- either bad pure (hasMotion path body)
+        when moving (bad "sidecar requires a static assembly")
+        pure ar
+      parseAt path rows = either bad pure (parseMotionLines path (unlines (map unwords rows)))
+      isFit row = take 1 row == ["fit"]
+      studyLine (Drive {}) = True
+      studyLine (Resist {}) = True
+      studyLine _ = False
+  if takeExtension input /= ".analysis" then do
+    ar <- loadAssemblyText emit input text >>= either (abort . asmFailure) pure
+    m <- either bad pure (mechanismFrom ar text)
+    pure (ar,Just m,[],[])
+  else case directives text of
+    ["model",f]:rows | takeExtension f == ".assemble", not (null rows) -> do
+      ar <- static (takeDirectory input </> f)
+      dims <- dimensions ar
+      fits <- mapM (readFit ar . map (expand dims)) rows
+      pure (ar,Nothing,fits,[input])
+    [header,f]:rows | elem header ["mechanism","model"], takeExtension f == ".kinematics" -> do
+      let path = takeDirectory input </> f
+      kin <- sourceText path
+      case directives kin of
+        ["model",file]:decls | takeExtension file == ".assemble" -> do
+          ar <- static (takeDirectory path </> file)
+          dims <- dimensions ar
+          let resolveRow = map (expand dims)
+          links <- parseAt path (map resolveRow decls)
+          study <- parseAt input (map resolveRow (filter (not . isFit) rows))
+          unless (all studyLine study && not (any studyLine links))
+            (bad "put drive and resist in .analysis and joints in .kinematics")
+          fits <- mapM (readFit ar . resolveRow) (filter isFit rows)
+          m <- either bad pure (prepareStudy (arTolerance ar) (arParts ar) (arConstraints ar) (links ++ study))
+          pure (ar,Just m,fits,[input,path])
+        _ -> bad "expected model FILE.assemble in .kinematics"
+    _ -> bad "expected mechanism FILE.kinematics or model FILE.assemble followed by fits"
+
 processMotion :: Emit -> Bool -> FilePath -> Maybe FilePath -> IO (Either Failure ())
 processMotion emit view input out = runCommand $ do
-  exists <- doesFileExist input
-  unless exists (abort (inputFailure ("motion: missing " ++ input)))
-  text <- readFileUtf8 input
-  ar <- loadAssemblyText emit input text >>= either (abort . asmFailure) pure
-  m <- either (abort . inputFailure) pure (mechanismFrom ar text)
+  (ar,model,requirements,extra) <- loadStudy emit input
+  let fits = map checkFit requirements
+      fitPass = all fst fits
+      fields = [("fits",JArray (map snd fits)) | not (null fits)]
+      sources a = arSource a : [p | (_,p,_) <- arReferences a] ++ concatMap (sources . snd) (arChildren a)
+      inputs = extra ++ sources ar
+  case model of
+    Nothing -> do
+      when view (bad "--view needs a motion study")
+      let target = maybe (dropExtension input ++ "_fits.json") id out
+      protectInputs inputs target
+      createDirectoryIfMissing True (takeDirectory target)
+      writeFileUtf8 target (encode (JObject ([("schema",JString "coscad.fits/1"),("pass",JBool fitPass)] ++ fields)) ++ "\n")
+      putStrLn ("Fit report written to " ++ target)
+    Just m -> runSweep view input out ar inputs m fitPass fields
+  unless fitPass (abort (designFailure "fit outside requirements or indeterminate"))
+
+runSweep :: Bool -> FilePath -> Maybe FilePath -> AsmResult -> [FilePath] -> Mechanism -> Bool -> [(String,JValue)] -> IO ()
+runSweep view input out ar inputs m fitPass fields = do
   let target = maybe (dropExtension input ++ "_motion.json") id out
       html = replaceExtension target "html"
-      sources a = arSource a : [p | (_,p,_) <- arReferences a] ++ concatMap (sources . snd) (arChildren a)
       allowed = contacts m ++ [(a,b) | Mate _ a _ b _ _ _ <- arConstraints ar]
       (lo,hi,n) = driveRange m
       hinge = kind (driven m) == Hinge
       motor = linkName (driven m)
-  protectInputs (sources ar) target
-  when view (protectInputs (target:sources ar) html)
+  protectInputs inputs target
+  when view (protectInputs (target:inputs) html)
   meshes <- forM (arParts ar) $ \(name,shape) -> do
     mesh <- nativeIndexedCSGMesh (resolve shape) >>= either (abort . inputFailure) pure
     when (null (indexedFaces mesh)) (abort (inputFailure ("motion: empty part " ++ name)))
@@ -97,7 +221,7 @@ processMotion emit view input out = runCommand $ do
         (d,a,b,x):_ -> JObject [("gap_mm",JNumber d),("parts",JArray [JString a,JString b]),("drive",JNumber x)]
       failedAt = lo + (hi-lo)*fromIntegral (length samples)/fromIntegral n
       proof = failure >>= const (lockEvidence m failedAt)
-      report = JObject
+      report = JObject $ fields ++
         [ ("schema",JString "coscad.motion/1"),("source",JString input)
         , ("drive",JString motor),("step",JNumber ((hi-lo)/fromIntegral n))
         , ("units",JObject [(linkName link,JString (if kind link == Hinge then "deg" else "mm")) | link <- joints m])
@@ -107,7 +231,7 @@ processMotion emit view input out = runCommand $ do
                             | j <- joints m, let xs = [coordinates s M.! linkName j | (s,_) <- samples], not (null xs)])
         , ("effort_unit",JString unit),("peak_abs_effort",JNumber peak)
         , ("minimum_sampled_clearance",nearest True),("minimum_unconnected_clearance",nearest False)
-        , ("pass",JBool (failure == Nothing && null violations))
+        , ("pass",JBool (fitPass && failure == Nothing && null violations))
         , ("failed_step",maybe JNull (\why -> JObject [("index",JNumber (fromIntegral (length samples))),("drive",JNumber failedAt),("reason",JString (maybe why id proof)),("confirmed_lock",JBool (proof /= Nothing))]) failure)
         , ("samples",JArray (map (uncurry frame) samples))
         , ("limitations",JArray (map JString

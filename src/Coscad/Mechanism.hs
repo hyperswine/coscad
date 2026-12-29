@@ -3,7 +3,7 @@
 -- User angles are degrees. Derivatives and virtual work use radians.
 module Coscad.Mechanism
   ( Kind(..), Link(..), MotionLine(..), Mechanism, Sample(..)
-  , prepare, initialMates, sweep, lockEvidence, joints, contacts, driven, driveRange, forces, tolerance
+  , prepare, prepareStudy, initialMates, sweep, lockEvidence, joints, contacts, driven, driveRange, forces, tolerance
   ) where
 
 import Control.Monad (unless, when)
@@ -25,6 +25,8 @@ data Link = Link
   } deriving (Eq,Show)
 
 data MotionLine = Moving Link | Drive String Double Double Int
+                | World Link V3 V3
+                | Couple String String Double Double
                 | Resist String String V3 | AllowContact String String
                 deriving (Eq,Show)
 
@@ -76,9 +78,31 @@ forest roots edges = do
 
 prepare :: Tolerance -> [(String,Shape)] -> [Constraint] -> [MotionLine] -> Either String Mechanism
 prepare tol shapes fixed linesIn = do
+  unless (null [() | World {} <- linesIn]) (Left "world joints require a .kinematics file")
+  prepareWith [] tol shapes fixed linesIn
+
+-- Unlock one coordinate, preserving hinge gap or slide roll.
+prepareStudy :: Tolerance -> [(String,Shape)] -> [Constraint] -> [MotionLine] -> Either String Mechanism
+prepareStudy tol shapes fixed declarations = do
+  let matches j (Mate _ a fa b fb _ _) =
+        (a,fa,b,fb) == (child j,childFrame j,parent j,parentFrame j)
+      matches _ _ = False
+      moving = [j | Moving j <- declarations]
+      owners c = filter (\j -> matches j c) moving
+  offsets <- sequence [case filter (matches j) fixed of
+    [Mate _ _ _ _ _ roll gap] -> Right (linkName j,if kind j == Hinge then gap else roll)
+    _ -> Left ("expected one matching mate for " ++ linkName j) | j <- moving]
+  when (any ((>1) . length . owners) fixed) (Left "multiple joints replace one mate")
+  prepareWith offsets tol shapes (filter (null . owners) fixed) declarations
+
+prepareWith :: [(String,Double)] -> Tolerance -> [(String,Shape)] -> [Constraint] -> [MotionLine] -> Either String Mechanism
+prepareWith offsets tol shapes fixed linesIn = do
   unless (all (\v -> finite v && v > 0) [tolPosition tol,tolRotation tol])
     (Left "motion: positive, finite closure tolerances required")
-  let links = [j | Moving j <- linesIn]
+  let worlds = [(j,axis,pivot) | World j axis pivot <- linesIn]
+      links = [j | Moving j <- linesIn] ++ [j | (j,_,_) <- worlds]
+      worldParts = [child j | (j,_,_) <- worlds]
+      couplings = [(x,y,k,b) | Couple x y k b <- linesIn]
       names = map linkName links
       part n = maybe (Left ("motion: unknown part " ++ n)) Right (lookup n shapes)
       frame n ref = part n >>= frameOf ref
@@ -87,8 +111,9 @@ prepare tol shapes fixed linesIn = do
         _ <- part b
         when (a == b) (Left ("motion: self connection on " ++ a))
       allowed = [(a,b) | AllowContact a b <- linesIn]
-      roots = [(n,(rodMat rz (0,0,1) `matMul` rodMat ry (0,1,0) `matMul` rodMat rx (1,0,0),t))
+      placements = [(n,(rodMat rz (0,0,1) `matMul` rodMat ry (0,1,0) `matMul` rodMat rx (1,0,0),t))
               | Fixed _ n t (rx,ry,rz) <- fixed]
+      roots = [(n,p) | (n,p) <- placements, not (elem n worldParts)] ++ [("",(matIdentity,(0,0,0))) | not (null worlds)]
       edge a fa b fb transform = do
         validPair a b
         ca <- frame a fa
@@ -99,10 +124,31 @@ prepare tol shapes fixed linesIn = do
           (Left ("motion: nonfinite coordinate for " ++ linkName j))
         when (maybe False id ((>) <$> minimumTravel j <*> maximumTravel j))
           (Left ("motion: min exceeds max for " ++ linkName j))
-        edge (child j) (childFrame j) (parent j) (parentFrame j) $ \pose q ->
-          case kind j of
-            Hinge -> pose (q M.! linkName j) 0
-            Slide -> pose 0 (q M.! linkName j)
+        let constant = maybe 0 id (lookup (linkName j) offsets)
+        case [(v,p) | (w,v,p) <- worlds, w == j] of
+          [(v,p)] -> do
+            unless (finite (vlen v) && vlen v > 0 && finite (vlen p))
+              (Left "world joint needs a finite nonzero axis and finite pivot")
+            start <- maybe (Left ("world joint requires fixed " ++ child j)) Right (lookup (child j) placements)
+            let axis = scale3 (1 / vlen v) v
+                transform q = let x = q M.! linkName j
+                                  r = rodMat x axis
+                              in affCompose (case kind j of
+                                   Slide -> (matIdentity,scale3 x axis)
+                                   Hinge -> (r,vsub p (mApply r p))) start
+            pure ("",child j,transform)
+          _ -> edge (child j) (childFrame j) (parent j) (parentFrame j) $ \pose q ->
+            case kind j of
+              Hinge -> pose (q M.! linkName j) constant
+              Slide -> pose constant (q M.! linkName j)
+  when (length worldParts /= length (nub worldParts)) (Left "duplicate world joint on a part")
+  equations <- sequence [case ([j | j <- links,linkName j == x],[j | j <- links,linkName j == y]) of
+    ([src],[dst]) | x /= y && k /= 0 && finite k && finite b ->
+      let scale = if kind dst == Slide then tolPosition tol else tolRotation tol
+      in Right (\q -> (radians (kind dst) (q M.! y - b) - k * radians (kind src) (q M.! x)) / scale)
+    _ -> Left ("invalid coupling " ++ x ++ " -> " ++ y) | (x,y,k,b) <- couplings]
+  let followers = [y | (_,y,_,_) <- couplings]
+  when (length followers /= length (nub followers)) (Left "duplicate coupling target")
   unless (length names == length (nub names) && length links <= 64)
     (Left "motion: use unique joint names and at most 64 moving joints")
   (driver,lo,hi,n) <- case [(j,a,b,k) | Drive j a b k <- linesIn] of
@@ -111,8 +157,8 @@ prepare tol shapes fixed linesIn = do
   motor <- case filter ((==driver) . linkName) links of
     [j] -> Right j
     _ -> Left ("motion: drive must name a moving joint, got " ++ driver)
-  mapM_ (part . fst) roots
-  when (length roots /= M.size (M.fromList roots)) (Left "motion: duplicate fixed part")
+  mapM_ (part . fst) placements
+  when (length placements /= M.size (M.fromList placements)) (Left "motion: duplicate fixed part")
   mapM_ (uncurry validPair) allowed
   loads <- sequence [do
     let (fx,fy,fz) = f
@@ -130,7 +176,7 @@ prepare tol shapes fixed linesIn = do
       difference ((r,t),(s,u)) =
         map (/tolPosition tol) (vec (vsub t u)) ++
         map (/tolRotation tol) (concat (zipWith (\a b -> vec (vsub a b)) (vec r) (vec s)))
-      residual q = let (ps,es) = run q in (ps,concatMap difference es)
+      residual q = let (ps,es) = run q in (M.delete "" ps,concatMap difference es ++ map ($ q) equations)
   -- A failure to converge is not a lock-up. A two-link chain between
   -- known pivots can independently prove an impossible pose by the
   -- triangle inequality. Only ground and the driven body are known here.
@@ -138,7 +184,7 @@ prepare tol shapes fixed linesIn = do
     cp <- frame (child j) (childFrame j)
     pp <- frame (parent j) (parentFrame j)
     pure (linkName j, [(child j,cp),(parent j,pp)])
-    | j <- links, kind j == Hinge]
+    | j <- links, kind j == Hinge, parent j /= ""]
   driveEdge <- moving motor
   let reach value =
         let (a,b,relative) = driveEdge
@@ -173,7 +219,7 @@ prepare tol shapes fixed linesIn = do
           (mid,x,y,d,longest,shortest):_ -> Just ("lock-up at " ++ mid ++ ": distance " ++ x ++ " to " ++ y
             ++ " is " ++ show d ++ " mm, outside reach " ++ show shortest ++ ".." ++ show longest ++ " mm")
           [] -> Nothing
-  pure (Mechanism tol links motor (lo,hi,n) allowed loads reach residual)
+  pure (Mechanism tol links motor (lo,hi,n) allowed loads (if any ((/=0) . snd) offsets then const Nothing else reach) residual)
 
 -- | For static consumers, replace moving joints by mates at the first
 -- driven pose. Preserve the ordinary frame convention and rigid checker.

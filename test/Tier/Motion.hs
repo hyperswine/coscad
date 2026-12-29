@@ -6,6 +6,7 @@ import Coscad.Constraint (defaultTolerance)
 import Coscad.Json
 import Coscad.Mechanism
 import Coscad.Mechanism.Command (processMotion)
+import Coscad.Variants (printVariants)
 import Coscad.Report
 import Coscad.Site (processSite)
 import Data.List (isInfixOf)
@@ -76,6 +77,75 @@ motionTier t = do
     && maybe False (close 0.16558729) (lookupKey "peak_abs_effort" j >>= asNumber)
   html <- doesFileExist (dir </> "result.html")
   assertT t "animation written" html ""
+  -- Reuse the original geometry and compare every sample, including
+  -- transforms, rates, work, contact classification and measured gaps.
+  copyFile out (dir </> "inline.json")
+  original <- readJson (dir </> "inline.json")
+  let caseDir = dir </> "study"
+      staticFile = caseDir </> "static.assemble"
+      kin = caseDir </> "parts.kinematics"
+      study = caseDir </> "test.analysis"
+      report file expected = do
+        result <- processMotion silent False file (Just out)
+        assertT t ("study exit " ++ show expected) (either failExit (const 0) result == expected) (show result)
+  createDirectoryIfMissing True caseDir
+  forM_ ["base","crank","rod","piston"] $ \name ->
+    copyFile (folder </> (name ++ ".coscad")) (caseDir </> (name ++ ".coscad"))
+  src <- readFile pump
+  writeFile staticFile (unlines (takeWhile (/="fixed base") (lines src) ++
+    ["fixed base","mate crank @axle base @axle","mate rod @pin crank @pin",
+     "mate rod @wrist piston @wrist","mate piston @guide base @guide gap=38"]))
+  writeFile kin (unlines ("model static.assemble":take 4 (drop 1 (dropWhile (/="fixed base") (lines src)))))
+  writeFile study "mechanism parts.kinematics\ndrive axle 0 360 steps=72\nresist piston @wrist -20 0 0\n"
+  run study 0
+  inspect "all 73 sidecar pump samples equal inline" $ \j ->
+    case original of
+      Right before -> lookupKey "samples" before == lookupKey "samples" j
+      _ -> False
+  writeFile kin "model static.assemble\nhinge axle crank @pin base @axle\n"
+  report study 1
+  -- The hinge must retain its axial gap, even with a nonzero rest roll.
+  writeFile staticFile "base ← base.coscad\ncrank ← crank.coscad\nfixed base\nmate crank @axle base @axle roll=30 gap=2\n"
+  writeFile kin "model static.assemble\nhinge axle crank @axle base @axle\n"
+  writeFile study "model parts.kinematics\ndrive axle 0 10 steps=1\n"
+  report study 0
+  inspect "hinge keeps the fixed gap" $ \j ->
+    maybe False (close 2.2) (lookupKey "minimum_sampled_clearance" j >>= lookupKey "gap_mm" >>= asNumber)
+  writeFile (caseDir </> "both.coscad") "lead_ratio = -0.3183098861837907\ngap_size = 0.15\nprofile = ⭘ 2\npiece = box 1 1 1\nmain = box 30 30 30\n"
+  let two key = writeFile staticFile ("a ← both.coscad:" ++ key ++ "\nb ← both.coscad:piece\nfixed a\nfixed b 10 0 0 0 0 0\n")
+      fit err = writeFile study ("model static.assemble\nfit a b sliding radial a.gap_size " ++ err ++ " 0.05 0.25\n")
+  two "piece"
+  let variantSrc = "a ← both.coscad:piece\nb ← both.coscad\nfixed a\nfixed b 50 0 0 0 0 0\n"
+  variants <- loadAssemblyText silent staticFile variantSrc
+  assertT t "two named shapes from one source remain distinct on the plate"
+    (either (const False) ((==2) . length . printVariants . arFlat) variants) ""
+  fit "0.1"
+  report study 0
+  fit "0.2"
+  report study 2
+  inspect "overlapping fit bands are indeterminate" (isInfixOf "INDETERMINATE" . encode)
+  writeFile study "model static.assemble\nfit a b retention diametral 0.01 0.005 0.1 0.2\n"
+  report study 2
+  inspect "insufficient interference" (isInfixOf "FAIL" . encode)
+  fit "-1"
+  report study 1
+  fit "0"
+  forM_ ["missing","gap_size","profile"] $ \key -> two key >> report study 1
+  two "piece"
+  let screw axis = writeFile kin ("model static.assemble\nworld-hinge turn a 0 0 1 0 0 0\nworld-slide rise b "
+                                 ++ axis ++ "\ncouple turn rise a.lead_ratio 1\n")
+  writeFile study "mechanism parts.kinematics\ndrive turn 0 360 steps=4\n"
+  screw "0 0 2"
+  report study 0
+  inspect "negative 2 mm lead with 1 mm phase" $ \j ->
+    case lookupKey "travel" j >>= lookupKey "rise" >>= asArray of
+      Just [JNumber lo,JNumber hi] -> close lo (-1) && close hi 1
+      _ -> False
+  screw "0 0 0"
+  report study 1
+  screw "0 0 1"
+  appendFile kin "couple turn rise 2 0\n"
+  report study 1
   -- Move the right bearing 2 mm farther away. At 136 degrees the
   -- centre distance is 38.162 mm, beyond the 30+8 mm reach.
   forM_ ["four-bar.assemble","crank.coscad","rod.coscad"] $ \name -> copyFile (folder </> name) (dir </> name)

@@ -1,13 +1,12 @@
 # Suggestions: analysis and design features the recent models wanted
 
-Suggestions for coscad at 2.1.1.0 (unreleased), 29 December 2026. Nothing here is built and
-nothing is decided. The list comes from writing four models in two days and noting each thing
+Suggestions for coscad at 2.1.1.0 (unreleased), 29 December 2026. This records the original motivation. [Mechanical studies](MECHANICAL-STUDIES.md) documents the implemented subset. The list comes from writing four models in two days and noting each thing
 that had to be done by hand: the [Pascal press](../models/pascal-press/README.md), the T-slot
 rail splice (`models/rail-2020-200`), the [Galilean telescope](../models/galilean-telescope/README.md)
 and the [compound microscope](../models/compound-microscope/README.md). Where a gap is already
 written down on another page, this page points there and adds only the new evidence.
 
-## What exists and was not used
+## Before M1–M4
 
 `coscad motion` already samples a mechanism through its travel and reports collisions, limits
 and the smallest gap ([MOTION-COMMAND](2026-12-26-MOTION-COMMAND.md)). The telescope's and the
@@ -17,7 +16,7 @@ microscope's focusers were not checked with it. They were checked by editing one
 - These models draw every part with coordinates and declare no frames, so there was nothing for
   a `slide` or a `hinge` to name. [MODEL-AUTHORING](2026-12-27-MODEL-AUTHORING.md) describes the
   same style in the models before them.
-- A rack and pinion is a hinge and a slide tied by a ratio. `motion` has no such tie, so the
+- A rack and pinion is a hinge and a slide tied by a ratio. The original solver had no such tie, so the
   pinion's teeth would collide with the rack's at every sample but the first.
 
 So the first suggestion is small: a ratio joint (rack and pinion, gear pair, screw) in `motion`,
@@ -29,10 +28,12 @@ and a way to name a slide by a world axis for parts that carry no frames.
 
 Every fit in the four models was probed twice by hand: the nominal pose (expect no overlap),
 then one part shifted by the tolerance (expect an overlap). The microscope needed eighteen such
-probes. A command that offsets every part's surface outwards by a stated print error and runs
-`check` again would answer the same question for all pairs at once: which fits still clear at
-0.1 mm, and which close. The inward offset answers the opposite question, which press fits go
-loose.
+probes. A 0.15 mm nominal gap leaves 0.05 mm after a 0.10 mm
+relative shift. Expanding both facing surfaces by 0.10 mm gives 0.05 mm
+interference. Keep centre displacement separate from size errors, and state
+whether values are radial, diametral or linear. M2 evaluates an explicit
+total pair uncertainty against an intended clearance or interference band.
+A positive gap does not prove retention. Directional mesh offsets remain future work.
 
 Evidence it would have helped: the telescope's pads were first drawn with 0.1 mm of clearance at
 30 degrees, which would have closed the gear mesh once the tube seated. That was found by
@@ -50,10 +51,10 @@ contact questions:
 - How hard does a TPU ring squeeze in a bore, and what drag does that give? The press was
   printed with a 0.25 mm squeeze and its plungers would not return. Only the print showed it.
 
-A first stage need not be general contact. A prescribed interference between two named faces,
-solved as a displacement load on each part with the stated materials, gives the normal force.
-A stated friction coefficient then gives the drag. That covers snap fingers, press fits and
-seals.
+Begin with a stated normal load and a friction range. For small linear
+deflections, divide the prescribed interference by the sum of the two
+compliances. Impose the full displacement on one side only when the other
+is effectively rigid. Calibrate seals separately for large strains.
 
 PETG and TPU relax under a steady load. A relaxation factor per material and duration, stated
 as an assumption in the report, would stop a preload figure being read as permanent.
@@ -140,12 +141,18 @@ applied to four positions would have done.
   tube was made the base. The message was right. A hint naming a part that would stand would
   have saved a round.
 
-## Order suggested
+## Agreed implementation order
 
-By hand work removed for its size:
+1. M1 selects named shapes and reuses their source definitions.
+2. M2 checks dimensional fit requirements with explicit uncertainty.
+3. M3 separates static models, mechanisms and studies, retaining inline motion.
+4. M4 adds world axes and signed coupling for gears, racks and screws.
+5. M5 measures fit and friction coupons keyed by printer, material and orientation.
+6. M6 estimates friction with supplied normal loads.
+7. M7 derives preload from elastic compliance.
+8. M8 adds rank-aware inverse kinematics.
+9. M9 addresses binding, backlash, wear and richer contact models.
 
-1. Parts by name in an `.assemble`.
-2. A ratio joint in `motion`, and slides without frames.
-3. The tolerance check on fits.
-4. Prescribed-interference preload with friction.
-5. The rest as models ask for them.
+Track the screw/lens planning issue as a separate reproducer. For printability
+group only overhangs remaining after bridge and accessibility filtering. Use
+slicer mass measurements to check wall and infill assumptions.

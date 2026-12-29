@@ -1,0 +1,2 @@
+model travel.assemble
+world-slide stroke piston 0 -1 0 min=0 max=10

@@ -1,0 +1,5 @@
+model travel.assemble
+// Ideal volume conservation only, no seals, friction or compliance
+world-slide input small 0 0 1 min=0 max=40
+world-slide output large 0 0 1 min=0 max=10
+couple input output -0.25 10

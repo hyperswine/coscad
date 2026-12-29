@@ -1,0 +1,4 @@
+mechanism travel.kinematics
+drive input 40 0 steps=10
+fit large body sliding radial large.slide 0.10 0.15 0.45
+fit small body sliding radial small.slide 0.10 0.15 0.45

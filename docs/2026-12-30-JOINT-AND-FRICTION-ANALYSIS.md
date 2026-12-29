@@ -1,7 +1,6 @@
 # Proposal: joints, moving parts and friction on printed surfaces
 
-A proposal for coscad at 2.1.1.0 (unreleased), 30 December 2026. Nothing here is built and
-nothing is decided. It extends two sections of
+A proposal for coscad at 2.1.1.0 (unreleased), 30 December 2026. M2 now covers [declared fit bands](MECHANICAL-STUDIES.md). Contact and friction remain proposed. It extends two sections of
 [ANALYSIS-AND-DESIGN-SUGGESTIONS](2026-12-29-ANALYSIS-AND-DESIGN-SUGGESTIONS.md), "A tolerance
 check on fits" and "Contact, preload and friction", with what is particular to printed parts:
 layer ridges, seams, the first layers and supports.
@@ -27,8 +26,7 @@ They are in the order suggested for building them. Each says what it needs from 
 ### 1. Surface texture from print orientation
 
 An `.assemble` already states the face each part prints on (`▽bot`), and `next` picks one for
-the parts that leave it out. With the layer height, that is enough to describe every face of a
-part as it will be printed:
+the parts that leave it out. Use the final selected pose and layer height to estimate ideal layer geometry.
 
 - **Ridge height.** A face at angle θ to the bed is a staircase. Its steps are about one layer
   high measured along the build direction, so the ridge height normal to the face is about
@@ -37,7 +35,7 @@ part as it will be printed:
 - **Lay.** The ridges run along the intersection of the face with the layer plane. This is the
   direction that matters for sliding.
 - **Marked zones.** The first layers (elephant's foot), faces that needed support, and the seam
-  line when the slicer's choice is known from the G-code that `printcheck --gcode` already reads.
+  line require future toolpath mapping. The current G-code reader lacks face-level attribution.
 
 The result is a per-face record, not a new mesh: nothing is displaced. A report and a colouring
 of the picture ("this face is printed at 30 degrees, ridges 0.17 mm, running along x") would
@@ -58,24 +56,27 @@ Needs proposal 1 for the lay, and measured coefficients (see "Numbers" below).
 
 ### 3. Stick, jam and self-locking checks
 
-Once friction and normal force are known, three questions have yes or no answers that `motion`
-can give at every pose:
+The motion solver projects applied loads through virtual work. It does
+not solve contact reactions. Use declared normal loads first. Static friction
+is bounded by μs N. Sliding friction opposes relative motion. A torque needs
+an effective radius, and effort at the driver needs the signed joint ratio.
 
-- **Return.** Does a spring, or the part's own weight, overcome static friction? This is the
-  press's failure and the microscope tube's design question.
-- **Jam.** A slide pushed off its axis tilts and binds when the guide is short for its
-  clearance. The condition depends on the guide length, the offset of the push and the friction
-  coefficient, all of which the model has.
-- **Back-drive.** Does a screw, wedge or worm hold its load when released? For a screw this is
-  the lead angle against the friction angle.
+- **Return.** Compare available restoring effort and opposing breakaway
+  effort over their ranges. Require an explicit source of restoring force.
+- **Jam.** Require guide contacts, clearance, guide span and load line.
+  An ideal prismatic joint alone cannot establish binding.
+- **Back-drive.** Require geometry and a stated thread/contact model.
+  Distinguish a requirement to hold from a requirement to return.
 
-Each would be a verdict with exit 2, like the collision and limit verdicts now.
+PASS requires the entire range to satisfy the requirement. FAIL requires
+the whole range to violate it. Otherwise report INDETERMINATE. Reserve a
+physical failure verdict for explicit requirements. The printed press sticking
+with two rings at 0.25 mm squeeze is qualitative evidence only.
 
 ### 4. Fits as bands
 
-The earlier page proposes offsetting every surface by a stated print error and running `check`
-again. Printed parts do not err evenly, so the offset should be a small table per printer and
-material, not one number:
+M2 takes a total pair error. To derive it from measured features, test the following
+hypotheses separately for each printer and material combination.
 
 - holes and bores print small, outer faces print near size;
 - the first layers spread (elephant's foot), by more on a hot bed;
@@ -85,15 +86,19 @@ material, not one number:
 from clear to touching or from pressed to loose. The table would hold the figures already proved
 on this printer set, which today live in READMEs.
 
-Independent of the other proposals. It would have caught the telescope's pin.
+Detecting a loose telescope pin needs a retention threshold and measured error bounds.
 
 ### 5. Preload from interference
 
-As in the earlier page: a prescribed interference between two named faces, solved as a
+For a rigid counterface, a prescribed interference between two named faces, solved as a
 displacement load on the flexing part with the existing solver, gives the normal force of a snap
 finger, crush rib, spring bump or seal. That force is the input proposal 2 needs. A relaxation
 factor per material and duration, stated in the report as an assumption, keeps a PETG or TPU
 preload from being read as permanent.
+
+For two compliant linear members use F = δ / (1/k₁ + 1/k₂). Applying
+the full interference to each would double count displacement. Validate
+large TPU deformation experimentally before trusting a linear estimate.
 
 ### 6. Layer-direction strength at joints
 
@@ -142,10 +147,14 @@ that used one should say so.
 - Proposal 5 is not general contact: the contacting faces are named by the author, and nothing
   finds a contact that was not expected.
 
-## Order suggested
+## Order and evidence
 
-1. Proposal 1, the texture record. It is cheap, and proposals 2, 6 and 8 read it.
-2. Proposal 4, fit bands. It is independent and answers the most common question.
-3. Proposals 5 and 2, then 3: preload, friction, and the verdicts that use them.
-4. The coupons and the fitting command, once 2 and 4 have somewhere to put the numbers.
-5. Proposals 6, 7 and 8.
+Start with M2 fit bands, then M5 printed coupons, M6 supplied-load friction,
+M7 preload and finally M9 binding, play and wear. Record printer, material
+pair, temperature, build pose, layer settings, lubrication and load. Measure
+breakaway and steady sliding separately. Continued motion after a tap alone
+does not establish kinetic friction. Use constant speed or measure acceleration.
+
+Project layer geometry in the actual build pose and transform the lay back
+into part coordinates. A stair-step projection is a geometric estimate only.
+Seams and support scars remain unknown without face-to-toolpath mapping.

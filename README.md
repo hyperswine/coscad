@@ -151,6 +151,7 @@ coscad export --openscad part.coscad # -> part.scad (an export for OpenSCAD user
 coscad words part.coscad     # -> render a part back as the word (!simple) vocabulary
 coscad design frame.assemble # -> _asm.png view, packed _plate(N).png, frame_design.json (+ .scad exports)
 coscad next frame.assemble   # -> frame_bed1.stl ... + frame_manifest.json
+coscad run models/compound-microscope/travel.analysis --view # coupled rack and pinion
 coscad motion examples/motion/pump/pump.assemble --view # animate and check the driven cycle
 coscad check frame.assemble  # interference / clearance check on real meshes
 coscad instances model.assemble -o instances.json # qualified physical leaves and transforms
@@ -475,6 +476,7 @@ Nothing in the build or the test suite reads them. Renders and diagrams
 - [Examples index](docs/2025-08-11-EXAMPLES.md)
 - [Agent skill file](docs/SKILL.md): gotchas and the verification workflow
 - [Stress analysis and a native backend](docs/2026-10-17-FEA-AND-BACKEND.md): intent for `coscad stress` and a native geometry backend
+- [Mechanical studies](docs/MECHANICAL-STUDIES.md) covers named parts, dimensional fits and coupled motion.
 - [FEA/backend experiments](docs/2026-10-26-FEA-BACKEND-EXPERIMENTS.md): runnable CAD/beam FEA and pinned native CSG, validation results and promotion gates
 - [Native backend by default](docs/2026-10-27-NATIVE-DEFAULT.md): the native kernel becomes the default for `stl`, `check` and `next`; offsets and lofts; timings and affected goldens
 - [OpenSCAD retired](docs/2026-10-29-OPENSCAD-RETIRED.md): the native backend becomes the only one; OpenSCAD stays only as the test suite's oracle

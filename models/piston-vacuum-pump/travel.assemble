@@ -1,0 +1,4 @@
+barrel ← pump.coscad:cyl_in
+piston ← pump.coscad:piston_in
+fixed barrel
+fixed piston

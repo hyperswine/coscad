@@ -1,0 +1,6 @@
+body ← press.coscad:body
+large ← press.coscad:plunger_l
+small ← press.coscad:plunger_s
+fixed body
+fixed large -16 0 9 0 0 0
+fixed small 20 0 9 0 0 0

@@ -26,7 +26,7 @@ module Coscad.ThreeMF
 where
 
 import Control.Monad (foldM, unless, when)
-import Coscad.Assemble (AsmResult (..), asmFailure, loadAssembly)
+import Coscad.Assemble (AsmResult (..), asmFailure, loadAssembly, selection)
 import Coscad.Assembly.Instances (InstanceSnapshot (..), ResolvedInstance (..), loadInstances, protectInputs)
 import Coscad.Backend (nativeIndexedCSGMesh)
 import Coscad.Geometry (anchorWarnings, bbox, formatAnchorWarning, resolve)
@@ -186,7 +186,7 @@ buildFlatObjects :: FilePath -> AsmResult -> IO ([ThreeMFObject], [FilePath])
 buildFlatObjects input ar = do
   let printable = filter ((> 0) . fpCount) (arFlat ar)
       chosen = if null printable then arFlat ar else printable
-      deps = input : map fpSource chosen
+      deps = input : map (fst . selection . fpSource) chosen
   (_, revObjs) <- foldM placeFlat (0 :: Double, []) chosen
   return (reverse revObjs, deps)
   where
