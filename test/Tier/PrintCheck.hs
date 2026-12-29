@@ -241,8 +241,9 @@ printCheckTier t = do
       archPlate = dir </> "arch.gcode"
       leg x = [g "G1" (x - 2) 48 False, g "G1" (x + 2) 48 True, g "G1" (x + 2) 52 True, g "G1" (x - 2) 52 True, g "G1" (x - 2) 48 True]
   writeFile archPart "main = (box 4 4 10 |> move -8 0 5) ⊕ (box 4 4 10 |> move 8 0 5) ⊕ (box 20 4 2 |> move 0 0 11)\n"
-  writeFile archPlate (unlines (["; CHANGE_LAYER", "; Z_HEIGHT: 0.2", "; FEATURE: Outer wall", "; LINE_WIDTH: 0.42"] ++ leg 42 ++ leg 58
-    ++ ["; CHANGE_LAYER", "; Z_HEIGHT: 9.8", "; FEATURE: Support interface", g "G1" 44 50 False, "G2 X56 Y50 I6 J0 E1"]))
+  let supportPath cmd = unlines (["; CHANGE_LAYER", "; Z_HEIGHT: 0.2", "; FEATURE: Outer wall", "; LINE_WIDTH: 0.42"] ++ leg 42 ++ leg 58
+        ++ ["; CHANGE_LAYER", "; Z_HEIGHT: 9.8", "; FEATURE: Support interface", g "G1" 44 50 False, cmd])
+  writeFile archPlate (supportPath (g "G1" 56 50 True))
   ra <- processPrintCheckWith (Just (archPlate, (50, 50))) archPart
   case ra of
     Right report -> do
@@ -250,6 +251,14 @@ printCheckTier t = do
       assertT t "supports: all 48 mm2 under the beam has support printed under it" (supported == Just (JNumber 48)) (show supported)
       assertT t "supports: the summary says how much overhang is supported" (case field "summary" report of Just (JArray (JString l : _)) -> "overhang 48 mm2 of which 48 supported" `isIn` l; _ -> False) (show (field "summary" report))
     Left (Failure code ls) -> failT t "command with supports" (show code ++ unlines ls)
+  writeFile archPlate (supportPath "G2 X56 Y50 I6 J0 E1")
+  curved <- processPrintCheckWith (Just (archPlate, (50, 50))) archPart
+  case curved of
+    Left (Failure code ls) -> failT t "command with curved support" (show code ++ unlines ls)
+    Right report -> do
+      let supported = firstBody report >>= field "overhang_supported_mm2" >>= field "0_15_deg"
+      assertT t "a semicircle bending away from the beam supports only part of it"
+        (case supported of Just (JNumber area) -> area > 0 && area < 48; _ -> False) (show supported)
   writeFile (dir </> "low.gcode") (unlines (["; CHANGE_LAYER", "; Z_HEIGHT: 0.2", "; FEATURE: Outer wall"] ++ leg 42 ++ leg 58
     ++ ["; CHANGE_LAYER", "; Z_HEIGHT: 5", "; FEATURE: Support", g "G1" 44 50 False, g "G1" 56 50 True]))
   rl <- processPrintCheckWith (Just (dir </> "low.gcode", (50, 50))) archPart
