@@ -111,9 +111,9 @@ motionTier t = do
   report study 0
   inspect "hinge keeps the fixed gap" $ \j ->
     maybe False (close 2.2) (lookupKey "minimum_sampled_clearance" j >>= lookupKey "gap_mm" >>= asNumber)
-  writeFile (caseDir </> "both.coscad") "lead_ratio = -0.3183098861837907\ngap_size = 0.15\nprofile = ⭘ 2\npiece = box 1 1 1\nmain = box 30 30 30\n"
+  writeFile (caseDir </> "both.coscad") "lead_ratio = -0.3183098861837907\ngap_size = 9\nprofile = ⭘ 2\npiece = box 1 1 1\nmain = box 30 30 30\n"
   let two key = writeFile staticFile ("a ← both.coscad:" ++ key ++ "\nb ← both.coscad:piece\nfixed a\nfixed b 10 0 0 0 0 0\n")
-      fit err = writeFile study ("model static.assemble\nfit a b sliding radial a.gap_size " ++ err ++ " 0.05 0.25\n")
+      fit err = writeFile study ("model static.assemble\nfit a b sliding radial a.gap_size " ++ err ++ " 8.9 9.1\n")
   two "piece"
   let variantSrc = "a ← both.coscad:piece\nb ← both.coscad\nfixed a\nfixed b 50 0 0 0 0 0\n"
   variants <- loadAssemblyText silent staticFile variantSrc
@@ -124,9 +124,26 @@ motionTier t = do
   fit "0.2"
   report study 2
   inspect "overlapping fit bands are indeterminate" (isInfixOf "INDETERMINATE" . encode)
-  writeFile study "model static.assemble\nfit a b retention diametral 0.01 0.005 0.1 0.2\n"
+  -- The two boxes stand 9 mm apart, which is what gap_size says. The meshes are
+  -- measured too, and a fit they cannot be reconciled with is refused.
+  inspect "the measured gap is reported beside the band" $ \j ->
+    case lookupKey "fits" j >>= asArray of
+      Just [f] -> maybe False (close 9) (lookupKey "measured_gap_mm" f >>= asNumber)
+      _ -> False
+  writeFile study "model static.assemble\nfit a b sliding radial 9 0.005 0.1 0.2\n"
   report study 2
-  inspect "insufficient interference" (isInfixOf "FAIL" . encode)
+  inspect "a band outside the requirement fails" (isInfixOf "\"FAIL\"" . encode)
+  writeFile study "model static.assemble\nfit a b sliding radial 0.15 0.05 0.05 0.25\n"
+  report study 2
+  inspect "a clearance tighter than the parts ever come is contradicted" (isInfixOf "never closer" . encode)
+  writeFile study "model static.assemble\nfit a b retention diametral 0.01 0.005 0.001 0.02\n"
+  report study 2
+  inspect "an interference fit on parts that do not touch is contradicted" (isInfixOf "do not touch" . encode)
+  writeFile staticFile "a ← both.coscad\nb ← both.coscad:piece\nfixed a\nfixed b\n"
+  writeFile study "model static.assemble\nfit a b sliding radial 0.15 0.05 0.05 0.25\n"
+  report study 2
+  inspect "a sliding fit on overlapping parts is contradicted" (isInfixOf "overlap by" . encode)
+  two "piece"
   fit "-1"
   report study 1
   fit "0"

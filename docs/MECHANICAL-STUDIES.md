@@ -56,6 +56,24 @@ numerical failures exit 1. A standalone fit study writes `coscad.fits/1`.
 Fit lines may also accompany a sweep. They check declared dimensions once.
 They do not infer feature dimensions, seal forces or tolerances from meshes.
 
+The meshes are measured all the same, and the report gives each fit the
+smallest gap and largest overlap of its two parts (`measured_gap_mm`,
+`measured_overlap_mm3`): in the static pose for a fit study, over every sample
+for a sweep. They cannot confirm a fit, because nothing says which faces it is
+between, but they can contradict one. Status `CONTRADICTED`, exit 2, when
+
+- a `sliding` fit's parts overlap;
+- a `sliding` fit's parts are never as close as the declared clearance (half
+  of it on a `diametral` row), so that clearance is not between these parts;
+- a `retention` or `compression` fit's parts do not touch.
+
+A clearance declared larger than the real one is not caught, since another
+feature of the same two parts may be the closer one. Compare the measured gap
+with the declared one by eye when the fit is the closest feature.
+
+A part taken by name is written to the `next` and `design` manifests as its
+file under `source` and its name under `shape`.
+
 ## M3. Separate model, mechanism and drive
 
 Keep the assembly static. In a sibling `.kinematics` file start with

@@ -8,6 +8,7 @@ import Coscad.Assembly.Instances (protectInputs)
 import Coscad.Backend (nativeIndexedCSGMesh)
 import Coscad.Constraint (Constraint(..),Tolerance(..))
 import Coscad.Geometry (V3,resolve)
+import Coscad.Shape (Shape(Hidden))
 import Coscad.IO (readFileUtf8, writeFileUtf8)
 import Coscad.Instance (affApply)
 import Coscad.Json
@@ -66,18 +67,68 @@ frame s gaps = JObject
 -- total symmetric pair uncertainty, and the two required limits, in mm.
 data Fit = Fit String String String String Double Double Double Double
 
-checkFit :: Fit -> (Bool,JValue)
-checkFit (Fit a b intent basis nominal err lo hi) =
+-- | What the meshes say about a fit's two parts: the smallest distance between them
+-- and the largest overlap, over the poses that were looked at.
+type Measured = (Double,Double)
+
+-- A declared fit is a statement about numbers. The meshes cannot confirm it, because
+-- nothing says which faces the fit is between, but they can contradict it:
+--   * a sliding fit's parts overlap;
+--   * a sliding fit's parts are never as close as the declared clearance, so that
+--     clearance is not between these parts (the closest approach of two parts is
+--     at most the clearance at any one feature);
+--   * a retention or compression fit's parts do not touch.
+-- A clearance declared larger than the real one is not caught: some other feature
+-- may be the closer one.
+contradiction :: Fit -> Measured -> Maybe String
+contradiction (Fit a b intent basis nominal _ _ _) (gap,overlap)
+  | intent == "sliding" && overlap > overlapNoise =
+      Just (a ++ " and " ++ b ++ " overlap by " ++ show overlap ++ " mm3")
+  | intent == "sliding" && gap > radial + 1e-6 =
+      Just (a ++ " and " ++ b ++ " are never closer than " ++ show gap ++ " mm, but the fit declares "
+            ++ show radial ++ " mm" ++ (if basis == "diametral" then " a side" else ""))
+  | intent /= "sliding" && overlap <= overlapNoise && gap > 1e-6 =
+      Just (a ++ " and " ++ b ++ " do not touch: the nearest they come is " ++ show gap ++ " mm")
+  | otherwise = Nothing
+  where radial = if basis == "diametral" then nominal / 2 else nominal
+
+-- The overlap volume below which `measure` treats two meshes as not intersecting.
+overlapNoise :: Double
+overlapNoise = 0.01
+
+checkFit :: Maybe Measured -> Fit -> (Bool,JValue)
+checkFit measured fit@(Fit a b intent basis nominal err lo hi) =
   let low = nominal - err
       high = nominal + err
       inside = low >= lo - 1e-12 && high <= hi + 1e-12
-      status | inside = "PASS"
+      against = measured >>= contradiction fit
+      status | against /= Nothing = "CONTRADICTED"
+             | inside = "PASS"
              | high < lo || low > hi = "FAIL"
              | otherwise = "INDETERMINATE"
       band x y = JArray [JNumber x,JNumber y]
-  in (inside,JObject [("parts",JArray [JString a,JString b]),("intent",JString intent)
+  in (inside && against == Nothing,JObject ([("parts",JArray [JString a,JString b]),("intent",JString intent)
       ,("basis",JString basis),("band_mm",band low high),("required_mm",band lo hi)
-      ,("status",JString status)])
+      ,("status",JString status)]
+      ++ concat [[("measured_gap_mm",JNumber gap),("measured_overlap_mm3",JNumber overlap)] | Just (gap,overlap) <- [measured]]
+      ++ [("contradiction",JString why) | Just why <- [against]]))
+
+-- The two parts of a fit as the static assembly places them.
+staticMeasure :: AsmResult -> Fit -> IO Measured
+staticMeasure ar (Fit a b _ _ _ _ _ _) = do
+  let placed name = do
+        let table0 = M.fromList [(n,if n == name then s else Hidden s) | (n,s) <- arParts ar]
+        table <- either bad pure (resolveAssembly ar table0)
+        shape <- maybe (bad ("fit: " ++ name ++ " is not placed by the assembly")) pure (M.lookup "asm" table)
+        nativeIndexedCSGMesh shape >>= either bad pure
+  ma <- placed a
+  mb <- placed b
+  intersection <- indexedOperation MeshIntersection ma mb >>= either bad pure
+  let overlap = meshVolume (indexedTriangles intersection)
+  gap <- if overlap > overlapNoise then pure 0 else
+    maybe (bad ("fit: unresolved gap " ++ a ++ " / " ++ b)) pure
+      (meshDistance (indexedTriangles ma) (indexedTriangles mb))
+  pure (gap,overlap)
 
 -- Resolve each referenced source once per study. A shape or function
 -- cannot be interpolated as syntax, only numeric bindings are admitted.
@@ -173,24 +224,27 @@ loadStudy emit input = do
 processMotion :: Emit -> Bool -> FilePath -> Maybe FilePath -> IO (Either Failure ())
 processMotion emit view input out = runCommand $ do
   (ar,model,requirements,extra) <- loadStudy emit input
-  let fits = map checkFit requirements
-      fitPass = all fst fits
-      fields = [("fits",JArray (map snd fits)) | not (null fits)]
-      sources a = arSource a : [p | (_,p,_) <- arReferences a] ++ concatMap (sources . snd) (arChildren a)
+  let sources a = arSource a : [p | (_,p,_) <- arReferences a] ++ concatMap (sources . snd) (arChildren a)
       inputs = extra ++ sources ar
+      refuse fits = unless (all fst fits) $ abort (designFailure (case [why | (_,JObject o) <- fits, Just (JString why) <- [lookup "contradiction" o]] of
+        why:_ -> "fit contradicted by the model: " ++ why
+        [] -> "fit outside requirements or indeterminate"))
   case model of
     Nothing -> do
       when view (bad "--view needs a motion study")
-      let target = maybe (dropExtension input ++ "_fits.json") id out
+      measured <- mapM (staticMeasure ar) requirements
+      let fits = zipWith (checkFit . Just) measured requirements
+          target = maybe (dropExtension input ++ "_fits.json") id out
       protectInputs inputs target
       createDirectoryIfMissing True (takeDirectory target)
-      writeFileUtf8 target (encode (JObject ([("schema",JString "coscad.fits/1"),("pass",JBool fitPass)] ++ fields)) ++ "\n")
+      writeFileUtf8 target (encode (JObject [("schema",JString "coscad.fits/1"),("pass",JBool (all fst fits)),("fits",JArray (map snd fits))]) ++ "\n")
       putStrLn ("Fit report written to " ++ target)
-    Just m -> runSweep view input out ar inputs m fitPass fields
-  unless fitPass (abort (designFailure "fit outside requirements or indeterminate"))
+      refuse fits
+    Just m -> runSweep view input out ar inputs m requirements >>= refuse
 
-runSweep :: Bool -> FilePath -> Maybe FilePath -> AsmResult -> [FilePath] -> Mechanism -> Bool -> [(String,JValue)] -> IO ()
-runSweep view input out ar inputs m fitPass fields = do
+-- Returns the fits as judged against the sweep, for the caller to refuse on.
+runSweep :: Bool -> FilePath -> Maybe FilePath -> AsmResult -> [FilePath] -> Mechanism -> [Fit] -> IO [(Bool,JValue)]
+runSweep view input out ar inputs m requirements = do
   let target = maybe (dropExtension input ++ "_motion.json") id out
       html = replaceExtension target "html"
       allowed = contacts m ++ [(a,b) | Mate _ a _ b _ _ _ <- arConstraints ar]
@@ -220,6 +274,13 @@ runSweep view input out ar inputs m fitPass fields = do
         [] -> JNull
         (d,a,b,x):_ -> JObject [("gap_mm",JNumber d),("parts",JArray [JString a,JString b]),("drive",JNumber x)]
       failedAt = lo + (hi-lo)*fromIntegral (length samples)/fromIntegral n
+      -- Each fit against its two parts over every sampled pose.
+      seen (Fit a b _ _ _ _ _ _) = case [(d,v) | (_,gs) <- samples, Gap (x,y) d v _ _ <- gs, (x,y) == (a,b) || (x,y) == (b,a)] of
+        [] -> Nothing
+        pairs -> Just (minimum (map fst pairs),maximum (map snd pairs))
+      fits = [checkFit (seen fit) fit | fit <- requirements]
+      fitPass = all fst fits
+      fields = [("fits",JArray (map snd fits)) | not (null fits)]
       proof = failure >>= const (lockEvidence m failedAt)
       report = JObject $ fields ++
         [ ("schema",JString "coscad.motion/1"),("source",JString input)
@@ -250,4 +311,4 @@ runSweep view input out ar inputs m fitPass fields = do
             [] -> ""
       in abort (maybe (inputFailure (why ++ extra)) (\p -> designFailure (p ++ extra)) proof)
     (_, v:_) -> abort (designFailure ("motion: " ++ describeViolation v))
-    _ -> pure ()
+    _ -> pure fits

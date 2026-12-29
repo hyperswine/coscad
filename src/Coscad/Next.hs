@@ -231,6 +231,8 @@ chooseOrientation maxZ mStress Nothing tris =
 -- can project across-layer tension onto each candidate build axis.
 loadStressOrientation :: Emit -> String -> FilePath -> Shape -> [Tri] -> IO (Maybe StressOrientation)
 loadStressOrientation emit vname srcPath shape mesh = do
+  -- A file's `support` and `load` lines describe its main shape, so a part taken from
+  -- it by name (`file.coscad:name`) has no loads of its own and is ranked without them.
   exists <- doesFileExist srcPath
   if not exists
     then return Nothing
@@ -420,8 +422,9 @@ nextManifest src base (pw, pd, m) layout plateBrim bedZ variants beds asmOnly =
        in jobj $
         [ ("id", JString vname)
         , ("part", JString (fpName fp))
-        , ("source", JString (fst (vKey v)))
-        , ("down", JString (vDown v))
+        ]
+        ++ sourceFields (fst (vKey v)) ++
+        [ ("down", JString (vDown v))
         , ("orientation_mode", JString (vMode v))
         , ("fff_score", jnum3 (finalScore (vScore v)))
         , ("support_pocket_mm2", jnum3 (pocketArea (vScore v)))
@@ -448,4 +451,4 @@ nextManifest src base (pw, pd, m) layout plateBrim bedZ variants beds asmOnly =
     pj (Placement iid _ (w, d) (x, y) b r, v) =
       jobj ([("instance", JString iid), ("variant", JString (vName v)), ("x", jnum3 x), ("y", jnum3 y), ("w", jnum3 w), ("d", jnum3 d), ("brim_mm", jnum3 b), ("rot_z", JNumber (fromIntegral r))]
         ++ [e | layout == LayoutRemovable, let (c, why) = removalClearance (variantFacts v), e <- [("clearance_mm", jnum3 (max m c)), ("removal", JString why)]])
-    aj fp = jobj [("part", JString (fpName fp)), ("source", JString (fpSource fp))]
+    aj fp = jobj (("part", JString (fpName fp)) : sourceFields (fpSource fp))

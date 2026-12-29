@@ -10,7 +10,7 @@ module Coscad.Assemble
   , asmFailure
   , loadAssembleFile
   , loadAssembly
-  , mechanismFrom, hasMotion, parseMotionLines, selection
+  , mechanismFrom, hasMotion, parseMotionLines, selection, sourceFields
   , loadAssemblyText
   , loadAssemblyWith
   , nextManifestPath
@@ -704,6 +704,13 @@ selection path = case break (== ':') (reverse path) of
   (key, _:base) | takeExtension (reverse base) == ".coscad" -> (reverse base, Just (reverse key))
   _ -> (path, Nothing)
 
+-- A manifest names the file a part came from as a path that exists, so tools that
+-- hash or reopen it (cofab, `next`) find it; the selected shape goes beside it.
+sourceFields :: FilePath -> [(String, JValue)]
+sourceFields src = case selection src of
+  (file, Just key) -> [("source", JString file), ("shape", JString key)]
+  (file, Nothing) -> [("source", JString file)]
+
 loadRef :: (FilePath -> IO (Maybe String)) -> Emit -> [FilePath] -> FilePath -> AsmStmt -> IO (Either AsmError (String, Shape, [FlatPart], Maybe AsmResult))
 loadRef reader emit visited dir (APart name rel cnt down hints) = do
   let (file,key) = selection rel
@@ -811,11 +818,12 @@ manifestJson src base (pw, pd, m) layout maxZ variants plates asmOnly =
   where
     placed = map fst (concat plates)
     vj (DesignVariant k@(srcf, dk) fp _ (w, d, h) vname) =
-      jobj
+      jobj $
         [ ("id", JString vname)
         , ("part", JString (fpName fp))
-        , ("source", JString srcf)
-        , ("down", JString dk)
+        ]
+        ++ sourceFields srcf ++
+        [ ("down", JString dk)
         , ("count", JNumber (fromIntegral (length [() | p <- placed, plKey p == k])))
         , ("footprint", jlist (map jnum3 [w, d, h]))
         , ("scad", JString (base ++ "_part_" ++ vname ++ ".scad"))
@@ -832,7 +840,7 @@ manifestJson src base (pw, pd, m) layout maxZ variants plates asmOnly =
             ++ [("rot_z", JNumber (fromIntegral r)) | r /= 0]
             ++ [e | layout == LayoutRemovable, let (c, why) = removalClearance (designFacts v), e <- [("clearance_mm", jnum3 (max m c)), ("removal", JString why)]]
         )
-    aj fp = jobj [("part", JString (fpName fp)), ("source", JString (fpSource fp))]
+    aj fp = jobj (("part", JString (fpName fp)) : sourceFields (fpSource fp))
 -- | The design stage (@coscad design spec.assemble@): assembled view, packed
 -- plates, per-variant scads and the design manifest.
 --

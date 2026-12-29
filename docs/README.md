@@ -35,6 +35,7 @@ at the first three.
 | [2026-10-15-PIPELINE-LOCK](2026-10-15-PIPELINE-LOCK.md) | pipeline pins, deliberate upgrades and recovery |
 | [SKILL](SKILL.md) | the agent skill file |
 | [REFERENCE](REFERENCE.md) | every command, both spellings of every construct, the public Haskell API, external tools and paths (2.0) |
+| [MECHANICAL-STUDIES](MECHANICAL-STUDIES.md) | `coscad run`: parts by name, declared fits, `.kinematics` and `.analysis` files, coupled joints |
 
 ## The record, oldest first
 
