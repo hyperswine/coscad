@@ -536,6 +536,10 @@ mode, with no runtime library lookup. See [stdlib/README.md](stdlib/README.md)
 for parameter units, coordinate conventions, tolerances and runnable coupons.
 Haskell users can import `Coscad.Stdlib`.
 
+## Scripting
+
+Scripts around this project (build, test, release and other tooling) are written in [Sol](https://github.com/hyperswine/fprisc), the scripting language of the FP-RISC toolchain, and run with `sol script.sol`. Write new scripts in Sol only: no new Bash or Python scripts.
+
 ## Licence
 
 MIT, Copyright (c) 2026 Jasen Qin (hyperswine); see [LICENSE](LICENSE).
