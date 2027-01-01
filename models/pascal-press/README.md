@@ -7,7 +7,7 @@ small plunger down and the large one rises, with more force and less travel.
 ![The press](preview.png)
 ![Cut through both bores](section.png)
 
-Designed and printed 2026-12-28. **First trial: the rings grip too hard** (see Result).
+Designed and printed 2026-12-28. **First trial: the rings grip too hard. Second trial (fine print, lighter rings): slides well, leaks at the bottom** (see Result and Second result).
 
 ## The numbers
 
@@ -33,13 +33,13 @@ manual's builds; its part files are written from `press.coscad` by `scripts/manu
 
 | part | material | what it is |
 |---|---|---|
-| `body` | PETG | base, two barrels (3.6 mm walls), a well under each bore, a 4 x 4 mm channel between the wells |
-| `plunger_l`, `plunger_s` | PETG | crown with two ring grooves, a stem that slides in the bore, a pad on top |
+| `body` | PETG | 4 mm base, two barrels (3.6 mm walls) with a sloped collar at the foot, a well under each bore with its floor 2 mm above the base's top, a 4 mm wide channel with a peaked roof between the wells |
+| `plunger_l`, `plunger_s` | PETG | crown with two ring grooves, a stem that slides in the bore, a pad on top; both closed |
 | `ring` (two a plunger) | TPU 95A | 2 mm round section, squeezed 0.25 mm between the groove and the bore |
-| `plug` | TPU 95A | closes the bleed hole through the small plunger |
 
 Each bore stops on a ledge above its well, so a plunger lands on the ledge and its rings never
-cross the channel's mouth. The small plunger has a 2.2 mm hole down its middle to let air out.
+cross the channel's mouth. The small plunger had a 2.2 mm bleed hole and a TPU plug until
+2027-01-01; it is now closed, and the air is kept out by filling to the brim.
 
 Fits, taken from the piston vacuum pump's second revision (its rings were not reported on when
 this was written): stem 0.3 under the bore radially, groove root 1.75 under the bore for a 2 mm
@@ -50,13 +50,16 @@ ring, ring 0.05 under the root inside and 0.2 over the bore outside.
 | job | plate | printer it was sliced for | time | filament |
 |---|---|---|---|---|
 | `rigid/` | `plate_rigid`: body and both plungers | X2D, PETG | 2.3 h | 70 g |
-| `tpu/` | `plate_tpu`: six rings, two plugs, two posts | X1C, TPU 95A | 0.7 h | 5 g |
+| `rigid-fine2/` | `plate_rigid` from the changed model: body with raised floor and collars, closed small plunger | X2D, PETG, 0.12 mm, 10 walls, random seams, flow 0.98 (`petg-x2d-flow98.json`) | 4.3 h | 77 g |
+| `tpu/` | `plate_tpu`: six first rings (as sliced it also had two plugs and two posts) | X1C, TPU 95A | 0.7 h | 5 g |
 
-- No supports. The channel's roof is a 4 mm bridge. The plungers print pad down: each groove has
+- No supports. The channel's roof was a 4 mm bridge in the two printed bodies and is a 45 degree
+  peak now. The plungers print pad down: each groove has
   a 45 degree cone on the side that would otherwise overhang.
 - The rigid job is five walls and solid, so the barrels hold water.
-- The TPU plate has three rings of each size (one spare) and two plugs. The two round posts are
-  to be thrown away: they only give the plugs' thin stems time to cool between layers.
+- The TPU plate has three rings of each size (one spare).
+- The times and weights in the table are for the plates as first sliced; no job has been sliced
+  from the changed model, which is 2 mm taller.
 
 ## Result (2026-12-28)
 
@@ -74,17 +77,36 @@ if it still sticks, or to two rings if it leaks.
 Pulling a plunger up is not something the press needs: with water in it, a plunger rises when the
 other one is pushed. The pads give little to grip for pulling.
 
+## Second result (2027-01-01)
+
+The fine body (`rigid-fine/`, 0.12 mm layers, ironed tops) printed on the X2D and was tried with
+the lighter rings. The owner: less friction, which is better, but it leaks at the foot of a
+barrel. What the model and the slice show down there:
+
+- The wells' floor was at the height of the base plate's top (z = 4), so the layer joint under
+  the barrels' feet ran from the water to the open air in 4 to 7.6 mm.
+- The channel's roof was the only bridge in the print (one layer, at z = 8.12 in the slice).
+- Between z = 4 and 8 the feet and the channel block are five wall loops and then infill at
+  100 %, and the seams are aligned: one line of seams up each well.
+
+Changed in `press.coscad`, unprinted: the wells' floor is 2 mm above the base plate's top, so the
+joint where the plate ends and the barrels begin passes under solid floor; each barrel has a 3 mm
+sloped collar at its foot; the channel has a peaked roof. Everything above the base is 2 mm
+higher. Worth trying in the next slice: wall loops raised until the feet are all walls (10), the
+seam set to random, and 2 to 4 % more flow.
+
+The small plunger is closed from this date, at the owner's request: no bleed hole, no plug.
+
 ## Putting it together
 
 1. Stretch two rings over each crown into the grooves. A little silicone grease or dish soap on
    them helps a lot.
 2. Push the large plunger into its bore, down to the ledge. The air leaves through the channel.
-3. Fill the small bore with water to the brim.
-4. Start the small plunger into its bore with the bleed hole open. Push until water, not air,
-   comes out of the hole, then press the plug in.
-5. Push the small plunger down: the large one rises.
+3. Fill the small bore with water to the brim, so a little spills as the plunger's ring goes in:
+   the small plunger is closed, and any air under it stays there.
+4. Push the small plunger down: the large one rises.
 
-To take it apart over a sink, pull the plug first.
+Take it apart over a sink.
 
 ## Limits
 

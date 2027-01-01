@@ -1,0 +1,37 @@
+{
+  "name": "pascal-press-fine2",
+  "model": "../press.coscad",
+  "filaments": [
+    {
+      "key": "petg",
+      "material": "PETG",
+      "colour": "",
+      "idx": "",
+      "preset": "../petg-x2d-flow98.json",
+      "note": "the x2d petg preset with flow 0.98 instead of 0.95, for a watertight body"
+    }
+  ],
+  "parts": [
+    {
+      "name": "rigid",
+      "main": "plate_rigid",
+      "filament": "petg"
+    }
+  ],
+  "process": {
+    "layer_height": "0.12",
+    "ironing_type": "top",
+    "wall_loops": "10",
+    "sparse_infill_density": "100%",
+    "top_shell_layers": "6",
+    "bottom_shell_layers": "6",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "sparse_infill_pattern": "zig-zag",
+    "seam_position": "random"
+  },
+  "position": [
+    128,
+    128
+  ]
+}
