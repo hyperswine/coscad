@@ -1,0 +1,30 @@
+{
+  "name": "truss-plates",
+  "model": "../plate-45.coscad",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PETG",
+      "colour": "",
+      "idx": "",
+      "preset": "petg"
+    }
+  ],
+  "parts": [
+    {
+      "name": "plate_print",
+      "main": "plate_print",
+      "filament": "main"
+    }
+  ],
+  "process": {
+    "enable_support": "0",
+    "wall_loops": "4",
+    "sparse_infill_density": "50%",
+    "brim_type": "no_brim"
+  },
+  "position": [
+    128,
+    128
+  ]
+}

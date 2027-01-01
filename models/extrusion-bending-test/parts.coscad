@@ -5,6 +5,7 @@
 // X = x_load the loading hole. The rail prints lying down, as drawn, and is tested the same way up.
 
 // --- the profile: 20 x 20, slot 6, with solid diagonal webs (as ../tslot-mini draws its rails) ---
+// The plain rail with this profile, and the note that it is the canonical one: ../rail-2020.
 s      = 20
 h      = s / 2
 mouth  = 6.2

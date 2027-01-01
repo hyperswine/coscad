@@ -1,0 +1,79 @@
+// Motor trolley, the build plan (coscad plan and the manual's builds page). trolley.assemble is
+// the drawing; this has the same parts in the same places, with the gearbox as the planned unit
+// (gearbox-build.assemble) and the lines that say how each part goes on.
+//
+// Order, as the README describes taking it apart, backwards: the gearbox is lowered in 6 mm
+// forward of its seat and slid back so its tongue goes under the crossmember; the front axle
+// then goes through both rails and the gearbox and is all that holds it. Each wheel gets its
+// tyre first, then washer, wheel and pin go on the axle. The tray snaps on last, with the
+// breadboard and the C3 on it.
+// The tray hinges in (back edge under the two hooks, front pressed down past the 0.6 mm snap
+// ridges), which no straight way in describes. It is marked flexible=yes so its way in is not
+// checked; the breadboard and the C3 that sit on it are tied to the chassis and come after it.
+// Not in the plan: the battery in the bay under the tray, and the wiring.
+plate 256 256 6 250
+chassis ← chassis.coscad ×1 ▽bot material=pla
+gearbox ← gearbox-build.assemble ×1 slide=rt:6
+tray ← tray.coscad ×1 ▽bot material=pla flexible=yes after=pin_fl,pin_fr,pin_rl,pin_rr
+breadboard ← breadboard.coscad ×0 after=tray
+c3 ← c3.coscad ×0 after=tray
+axle_f ← axle.coscad ×1 ▽bot material=pla after=gearbox
+axle_r ← axle.coscad ×1 ▽bot material=pla
+wheel_fl ← wheel.coscad ×1 ▽bot material=pla
+wheel_fr ← wheel.coscad ×1 ▽bot material=pla
+wheel_rl ← wheel.coscad ×1 ▽bot material=pla
+wheel_rr ← wheel.coscad ×1 ▽bot material=pla
+tyre_fl ← tyre.coscad ×1 ▽bot material=tpu flexible=yes after=wheel_fl
+tyre_fr ← tyre.coscad ×1 ▽bot material=tpu flexible=yes after=wheel_fr
+tyre_rl ← tyre.coscad ×1 ▽bot material=tpu flexible=yes after=wheel_rl
+tyre_rr ← tyre.coscad ×1 ▽bot material=tpu flexible=yes after=wheel_rr
+washer_fl ← washer.coscad ×1 material=pla
+washer_fr ← washer.coscad ×1 material=pla
+washer_rl ← washer.coscad ×1 material=pla
+washer_rr ← washer.coscad ×1 material=pla
+pin_fl ← wheel-pin.coscad ×1 material=pla
+pin_fr ← wheel-pin.coscad ×1 material=pla
+pin_rl ← wheel-pin.coscad ×1 material=pla
+pin_rr ← wheel-pin.coscad ×1 material=pla
+fixed chassis 0 0 10 0 0 0
+fixed gearbox 0 6.25 22 0 0 0
+fixed tray 0 0 34 0 0 0
+fixed breadboard 0 0 34 0 0 0
+fixed c3 0 0 34 0 0 0
+fixed axle_f 0 0 22 0 185.655 0
+fixed axle_r -160 0 22 0 180 0
+fixed wheel_fl 0 38.5 22 -90 95.655 0
+fixed wheel_fr 0 -38.5 22 90 95.655 0
+fixed wheel_rl -160 38.5 22 -90 90 0
+fixed wheel_rr -160 -38.5 22 90 90 0
+fixed tyre_fl 0 37 22 -90 0 0
+fixed tyre_fr 0 -37 22 90 0 0
+fixed tyre_rl -160 37 22 -90 0 0
+fixed tyre_rr -160 -37 22 90 0 0
+fixed washer_fl 0 37.15 22 90 0 0
+fixed washer_fr 0 -37.15 22 90 0 0
+fixed washer_rl -160 37.15 22 90 0 0
+fixed washer_rr -160 -37.15 22 90 0 0
+fixed pin_fl 0 58 22 90 5.655 0
+fixed pin_fr 0 -58 22 90 5.655 0
+fixed pin_rl -160 58 22 90 0 0
+fixed pin_rr -160 -58 22 90 0 0
+joint drop gearbox chassis axis=top
+joint push axle_f chassis axis=bak
+joint push axle_r chassis axis=bak
+joint push washer_fl axle_f axis=bak
+joint push washer_fr axle_f axis=fwd
+joint push washer_rl axle_r axis=bak
+joint push washer_rr axle_r axis=fwd
+joint push wheel_fl axle_f axis=bak
+joint push wheel_fr axle_f axis=fwd
+joint push wheel_rl axle_r axis=bak
+joint push wheel_rr axle_r axis=fwd
+joint push pin_fl wheel_fl axis=top
+joint push pin_fr wheel_fr axis=top
+joint push pin_rl wheel_rl axis=top
+joint push pin_rr wheel_rr axis=top
+joint drop breadboard chassis axis=top
+joint drop c3 chassis axis=top
+plan steady=hand
+clearance 0.1

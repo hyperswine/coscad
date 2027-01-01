@@ -1,0 +1,19 @@
+// Motor trolley, the gearbox's motor plate as one unit: the plate, the motor in its sleeve and
+// the pinion on the motor's shaft. Poses are the gearbox's (gearbox.assemble places it at zero).
+//
+// Intent: the pinion ends up inside the case, so it has to be on the shaft before the plate
+// closes the case. The build plan (coscad plan, the manual's builds page) cannot order that
+// within one assembly: the plate would have to go on before the motor it carries and after the
+// pinion it shuts in. As a unit it is put together in the hand first, as the README says.
+plate 256 256 6 250
+cover ← plate.coscad ×1 ▽bot material=pla
+motor ← motor.coscad ×0
+pinion ← pinion.coscad ×1 ▽bot material=pla
+fixed cover 0 -0.5 0 90 0 0
+fixed motor 0 -0.5 0 90 0 0
+fixed pinion -27.46 0 18.27 -90 8 0
+// The motor goes into the sleeve from outside; the pinion is pressed on from the chamber side.
+joint push motor cover axis=fwd
+joint push pinion motor axis=bak
+plan steady=hand
+clearance 0.1

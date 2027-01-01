@@ -1,0 +1,83 @@
+{
+  "name": "truss-cube",
+  "printer": "x2d",
+  "job": "x2d",
+  "cooldown_min": 10,
+  "package": "slice/truss-cube-x2d.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PETG",
+      "colour": "",
+      "idx": "",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "enable_support": "0",
+    "wall_loops": "4",
+    "sparse_infill_density": "50%",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "5f038d4885b417252196e3fd4e600643fe601fe1c30831ae49c40a4b74122c0e",
+    "../corner-cube.coscad": "23187915726dfba2fea2e1c5b3e0e1d0a7d61e1068e3f06f93aeaaf6e27af28f"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 108,
+      "short_layers": 0,
+      "shortest_s": 11.51,
+      "shortest_layer": 108,
+      "shortest_z_mm": 21.6,
+      "ratio": 0.96,
+      "moves_hours": 0.36
+    },
+    "geometry": [
+      {
+        "mesh": "standing.stl",
+        "bodies": 1,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 99.17,
+          "height_mm": 21.5,
+          "contact_mm2": 235.59,
+          "footprint_min_width_mm": 18.1,
+          "hold_index_mm2": 99.17
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 246.13,
+        "overhang_supported_mm2": 0,
+        "flags": [
+          "body 1 near (0.65, -1.3, 9.62): possible trapped support in a pocket, width 17.12 mm, downward opening 9.58 mm; no sampled straight exit"
+        ],
+        "suggestions": [
+          "body 1: turn the opening upwards, split the part or use a breakaway or soluble interface"
+        ]
+      }
+    ]
+  },
+  "coscad": "coscad 2.1.1.0",
+  "sliced_at": "2027-01-01T14:59:45+1100",
+  "result": {
+    "hours": 0.53,
+    "grams": [
+      5.8
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

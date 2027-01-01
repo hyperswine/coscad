@@ -28,7 +28,9 @@ adds three more matching walls and a bilateral floor with the original corner no
 | M5 x 8 button head screw | 32 | | |
 | M5 drop-in T-nut (2020, slot 6) | 32 | | |
 
-- **Rails.** Real 2020 slot-6 profile: a 6.2 mm opening behind 1.8 mm lips, and a pocket
+- **Rails (stepped profile; not the canonical one).** For new rails use the diagonal profile in
+  [../rail-2020](../rail-2020/README.md), chosen on 2027-01-01. This model keeps its own.
+  Real 2020 slot-6 profile: a 6.2 mm opening behind 1.8 mm lips, and a pocket
   tapering in three steps to 6.1 mm deep. The steps leave diagonal webs, as on real
   extrusion, so stock T-nuts and brackets fit. You can swap in aluminium 2020 cut to
   4 × 100 mm and 8 × 60 mm.

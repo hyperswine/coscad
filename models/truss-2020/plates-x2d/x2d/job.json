@@ -1,0 +1,79 @@
+{
+  "name": "truss-plates",
+  "printer": "x2d",
+  "job": "x2d",
+  "cooldown_min": 10,
+  "package": "slice/truss-plates-x2d.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PETG",
+      "colour": "",
+      "idx": "",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "enable_support": "0",
+    "wall_loops": "4",
+    "sparse_infill_density": "50%",
+    "brim_type": "no_brim"
+  },
+  "sources": {
+    "print.json": "08e62af359225e86304b02a28b46d3c0b92d8cf4636f901f83f2720f05981183",
+    "../plate-45.coscad": "4eb2fc3bb6305398f574411a03dab0067cc7b079ee48d9866aba631bb0b3014f"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 32,
+      "short_layers": 0,
+      "shortest_s": 11.88,
+      "shortest_layer": 26,
+      "shortest_z_mm": 5.2,
+      "ratio": 0.99,
+      "moves_hours": 0.73
+    },
+    "geometry": [
+      {
+        "mesh": "plate_print.stl",
+        "bodies": 4,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 7176.09,
+          "height_mm": 6.4,
+          "contact_mm2": 1803.49,
+          "footprint_min_width_mm": 50.93,
+          "hold_index_mm2": 7176.09
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 0,
+        "overhang_supported_mm2": 0,
+        "flags": [],
+        "suggestions": []
+      }
+    ]
+  },
+  "coscad": "coscad 2.1.1.0",
+  "sliced_at": "2027-01-01T14:59:32+1100",
+  "result": {
+    "hours": 1.15,
+    "grams": [
+      35.2
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}

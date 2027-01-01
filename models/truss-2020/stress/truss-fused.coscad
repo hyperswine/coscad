@@ -1,0 +1,126 @@
+// The truss triangle (../truss.assemble) as ONE fused solid, for `coscad stress`.
+//
+// Intent: see how the triangle of printed 2020 rails carries typical loads when it is used as a
+// wall bracket: leg_y is held against a wall along its whole outer face, and the load comes in at
+// the free end of leg_x, where the diagonal meets it.
+//
+// What this model is NOT: every joint here is welded. The real joints are M5 screws, T-nuts and
+// plate keys, and the mitred ends only touch the legs. So stiffness is an upper bound and the
+// stresses are those of the rails and plates, not of the screws or of the slot lips under a T-nut.
+// `gap` opens the two mitres so that the diagonal hangs on the four plates alone.
+//
+// The part definitions are copies of ../plate-45.coscad (g_), ../corner-cube.coscad (c_) and
+// ../diagonal.coscad, taken on 2027-01-01: a .coscad cannot include another file.
+// Frame: as the assembly. Cube at the origin, legs along +x and +y, the triangle's plane is z = 0.
+gap = 0              // mm taken off each mitred end of the diagonal; 0 = ends welded to the legs
+c_s = 10
+c_wall = 3.8
+c_screw = 2.65
+c_head = 4.8
+c_tab_h = 1.5
+c_tab_c = 7.2
+c_foot_c = pillar 0.6 0.01
+c_tab = ((c_foot_c |> move 2.3 1.15 0) |> add (c_foot_c |> move -2.3 1.15 0)
+  |> add (c_foot_c |> move 2.3 -1.15 0) |> add (c_foot_c |> move -2.3 -1.15 0)
+  |> add (box 4.7 2.5 0.01 |> z (c_tab_h - 0.005))) |> hull
+c_tabs = (c_tab |> move 0 c_tab_c c_s) |> add (c_tab |> move 0 (0 - c_tab_c) c_s)
+  |> add (c_tab |> rotz 90 |> move c_tab_c 0 c_s) |> add (c_tab |> rotz 90 |> move (0 - c_tab_c) 0 c_s)
+c_drill = (pillar c_screw (c_wall + 2) |> z (c_s - c_wall - 1))
+  |> add (pillar c_head (2 * c_s - c_wall + 1) |> z (0 - c_s - 1))
+c_edge = box 10 10 30 |> rotz 45 |> move -12.536 -12.536 0
+c_p = cube 0.001
+c_tip = (c_p |> move -12 -12 -12) |> add (c_p |> move 4.2 -12 -12) |> add (c_p |> move -12 4.2 -12)
+  |> add (c_p |> move -12 -12 4.2) |> hull
+c_body = cube (2 * c_s)
+  |> cut c_edge |> cut (c_edge |> roty -90) |> cut (c_edge |> rotx 90)
+  |> cut c_tip
+  |> add c_tabs |> add (c_tabs |> roty 90) |> add (c_tabs |> rotx -90)
+  |> cut c_drill |> cut (c_drill |> roty 90) |> cut (c_drill |> rotx -90)
+g_t = 5
+g_ch = 0.8
+g_hole = 2.75
+g_key_l = 7
+g_key_w = 5.8
+g_key_h = 1.4
+g_pad = shape (r) pillar r (g_t - g_ch) |> add (frustum r (r - g_ch) g_ch |> z (g_t - g_ch))
+g_blank = (g_pad 5 |> move 5.25 6.5 0) |> add (g_pad 5 |> move 5.25 -6.5 0)
+  |> add (g_pad 8 |> move 44.89 19.67 0) |> add (g_pad 8 |> move 46.56 15.61 0)
+  |> add (g_pad 8 |> move 44.89 -19.67 0) |> add (g_pad 8 |> move 46.56 -15.61 0)
+  |> hull
+g_gap_low = shape (r) pillar r (g_t - g_ch + 1) |> z -1
+g_gap_top = shape (r) (frustum r (r + g_ch) g_ch |> z (g_t - g_ch)) |> add (pillar (r + g_ch) 1 |> z g_t)
+g_notch = ((g_gap_low 6 |> x 50.3) |> add (g_gap_low 19.579 |> x 70.3) |> hull)
+  |> add ((g_gap_top 6 |> x 50.3) |> add (g_gap_top 19.579 |> x 70.3) |> hull)
+g_holes = (pillar g_hole (g_t + 2) |> move 27 0 -1) |> add (pillar g_hole (g_t + 2) |> move 47 0 -1)
+g_corner = pillar 1 g_key_h
+g_key = (g_corner |> move (g_key_l / 2 - 1) (g_key_w / 2 - 1) 0) |> add (g_corner |> move (1 - g_key_l / 2) (g_key_w / 2 - 1) 0)
+  |> add (g_corner |> move (g_key_l / 2 - 1) (1 - g_key_w / 2) 0) |> add (g_corner |> move (1 - g_key_l / 2) (1 - g_key_w / 2) 0)
+  |> hull |> move 37 0 (0 - g_key_h)
+g_plate = g_blank |> cut g_notch
+  |> cut (g_holes |> rotz 22.5) |> cut (g_holes |> rotz -22.5)
+  |> add (g_key |> rotz 22.5) |> add (g_key |> rotz -22.5)
+leg = 200
+r2 = 1.41421356
+cross = leg + 10 - 10 * (r2 - 1)
+span = cross * r2
+long_face = span - 20 * (r2 - 1)
+s      = 20
+h      = s / 2
+mouth  = 6.2
+lip    = 1.8
+land   = 1.8
+pocket = 11
+slot_b = 6.2
+bore   = 2.1
+depth  = lip + land + (pocket - slot_b) / 2
+slot = poly (mouth / 2) (h + 1) (mouth / 2) (h - lip) (pocket / 2) (h - lip) (pocket / 2) (h - lip - land) (slot_b / 2) (h - depth) (0 - slot_b / 2) (h - depth) (0 - pocket / 2) (h - lip - land) (0 - pocket / 2) (h - lip) (0 - mouth / 2) (h - lip) (0 - mouth / 2) (h + 1)
+square  = poly (0 - h) (0 - h) h (0 - h) h h (0 - h) h
+profile = square |> cut slot |> cut (slot |> rotz 90) |> cut (slot |> rotz 180) |> cut (slot |> rotz 270)
+bar = ((profile |> extrude (span + 24)) |> cut (pillar bore (span + 26) |> z -1)) |> roty 90 |> x -12
+cutter = box 60 60 40 |> rotz 45
+out = 30 / r2
+diagonal = bar
+  |> cut (cutter |> move (10 * r2 - out) (0 - out) 0)
+  |> cut (cutter |> move (span - 10 * r2 + out) (0 - out) 0)
+  |> z h
+leg_rail = (profile |> extrude leg) |> cut (pillar bore (leg + 2) |> z -1)
+leg_x = leg_rail |> roty 90 |> x 10
+// Datum wall: the plane of leg_y's outer face, x = -10, which is also the cube's. (A bare
+// `support lft` finds nothing: the turned plates make the part's computed box wider than the part.)
+leg_y = leg_rail |> rotx -90 |> y 10 |> datum wall lft
+// The diagonal, shortened by gap at each end (the cutters move in along its axis by gap * sqrt 2).
+diag_cut = bar
+  |> cut (cutter |> move (10 * r2 - out + gap * r2) (0 - out) 0)
+  |> cut (cutter |> move (span - 10 * r2 + out - gap * r2) (0 - out) 0)
+  |> z h
+diag = diag_cut |> rotz -45 |> move 0 cross -10
+plates = (g_plate |> rotz 157.5 |> move cross 0 10)
+  |> add (g_plate |> rotz 292.5 |> move 0 cross 10)
+  |> add (g_plate |> rotx 180 |> rotz 157.5 |> move cross 0 -10)
+  |> add (g_plate |> rotx 180 |> rotz 292.5 |> move 0 cross -10)
+// Where the load comes in: a solid cap on leg_x's end with two lugs of different lengths, so that
+// each lug's end face lies in a plane of its own and can be loaded separately (a couple twists).
+cap = block 4 20 20 |> move (leg + 10) -10 -10
+lug_a = block 3 7 20 |> move (leg + 14) 3 -10 |> datum a rt
+lug_b = block 6 7 20 |> move (leg + 14) -10 -10 |> datum b rt
+frame = c_body |> add leg_x |> add leg_y |> add diag |> add plates
+main = frame |> add cap |> add lug_a |> add lug_b
+
+support @wall lft
+// 100 N (about 10 kg) in the triangle's plane, 20 N out of it, and a 0.28 N m twist.
+case squeeze
+load @a rt -50 0 0
+load @b rt -50 0 0
+case lift
+load @a rt 0 50 0
+load @b rt 0 50 0
+case hang
+load @a rt 0 -50 0
+load @b rt 0 -50 0
+case bend
+load @a rt 0 0 -10
+load @b rt 0 0 -10
+case twist
+load @a rt 0 0 -20
+load @b rt 0 0 20
+stress material=petg safety=2 cell=2.5

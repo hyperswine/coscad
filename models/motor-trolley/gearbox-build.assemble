@@ -1,0 +1,38 @@
+// Motor trolley, the gearbox as the build plan sees it (coscad plan, the manual's builds page).
+// gearbox.assemble is the drawing; this is the same gearbox, same poses, with two changes:
+//
+// - The motor plate, motor and pinion are one unit (motor-plate.assemble), put together in the
+//   hand first: the pinion ends up inside the case.
+// - The three printed screws are `fastener` lines, not parts. The planner's screw joint is for a
+//   thread between two parts; a screw that goes through a plate into a third part it reports as
+//   shut in by the plate. So the plan names them "M6x13" screws: they are the three printed
+//   size-6 screws (screw.coscad, pitch 2, 10 mm hex head), which the page's note says.
+//
+// As the README's "To build it": the case on its back, pins, gears and spacer in through the
+// open side, then the motor plate and the screws.
+plate 256 256 6 250
+case ← case.coscad ×1 ▽bot material=pla
+motorplate ← motor-plate.assemble ×1
+gear_a ← gear-a.coscad ×1 ▽bot material=pla after=pin_a
+gear_b ← gear-b.coscad ×1 ▽bot material=pla after=pin_b
+gear_d ← gear-d.coscad ×1 ▽bot material=pla
+spacer ← spacer.coscad ×1 ▽bot material=pla after=gear_b
+pin_a ← gear-pin.coscad ×1 ▽bot material=pla
+pin_b ← gear-pin.coscad ×1 ▽bot material=pla
+fixed case 0 22.5 0 90 0 0
+fixed motorplate 0 0 0 0 0 0
+fixed gear_a -39.898 0 3.447 -90 0 0
+fixed spacer -20.35 -0.25 0 -90 0 0
+fixed gear_b -20.35 5.5 0 -90 1.035 0
+fixed gear_d 0 11 0 -90 5.655 0
+fixed pin_a -39.898 9.5 3.447 0 0 0
+fixed pin_b -20.35 9.5 0 0 0 0
+joint push pin_a case axis=fwd
+joint push pin_b case axis=fwd
+joint drop gear_d case axis=fwd
+joint drop gear_b case axis=fwd
+joint drop gear_a case axis=fwd
+joint drop spacer case axis=fwd
+fastener M6x13 motorplate case fwd ×3 nut=none through=2.9
+plan steady=hand
+clearance 0.1

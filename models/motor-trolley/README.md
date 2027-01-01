@@ -44,6 +44,14 @@ These were not given and were chosen here. Each one names what changes if it is 
 [trolley.assemble](trolley.assemble) is the whole trolley, [gearbox.assemble](gearbox.assemble) the
 gearbox alone.
 
+The build plan (`coscad plan`, the manual's builds page "trolley-build") is
+[trolley-build.assemble](trolley-build.assemble): the same parts in the same places, with the
+gearbox as a planned unit ([gearbox-build.assemble](gearbox-build.assemble)) and the motor plate
+with its motor and pinion as a unit inside that ([motor-plate.assemble](motor-plate.assemble)).
+Each file's header says where the plan differs from the hardware: the printed gearbox screws
+appear as "M6x13" screws, the tray's hinge-and-snap is not checked, and tyres are shown going on
+after their wheels.
+
 ## Gearbox
 
 Module 1, 20 degree teeth. Motor pinion 10 -> gear A 28, its pinion 10 -> gear B 29, its pinion 10 ->

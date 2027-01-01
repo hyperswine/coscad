@@ -1,0 +1,41 @@
+// Corner cube for 2020 rails: a 20 mm cube that three rails butt against, one on each of its
+// +x, +y and +z faces. Each of those faces has four tabs that go into the ends of the rail's
+// four slots, and a 5.3 mm hole for an M5 screw into the rail's centre bore (tapped M5). The
+// screws go in through 9.6 mm bores from the three opposite faces.
+//
+// Intent: a coscad drawing of the owner's corner-cube.stl (2027-01-01), measured from the mesh
+// and drawn again from those measurements, so it can be changed and placed in assemblies.
+//
+// Frame as in the STL: the cube is centred on the origin, 20 across; the tabs reach 11.5.
+s = 10               // half the cube
+wall = 3.8           // under each rail: what the screw's head bears on
+screw = 2.65         // radius: 5.3 mm, M5 clearance
+head = 4.8           // radius: 9.6 mm bore for the screw's head and the driver
+tab_h = 1.5
+tab_c = 7.2          // tab's middle, out from the face's centre
+
+// One tab: a 5.8 x 3.5 foot with 0.6 corners, tapering to 4.7 x 2.5 at the top.
+foot_c = pillar 0.6 0.01
+tab = ((foot_c |> move 2.3 1.15 0) |> add (foot_c |> move -2.3 1.15 0)
+  |> add (foot_c |> move 2.3 -1.15 0) |> add (foot_c |> move -2.3 -1.15 0)
+  |> add (box 4.7 2.5 0.01 |> z (tab_h - 0.005))) |> hull
+// What one rail's face carries, drawn on the +z face: four tabs. And what is cut for it: the
+// screw's hole through the wall and the head's bore from the far face.
+tabs = (tab |> move 0 tab_c s) |> add (tab |> move 0 (0 - tab_c) s)
+  |> add (tab |> rotz 90 |> move tab_c 0 s) |> add (tab |> rotz 90 |> move (0 - tab_c) 0 s)
+drill = (pillar screw (wall + 2) |> z (s - wall - 1))
+  |> add (pillar head (2 * s - wall + 1) |> z (0 - s - 1))
+// The three edges where two bare faces meet are chamfered 2 mm, and the corner where all three
+// meet is cut back to the plane x + y + z = -19.8.
+edge = box 10 10 30 |> rotz 45 |> move -12.536 -12.536 0
+p = cube 0.001
+tip = (p |> move -12 -12 -12) |> add (p |> move 4.2 -12 -12) |> add (p |> move -12 4.2 -12)
+  |> add (p |> move -12 -12 4.2) |> hull
+body = cube (2 * s)
+  |> cut edge |> cut (edge |> roty -90) |> cut (edge |> rotx 90)
+  |> cut tip
+  |> add tabs |> add (tabs |> roty 90) |> add (tabs |> rotx -90)
+  |> cut drill |> cut (drill |> roty 90) |> cut (drill |> rotx -90)
+// As printed: standing on its bare -z face, so the screw bores open downwards and sideways.
+standing = body |> z s
+main = body

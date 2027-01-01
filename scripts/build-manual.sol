@@ -29,7 +29,8 @@ plans = ["plan/corner_pair","corner/corner","plan/cube","bow3/bow3","ball/ball",
   "taprig/tap-test-rig","bumper/bumper-on-cylinder","engine2/two-cylinder-engine","pump/piston-vacuum-pump",
   "motion/crank-slider","motion/four-bar-linkage",
   "chamber/vacuum-test-chamber","camtiming/cam-timing","camlever/cam-leverage","press/pascal-press",
-  "telescope/galilean-telescope","microscope/compound-microscope"].
+  "telescope/galilean-telescope","microscope/compound-microscope",
+  "truss/truss","trolley/trolley-build"].
 
 output argv = unwrap (P.output (Proc.query (P.spec argv))).
 
@@ -149,6 +150,12 @@ stage scratch sol =
   copyShapes "models/magnet-coil-bobbin/rev2" "{scratch}/bobbin" "magnet-coil-bobbin";
   copyShapes "models/pinecil-holder" "{scratch}/pinecil" "pinecil-holder";
   copyShapes "models/monitor-phone-mount" "{scratch}/phonemount" "monitor-phone-mount";
+  # the truss triangle's two legs are ../rail-2020/rail200.coscad, so the rail is staged beside it
+  copyShapes "models/truss-2020" "{scratch}/truss" "truss";
+  copyShapes "models/rail-2020" "{scratch}/rail-2020" "";
+  # the motor trolley: the gearbox goes in as one unit, and the motor plate is a unit inside it
+  copyShapes "models/motor-trolley" "{scratch}/trolley" "trolley-build";
+  _ = command ["cp","models/motor-trolley/gearbox-build.assemble","models/motor-trolley/motor-plate.assemble","{scratch}/trolley/"];
   # the module holder rides on ../general-purpose-clamp/rail-body.coscad (staged below for the coupon)
   copyShapes "models/blink-sync-holder" "{scratch}/blink-sync-holder" "blink-sync-holder-build";
   # the screwless 1U box and its shelf: parts in parts/, the tie units beside the shelf, and the
@@ -197,6 +204,13 @@ assemblies site scratch sol cache =
   slidePage = "{site}/builds/linear-slide/index.html";
   slideIntro = "<section><p>A table on a dovetail rail, pulled by the closed 540 mm GT2 loop and turned with a knob: 159 mm of travel, 120 mm for each turn. Everything but the belt is printed. <b>This slide has not been assembled yet, so the fits are untried.</b></p><p>What the pictures do not show. <b>Before step 1</b>, fit the tensioner: drop the nut into the carriage and wind the tension screw fully in, turn its knob flat side down, and slide the carriage into its rails, knob first, until the knob meets the pin on the wall. <b>The belt</b> has its own picture (step 5) but goes on with the pulleys, so take steps 3 to 5 as one: put it round both, teeth inwards, and lower the two onto their posts together, hexagon up on the drive post, letting the front run enter the slot in the table's arm. Press the belt down to the slot's floor. <b>Last</b>, wind the tension screw out of the nut until the belt is lightly taut. Keep it light, and slacken it for storage.</p></section>";
   put slidePage (output ["cat",slidePage] |> String.replace "<main>" ("<main>" + slideIntro));
+  # Two pages whose plans say something the hardware does not: the notes put it right.
+  trussPage = "{site}/builds/truss/index.html";
+  trussIntro = "<section><p>One triangle of printed 2020 rail: two 200 mm legs on a corner cube, a mitred diagonal, and a 45 degree plate on the front and back of each sharp corner. <b>The diagonal takes T-nuts too.</b> The planner's slot model needs a rail square to the bench, so the diagonal is planned as a plain bar: where a step says a screw \"threads into the part\" on the diagonal, it goes into a drop-in M5 T-nut in the diagonal's slot, and the build needs <b>16 T-nuts</b>, not the 8 listed. The two M5x16 screws through the cube go into the legs' centre bores, which are tapped M5 first.</p></section>";
+  put trussPage (output ["cat",trussPage] |> String.replace "<main>" ("<main>" + trussIntro));
+  trolleyPage = "{site}/builds/trolley-build/index.html";
+  trolleyIntro = "<section><p>A four-wheeled trolley with a three-stage gearbox on the front axle. <b>Every screw is printed.</b> The three \"M6x13\" screws in the gearbox steps are the printed size-6 screws (pitch 2, 10 mm hex head), turned in by hand. <b>Put each tyre on its wheel before the wheel goes on its axle</b>; the steps show it after. The tray is not pushed straight down: its back edge goes under the two hooks on the rear crossmember and its front is pressed down between the two snap blades. The battery goes in the bay under the tray before the tray; the wiring is not part of the plan.</p></section>";
+  put trolleyPage (output ["cat",trolleyPage] |> String.replace "<main>" ("<main>" + trolleyIntro));
   _ = List.map (fn note -> (name, html) = note; page = "{site}/builds/{name}/index.html";
     put page (output ["cat",page] |> String.replace "<main>" ("<main><section>" + html + "</section>"))) M.notes;
   _ = List.map (fn part -> name = B.baseName part;

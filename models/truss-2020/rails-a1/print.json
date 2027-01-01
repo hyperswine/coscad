@@ -1,0 +1,31 @@
+{
+  "name": "truss-rails",
+  "model": "../diagonal.coscad",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PETG",
+      "colour": "",
+      "idx": "",
+      "preset": "petg",
+      "note": "PETG from the A1 AMS"
+    }
+  ],
+  "parts": [
+    {
+      "name": "rails",
+      "main": "plate_rails",
+      "filament": "main"
+    }
+  ],
+  "process": {
+    "enable_support": "0",
+    "wall_loops": "3",
+    "sparse_infill_density": "25%",
+    "brim_type": "no_brim"
+  },
+  "position": [
+    128,
+    128
+  ]
+}

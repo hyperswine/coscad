@@ -1,0 +1,48 @@
+// Diagonal 2020 rail for a truss: the canonical diagonal-profile rail (../rail-2020) with both
+// ends cut at 45 degrees, so it closes a right-angled triangle whose two legs are plain rails.
+//
+// Intent: the third side of the triangle in truss.assemble. Each mitred end sits flat on the
+// inner face of a leg, and a 45 degree plate (plate-45.coscad) on the front and on the back
+// screws the two together.
+//
+// Frame: the rail's centre line is the x axis, from the point where it crosses one leg's centre
+// line (the origin) to where it crosses the other's (x = span). The long face is at y = +10, on
+// the outside of the triangle; the short face at y = -10 looks into it. z 0..20, lying as printed.
+leg = 200            // length of each leg rail; change this and the three lengths below follow
+r2 = 1.41421356      // sqrt 2
+// The legs stand on a corner cube (20 mm) and end 4.142 past the crossing point, so that the
+// diagonal's sharp tip is flush with the leg's end: crossing point at leg + 10 - 10 (sqrt 2 - 1).
+cross = leg + 10 - 10 * (r2 - 1)
+span = cross * r2                    // 291.127 for 200 mm legs
+long_face = span - 20 * (r2 - 1)     // 282.843: the outside length, leg * sqrt 2
+// The profile, as ../rail-2020/rail200.coscad draws it (keep the two the same).
+s      = 20
+h      = s / 2
+mouth  = 6.2
+lip    = 1.8
+land   = 1.8
+pocket = 11
+slot_b = 6.2
+bore   = 2.1
+depth  = lip + land + (pocket - slot_b) / 2
+slot = poly (mouth / 2) (h + 1) (mouth / 2) (h - lip) (pocket / 2) (h - lip) (pocket / 2) (h - lip - land) (slot_b / 2) (h - depth) (0 - slot_b / 2) (h - depth) (0 - pocket / 2) (h - lip - land) (0 - pocket / 2) (h - lip) (0 - mouth / 2) (h - lip) (0 - mouth / 2) (h + 1)
+square  = poly (0 - h) (0 - h) h (0 - h) h h (0 - h) h
+profile = square |> cut slot |> cut (slot |> rotz 90) |> cut (slot |> rotz 180) |> cut (slot |> rotz 270)
+bar = ((profile |> extrude (span + 24)) |> cut (pillar bore (span + 26) |> z -1)) |> roty 90 |> x -12
+// The two mitres. Each cutter is a 60 mm box turned 45 degrees whose near face is the leg's
+// inner face: the plane x + y = 14.142 at the start, x - y = span - 14.142 at the end. Its
+// centre is 30 out from that plane, opposite the point where the plane crosses the centre line.
+cutter = box 60 60 40 |> rotz 45
+out = 30 / r2
+diagonal = bar
+  |> cut (cutter |> move (10 * r2 - out) (0 - out) 0)
+  |> cut (cutter |> move (span - 10 * r2 + out) (0 - out) 0)
+  |> z h
+// The print bed for the three rails: the diagonal and both legs lying on a side face, turned 45
+// degrees so the 283 mm diagonal runs corner to corner on a 256 mm bed. The legs are the plain
+// rail (../rail-2020/rail200.coscad) drawn here lying down, 30 mm either side of the diagonal.
+// Lying, a rail's layers run along its length, which is the strong way for a frame member.
+leg_lying = ((profile |> extrude leg) |> cut (pillar bore (leg + 2) |> z -1)) |> roty 90 |> move (0 - leg / 2) 0 h
+plate_rails = ((diagonal |> x (0 - span / 2))
+  |> add (leg_lying |> y 30) |> add (leg_lying |> y -30)) |> rotz 45
+main = diagonal

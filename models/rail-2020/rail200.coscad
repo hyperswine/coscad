@@ -1,0 +1,33 @@
+// 2020 T-slot rail, 200 mm, with the diagonal profile. THE CANONICAL PRINTED 2020 RAIL: use this
+// profile for any new 2020 rail (see README.md), not the stepped one in ../rail-2020-200 and
+// ../tank-model-2020, whose pockets narrow in three square steps.
+//
+// Intent: a plain rail drawn as a real extrusion is: a core, four corner blocks with lips, and
+// four solid diagonal webs from the core to the corners. Each slot is one outline: the 6.2 mm
+// mouth, the flat under the 1.8 mm lips, a 1.8 mm straight land, then two 45 degree walls down
+// to a 6.2 mm flat bottom, 6 mm deep. The walls of neighbouring slots are parallel, so each web
+// is 1.27 mm thick all the way. Slot 6: M5 drop-in T-nuts and stock brackets, as on aluminium.
+// The profile is the bending test's (../extrusion-bending-test/parts.coscad), which took it from
+// ../tslot-mini; here the centre bore is round, 4.2 mm, to tap M5 at the ends.
+//
+// Stands on z 0 and prints standing on an end: the profile is the same on every layer.
+// upright = the rail with four mouse ears, discs 16 mm across and one 0.3 mm layer thick under
+// the corners: 200 mm on a 20 mm foot holds weakly. Cut them off after.
+len    = 200
+s      = 20
+h      = s / 2
+mouth  = 6.2
+lip    = 1.8
+land   = 1.8          // straight wall under the lip before the 45 degree diagonal starts
+pocket = 11           // width under the lips
+slot_b = 6.2          // flat at the slot's bottom
+bore   = 2.1          // radius: 4.2 mm, the tap drill for M5
+depth  = lip + land + (pocket - slot_b) / 2       // 6.0
+slot = poly (mouth / 2) (h + 1) (mouth / 2) (h - lip) (pocket / 2) (h - lip) (pocket / 2) (h - lip - land) (slot_b / 2) (h - depth) (0 - slot_b / 2) (h - depth) (0 - pocket / 2) (h - lip - land) (0 - pocket / 2) (h - lip) (0 - mouth / 2) (h - lip) (0 - mouth / 2) (h + 1)
+square  = poly (0 - h) (0 - h) h (0 - h) h h (0 - h) h
+profile = square |> cut slot |> cut (slot |> rotz 90) |> cut (slot |> rotz 180) |> cut (slot |> rotz 270)
+rail = (profile |> extrude len) |> cut (pillar bore (len + 2) |> z -1)
+ear = pillar 8 0.3
+ears = (ear |> move 10 10 0) |> add (ear |> move -10 10 0) |> add (ear |> move 10 -10 0) |> add (ear |> move -10 -10 0)
+upright = rail |> add (ears |> cut (pillar bore 10 |> z -1))
+main = rail

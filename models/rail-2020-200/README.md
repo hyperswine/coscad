@@ -1,5 +1,8 @@
 # 2020 rail, 200 mm (2026-12-24)
 
+> **Not the canonical profile.** Since 2027-01-01 the 2020 rail to use for new work is the diagonal
+> one in [../rail-2020](../rail-2020/README.md). This stepped profile stays for what was printed from it.
+
 [rail200.coscad](rail200.coscad): the tank model's printed 2020 T-slot profile
 (`../tank-model-2020/rail100.coscad`: slot 6, for M5 drop-in T-nuts) at 200 mm, standing on z 0.
 

@@ -1,3 +1,5 @@
+// NOT THE CANONICAL PROFILE (2027-01-01): new 2020 rails use the diagonal profile in
+// ../rail-2020/rail200.coscad. This stepped one stays for what was printed from it.
 // 2020 rail, 200 mm long along Z (the tank model's rail100.coscad at twice the length), with four slot-6 T-slots so M5 drop-in
 // T-nuts, stock brackets and real 2020 aluminium are interchangeable.
 // Each slot: a 6.2 mm opening behind 1.8 mm lips, then a pocket that

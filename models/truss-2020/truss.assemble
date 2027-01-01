@@ -1,0 +1,51 @@
+// A right-angled triangle of 2020 rails, the unit a truss is made of: two 200 mm legs on a corner
+// cube and a mitred diagonal, with a 45 degree plate on the front and the back of each sharp
+// corner.
+//
+// Intent: show that the canonical rail (../rail-2020), the diagonal rail and the two redrawn
+// fittings go together with no overlap, and give the positions to copy for a longer truss.
+// The triangle lies in the x-y plane, the cube at the origin, the legs along +x and +y.
+// Bought, not drawn: four M5 screws and four slot-6 M5 T-nuts a plate, and an M5 screw through
+// the cube into each leg's centre bore (tap it M5).
+plate 256 256 6 250
+corner ← corner-cube.coscad ×1 material=petg
+leg_x ← ../rail-2020/rail200.coscad ×1 profile=2020 material=petg
+leg_y ← ../rail-2020/rail200.coscad ×1 profile=2020 material=petg
+diag ← diagonal.coscad ×1 material=petg
+plate_xf ← plate-45.coscad ×1 material=petg
+plate_xb ← plate-45.coscad ×1 material=petg
+plate_yf ← plate-45.coscad ×1 material=petg
+plate_yb ← plate-45.coscad ×1 material=petg
+
+// The legs' crossing points with the diagonal are 205.858 from the cube's centre.
+fixed corner 0 0 0 0 0 0
+fixed leg_x 10 0 0 0 90 0
+fixed leg_y 0 10 0 -90 0 0
+// The diagonal's own frame starts at the crossing point on leg_y; turned -45 its long face looks out.
+fixed diag 0 205.858 -10 0 0 -45
+fixed plate_xf 205.858 0 10 0 0 157.5
+fixed plate_yf 0 205.858 10 0 0 292.5
+fixed plate_xb 205.858 0 -10 180 0 157.5
+fixed plate_yb 0 205.858 -10 180 0 292.5
+clearance 0.1
+
+// Build plan (coscad plan and the manual's builds page).
+// - The cube takes one M5x16 through its 3.8 mm wall into each leg's centre bore, tapped M5.
+// - Each plate takes two M5x10 into T-nuts on its leg and two on the diagonal. The nuts are
+//   drop-in: a slide-in nut has to go in before anything closes a slot end, and the planner
+//   then wants both legs down before the cube, whose tabs cannot enter two legs at once.
+// - The diagonal is not square to the world, which the planner's 2020 slot model needs, so it
+//   is planned as a plain bar: its eight screws read "threads into the part" and its eight
+//   T-nuts are missing from the bill of materials. The page's note says so.
+// - steady=hand: lying flat, the triangle rests on one plate until the second is on.
+fastener M5x16 corner leg_x lft nut=none through=3.8
+fastener M5x16 corner leg_y fwd nut=none through=3.8
+fastener M5x10 plate_xf leg_x top ×2 nut=dropin
+fastener M5x10 plate_xf diag top ×2 nut=none
+fastener M5x10 plate_yf leg_y top ×2 nut=dropin
+fastener M5x10 plate_yf diag top ×2 nut=none
+fastener M5x10 plate_xb leg_x bot ×2 nut=dropin
+fastener M5x10 plate_xb diag bot ×2 nut=none
+fastener M5x10 plate_yb leg_y bot ×2 nut=dropin
+fastener M5x10 plate_yb diag bot ×2 nut=none
+plan rest=bot,top steady=hand

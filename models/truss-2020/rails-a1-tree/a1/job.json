@@ -1,0 +1,91 @@
+{
+  "name": "truss-rails-tree",
+  "printer": "a1",
+  "job": "a1",
+  "cooldown_min": 0,
+  "package": "slice/truss-rails-tree-a1.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "main",
+      "material": "PETG",
+      "colour": "",
+      "idx": "",
+      "preset": "petg"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "enable_support": "1",
+    "wall_loops": "3",
+    "sparse_infill_density": "25%",
+    "brim_type": "no_brim",
+    "support_type": "tree(auto)",
+    "support_on_build_plate_only": "1",
+    "support_threshold_angle": "30",
+    "bridge_no_support": "1"
+  },
+  "sources": {
+    "print.json": "80dbdbddfffb77486da7d2a669aa08de7090565899abd32d591636ee266130c8",
+    "../diagonal.coscad": "ad6f82a96225c98d1f9f53dd25f88890267bb82fbd3e3eefb37a1d2ce4f34470"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 12,
+      "counted_short_below_s": 9.6,
+      "layers": 100,
+      "short_layers": 0,
+      "shortest_s": 45.54,
+      "shortest_layer": 66,
+      "shortest_z_mm": 13.2,
+      "ratio": 3.8,
+      "moves_hours": 3.88
+    },
+    "geometry": [
+      {
+        "mesh": "rails.stl",
+        "bodies": 3,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 1380,
+          "height_mm": 20,
+          "contact_mm2": 2760,
+          "footprint_min_width_mm": 20,
+          "hold_index_mm2": 1380
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 18446.85,
+        "overhang_supported_mm2": 8657.65,
+        "flags": [
+          "body 1 near (44.78, 2.36, 3.56): possible trapped support in a pocket, width 11 mm, downward opening 6.2 mm; check end access along (-0.71, -0.71, 0) (0.71, 0.71, 0)",
+          "body 2 near (2.36, 44.78, 3.56): possible trapped support in a pocket, width 11 mm, downward opening 6.2 mm; check end access along (-0.71, -0.71, 0) (0.71, 0.71, 0)",
+          "body 3 near (-30.25, -30.25, 2.06): possible trapped support in a pocket, width 11 mm, downward opening 6.2 mm; check end access along (-0.71, -0.71, 0) (0.71, 0.71, 0)"
+        ],
+        "suggestions": [
+          "body 1: turn the opening upwards, split the part or use a breakaway or soluble interface",
+          "body 2: turn the opening upwards, split the part or use a breakaway or soluble interface",
+          "body 3: turn the opening upwards, split the part or use a breakaway or soluble interface"
+        ]
+      }
+    ]
+  },
+  "coscad": "coscad 2.1.1.0",
+  "sliced_at": "2027-01-01T15:14:27+1100",
+  "result": {
+    "hours": 6.2,
+    "grams": [
+      138.5
+    ],
+    "warning": "",
+    "filament_map": "1",
+    "tool_changes": 0,
+    "support_paths": 109,
+    "prime_tower_paths": 0,
+    "cooldown": false
+  }
+}

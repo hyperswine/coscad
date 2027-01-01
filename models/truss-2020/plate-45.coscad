@@ -1,0 +1,46 @@
+// 45 degree joining plate for 2020 rails: two rails whose centre lines meet at 45 degrees are
+// screwed to it, each through two M5 holes into T-nuts, with a key between the holes that drops
+// into the rail's slot and keeps the plate from turning.
+//
+// Intent: a coscad drawing of the owner's 45-plate.stl (2027-01-01), measured from the mesh and
+// drawn again from those measurements, so it can be changed and placed in assemblies.
+//
+// Frame as in the STL: the plate lies on z 0..5, its keys hang 1.4 below. The origin is where the
+// two rails' centre lines cross; the rails run out at +22.5 and -22.5 degrees from +x. On each
+// line: holes 27 and 47 from the origin, the key's middle at 37.
+t = 5                // plate thickness
+ch = 0.8             // chamfer round the top edge
+hole = 2.75          // radius: 5.5 mm, M5 clearance
+key_l = 7            // key, along the rail
+key_w = 5.8          // across: 0.2 a side in the rail's 6.2 mm slot mouth
+key_h = 1.4          // the rail's lips are 1.8 deep
+
+// A rounded pad with the top chamfer; the outline is the hull of six of them, less the notch.
+pad = shape (r) pillar r (t - ch) |> add (frustum r (r - ch) ch |> z (t - ch))
+blank = (pad 5 |> move 5.25 6.5 0) |> add (pad 5 |> move 5.25 -6.5 0)
+  |> add (pad 8 |> move 44.89 19.67 0) |> add (pad 8 |> move 46.56 15.61 0)
+  |> add (pad 8 |> move 44.89 -19.67 0) |> add (pad 8 |> move 46.56 -15.61 0)
+  |> hull
+// The notch between the arms: a 6 mm round at x = 50.3 whose sides open at 42.76 degrees, each
+// tangent to the 8 mm round at its arm's tip. Drawn as the hull of that round and a larger one
+// 20 further out (6 + 20 sin 42.76 = 19.579). It widens by the chamfer at the top, so it is
+// hulled in two layers: one hull over both would slope the whole wall.
+gap_low = shape (r) pillar r (t - ch + 1) |> z -1
+gap_top = shape (r) (frustum r (r + ch) ch |> z (t - ch)) |> add (pillar (r + ch) 1 |> z t)
+notch = ((gap_low 6 |> x 50.3) |> add (gap_low 19.579 |> x 70.3) |> hull)
+  |> add ((gap_top 6 |> x 50.3) |> add (gap_top 19.579 |> x 70.3) |> hull)
+// Holes and key for the rail along +x, then turned onto each arm.
+holes = (pillar hole (t + 2) |> move 27 0 -1) |> add (pillar hole (t + 2) |> move 47 0 -1)
+corner = pillar 1 key_h
+key = (corner |> move (key_l / 2 - 1) (key_w / 2 - 1) 0) |> add (corner |> move (1 - key_l / 2) (key_w / 2 - 1) 0)
+  |> add (corner |> move (key_l / 2 - 1) (1 - key_w / 2) 0) |> add (corner |> move (1 - key_l / 2) (1 - key_w / 2) 0)
+  |> hull |> move 37 0 (0 - key_h)
+plate = blank |> cut notch
+  |> cut (holes |> rotz 22.5) |> cut (holes |> rotz -22.5)
+  |> add (key |> rotz 22.5) |> add (key |> rotz -22.5)
+// The print bed: four plates, top face down and keys up (the keys would otherwise hang 1.4 mm
+// under the plate), two rows of two around the bed's middle.
+flat = plate |> rotx 180 |> move -27.4 0 t
+plate_print = (flat |> move -30 30 0) |> add (flat |> move 30 30 0)
+  |> add (flat |> move -30 -30 0) |> add (flat |> move 30 -30 0)
+main = plate

@@ -37,6 +37,8 @@ exempt = [
   ("models/server-1u/v2/box.assemble","the box as designed; its page is server-1u-v2-box.assemble beside it"),
   ("models/clutch-gearbox/shifter.assemble","a unit of clutch-gearbox, shown on its page"),
   ("models/one-wheel-suspension/wheel.assemble","a unit of one-wheel-suspension, shown on its page"),
+  ("models/motor-trolley/gearbox-build.assemble","a unit of trolley-build, shown on its page"),
+  ("models/motor-trolley/motor-plate.assemble","a unit of trolley-build's gearbox, shown on its page"),
   ("models/server-1u/v3/plan_tie_bot.assemble","a unit of server-1u-v3-shelf, shown on its page"),
   ("models/server-1u/v3/plan_tie_top.assemble","a unit of server-1u-v3-shelf, shown on its page")].
 
