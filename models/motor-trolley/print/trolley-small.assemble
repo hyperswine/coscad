@@ -1,0 +1,11 @@
+// The small parts on their own bed, so that one coming loose cannot spoil a long print: the three
+// gearbox screws and a spare (small standing threaded parts are printed apart from everything
+// else: owner's rule, 2026-12-09), the pinion, the spacer, both gear pins, four washers and the
+// four wheel pins with a spare.
+plate 256 256 6 250 layout=elegant
+screw ← ../screw.coscad ×4 ▽bot material=pla
+pinion ← ../pinion.coscad ×1 ▽bot material=pla
+spacer ← ../spacer.coscad ×1 ▽bot material=pla
+gear_pin ← ../gear-pin.coscad ×2 ▽bot material=pla
+washer ← ../washer.coscad ×4 ▽bot material=pla
+wheel_pin ← ../wheel-pin.coscad ×5 ▽bot material=pla

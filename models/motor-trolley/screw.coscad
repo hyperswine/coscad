@@ -1,0 +1,4 @@
+// Gearbox screw, size 6 (pitch 2, root r 2.3, crest r 3: the size that ran first time in
+// ../petg-bolt-test). Printed head down: 4 mm hex head (10 across flats), 2.9 neck through the
+// plate, 10 of thread.
+main = prism 6 5.77 4 |> add (pillar 3 2.9 |> z 4) |> add (thread_male 2.3 3 2 10 1.45 0.15 24 |> z 16.9)

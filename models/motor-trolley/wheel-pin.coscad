@@ -1,0 +1,3 @@
+// Wheel pin, four the same: 4 mm bar with a flat, 15 long (the hub is 14 across), printed lying
+// on its flat. Push fit in the r 2.1 holes of hub and axle, as the push toy's pin.
+main = (ycyl 2 15) |> cut (box 6 20 2 |> z -2.5)

@@ -1,0 +1,4 @@
+// Gear pin: a 4 mm bar, 24 long, with a flat so it prints lying down (the suspension toy's pin
+// section, which fitted). Its ends sit in the 2.2 deep sockets of the case and the plate; gears A
+// and B turn on it. An M4 screw shank or a 4 mm rod can take its place if it wears.
+main = (ycyl 2 24) |> cut (box 6 30 2 |> z -2.5)

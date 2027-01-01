@@ -1,0 +1,22 @@
+// Electronics tray: the lid of the battery bay, printed flat. On top:
+//   - a frame, 48 x 36 inside, for the breadboard. That takes the usual 170-point mini board
+//     (47 x 35); a 100-point board is smaller and sticks down inside it on its own foam pad;
+//   - a cradle, 18.4 x 22.9 inside, for the ESP32-C3 Super Mini (18 x 22.5 board), open at the +y end
+//     for the USB-C plug, with a slot each side for a small cable tie over the board;
+//   - a 5 x 14 hole between them for the battery leads.
+// Six shallow grooves (3 wide, 0.4 deep) cross the underside, so the tray does not lie on the bed as
+// one unbroken face: a large one is hard to get off the A1's smooth plate (owner, 2026-12-24).
+// The back edge is chamfered to go under the chassis hooks; the two side notches take the snap blades.
+slab  = block 85 72 3 |> move -143.5 -36 0
+back  = (block 1.8 72 1.5 |> move -145.3 -36 0) |> hull (block 0.3 72 3 |> move -143.8 -36 0)
+grooves = repeat i 6 (box 3 60 0.8 |> move (-66 - 13 * i) 0 0)
+notch = box 12.6 2 10 |> move -80 35.2 0
+frame = (box 50.4 38.4 2 |> cut (box 48 36 6)) |> move -117.5 0 4
+cradle = (box 20.8 25.3 2.6 |> cut (box 18.4 22.9 6) |> cut (box 10 6 6 |> y 12)) |> move -72 0 4.3
+main = (slab ⊕ back ⊕ frame ⊕ cradle)
+  |> cut notch
+  |> cut (notch |> mirror 0 1 0)
+  |> cut grooves
+  |> cut (box 5 14 10 |> move -88.5 0 0)
+  |> cut (box 1.8 5 10 |> move -83.3 0 0)
+  |> cut (box 1.8 5 10 |> move -60.7 0 0)

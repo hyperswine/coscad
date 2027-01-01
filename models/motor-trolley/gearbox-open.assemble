@@ -1,0 +1,19 @@
+// The gearbox with the motor plate, motor and screws left out, to show the gear train. Picture only.
+plate 256 256 6 250
+case ← case.coscad ×1 ▽bot material=pla
+pinion ← pinion.coscad ×1 ▽bot material=pla
+gear_a ← gear-a.coscad ×1 ▽bot material=pla
+gear_b ← gear-b.coscad ×1 ▽bot material=pla
+gear_d ← gear-d.coscad ×1 ▽bot material=pla
+spacer ← spacer.coscad ×1 ▽bot material=pla
+pin_a ← gear-pin.coscad ×1 ▽bot material=pla
+pin_b ← gear-pin.coscad ×1 ▽bot material=pla
+fixed case 0 22.5 0 90 0 0
+fixed pinion -27.46 0 18.27 -90 8 0
+fixed gear_a -39.898 0 3.447 -90 0 0
+fixed spacer -20.35 -0.25 0 -90 0 0
+fixed gear_b -20.35 5.5 0 -90 1.035 0
+fixed gear_d 0 11 0 -90 5.655 0
+fixed pin_a -39.898 9.5 3.447 0 0 0
+fixed pin_b -20.35 9.5 0 0 0 0
+clearance 0.1

@@ -1,0 +1,31 @@
+// The gearbox as one unit, in its own frame: front axle along y through the origin, z up, x forward.
+// Motor pinion 10 -> gear A 28/10 -> gear B 29/10 -> gear D 30 on the axle: 24.4 to 1.
+// Gears are turned about their shafts (the fifth number) so the teeth mesh as drawn.
+plate 256 256 6 250
+case ← case.coscad ×1 ▽bot material=pla
+cover ← plate.coscad ×1 ▽bot material=pla
+motor ← motor.coscad ×0
+pinion ← pinion.coscad ×1 ▽bot material=pla
+gear_a ← gear-a.coscad ×1 ▽bot material=pla
+gear_b ← gear-b.coscad ×1 ▽bot material=pla
+gear_d ← gear-d.coscad ×1 ▽bot material=pla
+spacer ← spacer.coscad ×1 ▽bot material=pla
+pin_a ← gear-pin.coscad ×1 ▽bot material=pla
+pin_b ← gear-pin.coscad ×1 ▽bot material=pla
+screw_1 ← screw.coscad ×1 ▽bot material=pla
+screw_2 ← screw.coscad ×1 ▽bot material=pla
+screw_3 ← screw.coscad ×1 ▽bot material=pla
+fixed case 0 22.5 0 90 0 0
+fixed cover 0 -0.5 0 90 0 0
+fixed motor 0 -0.5 0 90 0 0
+fixed pinion -27.46 0 18.27 -90 8 0
+fixed gear_a -39.898 0 3.447 -90 0 0
+fixed spacer -20.35 -0.25 0 -90 0 0
+fixed gear_b -20.35 5.5 0 -90 1.035 0
+fixed gear_d 0 11 0 -90 5.655 0
+fixed pin_a -39.898 9.5 3.447 0 0 0
+fixed pin_b -20.35 9.5 0 0 0 0
+fixed screw_1 13.5 -7.5 21.8 -90 165 0
+fixed screw_2 -52 -7.5 21.3 -90 165 0
+fixed screw_3 -52 -7.5 -13.5 -90 165 0
+clearance 0.1

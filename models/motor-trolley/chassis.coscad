@@ -1,0 +1,41 @@
+// Trolley chassis, one piece, printed as it stands (its underside is 10 mm off the ground).
+// x runs along the trolley with the front axle at x 0 and the rear axle at x -160; y is across.
+//
+//   - two rails (4 thick, 24 tall) carry both axles and run past the front as a fork;
+//   - the gearbox drops into the fork from above, its tongue goes back through the slot in the front
+//     crossmember, and the front axle is pushed through rail, gearbox and rail: the axle is the latch.
+//     The front holes are r 4.4, loose, because the gearbox's own r 4.15 bores place the axle;
+//     the rear holes are r 4.15, the proven running fit on the r 3.9 axle;
+//   - between the crossmembers is the battery bay: 84 x 64, 21 deep under the tray;
+//   - the tray (tray.coscad) lies on the rails: its back edge goes under the two hooks on the rear
+//     crossmember, its front is pressed down between the two snap blades (1.6 thick, 12 wide, 10 of
+//     bend below the rail top, 0.6 ridge: the lid tabs that worked on the 1U box coupon).
+// The bay floor is five 8 mm slots and the bars between them, not a full sheet: a large unbroken
+// face is hard to get off the A1's smooth plate (owner, 2026-12-24).
+floor = block 90 72 3 |> move -148.5 -36 0
+rail  = block 183 4 24 |> move -171 32 0
+cross = block 3 64 24
+slots = repeat i 5 (box 8 50 10 |> move (-75 - 15 * i) 0 0)
+// one snap blade on the +y rail: the rail is thinned to its outer 1.6 between two slits
+pocket = block 12 2.4 10.1 |> move -86 31.9 14
+slitA  = block 1 4.2 10.1 |> move -87 31.9 14
+slitB  = block 1 4.2 10.1 |> move -74 31.9 14
+blade  = block 12 1.6 5.4 |> move -86 34.4 24
+ridge  = (block 12 0.6 0.6 |> move -86 33.8 27.25) |> hull (block 12 0.05 2.15 |> move -86 34.35 27.25)
+side   = (rail ⊖ pocket ⊖ slitA ⊖ slitB) ⊕ blade ⊕ ridge
+// one hook on the rear crossmember: a post with a 45 degree lip over the tray's chamfered back edge
+post = block 3 12 5.5 |> move -148.5 -6 24
+lip  = (block 0.05 12 3.7 |> move -145.55 -6 25.8) |> hull (block 0.05 12 2.2 |> move -144.05 -6 27.3)
+hook = post ⊕ lip
+main = floor
+  |> add side
+  |> add (side |> mirror 0 1 0)
+  |> add (cross |> move -61.5 -32 0)
+  |> add (cross |> move -148.5 -32 0)
+  |> add (hook |> y 15)
+  |> add (hook |> y -15)
+  |> cut (ycyl 4.4 100 |> z 12)
+  |> cut (ycyl 4.15 100 |> move -160 0 12)
+  |> cut (box 10 17.1 6.6 |> move -60 20.5 15)
+  |> cut (box 10 12 5.2 |> move -60 -12 21.5)
+  |> cut slots

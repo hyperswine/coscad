@@ -1,0 +1,2 @@
+// Washer between each wheel and the chassis rail (2.2 thick): keeps the tyre's inner lip off the rail.
+main = tube 7 4.15 2.2

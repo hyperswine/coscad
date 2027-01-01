@@ -1,0 +1,16 @@
+// Stand-in for the bought motor (not printed), drawn where it sits in plate.coscad's frame:
+// 19.7 x 14.8 x 29.4 can, front face on the web at z 1.2, r 3 boss and 2 mm shaft pointing down
+// into the gear chamber. Shaft length (8 beyond the face) is a guess; the pinion needs 6.7.
+// Shaft positions, shared by case.coscad and plate.coscad (x along the trolley, y up, as printed):
+// axle at the origin; pin 2 (gear B) 20.35 behind it; pin 1 (gear A) 19.85 from pin 2; motor 19.35 from
+// pin 1. Each distance is the two pitch radii + 0.35, for about 0.27 mm of backlash at the pitch line.
+p1x = -39.898
+p1y = 3.447
+p2x = -20.35
+p2y = 0
+mx = -27.46
+my = 18.27
+
+main = (box 19.7 14.8 29.4 |> move mx my 15.9)
+  |> add (zcyl 3 1.7 |> move mx my 0.55)
+  |> add (zcyl 1 8 |> move mx my -2.8)

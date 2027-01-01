@@ -1,0 +1,11 @@
+// Wheel, four the same: the spoked wheel of ../one-wheel-suspension (same outside, so the same TPU
+// tyre fits; 3 mm rim band, six flat spokes) with the hub made 24 long and cross-drilled 19.5 up.
+// A pin through the hub and the axle holds the wheel on and turns it; pull the pin and the wheel
+// slides off. Bore r 4.15 on the r 3.9 axle. Prints flat face down, no support.
+rimBody = frustum 16.5 18.5 2 |> add (pillar 18.5 10 |> z 2) |> add (frustum 18.5 16.5 2 |> z 12)
+band    = rimBody |> cut (pillar 15.5 30 |> z -5)
+spoke   = block 10.5 3 14 |> move 6 -1.5 0
+spokes  = repeat i 6 (spoke |> rotz (i * 60))
+main = (band |> add spokes |> add (pillar 7 24))
+  |> cut (pillar 4.15 40 |> z -5)
+  |> cut (xcyl 2.1 20 |> z 19.5)

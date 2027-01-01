@@ -1,0 +1,5 @@
+// Chassis, tray and both axles: the long parts, one bed.
+plate 256 256 6 250 layout=elegant
+chassis ← ../chassis.coscad ×1 ▽bot material=pla
+tray ← ../tray.coscad ×1 ▽bot material=pla
+axle ← ../axle.coscad ×2 ▽bot material=pla

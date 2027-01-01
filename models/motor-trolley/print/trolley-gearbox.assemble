@@ -1,0 +1,8 @@
+// The gearbox case, its motor plate, the three large gears and the four wheels, one bed.
+plate 256 256 6 250 layout=elegant
+case ← ../case.coscad ×1 ▽bot material=pla
+cover ← ../plate.coscad ×1 ▽bot material=pla
+gear_a ← ../gear-a.coscad ×1 ▽bot material=pla
+gear_b ← ../gear-b.coscad ×1 ▽bot material=pla
+gear_d ← ../gear-d.coscad ×1 ▽bot material=pla
+wheel ← ../wheel.coscad ×4 ▽bot material=pla

@@ -1,0 +1,31 @@
+// Gearbox case: the far wall and the four side walls of the gear chamber, printed far wall down.
+// The motor plate (plate.coscad) closes it and is held by three printed size 6 screws into the
+// corner bosses. Inside: chamber 73 x 42.3, 20 deep (z 3..23).
+// The tongue on the back goes through the slot in the chassis crossmember: with the front axle
+// through the case it is what stops the gearbox turning about the axle, both ways.
+// Fits: axle bore r 4.15 (proven running fit on the r 3.9 axle), pin sockets r 2.15, 2.2 deep (new),
+// thread = size 6 of ../petg-bolt-test (pitch 2, nut +0.3 radial, +0.15 a flank). The bosses are
+// tapped right through: a thread that starts part way up would start on a ledge in mid air.
+// Shaft positions, shared by case.coscad and plate.coscad (x along the trolley, y up, as printed):
+// axle at the origin; pin 2 (gear B) 20.35 behind it; pin 1 (gear A) 19.85 from pin 2; motor 19.35 from
+// pin 1. Each distance is the two pitch radii + 0.35, for about 0.27 mm of backlash at the pitch line.
+p1x = -39.898
+p1y = 3.447
+p2x = -20.35
+p2y = 0
+mx = -27.46
+my = 18.27
+
+shell  = block 76 45.3 23 |> move -57.5 -18.5 0
+room   = block 73 42.3 30 |> move -56 -17 3
+boss   = pillar 5 23
+tap    = thread_female 2.3 3 2 25 1.45 0.15 24 0.3 0.15 |> z 24
+bosses = (boss |> move 13.5 21.8 0) ⊕ (boss |> move -52 21.3 0) ⊕ (boss |> move -52 -13.5 0)
+taps   = (tap |> move 13.5 21.8 0) ⊕ (tap |> move -52 21.3 0) ⊕ (tap |> move -52 -13.5 0)
+tongue = block 5.3 6 16.5 |> move -62.8 0 0
+socket = pillar 2.15 2.3 |> z 0.8
+main = ((shell ⊖ room) ⊕ bosses ⊕ tongue)
+  |> cut taps
+  |> cut (zcyl 4.15 20)
+  |> cut (socket |> move p1x p1y 0)
+  |> cut (socket |> move p2x p2y 0)

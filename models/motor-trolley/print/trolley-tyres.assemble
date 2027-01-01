@@ -1,0 +1,3 @@
+// The four tyres, TPU 95A, full lip down.
+plate 256 256 6 250 layout=elegant
+tyre ← ../tyre.coscad ×4 ▽bot material=tpu

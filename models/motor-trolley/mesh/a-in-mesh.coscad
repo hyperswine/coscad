@@ -1,0 +1,34 @@
+// The 28-tooth gear of gear-a.coscad alone, drawn in mesh with a 10-tooth pinion at the origin:
+// centre distance 19.35 (pitch radii + 0.35), turned so a tooth faces the pinion's tooth space.
+// Only for `coscad analyze gears mesh/mesh-a.json`.
+m = 1
+inv20 = (tan 20 - 20 * pi / 180) * 180 / pi
+todeg = 180 / pi
+
+// gear n: the 2D outline of n involute teeth (20 degrees, module m); a tooth space at 0 degrees.
+gear = shape (n) poly each i n {
+    let pr (m * n / 2)
+    let br (pr * cos 20)
+    let rr (pr - 1.25 * m)
+    let tr (pr + m)
+    let sp ((tr - br) / 6)
+    let pt (360 / n)
+    let hf (pt / 4 + inv20)
+    let mid ((i + 0.5) * pt)
+    (rr * cos (mid - hf)) (rr * sin (mid - hf))
+    each j 7 {
+      let r (br + sp * j)
+      let a (acos (min 1 (br / r)))
+      let iv (tan a * todeg - a)
+      (r * cos (mid - hf + iv)) (r * sin (mid - hf + iv))
+    }
+    each j 7 {
+      let r (tr - sp * j)
+      let a (acos (min 1 (br / r)))
+      let iv (tan a * todeg - a)
+      (r * cos (mid + hf - iv)) (r * sin (mid + hf - iv))
+    }
+    (rr * cos (mid + hf)) (rr * sin (mid + hf))
+  }
+
+main = (gear 28 |> extrude 5) |> cut (zcyl 2.3 30) |> rotz 6.4286 |> x 19.35

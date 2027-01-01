@@ -1,0 +1,3 @@
+// Stand-in for the bought breadboard (not printed), in tray.coscad's frame: drawn as a 170-point
+// mini board, 47 x 35 x 8.5, the largest the frame takes.
+main = box 47 35 8.5 |> move -117.5 0 7.25

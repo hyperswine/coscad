@@ -1,0 +1,52 @@
+// Motor trolley, assembled: ground at z 0, front axle at x 0, rear axle at x -160, both 22 up.
+// The gearbox (gearbox.assemble) is one unit; the front axle goes through it and both rails.
+// Bought parts are stand-ins (×0): the motor (inside the gearbox), the breadboard and the ESP32-C3.
+plate 256 256 6 250
+chassis ← chassis.coscad ×1 ▽bot material=pla
+gearbox ← gearbox.assemble ×1
+tray ← tray.coscad ×1 ▽bot material=pla
+breadboard ← breadboard.coscad ×0
+c3 ← c3.coscad ×0
+axle_f ← axle.coscad ×1 ▽bot material=pla
+axle_r ← axle.coscad ×1 ▽bot material=pla
+wheel_fl ← wheel.coscad ×1 ▽bot material=pla
+wheel_fr ← wheel.coscad ×1 ▽bot material=pla
+wheel_rl ← wheel.coscad ×1 ▽bot material=pla
+wheel_rr ← wheel.coscad ×1 ▽bot material=pla
+tyre_fl ← tyre.coscad ×1 ▽bot material=tpu flexible=yes after=wheel_fl
+tyre_fr ← tyre.coscad ×1 ▽bot material=tpu flexible=yes after=wheel_fr
+tyre_rl ← tyre.coscad ×1 ▽bot material=tpu flexible=yes after=wheel_rl
+tyre_rr ← tyre.coscad ×1 ▽bot material=tpu flexible=yes after=wheel_rr
+washer_fl ← washer.coscad ×1 material=pla
+washer_fr ← washer.coscad ×1 material=pla
+washer_rl ← washer.coscad ×1 material=pla
+washer_rr ← washer.coscad ×1 material=pla
+pin_fl ← wheel-pin.coscad ×1 material=pla
+pin_fr ← wheel-pin.coscad ×1 material=pla
+pin_rl ← wheel-pin.coscad ×1 material=pla
+pin_rr ← wheel-pin.coscad ×1 material=pla
+fixed chassis 0 0 10 0 0 0
+fixed gearbox 0 6.25 22 0 0 0
+fixed tray 0 0 34 0 0 0
+fixed breadboard 0 0 34 0 0 0
+fixed c3 0 0 34 0 0 0
+// the front axle's flat follows gear D's bore; the wheels' cross holes follow the axle's
+fixed axle_f 0 0 22 0 185.655 0
+fixed axle_r -160 0 22 0 180 0
+fixed wheel_fl 0 38.5 22 -90 95.655 0
+fixed wheel_fr 0 -38.5 22 90 95.655 0
+fixed wheel_rl -160 38.5 22 -90 90 0
+fixed wheel_rr -160 -38.5 22 90 90 0
+fixed tyre_fl 0 37 22 -90 0 0
+fixed tyre_fr 0 -37 22 90 0 0
+fixed tyre_rl -160 37 22 -90 0 0
+fixed tyre_rr -160 -37 22 90 0 0
+fixed washer_fl 0 37.15 22 90 0 0
+fixed washer_fr 0 -37.15 22 90 0 0
+fixed washer_rl -160 37.15 22 90 0 0
+fixed washer_rr -160 -37.15 22 90 0 0
+fixed pin_fl 0 58 22 90 5.655 0
+fixed pin_fr 0 -58 22 90 5.655 0
+fixed pin_rl -160 58 22 90 0 0
+fixed pin_rr -160 -58 22 90 0 0
+clearance 0.1

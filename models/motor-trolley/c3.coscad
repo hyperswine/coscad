@@ -1,0 +1,3 @@
+// Stand-in for the ESP32-C3 Super Mini (not printed), in tray.coscad's frame: 18 x 22.5 board,
+// USB-C socket overhanging the +y end.
+main = (box 18 22.5 1.2 |> move -72 0 3.6) |> add (box 9 7.4 3.2 |> move -72 8.6 5.8)

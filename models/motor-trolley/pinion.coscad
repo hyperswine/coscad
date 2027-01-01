@@ -1,0 +1,38 @@
+// Motor pinion: 10 teeth, module 1, 5 wide. Pressed onto the motor's 2 mm shaft, lead-in first.
+// Bore 2.30 as drawn: the bore that worked on this motor in ../dc-hobby-rack revision 2 (X1C, PLA;
+// a 1.70 bore came out at 1.10). Sits 0.5 off the gearbox plate, so its far face is 6.7 mm from the
+// motor's front face, as there.
+m = 1
+inv20 = (tan 20 - 20 * pi / 180) * 180 / pi
+todeg = 180 / pi
+
+// gear n: the 2D outline of n involute teeth (20 degrees, module m); a tooth space at 0 degrees.
+gear = shape (n) poly each i n {
+    let pr (m * n / 2)
+    let br (pr * cos 20)
+    let rr (pr - 1.25 * m)
+    let tr (pr + m)
+    let sp ((tr - br) / 6)
+    let pt (360 / n)
+    let hf (pt / 4 + inv20)
+    let mid ((i + 0.5) * pt)
+    (rr * cos (mid - hf)) (rr * sin (mid - hf))
+    each j 7 {
+      let r (br + sp * j)
+      let a (acos (min 1 (br / r)))
+      let iv (tan a * todeg - a)
+      (r * cos (mid - hf + iv)) (r * sin (mid - hf + iv))
+    }
+    each j 7 {
+      let r (tr - sp * j)
+      let a (acos (min 1 (br / r)))
+      let iv (tan a * todeg - a)
+      (r * cos (mid + hf - iv)) (r * sin (mid + hf - iv))
+    }
+    (rr * cos (mid + hf)) (rr * sin (mid + hf))
+  }
+
+boreDiameter = 2.30
+main = (gear 10 |> extrude 5)
+  |> cut (zcyl (boreDiameter / 2) 20)
+  |> cut (frustum 1.42 (boreDiameter / 2) 0.4 |> z -0.01)

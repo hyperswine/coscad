@@ -1,0 +1,8 @@
+// Axle, two the same: r 3.9 bar, 128 long, with a flat 3.3 from the centre so it prints lying
+// down (the section that settled as the push toy's axle). The flat also drives gear D.
+// A 4.2 mm cross hole 6 mm from each end takes the wheel pin; drawn upright here, so it prints as
+// a clean round hole.
+main = (ycyl 3.9 128)
+  |> cut (box 10 140 2 |> z -4.3)
+  |> cut (zcyl 2.1 20 |> y 58)
+  |> cut (zcyl 2.1 20 |> y -58)

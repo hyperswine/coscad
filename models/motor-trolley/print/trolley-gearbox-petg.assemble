@@ -1,0 +1,9 @@
+// The gearbox bed again in PETG for the X2D: case, motor plate, the three large gears and the four wheels.
+// Intent: the PLA run on the A1 failed at layer 12; same parts and layout, another printer and material.
+plate 256 256 6 250 layout=elegant
+case ← ../case.coscad ×1 ▽bot material=petg
+cover ← ../plate.coscad ×1 ▽bot material=petg
+gear_a ← ../gear-a.coscad ×1 ▽bot material=petg
+gear_b ← ../gear-b.coscad ×1 ▽bot material=petg
+gear_d ← ../gear-d.coscad ×1 ▽bot material=petg
+wheel ← ../wheel.coscad ×4 ▽bot material=petg

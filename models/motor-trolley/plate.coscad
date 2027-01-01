@@ -1,0 +1,31 @@
+// Gearbox motor plate: the chamber's other wall, with the motor's sleeve standing on its outside.
+// Printed chamber face down. The sleeve is the one that worked in ../dc-hobby-rack revision 2
+// (bore = motor section + 0.3, two r 0.55 ribs, 21.2 deep); the motor (19.7 x 14.8 x 29.4) is pushed
+// in from the top until its front face meets the 1.2 mm web, shaft through the r 6 opening.
+// Screw holes r 3.6 (0.6 radial, proven). Pin sockets and axle bore as in case.coscad.
+// Shaft positions, shared by case.coscad and plate.coscad (x along the trolley, y up, as printed):
+// axle at the origin; pin 2 (gear B) 20.35 behind it; pin 1 (gear A) 19.85 from pin 2; motor 19.35 from
+// pin 1. Each distance is the two pitch radii + 0.35, for about 0.27 mm of backlash at the pitch line.
+p1x = -39.898
+p1y = 3.447
+p2x = -20.35
+p2y = 0
+mx = -27.46
+my = 18.27
+
+slab   = block 76 46.35 3 |> move -57.5 -18.5 0
+sleeve = box 23.7 18.8 19.4 |> move mx my 12.7
+bore   = box 20 15.1 30 |> move mx my 16.2
+grip   = zcyl 0.55 16 |> move 0 my 11.8
+screw  = zcyl 3.6 20
+socket = pillar 2.15 2.3 |> z -0.1
+main = ((slab ⊕ sleeve) ⊖ bore)
+  |> add (grip |> x (mx + 10.25))
+  |> add (grip |> x (mx - 10.25))
+  |> cut (zcyl 6 10 |> move mx my 0)
+  |> cut (zcyl 4.15 20)
+  |> cut (socket |> move p1x p1y 0)
+  |> cut (socket |> move p2x p2y 0)
+  |> cut (screw |> move 13.5 21.8 0)
+  |> cut (screw |> move -52 21.3 0)
+  |> cut (screw |> move -52 -13.5 0)
