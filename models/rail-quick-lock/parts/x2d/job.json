@@ -27,7 +27,7 @@
   },
   "sources": {
     "print.json": "41fdabb2770d039fbd0d1fd8e4648359a192e7cacac56396f1b4de4c9701f0b0",
-    "../lock.coscad": "b24af00e1dbb2b86bd27c69f76707f1ecfabfe87f8172fc23f738f7a6816ebd7"
+    "../lock.coscad": "8972b0ca5357eae0be447a93d5d571f11d4b140b59c530fa570308e99d6c1de6"
   },
   "analysis": {
     "checked": false,
@@ -67,7 +67,7 @@
     ]
   },
   "coscad": "coscad 2.1.1.0",
-  "sliced_at": "2027-01-02T23:21:08+1100",
+  "sliced_at": "2027-01-03T03:37:13+1100",
   "result": {
     "hours": 1.7,
     "grams": [

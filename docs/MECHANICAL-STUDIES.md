@@ -1,4 +1,4 @@
-# Mechanical studies (M1–M4, M6, binding and play)
+# Mechanical studies (M1–M4, M6, M7, binding and play)
 
 Run from the project root with a current build. Each study uses selected
 components of the original model. Paths are relative to the file naming them.
@@ -180,8 +180,10 @@ printer here, and each row of the report says so under `basis`.
 
 Measurements replace them without changing the study. Name a file with
 `friction-table FILE.json`; its rows are `measured` and win over an estimate
-for the same pair and lay. When `any` combines directions, each direction
-uses its measured row if available and its estimate otherwise.
+for the same pair and lay. A measured `any` row also answers a direction that
+has only an estimate. When `any` combines directions, each direction
+uses its measured row if available and its estimate otherwise, and measured
+directions answer `any` before an estimated `any` row does.
 
 ```json
 {"schema": "coscad.friction/1", "entries": [
@@ -217,22 +219,27 @@ preload clamp closure=1.452 takeup=0.941 free=25 stiffness=306
 ~~~
 
 Positive interference compresses the spring. Zero or negative displacement
-gives zero force. The counterface defaults to rigid. With a compliant mate,
-the same force acts on both members and their displacements add. The seal
+gives zero force. The counterface defaults to rigid. `mate=` is a compliant
+member in the actuator's load path: the same force acts on both members and
+their displacements add. In this one-stage form that is the counterface. The seal
 gives 0.3 / (1/100 + 1/200) = 20 N. The optional retained fraction (0 to 1,
 default 1) scales this to 10 N. Choose it from a dwell test.
 
 For two stages, the first member moves through `takeup` at stiffness `free`
 before engaging the support. Use zero free stiffness for a gap. At engagement
-the load is `free * takeup`. A flexible mate adds that load divided by its
-stiffness to the required actuator travel. Apply the loaded stiffness in
+the load is `free * takeup`. Here `mate=` is loaded from the start, so it must
+be a member the actuator pulls through, such as a clamp screw, and not the
+support met at seating; fold a soft support into `stiffness`. A flexible mate
+adds the engagement load divided by its stiffness to the required actuator travel. Apply the loaded stiffness in
 series with the mate to the remaining travel. Force is continuous at seating.
 
 Each JSON `preloads` row records the inputs, seating threshold, contributions
-`takeup_n` and `additional_n`, their sum `initial_n` and the retained
-`force_n`. A null mate stiffness means rigid. A preload alone reports a
-prediction. Where this force is the friction interface's normal load, use
-`friction rise pla-pla along preload=seal`. Supply exactly one of `normal=N`
+`takeup_n` and `additional_n`, their sum `initial_n`, the retained
+`force_n` at the actuator and `contact_n`, the retained part after seating. A null mate stiffness means rigid. A preload alone reports a
+prediction. `friction rise pla-pla along preload=seal` takes `contact_n` as
+the normal load: the take-up load only bends the member and presses on
+nothing, so a preload that has not seated gives no drag. For a one-stage
+preload the two forces are equal. Supply exactly one of `normal=N`
 and `preload=NAME`. Preload names must be unique.
 
 ## Limits of preload, friction, binding and play
@@ -245,8 +252,8 @@ and `preload=NAME`. Preload names must be unique.
 - `guide` assumes edge contact at both ends of the guide and a rigid slide.
 - `play` adds clearances along one line. It does not turn a clearance into an
   angle or carry it through a gear ratio.
-- No shipped model has friction lines yet. The Pascal press is the case they
-  were made for, but the squeeze of its TPU rings is not a known load.
+- No shipped model has friction lines yet (the rail quick lock has preload
+  lines only). The Pascal press is the case they were made for, but the squeeze of its TPU rings is not a known load.
 
 ## Trial results
 

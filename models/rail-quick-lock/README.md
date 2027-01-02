@@ -155,4 +155,6 @@ At 0.2 mm clearance per side the sleeve seats after 0.40 × (2 × 0.2) / 0.17 =
 the free sleeve load through seating and treats the supported case as the
 incremental stiffness. Both assumptions need a measured force–travel curve.
 The 3.75 N open load bends the sleeve while it still clears the rail.
+The report's `contact_n` (0 N open, 156.37 N locked) is the part after seating, and is
+what a `friction` line would take from these preloads.
 Rail reactions, axial holding force and the over-centre peak remain unverified.

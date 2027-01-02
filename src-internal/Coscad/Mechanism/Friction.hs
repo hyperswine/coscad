@@ -94,25 +94,36 @@ lays = ["along","across","any"]
 -- that has only `along` and `across` takes the span of both.
 find :: [Entry] -> String -> String -> Either String Entry
 find table pair0 lay =
-  case (pick lay, pick "any", directions) of
-    (e:_,_,_) -> Right e
-    (_,e:_,_) -> Right e
-    (_,_,es@(_:_)) | lay == "any" -> Right (Entry pair "any" (span' eStatic es) (span' eKinetic es)
-        (if all ((== "measured") . eBasis) es then "measured" else "estimate")
-        (intercalate "; " (nub (map eSource es))))
-    _ -> Left ("no friction entry for " ++ pair ++ " " ++ lay ++ "; known pairs: " ++ unwords (nub (map ePair table)))
+  case chosen of
+    e:_ -> Right e
+    [] -> Left ("no friction entry for " ++ pair ++ " " ++ lay ++ "; known pairs: " ++ unwords (nub (map ePair table)))
   where
     pair = pairKey pair0
     rows = [e | e <- table, ePair e == pair]
     pick l = [e | b <- ["measured","estimate"], e <- rows, eLay e == l, eBasis e == b]
+    only b l = [e | e <- rows, eLay e == l, eBasis e == b]
+    -- A measurement always wins over an estimate: a measured `any` row answers a
+    -- direction that has only an estimate, and measured directions answer `any`
+    -- before an estimated `any` row does.
+    chosen
+      | lay == "any" = only "measured" "any"
+          ++ [spanned | any ((== "measured") . eBasis) directions]
+          ++ only "estimate" "any" ++ [spanned | not (null directions)]
+      | otherwise = only "measured" lay ++ only "measured" "any" ++ only "estimate" lay ++ only "estimate" "any"
     -- Resolve calibration precedence before combining the two directions.
     directions = concatMap (take 1 . pick) ["along","across"]
+    spanned = Entry pair "any" (span' eStatic directions) (span' eKinetic directions)
+        (if all ((== "measured") . eBasis) directions then "measured" else "estimate")
+        (intercalate "; " (nub (map eSource directions)))
     span' f es = (minimum (map (fst . f) es), maximum (map (snd . f) es))
 
 data Normal = Declared Double | FromPreload String deriving (Eq,Show)
 
--- Travel is measured at the actuator. A flexible mate shares that travel
--- in series, including during the approach to the second stiffness regime.
+-- Travel is measured at the actuator. A flexible mate is a member in the
+-- actuator's load path (a screw, a seal's counterface): it carries the same
+-- force and shares the travel in series, including during the approach to the
+-- second stiffness regime. It is not a support met only at seating; fold that
+-- one's compliance into the loaded stiffness.
 data Spring = Spring
   { travel :: Double, takeup :: Double, freeK :: Double, loadedK :: Double
   , mateK :: Maybe Double, retained :: Double
@@ -130,15 +141,19 @@ solvePreload name spring = do
       extra = max 0 (x - threshold) * series (loadedK spring)
       initial = before + extra
       force = initial * retained spring
+      -- What presses on the support met at seating. The take-up load only bends
+      -- the member, so friction at that support takes this and not `force`.
+      contact = extra * retained spring
   if all finite [threshold,initial,force] then
-    Right (force,JObject
+    Right (contact,JObject
       [ ("name",JString name), ("travel_mm",JNumber (travel spring))
       , ("takeup_mm",JNumber (takeup spring)), ("contact_at_mm",JNumber threshold)
       , ("free_n_per_mm",JNumber (freeK spring)), ("stiffness_n_per_mm",JNumber (loadedK spring))
       , ("mate_n_per_mm",maybe JNull JNumber (mateK spring))
       , ("takeup_n",JNumber before), ("additional_n",JNumber extra)
       , ("initial_n",JNumber initial), ("retained",JNumber (retained spring)), ("force_n",JNumber force)
-      , ("basis",JString "Prescribed travel and stiffness. Retained fraction is assumed. Force acts along the prescribed travel.") ])
+      , ("contact_n",JNumber contact)
+      , ("basis",JString "Prescribed travel and stiffness. Retained fraction is assumed. Force acts along the prescribed travel. contact_n is the part after seating, the normal load a friction line takes.") ])
     else Left ("preload " ++ name ++ ": force or travel exceeds numeric range")
 
 -- | A line of an `.analysis` file that this module answers.

@@ -101,6 +101,7 @@ motionTier t = do
   report "models/rail-quick-lock/preload.analysis" 0
   inspect "quick lock takes up the gap before loading the rail" $ \j ->
     matches "open" "force_n" 3.75 j && matches "open" "additional_n" 0 j
+    && matches "open" "contact_n" 0 j && matches "locked" "contact_n" 156.37454982 j
     && matches "locked" "travel_mm" 1.452 j
     && matches "locked" "contact_at_mm" 0.94117647 j
     && matches "locked" "takeup_n" 23.52941176 j
@@ -234,6 +235,23 @@ motionTier t = do
     && matches "rigid" "force_n" 30 j && matches "gap" "force_n" 0 j
     && matches "seat" "force_n" 10 j && matches "past" "force_n" 20 j
     && maybe False (near (2,4.5)) (effortRange "breakaway" j)
+  -- Before seating the take-up load bends the member and presses on nothing.
+  slideStudy ["preload clamp closure=0.15 takeup=0.941 free=25 stiffness=306",
+              "friction move pla-pla along preload=clamp"]
+  report study 0
+  inspect "a preload that has not seated gives friction no normal load" $ \j ->
+    matches "clamp" "force_n" 3.75 j && maybe False (near (0,0)) (effortRange "breakaway" j)
+  slideStudy ["preload clamp closure=1.141 takeup=0.941 free=25 stiffness=50 retained=0.5",
+              "friction move pla-pla along preload=clamp"]
+  report study 0
+  inspect "after seating friction takes the retained load past the take-up" $ \j ->
+    matches "clamp" "contact_n" 5 j && maybe False (near (1,2.25)) (effortRange "breakaway" j)
+  writeFile (caseDir </> "anyway.json")
+    "{\"schema\":\"coscad.friction/1\",\"entries\":[{\"pair\":\"pla-pla\",\"lay\":\"any\",\"static\":[0.1,0.1],\"kinetic\":[0.09,0.09]}]}"
+  slideStudy ["friction-table anyway.json","friction move pla-pla along normal=10"]
+  report study 0
+  inspect "a measured any row answers a direction that has only an estimate" $ \j ->
+    maybe False (near (1,1)) (effortRange "breakaway" j)
   forM_ [[squeeze,squeeze],["friction move pla-pla along preload=unknown"],
          [squeeze,"friction move pla-pla along normal=5 preload=seal"],
          ["preload x closure=1 stiffness=100"],["preload x interference=1 stiffness=0"],
