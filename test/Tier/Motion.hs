@@ -88,6 +88,11 @@ motionTier t = do
       report file expected = do
         result <- processMotion silent False file (Just out)
         assertT t ("study exit " ++ show expected) (either failExit (const 0) result == expected) (show result)
+  report "models/pascal-press/travel.analysis" 0
+  inspect "Pascal press clears both bores throughout the stroke" $ \j ->
+    lookupKey "pass" j == Just (JBool True)
+    && fmap length (lookupKey "samples" j >>= asArray) == Just 11
+    && fmap (map (lookupKey "status")) (lookupKey "fits" j >>= asArray) == Just (replicate 2 (Just (JString "PASS")))
   createDirectoryIfMissing True caseDir
   forM_ ["base","crank","rod","piston"] $ \name ->
     copyFile (folder </> (name ++ ".coscad")) (caseDir </> (name ++ ".coscad"))
@@ -192,6 +197,18 @@ motionTier t = do
   inspect "measured entries narrow the range to a verdict" $ \j ->
     maybe False (near ((5 + rate)/1000,(5 + rate)/1000)) (effortRange "sliding" j)
     && isInfixOf "\"basis\":\"measured\"" (filter (/= ' ') (encode j))
+  -- Use a single slide so the demand reads directly in newtons.
+  writeFile kin "model static.assemble\nworld-slide move b 1 0 0\n"
+  writeFile (caseDir </> "crossing.json")
+    "{\"schema\":\"coscad.friction/1\",\"entries\":[{\"pair\":\"pla-pla\",\"lay\":\"along\",\"static\":[0.2,0.3],\"kinetic\":[0.15,0.45]}]}"
+  forM_ [("1.8",2,"FAIL"),("3.1",2,"INDETERMINATE"),("4.5",0,"PASS")] $ \(supply,code,verdict) -> do
+    writeFile study (unlines ["mechanism parts.kinematics","drive move 0 1 steps=1","friction-table crossing.json",
+                              "friction move pla-pla along normal=10","available " ++ supply])
+    report study code
+    inspect ("drive must cover starting and sliding at " ++ supply ++ " N") $ \j ->
+      checked "available" j == [verdict]
+      && isInfixOf "\"required\":[2,4.5]" (filter (/= ' ') (encode j))
+  screw "0 0 2"
   forM_ [ rubbing ++ "available 0\n", "friction rise pla-glass along normal=1\n", "friction turn pla-pla along normal=1\n"
         , "friction rise pla-pla along normal=1 radius=2\n", "friction nowhere pla-pla along normal=1\n"
         , "available 1\n", "friction rise pla-pla sideways normal=1\n" ] $ \line ->
@@ -199,6 +216,22 @@ motionTier t = do
   -- Binding and play need no motion. A slide 10 mm long pushed 4 mm off its axis
   -- binds for a static coefficient of 1.25 or more; PLA across the layers is 0.30..0.65.
   let fitLine = "model static.assemble\nfit a b sliding radial a.gap_size 0.1 8.9 9.1\n"
+  let firstFit = "fit a b sliding linear 9 0 9 9"
+      otherFit = "fit b a sliding linear 12 0 12 12"
+  forM_ [[firstFit,otherFit],[otherFit,firstFit]] $ \rows -> do
+    writeFile study (unlines (["model static.assemble"] ++ rows ++ ["play stack limit=10 a b"]))
+    report study 1
+  let coupon lay = "{\"pair\":\"pla-pla\",\"lay\":\"" ++ lay ++ "\",\"static\":[0.1,0.1],\"kinetic\":[0.09,0.09]}"
+  writeFile (caseDir </> "directions.json")
+    ("{\"schema\":\"coscad.friction/1\",\"entries\":[" ++ coupon "along" ++ "," ++ coupon "across" ++ "]}")
+  let guideStudy table = writeFile study (fitLine ++ "friction-table " ++ table ++ "\nguide pin pla-pla any length=10 arm=10\n")
+  guideStudy "directions.json"
+  report study 0
+  inspect "any spans the two calibrated directions" $ \j ->
+    checked "guide" j == ["PASS"] && isInfixOf "\"basis\":\"measured\"" (filter (/= ' ') (encode j))
+  guideStudy "measured.json"
+  report study 2
+  inspect "any keeps the other direction's estimate" ((== ["INDETERMINATE"]) . checked "guide")
   writeFile study (fitLine ++ "guide stem pla-pla across length=10 arm=4 gap=0.4\nplay stack limit=20 a b\n")
   report study 0
   inspect "a guide pushed near its axis passes, and the chain's play is twice the radial band" $ \j ->
