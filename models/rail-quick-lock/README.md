@@ -136,3 +136,23 @@ hold about 150 N along the rail if the friction is 0.3.
 - Nothing stops the lever going past level; it is meant to end where the hand leaves it.
 - The cheeks rub PETG on PETG on the ear. A drop of grease there will help.
 - The sleeve's top is a plain flat face: it has no holes yet for fixing anything to it.
+
+## Replaying the preload estimate
+
+Run `coscad run models/rail-quick-lock/preload.analysis` from the repository root.
+The reference assembly supplies dimensions from `lock.coscad`. The study uses
+the PETG stress cases above as two linear slopes, 10/0.40 and 150/0.49 N/mm.
+The example assumes 0.15 mm of screw closure with the lever up.
+
+| Position | Total closure | Force during take-up | Additional force after seating | Screw force |
+|---|---:|---:|---:|---:|
+| Open | 0.150 mm | 3.75 N | 0 N | 3.75 N |
+| Locked | 1.452 mm | 23.53 N | 156.37 N | 179.90 N |
+
+At 0.2 mm clearance per side the sleeve seats after 0.40 × (2 × 0.2) / 0.17 =
+0.941 mm of ear travel. The cam adds 1.302 mm to the screw setting. The earlier
+150 N sizing calculation used the supported case alone. This estimate carries
+the free sleeve load through seating and treats the supported case as the
+incremental stiffness. Both assumptions need a measured force–travel curve.
+The 3.75 N open load bends the sleeve while it still clears the rail.
+Rail reactions, axial holding force and the over-centre peak remain unverified.

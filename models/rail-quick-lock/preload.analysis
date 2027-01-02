@@ -1,0 +1,4 @@
+model preload.assemble
+// Same screw adjustment in both positions. Stiffnesses in N/mm from the two PETG stress cases.
+preload open closure=sleeve.adjustment takeup=sleeve.takeup free=sleeve.free_k stiffness=sleeve.locked_k
+preload locked closure=sleeve.closure takeup=sleeve.takeup free=sleeve.free_k stiffness=sleeve.locked_k

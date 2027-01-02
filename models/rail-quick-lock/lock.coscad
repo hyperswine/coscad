@@ -65,6 +65,14 @@ cam_r = 11
 cam_x = -0.351
 cam_z = -1.653
 grip  = cam_r - cam_z               // 12.653
+// Reduced study: displacement at the screw, from the free and supported sleeve runs.
+// 0.15 mm is an assumed screw setting with the lever up.
+adjustment = 0.15
+closure = adjustment + cam_x - cam_z
+takeup = 2 * fit * 0.40 / 0.17
+free_k = 10 / 0.40
+locked_k = 150 / 0.49
+
 pin_z = ear_top + grip              // 20.653: the barrel's axis, fixed by the bolt
 pin_r = 6                           // the barrel
 bore  = pin_r + 0.15

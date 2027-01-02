@@ -93,6 +93,19 @@ motionTier t = do
     lookupKey "pass" j == Just (JBool True)
     && fmap length (lookupKey "samples" j >>= asArray) == Just 11
     && fmap (map (lookupKey "status")) (lookupKey "fits" j >>= asArray) == Just (replicate 2 (Just (JString "PASS")))
+  let preloadValue label key j = do
+        rows <- lookupKey "preloads" j >>= asArray
+        [row] <- pure [r | r <- rows, lookupKey "name" r == Just (JString label)]
+        lookupKey key row >>= asNumber
+      matches label key expected j = maybe False (close expected) (preloadValue label key j)
+  report "models/rail-quick-lock/preload.analysis" 0
+  inspect "quick lock takes up the gap before loading the rail" $ \j ->
+    matches "open" "force_n" 3.75 j && matches "open" "additional_n" 0 j
+    && matches "locked" "travel_mm" 1.452 j
+    && matches "locked" "contact_at_mm" 0.94117647 j
+    && matches "locked" "takeup_n" 23.52941176 j
+    && matches "locked" "additional_n" 156.37454982 j
+    && matches "locked" "force_n" 179.90396158 j
   createDirectoryIfMissing True caseDir
   forM_ ["base","crank","rod","piston"] $ \name ->
     copyFile (folder </> (name ++ ".coscad")) (caseDir </> (name ++ ".coscad"))
@@ -208,6 +221,25 @@ motionTier t = do
     inspect ("drive must cover starting and sliding at " ++ supply ++ " N") $ \j ->
       checked "available" j == [verdict]
       && isInfixOf "\"required\":[2,4.5]" (filter (/= ' ') (encode j))
+  let slideStudy rows = writeFile study (unlines (["mechanism parts.kinematics","drive move 0 1 steps=1"] ++ rows))
+      squeeze = "preload seal interference=0.3 stiffness=100 mate=200 retained=0.5"
+  slideStudy ["friction move pla-pla along preload=seal",squeeze,"available 4.5",
+              "preload rigid interference=0.3 stiffness=100",
+              "preload gap interference=-1 stiffness=100",
+              "preload seat closure=1.5 takeup=1 free=10 stiffness=100 mate=20",
+              "preload past closure=2.1 takeup=1 free=10 stiffness=100 mate=20"]
+  report study 0
+  inspect "series members share displacement, relaxation scales the normal load" $ \j ->
+    matches "seal" "initial_n" 20 j && matches "seal" "force_n" 10 j
+    && matches "rigid" "force_n" 30 j && matches "gap" "force_n" 0 j
+    && matches "seat" "force_n" 10 j && matches "past" "force_n" 20 j
+    && maybe False (near (2,4.5)) (effortRange "breakaway" j)
+  forM_ [[squeeze,squeeze],["friction move pla-pla along preload=unknown"],
+         [squeeze,"friction move pla-pla along normal=5 preload=seal"],
+         ["preload x closure=1 stiffness=100"],["preload x interference=1 stiffness=0"],
+         ["preload x interference=1 stiffness=1 mate=-1"],["preload x interference=1 stiffness=1 retained=1.1"],
+         ["preload x interference=1e200 stiffness=1e200"]] $ \rows ->
+    slideStudy rows >> report study 1
   screw "0 0 2"
   forM_ [ rubbing ++ "available 0\n", "friction rise pla-glass along normal=1\n", "friction turn pla-pla along normal=1\n"
         , "friction rise pla-pla along normal=1 radius=2\n", "friction nowhere pla-pla along normal=1\n"

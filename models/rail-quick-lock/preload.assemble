@@ -1,0 +1,5 @@
+// Reference geometry before loading. Elastic travel is prescribed in the study.
+sleeve ← lock.coscad:sleeve
+rail ← lock.coscad:rail
+fixed sleeve
+fixed rail

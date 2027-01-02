@@ -1,6 +1,6 @@
 -- | Friction, binding and play in a study, worked from ranges.
 --
--- Nothing here solves contact. A study declares the normal load at a joint and
+-- A study supplies a normal load directly or through a preload calculation and
 -- this module multiplies it by a friction coefficient and carries the drag to the
 -- driver through the joint ratios the sweep already has. The coefficient is a
 -- range, low to high, so every answer is a range and every check has three
@@ -17,9 +17,9 @@ module Coscad.Mechanism.Friction
   ) where
 
 import Coscad.Json
-import Coscad.Validate (readFinite)
+import Coscad.Validate (finite, readFinite)
 import Data.Char (toLower)
-import Data.List (intercalate, nub, sort)
+import Data.List (intercalate, isPrefixOf, nub, partition, sort, stripPrefix)
 import qualified Data.Map.Strict as M
 
 type Range = (Double,Double)
@@ -109,10 +109,43 @@ find table pair0 lay =
     directions = concatMap (take 1 . pick) ["along","across"]
     span' f es = (minimum (map (fst . f) es), maximum (map (snd . f) es))
 
+data Normal = Declared Double | FromPreload String deriving (Eq,Show)
+
+-- Travel is measured at the actuator. A flexible mate shares that travel
+-- in series, including during the approach to the second stiffness regime.
+data Spring = Spring
+  { travel :: Double, takeup :: Double, freeK :: Double, loadedK :: Double
+  , mateK :: Maybe Double, retained :: Double
+  } deriving (Eq,Show)
+
+solvePreload :: String -> Spring -> Either String (Double,JValue)
+solvePreload name spring = do
+  let series k = case mateK spring of
+        Nothing -> k
+        Just m -> min k m / (1 + min k m / max k m)
+      seated = takeup spring * freeK spring
+      threshold = takeup spring + maybe 0 (seated /) (mateK spring)
+      x = max 0 (travel spring)
+      before = min x threshold * series (freeK spring)
+      extra = max 0 (x - threshold) * series (loadedK spring)
+      initial = before + extra
+      force = initial * retained spring
+  if all finite [threshold,initial,force] then
+    Right (force,JObject
+      [ ("name",JString name), ("travel_mm",JNumber (travel spring))
+      , ("takeup_mm",JNumber (takeup spring)), ("contact_at_mm",JNumber threshold)
+      , ("free_n_per_mm",JNumber (freeK spring)), ("stiffness_n_per_mm",JNumber (loadedK spring))
+      , ("mate_n_per_mm",maybe JNull JNumber (mateK spring))
+      , ("takeup_n",JNumber before), ("additional_n",JNumber extra)
+      , ("initial_n",JNumber initial), ("retained",JNumber (retained spring)), ("force_n",JNumber force)
+      , ("basis",JString "Prescribed travel and stiffness. Retained fraction is assumed. Force acts along the prescribed travel.") ])
+    else Left ("preload " ++ name ++ ": force or travel exceeds numeric range")
+
 -- | A line of an `.analysis` file that this module answers.
 data Request
   = Table FilePath
-  | Friction String String String Double (Maybe Double)  -- joint, pair, lay, normal N, radius mm
+  | Preload String Spring
+  | Friction String String String Normal (Maybe Double)  -- joint, pair, lay, normal N, radius mm
   | Available Double                                     -- what the drive can supply
   | Return String Double                                 -- joint, restoring force
   | Guide String String String Double Double (Maybe Double) -- name, pair, lay, length, arm, gap
@@ -120,19 +153,36 @@ data Request
   deriving (Eq,Show)
 
 isRequest :: [String] -> Bool
-isRequest row = take 1 row `elem` map (: []) ["friction-table","friction","available","return","guide","play"]
+isRequest row = take 1 row `elem` map (: []) ["friction-table","preload","friction","available","return","guide","play"]
 
 readRequest :: [String] -> Either String Request
 readRequest row = case row of
   ["friction-table",file] -> Right (Table file)
+  "preload":name:rest -> do
+    (opts,extra) <- options ["interference","closure","takeup","free","stiffness","mate","retained"] rest
+    if null extra then Right () else Left usage
+    k <- need "stiffness" opts
+    let mate = lookup "mate" opts
+        fraction = maybe 1 id (lookup "retained" opts)
+    if k <= 0 || maybe False (<= 0) mate || fraction < 0 || fraction > 1
+      then Left "preload: stiffness and mate must be positive, retained must be in [0,1]" else Right ()
+    case (lookup "interference" opts,lookup "closure" opts,lookup "takeup" opts,lookup "free" opts) of
+      (Just x,Nothing,Nothing,Nothing) -> Right (Preload name (Spring x 0 0 k mate fraction))
+      (Nothing,Just x,Just gap,Just f) | gap >= 0 && f >= 0 ->
+        Right (Preload name (Spring x gap f k mate fraction))
+      _ -> Left "preload: supply interference=MM or closure=MM with nonnegative takeup=MM and free=N_PER_MM"
   "friction":joint:pair:lay:rest -> do
-    (opts,extra) <- options ["normal","radius"] rest
+    let (refs,values) = partition (isPrefixOf "preload=") rest
+    (opts,extra) <- options ["normal","radius"] values
     if null extra then Right () else Left usage
     checkLay lay
-    n <- need "normal" opts
+    normal <- case (lookup "normal" opts,refs) of
+      (Just n,[]) | n >= 0 -> Right (Declared n)
+      (Nothing,[ref]) | Just name <- stripPrefix "preload=" ref, not (null name) -> Right (FromPreload name)
+      _ -> Left "friction: supply one nonnegative normal=N or preload=NAME"
     r <- optional "radius" opts
-    if n < 0 || maybe False (<= 0) r then Left "friction: normal must not be negative and radius must be positive" else Right ()
-    Right (Friction joint (pairKey pair) lay n r)
+    if maybe False (<= 0) r then Left "friction: radius must be positive" else Right ()
+    Right (Friction joint (pairKey pair) lay normal r)
   ["available",x] -> Available <$> positive "available" x
   ["return",joint,x] -> Return joint <$> positive "return" x
   "guide":name:pair:lay:rest -> do
@@ -168,7 +218,7 @@ readRequest row = case row of
           _ -> go os (t:ps) ts
 
 usage :: String
-usage = "expected one of: friction JOINT PAIR LAY normal=N [radius=MM] | available EFFORT | return JOINT FORCE"
+usage = "expected one of: preload NAME interference=MM stiffness=N_PER_MM | friction JOINT PAIR LAY (normal=N | preload=NAME) [radius=MM] | available EFFORT | return JOINT FORCE"
   ++ " | guide NAME PAIR LAY length=MM arm=MM [gap=MM] | play NAME limit=MM PART PART ... | friction-table FILE.json"
 
 -- | One sampled pose: where the drive is, the effort the declared loads ask of it
@@ -186,12 +236,17 @@ pair2 :: Range -> JValue
 pair2 (a,b) = JArray [JNumber a, JNumber b]
 
 -- | Work every request. The mechanism is absent for a static fit study, where
--- only `guide` and `play` mean anything. Answers whether all checks passed, the
+-- only `preload`, `guide` and `play` mean anything. Answers whether all checks passed, the
 -- report field, and the first check that did not pass, for the error line.
 assess :: [Entry] -> Maybe ([(String,Bool)],String,Double,[Pose]) -> [FitBand] -> [Request]
        -> Either String (Bool,[(String,JValue)],Maybe String)
 assess table motion fits requests = do
-  drags <- mapM drag [r | r@(Friction {}) <- requests]
+  let springs = [(name,spring) | Preload name spring <- requests]
+  if length springs /= M.size (M.fromList springs) then Left "duplicate preload name" else Right ()
+  solved <- mapM (uncurry solvePreload) springs
+  let forces = M.fromList (zip (map fst springs) (map fst solved))
+      preloadFields = [("preloads",JArray (map snd solved)) | not (null solved)]
+  drags <- mapM (drag forces) [r | r@(Friction {}) <- requests]
   checks <- mapM (check drags) [r | r <- requests, isCheck r]
   let failing = [name ++ " is " ++ s ++ ": " ++ why | (name,s,why,_) <- checks, s /= "PASS"]
       field = JObject $
@@ -199,10 +254,10 @@ assess table motion fits requests = do
         ++ concat [ driveFields drags m | Just m <- [motion], not (null drags) ]
         ++ [ ("checks", JArray [j | (_,_,_,j) <- checks]) | not (null checks) ]
         ++ [ ("limitations", JArray (map JString
-              [ "Normal loads are declared, not solved. Drag is the coefficient times the declared load."
+              [ "Normal loads are constant throughout the sweep, supplied directly or by a preload study."
               , "Coefficients marked estimate are starting ranges, not measurements of this printer or material."
               , "Friction is Coulomb: no dependence on speed, pressure, temperature, wear or lubricant." ])) ]
-  pure (null failing, [("friction",field) | not (null drags && null checks)], case failing of
+  pure (null failing, preloadFields ++ [("friction",field) | not (null drags && null checks)], case failing of
     why:_ -> Just why
     [] -> Nothing)
   where
@@ -210,7 +265,10 @@ assess table motion fits requests = do
     moving what = maybe (Left (what ++ " needs a motion study (mechanism FILE.kinematics)")) Right motion
 
     -- (joint, static drag, kinetic drag, report row); drag in N for a slide, N mm for a hinge.
-    drag (Friction joint pair lay normal radius) = do
+    drag forces (Friction joint pair lay source radius) = do
+      normal <- case source of
+        Declared n -> Right n
+        FromPreload key -> maybe (Left ("friction: unknown preload " ++ key)) Right (M.lookup key forces)
       (joints,_,_,_) <- moving "friction"
       hinge <- maybe (Left ("friction: unknown joint " ++ joint)) Right (lookup joint joints)
       arm <- case (hinge,radius) of
@@ -224,11 +282,12 @@ assess table motion fits requests = do
           k = times (eKinetic e)
       pure (joint,s,k,JObject $
         [ ("joint",JString joint),("pair",JString (ePair e)),("lay",JString (eLay e)),("normal_n",JNumber normal) ]
+        ++ [ ("preload",JString key) | FromPreload key <- [source] ]
         ++ [ ("radius_mm",JNumber r) | Just r <- [radius] ]
         ++ [ ("static",pair2 (eStatic e)),("kinetic",pair2 (eKinetic e))
            , ("static_drag",pair2 s),("kinetic_drag",pair2 k),("drag_unit",JString (if hinge then "N mm" else "N"))
            , ("basis",JString (eBasis e)),("source",JString (eSource e)) ])
-    drag _ = Left usage
+    drag _ _ = Left usage
 
     -- Drag of every joint carried to one joint by virtual work: each joint moves
     -- |rate| for a unit of drive, so its drag costs drag * |rate| there.
