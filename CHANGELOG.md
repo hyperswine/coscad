@@ -10,6 +10,10 @@ and this project adheres to the
 
 Additions only.
 
+- Add the source-only [printed track fit coupon](models/track-fit/README.md):
+  nine 12 mm-pitch links, one sprocket and printed pins for unpowered fit
+  checks ([#87](https://github.com/hyperswine/coscad/issues/87)). No API change.
+
 - `stress --thermal REPORT --ref-temp C` applies an explicit saved temperature
   field to the part, including thermal-only free expansion, which keeps the
   multigrid solver ([#81](https://github.com/hyperswine/coscad/issues/81)).

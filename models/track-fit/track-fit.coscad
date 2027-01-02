@@ -1,0 +1,55 @@
+// Unpowered fit coupon: hinge pitch 12 mm, 40 mm tread, 14 tooth sprocket.
+pitch = 12
+width = 40
+pin_r = 1.5
+hole_r = pin_r + 0.3
+knuckle_r = 3.0
+axis_z = 5.5
+half_pitch = pitch / 2
+pad_t = 2
+// Root notches at hinge centers, chord pitch 12 mm; 14 fixed positions.
+pitch_r = pitch / (2 * 0.2225209340)
+wheel_r = pitch_r + 1.1
+wheel_t = 5
+pocket_r = knuckle_r + 0.6
+// Tread face at Z=0, pin axes at +/- half_pitch and Z=axis_z.
+// Center tongue at +X, twin outer ears at -X, spaced along Y.
+pad = ζ (pad_t / 2) (box (pitch - 1.6) width pad_t)
+tongue_w = 10
+lug_w = 10
+lug_y = (width / 2 - lug_w / 2)
+barrel = ζ axis_z (ycyl knuckle_r tongue_w)
+// Webs join each lug to the tread (outer side only).
+web = ζ 3.1 (box 3.0 tongue_w 3.4)
+front = (χ half_pitch barrel) ⊕ (χ (half_pitch - 1.4) web)
+rear_one = ψ lug_y ((χ -half_pitch barrel) ⊕ (χ (-half_pitch + 1.4) web))
+rear = rear_one ⊕ (ψ (-2 * lug_y) rear_one)
+hole = ζ axis_z (ycyl hole_r (width + 2))
+link = (pad ⊕ front ⊕ rear) ⊖ (χ half_pitch hole) ⊖ (χ -half_pitch hole)
+// Pockets are circular around all 14 hinge positions.
+pocket = χ pitch_r (zcyl pocket_r (wheel_t + 2))
+pockets = pocket ⊕ (ω 25.714285714 pocket) ⊕ (ω 51.428571429 pocket) ⊕ (ω 77.142857143 pocket) ⊕ (ω 102.857142857 pocket) ⊕ (ω 128.571428571 pocket) ⊕ (ω 154.285714286 pocket) ⊕ (ω 180 pocket) ⊕ (ω 205.714285714 pocket) ⊕ (ω 231.428571429 pocket) ⊕ (ω 257.142857143 pocket) ⊕ (ω 282.857142857 pocket) ⊕ (ω 308.571428571 pocket) ⊕ (ω 334.285714286 pocket)
+wheel = (zcyl wheel_r wheel_t) ⊖ pockets ⊖ (zcyl 4.2 (wheel_t + 2))
+// Headed loose test pin; shaft has a flat on the build plate. Not a load-rated pin.
+pin_full = (ycyl pin_r 42) ⊕ (ψ -21.4 (ycyl 2.6 2))
+pin = ζ 1.2 (pin_full ⊖ (ζ -6.2 (box 12 50 10)))
+// Flat print layout, 9 links, 10 pins (8 + 2 spares), 1 sprocket.
+links = link |> grid 3 3 23 44
+pins = pin |> grid 5 2 8 48
+wheel_print = ζ (wheel_t / 2) wheel
+// Assembled reference: pin axes along Z, mid-plane through wheel.
+chord_r = pitch_r * 0.97492791218
+base_link = χ chord_r (ω 90 (θ -90 (ζ -axis_z link)))
+link0 = ω 12.857142857 base_link
+link1 = ω 25.714285714 link0
+link2 = ω 51.428571429 link0
+link3 = ω 77.142857143 link0
+link4 = ω 102.857142857 link0
+link5 = ω 128.571428571 link0
+link6 = ω 154.285714286 link0
+lead_in = ω 12.857142857 (ψ -pitch base_link)
+lead_out = ω 167.142857143 (ψ pitch base_link)
+wrapped = lead_in ⊕ link0 ⊕ link1 ⊕ link2 ⊕ link3 ⊕ link4 ⊕ link5 ⊕ link6 ⊕ lead_out
+// To inspect the nominal wrap, replace the following main with wheel ⊕ wrapped.
+// The plate positions are for the nominal dimensions; recheck layout after parameter changes.
+main = (χ 45 (ψ 26 links)) ⊕ (χ -8 (ψ 30 wheel_print)) ⊕ (χ -24 (ψ 87 pins))
