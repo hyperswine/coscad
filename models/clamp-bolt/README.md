@@ -30,3 +30,11 @@ The fit of a lying bolt in its nut is not proven: the earlier size-16 bolts stoo
 
 [p1s-pla](p1s-pla/print.json): P1S, 0.6 mm nozzle, PLA, 0.2 mm layers, 6 walls, 40 % gyroid.
 Sliced at 1.03 h and 25.4 g. The top four layers (the head's upper corner) are too short to cool.
+
+## Printed together, the nut comes off (2027-01-03)
+
+The plate with the bolt and the nut side by side (`a1-pla/`, `p1s-pla/`) failed three times, on
+the P1S (twice) and on the A1: the nut came off the bed and its filament wrapped the bolt as
+spaghetti. The P1S timelapse of the third run shows the bolt itself finishing all 92 layers.
+The two parts are now their own jobs: `p1s-bolt/` (`plate_bolt`) and `p1s-nut/` (`plate_nut`,
+the nut with six mouse ears, 12 mm discs one layer thick). Neither has been printed yet.

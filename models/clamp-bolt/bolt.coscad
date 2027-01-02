@@ -31,6 +31,16 @@ nut = prism 6 13.86 16 |> cut (thread_female 6.75 8 4 18 2.9 0.3 48 0.4 0.2 |> z
 // ---- the bed: bolt in front, nut behind it
 plate = (bolt |> move -56 0 0) |> add (nut |> move 0 34 0)
 
+// ---- the two parts as their own beds (2027-01-03). On `plate` the nut came off the bed on the
+// P1S (twice) and on the A1, and its filament wrapped the bolt as spaghetti; the bolt itself
+// printed. A small threaded ring does not share a bed with a long part: it gets its own job, held
+// by six mouse ears, discs 12 mm across and one 0.2 mm layer thick at the hexagon's corners.
+// Cut them off after.
+plate_bolt = bolt |> move -56 0 0
+ear = pillar 6 0.2 |> x 15
+ears = ear |> add (ear |> rotz 60) |> add (ear |> rotz 120) |> add (ear |> rotz 180) |> add (ear |> rotz 240) |> add (ear |> rotz 300)
+plate_nut = nut |> add (ears |> cut (pillar 8.6 1 |> z -0.5))
+
 // ---- check pieces: the nut run part way up the standing bolt (z 48 is a turn where the threads are clear)
 nutOn = nut |> z 48
 fit = upright |> add nutOn

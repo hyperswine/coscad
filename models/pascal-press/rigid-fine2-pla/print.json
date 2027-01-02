@@ -1,0 +1,37 @@
+{
+ "name": "pascal-press-fine2-pla",
+ "model": "../press.coscad",
+ "filaments": [
+  {
+   "key": "pla",
+   "material": "PLA",
+   "colour": "#76D9F4",
+   "idx": "GFA19",
+   "preset": "../pla-pure-x2d.json",
+   "note": "Bambu PLA Pure (GFA19), light blue, on the X2D external spool (nozzle 2); the same plate and process as rigid-fine2, asked for in PLA on 2027-01-02"
+  }
+ ],
+ "parts": [
+  {
+   "name": "rigid",
+   "main": "plate_rigid",
+   "filament": "pla"
+  }
+ ],
+ "process": {
+  "layer_height": "0.12",
+  "ironing_type": "top",
+  "wall_loops": "10",
+  "sparse_infill_density": "100%",
+  "top_shell_layers": "6",
+  "bottom_shell_layers": "6",
+  "enable_support": "0",
+  "brim_type": "no_brim",
+  "sparse_infill_pattern": "zig-zag",
+  "seam_position": "random"
+ },
+ "position": [
+  128,
+  128
+ ]
+}

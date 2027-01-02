@@ -51,8 +51,11 @@ ring, ring 0.05 under the root inside and 0.2 over the bore outside.
 |---|---|---|---|---|
 | `rigid/` | `plate_rigid`: body and both plungers | X2D, PETG | 2.3 h | 70 g |
 | `rigid-fine2/` | `plate_rigid` from the changed model: body with raised floor and collars, closed small plunger | X2D, PETG, 0.12 mm, 10 walls, random seams, flow 0.98 (`petg-x2d-flow98.json`) | 4.3 h | 77 g |
+| `rigid-fine2-pla/` | the same plate and settings in PLA Pure (`pla-pure-x2d.json`) | X2D, PLA | 7.0 h | 76 g |
+| `rigid-fine2-a1/` | the same plate and settings, flow 0.97 (`petg-a1-flow97.json`) | A1, PETG | 4.9 h | 76 g |
 | `tpu/` | `plate_tpu`: six first rings (as sliced it also had two plugs and two posts) | X1C, TPU 95A | 0.7 h | 5 g |
 
+- The PLA job failed on the X2D at its first layers on 2027-01-02; the A1 job is unprinted.
 - No supports. The channel's roof was a 4 mm bridge in the two printed bodies and is a 45 degree
   peak now. The plungers print pad down: each groove has
   a 45 degree cone on the side that would otherwise overhang.

@@ -1,0 +1,89 @@
+{
+  "name": "pascal-press-fine2-pla",
+  "printer": "x2d",
+  "job": "x2d",
+  "cooldown_min": 10,
+  "package": "slice/pascal-press-fine2-pla-x2d.gcode.3mf",
+  "bed": "auto",
+  "filaments": [
+    {
+      "key": "pla",
+      "material": "PLA",
+      "colour": "#76D9F4",
+      "idx": "GFA19",
+      "preset": "../pla-pure-x2d.json"
+    }
+  ],
+  "options": {},
+  "settings": {
+    "layer_height": "0.12",
+    "ironing_type": "top",
+    "wall_loops": "10",
+    "sparse_infill_density": "100%",
+    "top_shell_layers": "6",
+    "bottom_shell_layers": "6",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "sparse_infill_pattern": "zig-zag",
+    "seam_position": "random"
+  },
+  "sources": {
+    "print.json": "0d6febbd081e4b62078d78bca3e1aa54128832f44c1b01b36c597bf97ce043cd",
+    "../press.coscad": "5971010cd13bd2cac48f62fdd2e22466b277b10e37b860c6cbcd2a694906a578"
+  },
+  "analysis": {
+    "checked": false,
+    "why": "print.json lists no analysis"
+  },
+  "checks": {
+    "layer_time": {
+      "limit_s": 8,
+      "counted_short_below_s": 6.4,
+      "layers": 541,
+      "short_layers": 0,
+      "shortest_s": 7.63,
+      "shortest_layer": 423,
+      "shortest_z_mm": 50.84,
+      "ratio": 0.95,
+      "moves_hours": 3.46
+    },
+    "geometry": [
+      {
+        "mesh": "rigid.stl",
+        "bodies": 3,
+        "off_bed": 0,
+        "weakest": {
+          "tip_index_mm2": 93.17,
+          "height_mm": 58,
+          "contact_mm2": 451.2,
+          "footprint_min_width_mm": 23.95,
+          "hold_index_mm2": 93.17
+        },
+        "shallow_start_ratio": 0,
+        "gcode_used": true,
+        "overhang_mm2": 52.73,
+        "overhang_supported_mm2": 0,
+        "flags": [
+          "body 3 near (0.15, 0, 8.39): possible trapped support in a pocket, width 4 mm, downward opening 0 mm; no sampled straight exit"
+        ],
+        "suggestions": [
+          "body 3: turn the opening upwards, split the part or use a breakaway or soluble interface"
+        ]
+      }
+    ]
+  },
+  "coscad": "coscad 2.1.1.0",
+  "sliced_at": "2027-01-02T22:47:46+1100",
+  "result": {
+    "hours": 6.95,
+    "grams": [
+      75.9
+    ],
+    "warning": "",
+    "filament_map": "2",
+    "tool_changes": 0,
+    "support_paths": 0,
+    "prime_tower_paths": 0,
+    "cooldown": true
+  }
+}
