@@ -147,7 +147,8 @@ A load that helps the motion is credited; drag never is. The report gives
 drive and N m for a hinge.
 
 - `available EFFORT` is what the drive can supply. It is compared with the
-  largest demand over the sweep.
+  largest demand over the sweep. At each end of the range, use the higher
+  of the sliding and breakaway peaks.
 - `return JOINT FORCE` is a spring or weight at a joint that must bring the
   mechanism back. It is compared with the static friction of the whole chain
   as that joint feels it. Declared loads are left out of this one.
@@ -179,7 +180,8 @@ printer here, and each row of the report says so under `basis`.
 
 Measurements replace them without changing the study. Name a file with
 `friction-table FILE.json`; its rows are `measured` and win over an estimate
-for the same pair and lay.
+for the same pair and lay. When `any` combines directions, each direction
+uses its measured row if available and its estimate otherwise.
 
 ```json
 {"schema": "coscad.friction/1", "entries": [
@@ -198,7 +200,8 @@ stuck whatever the push once `arm` reaches `length / (2 mu)`. With `gap=`,
 the diametral clearance, the report adds the tilt in degrees.
 
 `play NAME limit=MM PART PART ...` adds up the lost motion through a chain of
-parts. Each neighbouring pair must have a `fit`. A sliding fit gives its
+parts. Each neighbouring pair must have exactly one `fit`, in either order.
+Multiple fits for the same pair make the chain ambiguous. A sliding fit gives its
 clearance band, doubled when the fit is `radial`; other fits give none. The
 report has the worst case as a range and the root sum of squares of the upper
 ends.

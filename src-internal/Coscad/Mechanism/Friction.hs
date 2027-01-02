@@ -94,7 +94,7 @@ lays = ["along","across","any"]
 -- that has only `along` and `across` takes the span of both.
 find :: [Entry] -> String -> String -> Either String Entry
 find table pair0 lay =
-  case (pick lay, pick "any", [e | e <- rows, eLay e /= "any"]) of
+  case (pick lay, pick "any", directions) of
     (e:_,_,_) -> Right e
     (_,e:_,_) -> Right e
     (_,_,es@(_:_)) | lay == "any" -> Right (Entry pair "any" (span' eStatic es) (span' eKinetic es)
@@ -105,6 +105,8 @@ find table pair0 lay =
     pair = pairKey pair0
     rows = [e | e <- table, ePair e == pair]
     pick l = [e | b <- ["measured","estimate"], e <- rows, eLay e == l, eBasis e == b]
+    -- Resolve calibration precedence before combining the two directions.
+    directions = concatMap (take 1 . pick) ["along","across"]
     span' f es = (minimum (map (fst . f) es), maximum (map (snd . f) es))
 
 -- | A line of an `.analysis` file that this module answers.
@@ -261,7 +263,10 @@ assess table motion fits requests = do
     check drags (Available have) = do
       m <- moving "available"
       if null drags then Left "available needs at least one friction line" else Right ()
-      let ((lo,_),(_,hi)) = demand drags m
+      -- The drive must both start and keep moving. Measured ranges can cross.
+      let ((slideLo,slideHi),(startLo,startHi)) = demand drags m
+          lo = max slideLo startLo
+          hi = max slideHi startHi
           unit = unitName (driverHinge m)
           s = status (have >= hi) (have < lo)
           why = "the drive supplies " ++ show have ++ " " ++ unit ++ " and needs " ++ show lo ++ " to " ++ show hi
@@ -321,6 +326,7 @@ assess table motion fits requests = do
 
     band (a,b) = case [f | f@(FitBand x y _ _ _) <- fits, (x,y) == (a,b) || (x,y) == (b,a)] of
       [] -> Left ("play: no fit is declared between " ++ a ++ " and " ++ b)
-      FitBand _ _ intent basis (lo,hi) : _
+      [FitBand _ _ intent basis (lo,hi)]
         | intent /= "sliding" -> Right (0,0)
         | otherwise -> let k = if basis == "radial" then 2 else 1 in Right (k * max 0 lo, k * max 0 hi)
+      _ -> Left ("play: multiple fits between " ++ a ++ " and " ++ b ++ ". Declare one fit for this pair.")

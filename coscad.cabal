@@ -323,6 +323,10 @@ extra-source-files:
     experiments/topological/orbit-tower.assemble
     experiments/topological/panel_corner.coscad
     experiments/topological/results.json
+    models/pascal-press/press.coscad
+    models/pascal-press/travel.assemble
+    models/pascal-press/travel.kinematics
+    models/pascal-press/travel.analysis
     models/orbit-tower/axle.coscad
     models/orbit-tower/base.coscad
     models/orbit-tower/bed-preview.scad

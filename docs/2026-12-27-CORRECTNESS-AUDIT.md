@@ -91,3 +91,12 @@ showN x = let s = show (fromIntegral (round (x * 1000) :: Integer) / 1000 :: Dou
 The fixes trace I/J arcs in their commanded direction and distribute the brim area along the arc. The stress summary formats non-finite factors before rounding. The Haskell indexed mesh API already checks vertex finiteness. A direct C ABI probe on the mini confirmed that the new entry check rejects both NaN and infinity with a null output handle.
 
 The planner uses the solid gap for contact as well as for clearance. The gap query now checks a point from every connected shell in both directions. Tests cover an enclosed mover, an enclosed obstacle, an enclosed component of a disconnected part, an inset mover and a part with positive clearance inside a hollow shell.
+
+## Mechanical study review at `13439ff`
+
+The following cases are covered by the motion tier in `test/Tier/Motion.hs`.
+
+1. **Pascal press travel (P1).** The redesigned ledge moved from 9 to 11 mm. The study left both crowns 2 mm inside the body, producing 635.88 and 238.59 mm³ of overlap. Start both at 11 mm and check both fits over the real 11-pose sweep.
+2. **Available effort (P1).** A drive supplying 3.1 N passed with 2–3 N breakaway and 1.5–4.5 N sliding demand. The drive must satisfy both. Taking the larger demand at each endpoint gives 2–4.5 N and an indeterminate verdict. Check insufficient, uncertain and sufficient supplies.
+3. **Play (P2).** Swapping 9 and 12 mm declarations for the same pair changed a 10 mm limit from pass to fail. Reject an ambiguous link in either order, including reversed part names. Separate fit checks can still refer to the same pair.
+4. **Calibration (P2).** For a 10 mm guide with both directions measured at 0.10, the built-in estimates widened the binding threshold from 50 mm to 7.69–50 mm. Resolve each direction before combining them for `any`. Keep the estimate for a direction that has no measurement.
