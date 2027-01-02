@@ -1,0 +1,19 @@
+{"name": "rail-quick-lock",
+ "model": "../lock.coscad",
+ "filaments": [
+  {"key": "petg", "material": "PETG", "colour": "", "idx": "", "preset": "petg",
+   "note": "PETG: the sleeve has to bend a little at the wall opposite the split every time it locks"}
+ ],
+ "parts": [{"name": "parts", "main": "plate_parts", "filament": "petg"}],
+ "process": {
+  "layer_height": "0.2",
+  "wall_loops": "4",
+  "sparse_infill_density": "100%",
+  "sparse_infill_pattern": "zig-zag",
+  "top_shell_layers": "5",
+  "bottom_shell_layers": "5",
+  "enable_support": "0",
+  "brim_type": "no_brim"
+ },
+ "position": [128, 128]
+}

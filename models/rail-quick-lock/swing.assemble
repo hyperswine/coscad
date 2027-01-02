@@ -1,0 +1,20 @@
+// Motion study of the quick lock: the lever swung about the barrel from down (locked) to up.
+// Run: coscad motion swing.assemble --view -o swing.json
+// The barrel stays where the bolt holds it with the lever down, so the gap between lever and
+// sleeve at each step is how far the cam has let go of the ear. The study has no contact,
+// friction or bending in it: it shows the cam's travel and that nothing collides on the way.
+rail ← lock.coscad:rail
+sleeve ← lock.coscad:sleeve
+barrel ← lock.coscad:barrel
+bolt ← lock.coscad:bolt
+lever ← lock.coscad:lever_flat
+fixed rail
+fixed sleeve
+fixed barrel
+fixed bolt
+hinge pivot lever @axle barrel @axle
+drive pivot 0 90 steps=45
+allow-contact lever sleeve
+allow-contact lever barrel
+allow-contact barrel bolt
+allow-contact sleeve rail

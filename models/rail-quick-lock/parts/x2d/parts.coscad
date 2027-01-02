@@ -1,0 +1,134 @@
+// Rail quick lock: a carriage that slides on a 2020 rail and locks where it is with one lever.
+//
+// Intent: a square sleeve around the rail, split down one side. Two ears stand out beside the
+// split and one M5 bolt goes through both, its nut held in a hex pocket under the lower ear, so
+// bolt and nut stay on the carriage for good. On top of the bolt sits a cam lever (the way a
+// bicycle seat-post quick release works): the bolt's head rests on a barrel, the barrel turns in
+// the lever's two cheeks, and the cheeks are circles drawn off the barrel's centre. Lever up:
+// the cheeks stand 1.3 mm off the ear, the split is open and the sleeve slides. Lever pressed
+// down along the rail: the cheeks push the ear 1.3 mm towards the bolt's head, the split closes
+// and the sleeve grips the rail. The nut is turned once (by the bolt's head, with the lever down)
+// to set how hard it grips and how much it drags when loose.
+//
+// Drawn as it sits in use: the rail along x, z up, the split and the ears on the +y side.
+// main = rail, sleeve, lever down (locked), barrel, and stand-ins for the M5 bolt and nut.
+// open = the same with the lever up. plate_parts = the three printed parts as they print.
+// Fits are from proven prints (models/gt2-belt-crank, models/server-1u/joint-coupon): a turning
+// bore 0.15 radial, a screw hole 0.3 radial (0.6 was proven, and loose enough to tilt here),
+// a nut 0.2 a flat. The sleeve's 0.2 a side on the rail is between that bore and the sliding dovetail's 0.25.
+// Unprinted when written (2027-01-02).
+
+// ---------------------------------------------------------------- the rail (models/rail-2020)
+s      = 20
+h      = s / 2
+mouth  = 6.2
+lip    = 1.8
+land   = 1.8
+pocket = 11
+slot_b = 6.2
+depth  = lip + land + (pocket - slot_b) / 2
+rail_len = 150
+slot = poly (mouth / 2) (h + 1) (mouth / 2) (h - lip) (pocket / 2) (h - lip) (pocket / 2) (h - lip - land) (slot_b / 2) (h - depth) (0 - slot_b / 2) (h - depth) (0 - pocket / 2) (h - lip - land) (0 - pocket / 2) (h - lip) (0 - mouth / 2) (h - lip) (0 - mouth / 2) (h + 1)
+square  = poly (0 - h) (0 - h) h (0 - h) h h (0 - h) h
+profile = square |> cut slot |> cut (slot |> rotz 90) |> cut (slot |> rotz 180) |> cut (slot |> rotz 270)
+// An outline drawn in x, y and extruded along z is laid along x by these two turns: the
+// outline's x becomes y, its y becomes z.
+rail = (profile |> extrude rail_len) |> cut (pillar 2.1 (rail_len + 2) |> z -1) |> roty 90 |> rotx 90 |> x (0 - rail_len / 2)
+
+// ---------------------------------------------------------------- sizes
+fit   = 0.2          // sleeve to rail, a side (see the travel budget in README.md)
+wall  = 5            // top, bottom and the split side: they carry the ears' prying load
+hinge = 3.5          // the side opposite the split: it only has to bend
+inn   = h + fit      // 10.2: half the sleeve's opening
+out   = inn + wall   // 15.2: half the sleeve's outside
+back  = inn + hinge  // 13.7: the hinge side's outside
+len   = 40           // along the rail: twice the rail's width, so it does not cock and jam
+split = 3            // the gap between the ears when nothing pulls on them: they close about 1.8 to lock
+ear_t = 6.5
+ear_y = 35           // how far the ears reach in y: past the lever's outer cheek
+bolt_y = 25.2        // the bolt's axis: the inner cheek clears the sleeve's wall by 0.8
+ear_top = split / 2 + ear_t       // 8: where the cheeks press
+screw = 2.8          // M5 clearance hole, radius
+nut_af = 8.4         // M5 nut, 8 across flats, 0.2 a flat
+nut_r = nut_af / 2 / 0.866        // a hexagon's corner radius
+nut_in = 3           // pocket depth: a 5 mm lock nut stands 2 out of it
+
+// The cam. R is the cheek's radius; its centre is (cam_x, cam_z) from the barrel's axis with the
+// lever down, 1.69 from the axis. Lever down, the cheek reaches R - cam_z = 12.65 below the
+// axis; lever up, R - cam_x = 11.35. The 1.3 mm between them is the throw. The centre is
+// straight under the axis (reach 12.69) when the lever is still 12 degrees above level, so
+// pressing it level takes it 0.04 past the tightest point: the squeeze then holds the lever down
+// instead of lifting it. (The first drawing had cam_x = +0.2, which put the tightest point 14
+// degrees past level; the motion study showed it.) The offset is also far smaller than friction
+// needs to hold it.
+cam_r = 11
+cam_x = -0.351
+cam_z = -1.653
+grip  = cam_r - cam_z               // 12.653
+pin_z = ear_top + grip              // 20.653: the barrel's axis, fixed by the bolt
+pin_r = 6                           // the barrel
+bore  = pin_r + 0.15
+cheek = 4.5
+gap   = 9.4                         // between the cheeks: the M5 head is 8.5 across
+wide  = gap + 2 * cheek             // 18.4
+flat  = 4.5                         // the barrel's flat for the bolt's head, above the axis
+top   = 9.5                         // the lever's flat top, above the axis: its bed face
+grip_len = 72                       // the handle's end, from the axis
+
+// ---------------------------------------------------------------- sleeve
+// One outline, the same on every layer, so it prints standing on an end with no overhang but
+// the bolt hole and the nut pocket. Small round reliefs in the four inside corners keep a
+// rail's sharp corner (or a first layer's swell) from binding.
+ring_o = poly (0 - back) (0 - out) out (0 - out) out out (0 - back) out
+ring_i = poly (0 - inn) (0 - inn) inn (0 - inn) inn inn (0 - inn) inn
+ear_hi = poly (out - 1) (split / 2) ear_y (split / 2) ear_y ear_top (out - 1) ear_top
+ear_lo = poly (out - 1) (0 - ear_top) ear_y (0 - ear_top) ear_y (0 - split / 2) (out - 1) (0 - split / 2)
+gap_2d = poly (inn - 1) (0 - split / 2) (ear_y + 1) (0 - split / 2) (ear_y + 1) (split / 2) (inn - 1) (split / 2)
+relief = pillar 0.8 len
+reliefs = (relief |> move inn inn 0) |> add (relief |> move (0 - inn) inn 0) |> add (relief |> move inn (0 - inn) 0) |> add (relief |> move (0 - inn) (0 - inn) 0)
+sleeve_up = ((ring_o |> extrude len) |> add (ear_hi |> extrude len) |> add (ear_lo |> extrude len))
+  |> cut (ring_i |> extrude (len + 2) |> z -1)
+  |> cut (gap_2d |> extrude (len + 2) |> z -1)
+  |> cut reliefs
+  |> cut (ycyl screw 40 |> move bolt_y 0 (len / 2))
+  |> cut (prism 6 nut_r (nut_in + 1) |> rotx 90 |> move bolt_y (nut_in - ear_top) (len / 2))
+sleeve = sleeve_up |> roty 90 |> rotx 90 |> x (0 - len / 2)
+
+// ---------------------------------------------------------------- lever
+// Drawn flat: x along the handle, y up from the barrel's axis (lever down), thickness along z.
+// The working edge is the cheek's lower left quarter. The upper half is squared off to the flat
+// top so the lever prints top down with no support: the fork between the cheeks opens upwards.
+cheek_2d = ((pillar cam_r cheek |> move cam_x cam_z 0) |> isect (block 40 40 cheek |> move -20 (top - 40) 0)) |> add (block 21 top cheek |> move -8 0 0) |> add (block 6 12.5 cheek |> move 8 (top - 12.5) 0)
+// The handle is a wedge: 12.5 deep where it leaves the fork, 7 at the hand. The first drawing
+// was 7 all the way and the stress run put 65 MPa in the corner at the fork with 30 N on the tip.
+// Its near end stays 12.5 from the axis so the bolt's head (10.4 at its far corner) swings clear.
+hand_bar = (block 2 12.5 wide |> move 12.5 (top - 12.5) 0) |> add (pillar 3.5 wide |> move (grip_len - 3.5) (top - 3.5) 0) |> hull
+// The frame `axle` is the barrel's axis, for the motion study (swing.assemble): it sits on the
+// outer cheek's face and points back into the lever, to meet the barrel's frame of the same name.
+lever_flat = ((pillar 1 wide |> frame axle top bot bak) |> add cheek_2d |> add (cheek_2d |> z (cheek + gap)) |> add hand_bar) |> cut (pillar bore (wide + 2) |> z -1)
+// Into place: flat x stays x, flat y becomes z, the thickness runs along y about the bolt.
+lever = lever_flat |> rotx 90 |> move 0 (bolt_y + wide / 2) pin_z
+lever_up = (lever_flat |> rotz 90) |> rotx 90 |> move 0 (bolt_y + wide / 2) pin_z
+lever_mid = (lever_flat |> rotz 45) |> rotx 90 |> move 0 (bolt_y + wide / 2) pin_z
+
+// ---------------------------------------------------------------- barrel
+// Turns in the cheeks as the lever swings; the bolt goes down through it and the head sits on
+// its flat. Prints lying on that flat.
+barrel_flat = ((pillar pin_r wide |> frame axle top top bak) |> isect (block 20 (pin_r + flat) wide |> move -10 (0 - pin_r) 0)) |> cut (ycyl screw 20 |> z (wide / 2))
+barrel = barrel_flat |> rotx 90 |> move 0 (bolt_y + wide / 2) pin_z
+
+// ---------------------------------------------------------------- stand-ins for the hardware
+// M5 x 40 socket head screw and a lock nut: drawn for the picture and the overlap checks.
+// 35 would end 0.7 short of the nut's far face, where a lock nut's insert is.
+bolt = (pillar 2.5 40 |> z (pin_z + flat - 40)) |> add (pillar 4.25 5 |> z (pin_z + flat)) |> move 0 bolt_y 0
+nut  = pillar 4 5 |> move 0 bolt_y (0 - ear_top - 2)
+
+// ---------------------------------------------------------------- prints
+// Sleeve on an end, lever top down, barrel on its flat.
+lever_bed = lever_flat |> rotx -90 |> z top
+barrel_bed = barrel_flat |> rotx -90 |> z flat
+plate_parts = (sleeve_up |> move -30 0 0) |> add (lever_bed |> move 20 -10 0) |> add (barrel_bed |> move 20 18 0)
+
+locked = sleeve |> add lever |> add barrel |> add bolt |> add nut
+open = rail |> add sleeve |> add lever_up |> add barrel |> add bolt |> add nut
+main = plate_parts
