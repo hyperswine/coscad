@@ -149,3 +149,25 @@ The command limits are taken from each command's page and from the messages the 
 on 2 and 3 January 2027 (the cell budget, the ambiguous face plane, supports before the first
 `case`). The quick lock numbers are in `models/rail-quick-lock/README.md`. The assembly
 study's limits are from its pages, not from a run made for this report.
+
+## Mechanical analysis roadmap
+
+The observations above describe the original study. The first step below is now
+available in [mechanical studies](MECHANICAL-STUDIES.md#m7-preload-from-interference).
+Keep the quick lock as a regression throughout, alongside seal and fastener cases
+as those measurements become available.
+
+| Order | Capability | Quick lock acceptance check |
+|---|---|---|
+| 1 | M7, preload from prescribed interference and elastic compliance | Separate take-up from loaded travel, compute force and feed a named preload into friction. |
+| 2 | Named contact surfaces and distributed loads | Load both cheek strips, the barrel and the sleeve bearing patches. Check reactions under mesh refinement. |
+| 3 | Pose-dependent preload and friction | Follow the moving contact. Derive rail reactions and the onset of slip independently of screw tension. |
+| 4 | Cam torque and over-centre stability | Combine elastic work and directional friction. Report closing and release forces, energy barrier and whether a stop is needed. |
+| 5 | Tolerance sweeps | Find the screw settings that allow sliding when open and sufficient grip when locked within stress limits. |
+| 6 | Unilateral finite-element contact | Allow separation, solve compression-only reactions and compare them with the reduced model and measurements. |
+| 7 | Print-oriented stiffness and strength | Rotate material axes with the actual print orientation and check the sleeve hinge and lever fork. |
+| 8 | Creep and wear | Measure retained load after dwell and cycling for each material, temperature and print setup. |
+
+The first step uses prescribed travel and stiffness from earlier stress runs or
+measurements. The remaining steps are proposed. A predicted screw force alone
+cannot establish the rail's holding capacity.

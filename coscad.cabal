@@ -323,6 +323,9 @@ extra-source-files:
     experiments/topological/orbit-tower.assemble
     experiments/topological/panel_corner.coscad
     experiments/topological/results.json
+    models/rail-quick-lock/lock.coscad
+    models/rail-quick-lock/preload.assemble
+    models/rail-quick-lock/preload.analysis
     models/pascal-press/press.coscad
     models/pascal-press/travel.assemble
     models/pascal-press/travel.kinematics

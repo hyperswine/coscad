@@ -206,11 +206,40 @@ clearance band, doubled when the fit is `radial`; other fits give none. The
 report has the worst case as a range and the root sum of squares of the upper
 ends.
 
-## Limits of M6, binding and play
+## M7. Preload from interference
 
-- The normal load is the study's statement. A wrong load gives a wrong drag
-  with no warning. Preload from interference (M7) is not built, so a seal's
-  squeeze cannot be turned into a load here.
+Use named preloads in a static or motion study. Lengths are mm, stiffnesses
+N/mm and forces N. For example, these are two independent loads.
+
+~~~
+preload seal interference=0.3 stiffness=100 mate=200 retained=0.5
+preload clamp closure=1.452 takeup=0.941 free=25 stiffness=306
+~~~
+
+Positive interference compresses the spring. Zero or negative displacement
+gives zero force. The counterface defaults to rigid. With a compliant mate,
+the same force acts on both members and their displacements add. The seal
+gives 0.3 / (1/100 + 1/200) = 20 N. The optional retained fraction (0 to 1,
+default 1) scales this to 10 N. Choose it from a dwell test.
+
+For two stages, the first member moves through `takeup` at stiffness `free`
+before engaging the support. Use zero free stiffness for a gap. At engagement
+the load is `free * takeup`. A flexible mate adds that load divided by its
+stiffness to the required actuator travel. Apply the loaded stiffness in
+series with the mate to the remaining travel. Force is continuous at seating.
+
+Each JSON `preloads` row records the inputs, seating threshold, contributions
+`takeup_n` and `additional_n`, their sum `initial_n` and the retained
+`force_n`. A null mate stiffness means rigid. A preload alone reports a
+prediction. Where this force is the friction interface's normal load, use
+`friction rise pla-pla along preload=seal`. Supply exactly one of `normal=N`
+and `preload=NAME`. Preload names must be unique.
+
+## Limits of preload, friction, binding and play
+
+- Supply stiffness from a stress case or measurement. Force is constant
+  throughout a sweep. The model does not infer pressure or contact from
+  mesh overlap. Relaxation is a supplied fraction, independent of time.
 - Friction is Coulomb only: no dependence on speed, pressure, temperature,
   wear or lubricant. The TPU range is wide for that reason.
 - `guide` assumes edge contact at both ends of the guide and a rigid slide.

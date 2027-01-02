@@ -90,6 +90,10 @@ Detecting a loose telescope pin needs a retention threshold and measured error b
 
 ### 5. Preload from interference
 
+[M7](MECHANICAL-STUDIES.md#m7-preload-from-interference) now implements
+prescribed travel with supplied stiffness. Named faces and automatic
+stiffness extraction from a stress solve remain proposed.
+
 For a rigid counterface, a prescribed interference between two named faces, solved as a
 displacement load on the flexing part with the existing solver, gives the normal force of a snap
 finger, crush rib, spring bump or seal. That force is the input proposal 2 needs. A relaxation
